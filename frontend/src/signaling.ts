@@ -32,7 +32,3 @@ export function parseEnvelope(data: string): SignalingPayload | null {
   }
   return fromBinary(SignalingPayloadSchema, env.payload);
 }
-
-export function gatewayURL(): string {
-  return import.meta.env.VITE_GATEWAY_WS ?? "ws://127.0.0.1:8081/ws";
-}

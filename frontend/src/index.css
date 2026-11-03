@@ -40,6 +40,21 @@ video {
   margin-top: 0.75rem;
 }
 
+.panel {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #333;
+}
+
+.error {
+  color: #f87171;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .log {
   margin-top: 1rem;
   padding: 0.75rem;
