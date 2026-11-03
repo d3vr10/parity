@@ -9,6 +9,8 @@ option go_package = "github.com/parity/parity/gen/go/parity/identity/v1;identity
 service IdentityService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
   rpc IsAgeVerified(IsAgeVerifiedRequest) returns (IsAgeVerifiedResponse);
+  rpc ValidateAccessToken(ValidateAccessTokenRequest) returns (ValidateAccessTokenResponse);
+  rpc RedeemWSTicket(RedeemWSTicketRequest) returns (RedeemWSTicketResponse);
 }
 
 message IsAgeVerifiedRequest {
@@ -17,4 +19,21 @@ message IsAgeVerifiedRequest {
 
 message IsAgeVerifiedResponse {
   bool verified = 1;
+}
+
+message ValidateAccessTokenRequest {
+  string access_token = 1;
+}
+
+message ValidateAccessTokenResponse {
+  string user_id = 1;
+  bool age_verified = 2;
+}
+
+message RedeemWSTicketRequest {
+  string ticket = 1;
+}
+
+message RedeemWSTicketResponse {
+  string user_id = 1;
 }

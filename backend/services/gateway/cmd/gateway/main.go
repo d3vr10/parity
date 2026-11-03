@@ -10,6 +10,7 @@ import (
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/services/gateway/internal/calls"
+	gwid "github.com/parity/parity/services/gateway/internal/identity"
 	gws "github.com/parity/parity/services/gateway/internal/ws"
 )
 
@@ -31,11 +32,17 @@ func main() {
 	if cfg.PrivateKeyPath == "" {
 		panic("PARITY_SERVICE_PRIVATE_KEY is required for gateway")
 	}
-	callsClient, conn, err := calls.Dial(ctx, cfg.CallsGRPCAddr, cfg.PrivateKeyPath)
+	callsClient, callsConn, err := calls.Dial(ctx, cfg.CallsGRPCAddr, cfg.PrivateKeyPath)
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer callsConn.Close()
+
+	identityClient, identityConn, err := gwid.Dial(ctx, cfg.IdentityGRPCAddr, cfg.PrivateKeyPath)
+	if err != nil {
+		panic(err)
+	}
+	defer identityConn.Close()
 
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -47,10 +54,14 @@ func main() {
 			http.Error(w, err.Error(), http.StatusServiceUnavailable)
 			return
 		}
+		if err := health.DialGRPCHealth(r.Context(), cfg.IdentityGRPCAddr); err != nil {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	}))
-	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Log: log})
+	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Log: log})
 
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
 	go func() {

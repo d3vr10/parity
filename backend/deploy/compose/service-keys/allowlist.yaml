@@ -1,3 +1,15 @@
+identity:
+  /parity.identity.v1.IdentityService/Ping:
+    - gateway
+    - matching
+  /parity.identity.v1.IdentityService/IsAgeVerified:
+    - gateway
+    - matching
+    - moderation
+  /parity.identity.v1.IdentityService/ValidateAccessToken:
+    - gateway
+  /parity.identity.v1.IdentityService/RedeemWSTicket:
+    - gateway
 moderation:
   /parity.moderation.v1.ModerationService/PairAllowed:
     - matching

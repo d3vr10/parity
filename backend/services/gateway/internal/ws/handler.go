@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/coder/websocket"
+	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	gatewayv1 "github.com/parity/parity/gen/go/parity/gateway/v1"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -16,9 +17,9 @@ import (
 var protoJSON = protojson.MarshalOptions{UseProtoNames: true}
 
 type Handler struct {
-	Calls  callsv1.CallsServiceClient
-	Log    *slog.Logger
-	Origin func(r *http.Request) bool
+	Calls    callsv1.CallsServiceClient
+	Identity identityv1.IdentityServiceClient
+	Log      *slog.Logger
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -34,6 +35,19 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close(websocket.StatusNormalClosure, "done")
 
 	ctx := r.Context()
+	ticket := r.URL.Query().Get("ticket")
+	if ticket == "" {
+		_ = conn.Close(websocket.StatusPolicyViolation, "ticket required")
+		return
+	}
+	if h.Identity != nil {
+		if _, err := h.Identity.RedeemWSTicket(ctx, &identityv1.RedeemWSTicketRequest{Ticket: ticket}); err != nil {
+			h.Log.Warn("ticket redeem failed", "err", err)
+			_ = conn.Close(websocket.StatusPolicyViolation, "invalid ticket")
+			return
+		}
+	}
+
 	join, err := h.readJoin(ctx, conn)
 	if err != nil {
 		h.Log.Warn("join failed", "err", err)

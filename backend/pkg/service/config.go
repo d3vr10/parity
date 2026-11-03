@@ -18,6 +18,7 @@ type Config struct {
 	RegistryPath   string
 	AllowlistPath  string
 	CallsGRPCAddr  string
+	IdentityGRPCAddr string
 }
 
 func LoadConfig() (Config, error) {
@@ -37,6 +38,7 @@ func LoadConfig() (Config, error) {
 		RegistryPath:   envOr("PARITY_SERVICE_REGISTRY", "deploy/compose/service-keys/registry.yaml"),
 		AllowlistPath:  envOr("PARITY_GRPC_ALLOWLIST", "deploy/compose/service-keys/allowlist.yaml"),
 		CallsGRPCAddr:  envOr("PARITY_CALLS_GRPC_ADDR", "127.0.0.1:50053"),
+		IdentityGRPCAddr: envOr("PARITY_IDENTITY_GRPC_ADDR", "127.0.0.1:50052"),
 	}, nil
 }
 

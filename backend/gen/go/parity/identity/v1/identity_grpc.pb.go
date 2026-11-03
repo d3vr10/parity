@@ -20,8 +20,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	IdentityService_Ping_FullMethodName          = "/parity.identity.v1.IdentityService/Ping"
-	IdentityService_IsAgeVerified_FullMethodName = "/parity.identity.v1.IdentityService/IsAgeVerified"
+	IdentityService_Ping_FullMethodName                = "/parity.identity.v1.IdentityService/Ping"
+	IdentityService_IsAgeVerified_FullMethodName       = "/parity.identity.v1.IdentityService/IsAgeVerified"
+	IdentityService_ValidateAccessToken_FullMethodName = "/parity.identity.v1.IdentityService/ValidateAccessToken"
+	IdentityService_RedeemWSTicket_FullMethodName      = "/parity.identity.v1.IdentityService/RedeemWSTicket"
 )
 
 // IdentityServiceClient is the client API for IdentityService service.
@@ -30,6 +32,8 @@ const (
 type IdentityServiceClient interface {
 	Ping(ctx context.Context, in *v1.PingRequest, opts ...grpc.CallOption) (*v1.PingResponse, error)
 	IsAgeVerified(ctx context.Context, in *IsAgeVerifiedRequest, opts ...grpc.CallOption) (*IsAgeVerifiedResponse, error)
+	ValidateAccessToken(ctx context.Context, in *ValidateAccessTokenRequest, opts ...grpc.CallOption) (*ValidateAccessTokenResponse, error)
+	RedeemWSTicket(ctx context.Context, in *RedeemWSTicketRequest, opts ...grpc.CallOption) (*RedeemWSTicketResponse, error)
 }
 
 type identityServiceClient struct {
@@ -60,12 +64,34 @@ func (c *identityServiceClient) IsAgeVerified(ctx context.Context, in *IsAgeVeri
 	return out, nil
 }
 
+func (c *identityServiceClient) ValidateAccessToken(ctx context.Context, in *ValidateAccessTokenRequest, opts ...grpc.CallOption) (*ValidateAccessTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateAccessTokenResponse)
+	err := c.cc.Invoke(ctx, IdentityService_ValidateAccessToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *identityServiceClient) RedeemWSTicket(ctx context.Context, in *RedeemWSTicketRequest, opts ...grpc.CallOption) (*RedeemWSTicketResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RedeemWSTicketResponse)
+	err := c.cc.Invoke(ctx, IdentityService_RedeemWSTicket_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // IdentityServiceServer is the server API for IdentityService service.
 // All implementations must embed UnimplementedIdentityServiceServer
 // for forward compatibility.
 type IdentityServiceServer interface {
 	Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error)
 	IsAgeVerified(context.Context, *IsAgeVerifiedRequest) (*IsAgeVerifiedResponse, error)
+	ValidateAccessToken(context.Context, *ValidateAccessTokenRequest) (*ValidateAccessTokenResponse, error)
+	RedeemWSTicket(context.Context, *RedeemWSTicketRequest) (*RedeemWSTicketResponse, error)
 	mustEmbedUnimplementedIdentityServiceServer()
 }
 
@@ -81,6 +107,12 @@ func (UnimplementedIdentityServiceServer) Ping(context.Context, *v1.PingRequest)
 }
 func (UnimplementedIdentityServiceServer) IsAgeVerified(context.Context, *IsAgeVerifiedRequest) (*IsAgeVerifiedResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method IsAgeVerified not implemented")
+}
+func (UnimplementedIdentityServiceServer) ValidateAccessToken(context.Context, *ValidateAccessTokenRequest) (*ValidateAccessTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateAccessToken not implemented")
+}
+func (UnimplementedIdentityServiceServer) RedeemWSTicket(context.Context, *RedeemWSTicketRequest) (*RedeemWSTicketResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RedeemWSTicket not implemented")
 }
 func (UnimplementedIdentityServiceServer) mustEmbedUnimplementedIdentityServiceServer() {}
 func (UnimplementedIdentityServiceServer) testEmbeddedByValue()                         {}
@@ -139,6 +171,42 @@ func _IdentityService_IsAgeVerified_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _IdentityService_ValidateAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateAccessTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServiceServer).ValidateAccessToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IdentityService_ValidateAccessToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServiceServer).ValidateAccessToken(ctx, req.(*ValidateAccessTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IdentityService_RedeemWSTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RedeemWSTicketRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServiceServer).RedeemWSTicket(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IdentityService_RedeemWSTicket_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServiceServer).RedeemWSTicket(ctx, req.(*RedeemWSTicketRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // IdentityService_ServiceDesc is the grpc.ServiceDesc for IdentityService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -153,6 +221,14 @@ var IdentityService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "IsAgeVerified",
 			Handler:    _IdentityService_IsAgeVerified_Handler,
+		},
+		{
+			MethodName: "ValidateAccessToken",
+			Handler:    _IdentityService_ValidateAccessToken_Handler,
+		},
+		{
+			MethodName: "RedeemWSTicket",
+			Handler:    _IdentityService_RedeemWSTicket_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

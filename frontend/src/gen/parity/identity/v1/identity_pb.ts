@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/identity/v1/identity.proto.
  */
 export const file_parity_identity_v1_identity: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvaWRlbnRpdHkvdjEvaWRlbnRpdHkucHJvdG8SEnBhcml0eS5pZGVudGl0eS52MSInChRJc0FnZVZlcmlmaWVkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIikKFUlzQWdlVmVyaWZpZWRSZXNwb25zZRIQCgh2ZXJpZmllZBgBIAEoCDK+AQoPSWRlbnRpdHlTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USZAoNSXNBZ2VWZXJpZmllZBIoLnBhcml0eS5pZGVudGl0eS52MS5Jc0FnZVZlcmlmaWVkUmVxdWVzdBopLnBhcml0eS5pZGVudGl0eS52MS5Jc0FnZVZlcmlmaWVkUmVzcG9uc2VC0AEKFmNvbS5wYXJpdHkuaWRlbnRpdHkudjFCDUlkZW50aXR5UHJvdG9QAVo9Z2l0aHViLmNvbS9wYXJpdHkvcGFyaXR5L2dlbi9nby9wYXJpdHkvaWRlbnRpdHkvdjE7aWRlbnRpdHl2MaICA1BJWKoCElBhcml0eS5JZGVudGl0eS5WMcoCElBhcml0eVxJZGVudGl0eVxWMeICHlBhcml0eVxJZGVudGl0eVxWMVxHUEJNZXRhZGF0YeoCFFBhcml0eTo6SWRlbnRpdHk6OlYxYgZwcm90bzM", [file_parity_common_v1_common]);
+  fileDesc("CiFwYXJpdHkvaWRlbnRpdHkvdjEvaWRlbnRpdHkucHJvdG8SEnBhcml0eS5pZGVudGl0eS52MSInChRJc0FnZVZlcmlmaWVkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIikKFUlzQWdlVmVyaWZpZWRSZXNwb25zZRIQCgh2ZXJpZmllZBgBIAEoCCIyChpWYWxpZGF0ZUFjY2Vzc1Rva2VuUmVxdWVzdBIUCgxhY2Nlc3NfdG9rZW4YASABKAkiRAobVmFsaWRhdGVBY2Nlc3NUb2tlblJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSFAoMYWdlX3ZlcmlmaWVkGAIgASgIIicKFVJlZGVlbVdTVGlja2V0UmVxdWVzdBIOCgZ0aWNrZXQYASABKAkiKQoWUmVkZWVtV1NUaWNrZXRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJMp8DCg9JZGVudGl0eVNlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZRJkCg1Jc0FnZVZlcmlmaWVkEigucGFyaXR5LmlkZW50aXR5LnYxLklzQWdlVmVyaWZpZWRSZXF1ZXN0GikucGFyaXR5LmlkZW50aXR5LnYxLklzQWdlVmVyaWZpZWRSZXNwb25zZRJ2ChNWYWxpZGF0ZUFjY2Vzc1Rva2VuEi4ucGFyaXR5LmlkZW50aXR5LnYxLlZhbGlkYXRlQWNjZXNzVG9rZW5SZXF1ZXN0Gi8ucGFyaXR5LmlkZW50aXR5LnYxLlZhbGlkYXRlQWNjZXNzVG9rZW5SZXNwb25zZRJnCg5SZWRlZW1XU1RpY2tldBIpLnBhcml0eS5pZGVudGl0eS52MS5SZWRlZW1XU1RpY2tldFJlcXVlc3QaKi5wYXJpdHkuaWRlbnRpdHkudjEuUmVkZWVtV1NUaWNrZXRSZXNwb25zZULQAQoWY29tLnBhcml0eS5pZGVudGl0eS52MUINSWRlbnRpdHlQcm90b1ABWj1naXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9pZGVudGl0eS92MTtpZGVudGl0eXYxogIDUElYqgISUGFyaXR5LklkZW50aXR5LlYxygISUGFyaXR5XElkZW50aXR5XFYx4gIeUGFyaXR5XElkZW50aXR5XFYxXEdQQk1ldGFkYXRh6gIUUGFyaXR5OjpJZGVudGl0eTo6VjFiBnByb3RvMw", [file_parity_common_v1_common]);
 
 /**
  * @generated from message parity.identity.v1.IsAgeVerifiedRequest
@@ -49,6 +49,79 @@ export const IsAgeVerifiedResponseSchema: GenMessage<IsAgeVerifiedResponse> = /*
   messageDesc(file_parity_identity_v1_identity, 1);
 
 /**
+ * @generated from message parity.identity.v1.ValidateAccessTokenRequest
+ */
+export type ValidateAccessTokenRequest = Message<"parity.identity.v1.ValidateAccessTokenRequest"> & {
+  /**
+   * @generated from field: string access_token = 1;
+   */
+  accessToken: string;
+};
+
+/**
+ * Describes the message parity.identity.v1.ValidateAccessTokenRequest.
+ * Use `create(ValidateAccessTokenRequestSchema)` to create a new message.
+ */
+export const ValidateAccessTokenRequestSchema: GenMessage<ValidateAccessTokenRequest> = /*@__PURE__*/
+  messageDesc(file_parity_identity_v1_identity, 2);
+
+/**
+ * @generated from message parity.identity.v1.ValidateAccessTokenResponse
+ */
+export type ValidateAccessTokenResponse = Message<"parity.identity.v1.ValidateAccessTokenResponse"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: bool age_verified = 2;
+   */
+  ageVerified: boolean;
+};
+
+/**
+ * Describes the message parity.identity.v1.ValidateAccessTokenResponse.
+ * Use `create(ValidateAccessTokenResponseSchema)` to create a new message.
+ */
+export const ValidateAccessTokenResponseSchema: GenMessage<ValidateAccessTokenResponse> = /*@__PURE__*/
+  messageDesc(file_parity_identity_v1_identity, 3);
+
+/**
+ * @generated from message parity.identity.v1.RedeemWSTicketRequest
+ */
+export type RedeemWSTicketRequest = Message<"parity.identity.v1.RedeemWSTicketRequest"> & {
+  /**
+   * @generated from field: string ticket = 1;
+   */
+  ticket: string;
+};
+
+/**
+ * Describes the message parity.identity.v1.RedeemWSTicketRequest.
+ * Use `create(RedeemWSTicketRequestSchema)` to create a new message.
+ */
+export const RedeemWSTicketRequestSchema: GenMessage<RedeemWSTicketRequest> = /*@__PURE__*/
+  messageDesc(file_parity_identity_v1_identity, 4);
+
+/**
+ * @generated from message parity.identity.v1.RedeemWSTicketResponse
+ */
+export type RedeemWSTicketResponse = Message<"parity.identity.v1.RedeemWSTicketResponse"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.identity.v1.RedeemWSTicketResponse.
+ * Use `create(RedeemWSTicketResponseSchema)` to create a new message.
+ */
+export const RedeemWSTicketResponseSchema: GenMessage<RedeemWSTicketResponse> = /*@__PURE__*/
+  messageDesc(file_parity_identity_v1_identity, 5);
+
+/**
  * @generated from service parity.identity.v1.IdentityService
  */
 export const IdentityService: GenService<{
@@ -67,6 +140,22 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof IsAgeVerifiedRequestSchema;
     output: typeof IsAgeVerifiedResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.identity.v1.IdentityService.ValidateAccessToken
+   */
+  validateAccessToken: {
+    methodKind: "unary";
+    input: typeof ValidateAccessTokenRequestSchema;
+    output: typeof ValidateAccessTokenResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.identity.v1.IdentityService.RedeemWSTicket
+   */
+  redeemWSTicket: {
+    methodKind: "unary";
+    input: typeof RedeemWSTicketRequestSchema;
+    output: typeof RedeemWSTicketResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_identity_v1_identity, 0);

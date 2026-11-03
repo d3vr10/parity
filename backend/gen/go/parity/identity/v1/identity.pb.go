@@ -110,6 +110,190 @@ func (x *IsAgeVerifiedResponse) GetVerified() bool {
 	return false
 }
 
+type ValidateAccessTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateAccessTokenRequest) Reset() {
+	*x = ValidateAccessTokenRequest{}
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateAccessTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateAccessTokenRequest) ProtoMessage() {}
+
+func (x *ValidateAccessTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateAccessTokenRequest.ProtoReflect.Descriptor instead.
+func (*ValidateAccessTokenRequest) Descriptor() ([]byte, []int) {
+	return file_parity_identity_v1_identity_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ValidateAccessTokenRequest) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+type ValidateAccessTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	AgeVerified   bool                   `protobuf:"varint,2,opt,name=age_verified,json=ageVerified,proto3" json:"age_verified,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateAccessTokenResponse) Reset() {
+	*x = ValidateAccessTokenResponse{}
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateAccessTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateAccessTokenResponse) ProtoMessage() {}
+
+func (x *ValidateAccessTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateAccessTokenResponse.ProtoReflect.Descriptor instead.
+func (*ValidateAccessTokenResponse) Descriptor() ([]byte, []int) {
+	return file_parity_identity_v1_identity_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ValidateAccessTokenResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ValidateAccessTokenResponse) GetAgeVerified() bool {
+	if x != nil {
+		return x.AgeVerified
+	}
+	return false
+}
+
+type RedeemWSTicketRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ticket        string                 `protobuf:"bytes,1,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RedeemWSTicketRequest) Reset() {
+	*x = RedeemWSTicketRequest{}
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RedeemWSTicketRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RedeemWSTicketRequest) ProtoMessage() {}
+
+func (x *RedeemWSTicketRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RedeemWSTicketRequest.ProtoReflect.Descriptor instead.
+func (*RedeemWSTicketRequest) Descriptor() ([]byte, []int) {
+	return file_parity_identity_v1_identity_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *RedeemWSTicketRequest) GetTicket() string {
+	if x != nil {
+		return x.Ticket
+	}
+	return ""
+}
+
+type RedeemWSTicketResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RedeemWSTicketResponse) Reset() {
+	*x = RedeemWSTicketResponse{}
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RedeemWSTicketResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RedeemWSTicketResponse) ProtoMessage() {}
+
+func (x *RedeemWSTicketResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_identity_v1_identity_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RedeemWSTicketResponse.ProtoReflect.Descriptor instead.
+func (*RedeemWSTicketResponse) Descriptor() ([]byte, []int) {
+	return file_parity_identity_v1_identity_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *RedeemWSTicketResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
 var File_parity_identity_v1_identity_proto protoreflect.FileDescriptor
 
 const file_parity_identity_v1_identity_proto_rawDesc = "" +
@@ -118,10 +302,21 @@ const file_parity_identity_v1_identity_proto_rawDesc = "" +
 	"\x14IsAgeVerifiedRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"3\n" +
 	"\x15IsAgeVerifiedResponse\x12\x1a\n" +
-	"\bverified\x18\x01 \x01(\bR\bverified2\xbe\x01\n" +
+	"\bverified\x18\x01 \x01(\bR\bverified\"?\n" +
+	"\x1aValidateAccessTokenRequest\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\"Y\n" +
+	"\x1bValidateAccessTokenResponse\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
+	"\fage_verified\x18\x02 \x01(\bR\vageVerified\"/\n" +
+	"\x15RedeemWSTicketRequest\x12\x16\n" +
+	"\x06ticket\x18\x01 \x01(\tR\x06ticket\"1\n" +
+	"\x16RedeemWSTicketResponse\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId2\x9f\x03\n" +
 	"\x0fIdentityService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12d\n" +
-	"\rIsAgeVerified\x12(.parity.identity.v1.IsAgeVerifiedRequest\x1a).parity.identity.v1.IsAgeVerifiedResponseB\xd0\x01\n" +
+	"\rIsAgeVerified\x12(.parity.identity.v1.IsAgeVerifiedRequest\x1a).parity.identity.v1.IsAgeVerifiedResponse\x12v\n" +
+	"\x13ValidateAccessToken\x12..parity.identity.v1.ValidateAccessTokenRequest\x1a/.parity.identity.v1.ValidateAccessTokenResponse\x12g\n" +
+	"\x0eRedeemWSTicket\x12).parity.identity.v1.RedeemWSTicketRequest\x1a*.parity.identity.v1.RedeemWSTicketResponseB\xd0\x01\n" +
 	"\x16com.parity.identity.v1B\rIdentityProtoP\x01Z=github.com/parity/parity/gen/go/parity/identity/v1;identityv1\xa2\x02\x03PIX\xaa\x02\x12Parity.Identity.V1\xca\x02\x12Parity\\Identity\\V1\xe2\x02\x1eParity\\Identity\\V1\\GPBMetadata\xea\x02\x14Parity::Identity::V1b\x06proto3"
 
 var (
@@ -136,20 +331,28 @@ func file_parity_identity_v1_identity_proto_rawDescGZIP() []byte {
 	return file_parity_identity_v1_identity_proto_rawDescData
 }
 
-var file_parity_identity_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_parity_identity_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_parity_identity_v1_identity_proto_goTypes = []any{
-	(*IsAgeVerifiedRequest)(nil),  // 0: parity.identity.v1.IsAgeVerifiedRequest
-	(*IsAgeVerifiedResponse)(nil), // 1: parity.identity.v1.IsAgeVerifiedResponse
-	(*v1.PingRequest)(nil),        // 2: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil),       // 3: parity.common.v1.PingResponse
+	(*IsAgeVerifiedRequest)(nil),        // 0: parity.identity.v1.IsAgeVerifiedRequest
+	(*IsAgeVerifiedResponse)(nil),       // 1: parity.identity.v1.IsAgeVerifiedResponse
+	(*ValidateAccessTokenRequest)(nil),  // 2: parity.identity.v1.ValidateAccessTokenRequest
+	(*ValidateAccessTokenResponse)(nil), // 3: parity.identity.v1.ValidateAccessTokenResponse
+	(*RedeemWSTicketRequest)(nil),       // 4: parity.identity.v1.RedeemWSTicketRequest
+	(*RedeemWSTicketResponse)(nil),      // 5: parity.identity.v1.RedeemWSTicketResponse
+	(*v1.PingRequest)(nil),              // 6: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),             // 7: parity.common.v1.PingResponse
 }
 var file_parity_identity_v1_identity_proto_depIdxs = []int32{
-	2, // 0: parity.identity.v1.IdentityService.Ping:input_type -> parity.common.v1.PingRequest
+	6, // 0: parity.identity.v1.IdentityService.Ping:input_type -> parity.common.v1.PingRequest
 	0, // 1: parity.identity.v1.IdentityService.IsAgeVerified:input_type -> parity.identity.v1.IsAgeVerifiedRequest
-	3, // 2: parity.identity.v1.IdentityService.Ping:output_type -> parity.common.v1.PingResponse
-	1, // 3: parity.identity.v1.IdentityService.IsAgeVerified:output_type -> parity.identity.v1.IsAgeVerifiedResponse
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
+	2, // 2: parity.identity.v1.IdentityService.ValidateAccessToken:input_type -> parity.identity.v1.ValidateAccessTokenRequest
+	4, // 3: parity.identity.v1.IdentityService.RedeemWSTicket:input_type -> parity.identity.v1.RedeemWSTicketRequest
+	7, // 4: parity.identity.v1.IdentityService.Ping:output_type -> parity.common.v1.PingResponse
+	1, // 5: parity.identity.v1.IdentityService.IsAgeVerified:output_type -> parity.identity.v1.IsAgeVerifiedResponse
+	3, // 6: parity.identity.v1.IdentityService.ValidateAccessToken:output_type -> parity.identity.v1.ValidateAccessTokenResponse
+	5, // 7: parity.identity.v1.IdentityService.RedeemWSTicket:output_type -> parity.identity.v1.RedeemWSTicketResponse
+	4, // [4:8] is the sub-list for method output_type
+	0, // [0:4] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -166,7 +369,7 @@ func file_parity_identity_v1_identity_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_identity_v1_identity_proto_rawDesc), len(file_parity_identity_v1_identity_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
