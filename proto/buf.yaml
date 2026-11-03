@@ -1,0 +1,13 @@
+version: v2
+modules:
+  - path: .
+    name: buf.build/parity/apis
+lint:
+  use:
+    - STANDARD
+  except:
+    - PACKAGE_NO_IMPORT_CYCLE
+    - RPC_REQUEST_RESPONSE_UNIQUE
+breaking:
+  use:
+    - FILE

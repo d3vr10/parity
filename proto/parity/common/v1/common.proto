@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package parity.common.v1;
+
+option go_package = "github.com/parity/parity/gen/go/parity/common/v1;commonv1";
+
+message PingRequest {}
+
+message PingResponse {
+  string service = 1;
+}

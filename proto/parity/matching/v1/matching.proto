@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package parity.matching.v1;
+
+import "parity/common/v1/common.proto";
+
+option go_package = "github.com/parity/parity/gen/go/parity/matching/v1;matchingv1";
+
+service MatchingService {
+  rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+}

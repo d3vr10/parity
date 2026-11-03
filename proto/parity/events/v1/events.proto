@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package parity.events.v1;
+
+option go_package = "github.com/parity/parity/gen/go/parity/events/v1;eventsv1";
+
+// Transactional outbox payloads (pilot set).
+message BlockCreated {
+  string blocker_id = 1;
+  string blocked_id = 2;
+}
+
+message BlockRemoved {
+  string blocker_id = 1;
+  string blocked_id = 2;
+}
+
+message UserExcluded {
+  string user_id = 1;
+}
+
+message UserCleared {
+  string user_id = 1;
+}
+
+message UserDeleted {
+  string user_id = 1;
+}
+
+message CallEnded {
+  string call_id = 1;
+}
+
+message MutualLikeConfirmed {
+  string call_id = 1;
+  string user_a = 2;
+  string user_b = 3;
+}
+
+message ModerationActionRequired {
+  string user_id = 1;
+  string reason = 2;
+}

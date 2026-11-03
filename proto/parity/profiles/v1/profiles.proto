@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package parity.profiles.v1;
+
+import "parity/common/v1/common.proto";
+
+option go_package = "github.com/parity/parity/gen/go/parity/profiles/v1;profilesv1";
+
+service ProfilesService {
+  rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+}

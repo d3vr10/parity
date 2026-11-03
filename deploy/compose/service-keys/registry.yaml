@@ -1,0 +1,31 @@
+services:
+  matching:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAA6CGodrVH9MCip+Dnre5tdnWfGvsbXmDuFHlWtML/i0=
+      -----END PUBLIC KEY-----
+  moderation:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAG6mhcu3EG7tlo5nDUQGez9JIto8CNJiwEheF7SBzN/o=
+      -----END PUBLIC KEY-----
+  calls:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAGSjPy/2y8eMXpKBW7w+nwdFYvPZ3KTlL7xbvDR7ZXz4=
+      -----END PUBLIC KEY-----
+  identity:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEALOIArQWSl1PGe3H3nDggCXbTJ6tQfKibz42lBqY/Qcs=
+      -----END PUBLIC KEY-----
+  profiles:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAaqFQc/K54UwE4v6vZn7QgssmaNviieH7hXyQi8wgVI4=
+      -----END PUBLIC KEY-----
+  chat:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEA54W337GA2SJ4AkzlPNXlOQrMjQjJzAJLxmIAEm0RPmo=
+      -----END PUBLIC KEY-----

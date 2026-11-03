@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package parity.gateway.v1;
+
+option go_package = "github.com/parity/parity/gen/go/parity/gateway/v1;gatewayv1";
+
+// WebSocket wire format: JSON encoding of this envelope (protojson).
+message Envelope {
+  string id = 1;
+  Type type = 2;
+  bytes payload = 3;
+}
+
+enum Type {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_SIGNALING = 1;
+  TYPE_CHAT = 2;
+  TYPE_PING = 3;
+  TYPE_PONG = 4;
+}

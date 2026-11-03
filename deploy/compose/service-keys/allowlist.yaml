@@ -1,0 +1,10 @@
+moderation:
+  /parity.moderation.v1.ModerationService/PairAllowed:
+    - matching
+    - calls
+  /parity.moderation.v1.ModerationService/Ping:
+    - matching
+    - calls
+matching:
+  /parity.matching.v1.MatchingService/Ping:
+    - moderation
