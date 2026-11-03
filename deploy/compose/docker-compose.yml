@@ -16,5 +16,23 @@ services:
       timeout: 3s
       retries: 10
 
+  coturn:
+    image: coturn/coturn:4.6.3
+    network_mode: host
+    command:
+      - -n
+      - --log-file=stdout
+      - --realm=parity
+      - --use-auth-secret
+      - --static-auth-secret=parity-dev-secret
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --no-multicast-peers
+      - --no-cli
+      - --fingerprint
+      - --no-tls
+      - --no-dtls
+
 volumes:
   postgres_data:

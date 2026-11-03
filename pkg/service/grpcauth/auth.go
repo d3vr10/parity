@@ -193,27 +193,43 @@ func parseServiceToken(token string, registry *Registry, audience string) (strin
 	return claims.Service, nil
 }
 
+func authorize(ctx context.Context, calleeService, fullMethod string, registry *Registry, allowlist *Allowlist) error {
+	if fullMethod == "/grpc.health.v1.Health/Check" || fullMethod == "/grpc.health.v1.Health/Watch" {
+		return nil
+	}
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return status.Error(codes.Unauthenticated, "missing metadata")
+	}
+	raw, err := bearerFromMD(md)
+	if err != nil {
+		return err
+	}
+	caller, err := parseServiceToken(raw, registry, calleeService)
+	if err != nil {
+		return err
+	}
+	if !allowlist.Allowed(calleeService, fullMethod, caller) {
+		return status.Error(codes.PermissionDenied, "caller not allowed")
+	}
+	return nil
+}
+
 func UnaryServerInterceptor(calleeService string, registry *Registry, allowlist *Allowlist) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		if info.FullMethod == "/grpc.health.v1.Health/Check" || info.FullMethod == "/grpc.health.v1.Health/Watch" {
-			return handler(ctx, req)
-		}
-		md, ok := metadata.FromIncomingContext(ctx)
-		if !ok {
-			return nil, status.Error(codes.Unauthenticated, "missing metadata")
-		}
-		raw, err := bearerFromMD(md)
-		if err != nil {
+		if err := authorize(ctx, calleeService, info.FullMethod, registry, allowlist); err != nil {
 			return nil, err
-		}
-		caller, err := parseServiceToken(raw, registry, calleeService)
-		if err != nil {
-			return nil, err
-		}
-		if !allowlist.Allowed(calleeService, info.FullMethod, caller) {
-			return nil, status.Error(codes.PermissionDenied, "caller not allowed")
 		}
 		return handler(ctx, req)
+	}
+}
+
+func StreamServerInterceptor(calleeService string, registry *Registry, allowlist *Allowlist) grpc.StreamServerInterceptor {
+	return func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+		if err := authorize(ss.Context(), calleeService, info.FullMethod, registry, allowlist); err != nil {
+			return err
+		}
+		return handler(srv, ss)
 	}
 }
 
@@ -225,5 +241,16 @@ func UnaryClientInterceptor(caller string, privateKey ed25519.PrivateKey, audien
 		}
 		ctx = metadata.AppendToOutgoingContext(ctx, authorizationHeader, "Bearer "+tok)
 		return invoker(ctx, method, req, reply, cc, opts...)
+	}
+}
+
+func StreamClientInterceptor(caller string, privateKey ed25519.PrivateKey, audience string, ttl time.Duration) grpc.StreamClientInterceptor {
+	return func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+		tok, err := MintServiceToken(privateKey, caller, audience, ttl)
+		if err != nil {
+			return nil, err
+		}
+		ctx = metadata.AppendToOutgoingContext(ctx, authorizationHeader, "Bearer "+tok)
+		return streamer(ctx, desc, cc, method, opts...)
 	}
 }

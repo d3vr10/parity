@@ -9,19 +9,52 @@ import (
 
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/health"
+	"github.com/parity/parity/services/gateway/internal/calls"
+	gws "github.com/parity/parity/services/gateway/internal/ws"
 )
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+
 	cfg, err := service.LoadConfig()
 	if err != nil {
 		panic(err)
 	}
 	log := service.NewLogger(cfg.LogLevel)
-	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: health.HTTPHandler(nil)}
+	shutdown, err := service.InitTracing(ctx, cfg.ServiceName, cfg.OTelEndpoint)
+	if err != nil {
+		panic(err)
+	}
+	defer func() { _ = shutdown(context.Background()) }()
+
+	if cfg.PrivateKeyPath == "" {
+		panic("PARITY_SERVICE_PRIVATE_KEY is required for gateway")
+	}
+	callsClient, conn, err := calls.Dial(ctx, cfg.CallsGRPCAddr, cfg.PrivateKeyPath)
+	if err != nil {
+		panic(err)
+	}
+	defer conn.Close()
+
+	mux := http.NewServeMux()
+	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	}))
+	mux.Handle("/readyz", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := health.DialGRPCHealth(r.Context(), cfg.CallsGRPCAddr); err != nil {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	}))
+	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Log: log})
+
+	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
 	go func() {
-		log.Info("http listening", "addr", cfg.HTTPAddr, "service", cfg.ServiceName)
+		log.Info("gateway listening", "addr", cfg.HTTPAddr)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Error("http server", "err", err)
 			os.Exit(1)

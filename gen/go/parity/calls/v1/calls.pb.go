@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
+	sync "sync"
 	unsafe "unsafe"
 )
 
@@ -21,25 +22,307 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type GetTurnCredentialsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	PeerId        string                 `protobuf:"bytes,2,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTurnCredentialsRequest) Reset() {
+	*x = GetTurnCredentialsRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTurnCredentialsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTurnCredentialsRequest) ProtoMessage() {}
+
+func (x *GetTurnCredentialsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTurnCredentialsRequest.ProtoReflect.Descriptor instead.
+func (*GetTurnCredentialsRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *GetTurnCredentialsRequest) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *GetTurnCredentialsRequest) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
+type GetTurnCredentialsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Urls          []string               `protobuf:"bytes,1,rep,name=urls,proto3" json:"urls,omitempty"`
+	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	Credential    string                 `protobuf:"bytes,3,opt,name=credential,proto3" json:"credential,omitempty"`
+	TtlSeconds    int64                  `protobuf:"varint,4,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTurnCredentialsResponse) Reset() {
+	*x = GetTurnCredentialsResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTurnCredentialsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTurnCredentialsResponse) ProtoMessage() {}
+
+func (x *GetTurnCredentialsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTurnCredentialsResponse.ProtoReflect.Descriptor instead.
+func (*GetTurnCredentialsResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *GetTurnCredentialsResponse) GetUrls() []string {
+	if x != nil {
+		return x.Urls
+	}
+	return nil
+}
+
+func (x *GetTurnCredentialsResponse) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *GetTurnCredentialsResponse) GetCredential() string {
+	if x != nil {
+		return x.Credential
+	}
+	return ""
+}
+
+func (x *GetTurnCredentialsResponse) GetTtlSeconds() int64 {
+	if x != nil {
+		return x.TtlSeconds
+	}
+	return 0
+}
+
+type SignalStreamRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	PeerId        string                 `protobuf:"bytes,2,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	Payload       []byte                 `protobuf:"bytes,3,opt,name=payload,proto3" json:"payload,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignalStreamRequest) Reset() {
+	*x = SignalStreamRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignalStreamRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignalStreamRequest) ProtoMessage() {}
+
+func (x *SignalStreamRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignalStreamRequest.ProtoReflect.Descriptor instead.
+func (*SignalStreamRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SignalStreamRequest) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *SignalStreamRequest) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
+func (x *SignalStreamRequest) GetPayload() []byte {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+type SignalStreamResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	PeerId        string                 `protobuf:"bytes,2,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	Payload       []byte                 `protobuf:"bytes,3,opt,name=payload,proto3" json:"payload,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignalStreamResponse) Reset() {
+	*x = SignalStreamResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignalStreamResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignalStreamResponse) ProtoMessage() {}
+
+func (x *SignalStreamResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignalStreamResponse.ProtoReflect.Descriptor instead.
+func (*SignalStreamResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SignalStreamResponse) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *SignalStreamResponse) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
+func (x *SignalStreamResponse) GetPayload() []byte {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
 var File_parity_calls_v1_calls_proto protoreflect.FileDescriptor
 
 const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\n" +
-	"\x1bparity/calls/v1/calls.proto\x12\x0fparity.calls.v1\x1a\x1dparity/common/v1/common.proto2U\n" +
+	"\x1bparity/calls/v1/calls.proto\x12\x0fparity.calls.v1\x1a\x1dparity/common/v1/common.proto\"M\n" +
+	"\x19GetTurnCredentialsRequest\x12\x17\n" +
+	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
+	"\apeer_id\x18\x02 \x01(\tR\x06peerId\"\x8d\x01\n" +
+	"\x1aGetTurnCredentialsResponse\x12\x12\n" +
+	"\x04urls\x18\x01 \x03(\tR\x04urls\x12\x1a\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x03 \x01(\tR\n" +
+	"credential\x12\x1f\n" +
+	"\vttl_seconds\x18\x04 \x01(\x03R\n" +
+	"ttlSeconds\"a\n" +
+	"\x13SignalStreamRequest\x12\x17\n" +
+	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
+	"\apeer_id\x18\x02 \x01(\tR\x06peerId\x12\x18\n" +
+	"\apayload\x18\x03 \x01(\fR\apayload\"b\n" +
+	"\x14SignalStreamResponse\x12\x17\n" +
+	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
+	"\apeer_id\x18\x02 \x01(\tR\x06peerId\x12\x18\n" +
+	"\apayload\x18\x03 \x01(\fR\apayload2\xa5\x02\n" +
 	"\fCallsService\x12E\n" +
-	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponseB\xb8\x01\n" +
+	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12m\n" +
+	"\x12GetTurnCredentials\x12*.parity.calls.v1.GetTurnCredentialsRequest\x1a+.parity.calls.v1.GetTurnCredentialsResponse\x12_\n" +
+	"\fSignalStream\x12$.parity.calls.v1.SignalStreamRequest\x1a%.parity.calls.v1.SignalStreamResponse(\x010\x01B\xb8\x01\n" +
 	"\x13com.parity.calls.v1B\n" +
 	"CallsProtoP\x01Z7github.com/parity/parity/gen/go/parity/calls/v1;callsv1\xa2\x02\x03PCX\xaa\x02\x0fParity.Calls.V1\xca\x02\x0fParity\\Calls\\V1\xe2\x02\x1bParity\\Calls\\V1\\GPBMetadata\xea\x02\x11Parity::Calls::V1b\x06proto3"
 
+var (
+	file_parity_calls_v1_calls_proto_rawDescOnce sync.Once
+	file_parity_calls_v1_calls_proto_rawDescData []byte
+)
+
+func file_parity_calls_v1_calls_proto_rawDescGZIP() []byte {
+	file_parity_calls_v1_calls_proto_rawDescOnce.Do(func() {
+		file_parity_calls_v1_calls_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_parity_calls_v1_calls_proto_rawDesc), len(file_parity_calls_v1_calls_proto_rawDesc)))
+	})
+	return file_parity_calls_v1_calls_proto_rawDescData
+}
+
+var file_parity_calls_v1_calls_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_parity_calls_v1_calls_proto_goTypes = []any{
-	(*v1.PingRequest)(nil),  // 0: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil), // 1: parity.common.v1.PingResponse
+	(*GetTurnCredentialsRequest)(nil),  // 0: parity.calls.v1.GetTurnCredentialsRequest
+	(*GetTurnCredentialsResponse)(nil), // 1: parity.calls.v1.GetTurnCredentialsResponse
+	(*SignalStreamRequest)(nil),        // 2: parity.calls.v1.SignalStreamRequest
+	(*SignalStreamResponse)(nil),       // 3: parity.calls.v1.SignalStreamResponse
+	(*v1.PingRequest)(nil),             // 4: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),            // 5: parity.common.v1.PingResponse
 }
 var file_parity_calls_v1_calls_proto_depIdxs = []int32{
-	0, // 0: parity.calls.v1.CallsService.Ping:input_type -> parity.common.v1.PingRequest
-	1, // 1: parity.calls.v1.CallsService.Ping:output_type -> parity.common.v1.PingResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	4, // 0: parity.calls.v1.CallsService.Ping:input_type -> parity.common.v1.PingRequest
+	0, // 1: parity.calls.v1.CallsService.GetTurnCredentials:input_type -> parity.calls.v1.GetTurnCredentialsRequest
+	2, // 2: parity.calls.v1.CallsService.SignalStream:input_type -> parity.calls.v1.SignalStreamRequest
+	5, // 3: parity.calls.v1.CallsService.Ping:output_type -> parity.common.v1.PingResponse
+	1, // 4: parity.calls.v1.CallsService.GetTurnCredentials:output_type -> parity.calls.v1.GetTurnCredentialsResponse
+	3, // 5: parity.calls.v1.CallsService.SignalStream:output_type -> parity.calls.v1.SignalStreamResponse
+	3, // [3:6] is the sub-list for method output_type
+	0, // [0:3] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -56,12 +339,13 @@ func file_parity_calls_v1_calls_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_calls_v1_calls_proto_rawDesc), len(file_parity_calls_v1_calls_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   0,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_parity_calls_v1_calls_proto_goTypes,
 		DependencyIndexes: file_parity_calls_v1_calls_proto_depIdxs,
+		MessageInfos:      file_parity_calls_v1_calls_proto_msgTypes,
 	}.Build()
 	File_parity_calls_v1_calls_proto = out.File
 	file_parity_calls_v1_calls_proto_goTypes = nil

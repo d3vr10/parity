@@ -38,10 +38,11 @@ func main() {
 	}
 
 	opts := []grpc.ServerOption{
-		grpc.UnaryInterceptor(grpcauth.UnaryServerInterceptor(cfg.ServiceName, registry, allowlist)),
+		grpc.ChainUnaryInterceptor(grpcauth.UnaryServerInterceptor(cfg.ServiceName, registry, allowlist)),
+		grpc.ChainStreamInterceptor(grpcauth.StreamServerInterceptor(cfg.ServiceName, registry, allowlist)),
 	}
 	register := func(s *grpc.Server) {
-		callsv1.RegisterCallsServiceServer(s, srv.Server{})
+		callsv1.RegisterCallsServiceServer(s, srv.NewFromEnv())
 	}
 	if err := service.RunGRPC(ctx, cfg, register, log, opts...); err != nil {
 		log.Error("server stopped", "err", err)

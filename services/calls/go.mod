@@ -5,6 +5,7 @@ go 1.24.0
 require (
 	github.com/parity/parity/gen/go v0.0.0
 	github.com/parity/parity/pkg/service v0.0.0
+	golang.org/x/sync v0.16.0
 	google.golang.org/grpc v1.76.0
 )
 

@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package parity.gateway.v1;
+
+option go_package = "github.com/parity/parity/gen/go/parity/gateway/v1;gatewayv1";
+
+// Payload for Envelope.type = TYPE_SIGNALING (protojson inside Envelope.payload).
+message SignalingPayload {
+  oneof msg {
+    Join join = 1;
+    SessionDescription session_description = 2;
+    IceCandidate ice_candidate = 3;
+    TurnCredentials turn_credentials = 4;
+    ConnectionPath connection_path = 5;
+  }
+}
+
+message Join {
+  string room_id = 1;
+  string peer_id = 2;
+  bool force_relay = 3;
+}
+
+message SessionDescription {
+  string type = 1;
+  string sdp = 2;
+}
+
+message IceCandidate {
+  string candidate = 1;
+  string sdp_mid = 2;
+  int32 sdp_mline_index = 3;
+}
+
+message TurnCredentials {
+  repeated string urls = 1;
+  string username = 2;
+  string credential = 3;
+  int64 ttl_seconds = 4;
+}
+
+message ConnectionPath {
+  string path = 1;
+}

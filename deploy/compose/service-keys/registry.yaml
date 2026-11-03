@@ -29,3 +29,8 @@ services:
       -----BEGIN PUBLIC KEY-----
       MCowBQYDK2VwAyEA54W337GA2SJ4AkzlPNXlOQrMjQjJzAJLxmIAEm0RPmo=
       -----END PUBLIC KEY-----
+  gateway:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAj5wKQblNpron/zgkClhs62S1mFlDJQAx0SdToBVc5m8=
+      -----END PUBLIC KEY-----

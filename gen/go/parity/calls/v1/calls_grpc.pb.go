@@ -20,7 +20,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CallsService_Ping_FullMethodName = "/parity.calls.v1.CallsService/Ping"
+	CallsService_Ping_FullMethodName               = "/parity.calls.v1.CallsService/Ping"
+	CallsService_GetTurnCredentials_FullMethodName = "/parity.calls.v1.CallsService/GetTurnCredentials"
+	CallsService_SignalStream_FullMethodName       = "/parity.calls.v1.CallsService/SignalStream"
 )
 
 // CallsServiceClient is the client API for CallsService service.
@@ -28,6 +30,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CallsServiceClient interface {
 	Ping(ctx context.Context, in *v1.PingRequest, opts ...grpc.CallOption) (*v1.PingResponse, error)
+	GetTurnCredentials(ctx context.Context, in *GetTurnCredentialsRequest, opts ...grpc.CallOption) (*GetTurnCredentialsResponse, error)
+	SignalStream(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[SignalStreamRequest, SignalStreamResponse], error)
 }
 
 type callsServiceClient struct {
@@ -48,11 +52,36 @@ func (c *callsServiceClient) Ping(ctx context.Context, in *v1.PingRequest, opts 
 	return out, nil
 }
 
+func (c *callsServiceClient) GetTurnCredentials(ctx context.Context, in *GetTurnCredentialsRequest, opts ...grpc.CallOption) (*GetTurnCredentialsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetTurnCredentialsResponse)
+	err := c.cc.Invoke(ctx, CallsService_GetTurnCredentials_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) SignalStream(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[SignalStreamRequest, SignalStreamResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &CallsService_ServiceDesc.Streams[0], CallsService_SignalStream_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[SignalStreamRequest, SignalStreamResponse]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type CallsService_SignalStreamClient = grpc.BidiStreamingClient[SignalStreamRequest, SignalStreamResponse]
+
 // CallsServiceServer is the server API for CallsService service.
 // All implementations must embed UnimplementedCallsServiceServer
 // for forward compatibility.
 type CallsServiceServer interface {
 	Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error)
+	GetTurnCredentials(context.Context, *GetTurnCredentialsRequest) (*GetTurnCredentialsResponse, error)
+	SignalStream(grpc.BidiStreamingServer[SignalStreamRequest, SignalStreamResponse]) error
 	mustEmbedUnimplementedCallsServiceServer()
 }
 
@@ -65,6 +94,12 @@ type UnimplementedCallsServiceServer struct{}
 
 func (UnimplementedCallsServiceServer) Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Ping not implemented")
+}
+func (UnimplementedCallsServiceServer) GetTurnCredentials(context.Context, *GetTurnCredentialsRequest) (*GetTurnCredentialsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTurnCredentials not implemented")
+}
+func (UnimplementedCallsServiceServer) SignalStream(grpc.BidiStreamingServer[SignalStreamRequest, SignalStreamResponse]) error {
+	return status.Error(codes.Unimplemented, "method SignalStream not implemented")
 }
 func (UnimplementedCallsServiceServer) mustEmbedUnimplementedCallsServiceServer() {}
 func (UnimplementedCallsServiceServer) testEmbeddedByValue()                      {}
@@ -105,6 +140,31 @@ func _CallsService_Ping_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CallsService_GetTurnCredentials_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTurnCredentialsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).GetTurnCredentials(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_GetTurnCredentials_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).GetTurnCredentials(ctx, req.(*GetTurnCredentialsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_SignalStream_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(CallsServiceServer).SignalStream(&grpc.GenericServerStream[SignalStreamRequest, SignalStreamResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type CallsService_SignalStreamServer = grpc.BidiStreamingServer[SignalStreamRequest, SignalStreamResponse]
+
 // CallsService_ServiceDesc is the grpc.ServiceDesc for CallsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -116,7 +176,18 @@ var CallsService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "Ping",
 			Handler:    _CallsService_Ping_Handler,
 		},
+		{
+			MethodName: "GetTurnCredentials",
+			Handler:    _CallsService_GetTurnCredentials_Handler,
+		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "SignalStream",
+			Handler:       _CallsService_SignalStream_Handler,
+			ServerStreams: true,
+			ClientStreams: true,
+		},
+	},
 	Metadata: "parity/calls/v1/calls.proto",
 }

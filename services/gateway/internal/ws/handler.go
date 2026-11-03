@@ -1,0 +1,177 @@
+package ws
+
+import (
+	"context"
+	"io"
+	"log/slog"
+	"net/http"
+
+	"github.com/coder/websocket"
+	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	gatewayv1 "github.com/parity/parity/gen/go/parity/gateway/v1"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+)
+
+var protoJSON = protojson.MarshalOptions{UseProtoNames: true}
+
+type Handler struct {
+	Calls  callsv1.CallsServiceClient
+	Log    *slog.Logger
+	Origin func(r *http.Request) bool
+}
+
+func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if h.Calls == nil {
+		http.Error(w, "calls client unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: []string{"*"}})
+	if err != nil {
+		h.Log.Error("websocket accept", "err", err)
+		return
+	}
+	defer conn.Close(websocket.StatusNormalClosure, "done")
+
+	ctx := r.Context()
+	join, err := h.readJoin(ctx, conn)
+	if err != nil {
+		h.Log.Warn("join failed", "err", err)
+		_ = conn.Close(websocket.StatusPolicyViolation, "join required")
+		return
+	}
+
+	stream, err := h.Calls.SignalStream(ctx)
+	if err != nil {
+		h.Log.Error("signal stream", "err", err)
+		return
+	}
+	joinPayload := &gatewayv1.SignalingPayload{Msg: &gatewayv1.SignalingPayload_Join{Join: join}}
+	joinBytes, err := proto.Marshal(joinPayload)
+	if err != nil {
+		return
+	}
+	if err := stream.Send(&callsv1.SignalStreamRequest{
+		RoomId:  join.RoomId,
+		PeerId:  join.PeerId,
+		Payload: joinBytes,
+	}); err != nil {
+		h.Log.Error("stream send join", "err", err)
+		return
+	}
+
+	turn, err := h.Calls.GetTurnCredentials(ctx, &callsv1.GetTurnCredentialsRequest{
+		RoomId: join.RoomId,
+		PeerId: join.PeerId,
+	})
+	if err != nil {
+		h.Log.Error("turn credentials", "err", err)
+		return
+	}
+	if err := h.writeEnvelope(ctx, conn, &gatewayv1.SignalingPayload{
+		Msg: &gatewayv1.SignalingPayload_TurnCredentials{
+			TurnCredentials: &gatewayv1.TurnCredentials{
+				Urls:       turn.GetUrls(),
+				Username:   turn.GetUsername(),
+				Credential: turn.GetCredential(),
+				TtlSeconds: turn.GetTtlSeconds(),
+			},
+		},
+	}); err != nil {
+		return
+	}
+
+	errCh := make(chan error, 2)
+	go func() { errCh <- h.pumpWSToStream(ctx, conn, stream, join.RoomId, join.PeerId) }()
+	go func() { errCh <- h.pumpStreamToWS(ctx, stream, conn) }()
+	if err := <-errCh; err != nil && err != context.Canceled && err != io.EOF {
+		h.Log.Debug("session ended", "err", err)
+	}
+}
+
+func (h *Handler) readJoin(ctx context.Context, conn *websocket.Conn) (*gatewayv1.Join, error) {
+	for {
+		_, data, err := conn.Read(ctx)
+		if err != nil {
+			return nil, err
+		}
+		env := &gatewayv1.Envelope{}
+		if err := protojson.Unmarshal(data, env); err != nil {
+			return nil, err
+		}
+		if env.GetType() != gatewayv1.Type_TYPE_SIGNALING {
+			continue
+		}
+		payload := &gatewayv1.SignalingPayload{}
+		if err := proto.Unmarshal(env.GetPayload(), payload); err != nil {
+			return nil, err
+		}
+		join := payload.GetJoin()
+		if join == nil || join.RoomId == "" || join.PeerId == "" {
+			return nil, io.ErrUnexpectedEOF
+		}
+		return join, nil
+	}
+}
+
+func (h *Handler) pumpWSToStream(ctx context.Context, conn *websocket.Conn, stream callsv1.CallsService_SignalStreamClient, roomID, peerID string) error {
+	for {
+		_, data, err := conn.Read(ctx)
+		if err != nil {
+			return err
+		}
+		env := &gatewayv1.Envelope{}
+		if err := protojson.Unmarshal(data, env); err != nil {
+			continue
+		}
+		if env.GetType() != gatewayv1.Type_TYPE_SIGNALING {
+			continue
+		}
+		payload := &gatewayv1.SignalingPayload{}
+		if err := proto.Unmarshal(env.GetPayload(), payload); err != nil {
+			continue
+		}
+		if payload.GetJoin() != nil {
+			continue
+		}
+		body, err := proto.Marshal(payload)
+		if err != nil {
+			return err
+		}
+		if err := stream.Send(&callsv1.SignalStreamRequest{RoomId: roomID, PeerId: peerID, Payload: body}); err != nil {
+			return err
+		}
+	}
+}
+
+func (h *Handler) pumpStreamToWS(ctx context.Context, stream callsv1.CallsService_SignalStreamClient, conn *websocket.Conn) error {
+	for {
+		frame, err := stream.Recv()
+		if err != nil {
+			return err
+		}
+		payload := &gatewayv1.SignalingPayload{}
+		if err := proto.Unmarshal(frame.GetPayload(), payload); err != nil {
+			continue
+		}
+		if err := h.writeEnvelope(ctx, conn, payload); err != nil {
+			return err
+		}
+	}
+}
+
+func (h *Handler) writeEnvelope(ctx context.Context, conn *websocket.Conn, payload *gatewayv1.SignalingPayload) error {
+	body, err := proto.Marshal(payload)
+	if err != nil {
+		return err
+	}
+	env := &gatewayv1.Envelope{
+		Type:    gatewayv1.Type_TYPE_SIGNALING,
+		Payload: body,
+	}
+	out, err := protoJSON.Marshal(env)
+	if err != nil {
+		return err
+	}
+	return conn.Write(ctx, websocket.MessageText, out)
+}

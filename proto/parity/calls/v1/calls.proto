@@ -8,4 +8,30 @@ option go_package = "github.com/parity/parity/gen/go/parity/calls/v1;callsv1";
 
 service CallsService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+  rpc GetTurnCredentials(GetTurnCredentialsRequest) returns (GetTurnCredentialsResponse);
+  rpc SignalStream(stream SignalStreamRequest) returns (stream SignalStreamResponse);
+}
+
+message GetTurnCredentialsRequest {
+  string room_id = 1;
+  string peer_id = 2;
+}
+
+message GetTurnCredentialsResponse {
+  repeated string urls = 1;
+  string username = 2;
+  string credential = 3;
+  int64 ttl_seconds = 4;
+}
+
+message SignalStreamRequest {
+  string room_id = 1;
+  string peer_id = 2;
+  bytes payload = 3;
+}
+
+message SignalStreamResponse {
+  string room_id = 1;
+  string peer_id = 2;
+  bytes payload = 3;
 }

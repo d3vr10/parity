@@ -2,12 +2,19 @@ module github.com/parity/parity/services/gateway
 
 go 1.24.0
 
-require github.com/parity/parity/pkg/service v0.0.0
+require (
+	github.com/coder/websocket v1.8.13
+	github.com/parity/parity/gen/go v0.0.0
+	github.com/parity/parity/pkg/service v0.0.0
+	google.golang.org/grpc v1.76.0
+	google.golang.org/protobuf v1.36.10
+)
 
 require (
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/go-logr/logr v1.4.3 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
+	github.com/golang-jwt/jwt/v5 v5.3.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.2 // indirect
 	go.opentelemetry.io/auto/sdk v1.1.0 // indirect
@@ -23,8 +30,10 @@ require (
 	golang.org/x/text v0.28.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20250825161204-c5933d9347a5 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20250825161204-c5933d9347a5 // indirect
-	google.golang.org/grpc v1.76.0 // indirect
-	google.golang.org/protobuf v1.36.10 // indirect
+	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace github.com/parity/parity/pkg/service => ../../pkg/service
+replace (
+	github.com/parity/parity/gen/go => ../../gen/go
+	github.com/parity/parity/pkg/service => ../../pkg/service
+)
