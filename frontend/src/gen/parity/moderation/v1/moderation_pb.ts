@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/moderation/v1/moderation.proto.
  */
 export const file_parity_moderation_v1_moderation: GenFile = /*@__PURE__*/
-  fileDesc("CiVwYXJpdHkvbW9kZXJhdGlvbi92MS9tb2RlcmF0aW9uLnByb3RvEhRwYXJpdHkubW9kZXJhdGlvbi52MSI0ChJQYWlyQWxsb3dlZFJlcXVlc3QSDgoGdXNlcl9hGAEgASgJEg4KBnVzZXJfYhgCIAEoCSImChNQYWlyQWxsb3dlZFJlc3BvbnNlEg8KB2FsbG93ZWQYASABKAgyvgEKEU1vZGVyYXRpb25TZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USYgoLUGFpckFsbG93ZWQSKC5wYXJpdHkubW9kZXJhdGlvbi52MS5QYWlyQWxsb3dlZFJlcXVlc3QaKS5wYXJpdHkubW9kZXJhdGlvbi52MS5QYWlyQWxsb3dlZFJlc3BvbnNlQuABChhjb20ucGFyaXR5Lm1vZGVyYXRpb24udjFCD01vZGVyYXRpb25Qcm90b1ABWkFnaXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9tb2RlcmF0aW9uL3YxO21vZGVyYXRpb252MaICA1BNWKoCFFBhcml0eS5Nb2RlcmF0aW9uLlYxygIUUGFyaXR5XE1vZGVyYXRpb25cVjHiAiBQYXJpdHlcTW9kZXJhdGlvblxWMVxHUEJNZXRhZGF0YeoCFlBhcml0eTo6TW9kZXJhdGlvbjo6VjFiBnByb3RvMw", [file_parity_common_v1_common]);
+  fileDesc("CiVwYXJpdHkvbW9kZXJhdGlvbi92MS9tb2RlcmF0aW9uLnByb3RvEhRwYXJpdHkubW9kZXJhdGlvbi52MSI0ChJQYWlyQWxsb3dlZFJlcXVlc3QSDgoGdXNlcl9hGAEgASgJEg4KBnVzZXJfYhgCIAEoCSImChNQYWlyQWxsb3dlZFJlc3BvbnNlEg8KB2FsbG93ZWQYASABKAgiPAoSQ3JlYXRlQmxvY2tSZXF1ZXN0EhIKCmJsb2NrZXJfaWQYASABKAkSEgoKYmxvY2tlZF9pZBgCIAEoCSIVChNDcmVhdGVCbG9ja1Jlc3BvbnNlIlEKE0NyZWF0ZVJlcG9ydFJlcXVlc3QSEwoLcmVwb3J0ZXJfaWQYASABKAkSEwoLcmVwb3J0ZWRfaWQYAiABKAkSEAoIY2F0ZWdvcnkYAyABKAkiLAoUQ3JlYXRlUmVwb3J0UmVzcG9uc2USFAoMc2FmZXR5X3N0YXRlGAEgASgJMokDChFNb2RlcmF0aW9uU2VydmljZRJFCgRQaW5nEh0ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVxdWVzdBoeLnBhcml0eS5jb21tb24udjEuUGluZ1Jlc3BvbnNlEmIKC1BhaXJBbGxvd2VkEigucGFyaXR5Lm1vZGVyYXRpb24udjEuUGFpckFsbG93ZWRSZXF1ZXN0GikucGFyaXR5Lm1vZGVyYXRpb24udjEuUGFpckFsbG93ZWRSZXNwb25zZRJiCgtDcmVhdGVCbG9jaxIoLnBhcml0eS5tb2RlcmF0aW9uLnYxLkNyZWF0ZUJsb2NrUmVxdWVzdBopLnBhcml0eS5tb2RlcmF0aW9uLnYxLkNyZWF0ZUJsb2NrUmVzcG9uc2USZQoMQ3JlYXRlUmVwb3J0EikucGFyaXR5Lm1vZGVyYXRpb24udjEuQ3JlYXRlUmVwb3J0UmVxdWVzdBoqLnBhcml0eS5tb2RlcmF0aW9uLnYxLkNyZWF0ZVJlcG9ydFJlc3BvbnNlQuABChhjb20ucGFyaXR5Lm1vZGVyYXRpb24udjFCD01vZGVyYXRpb25Qcm90b1ABWkFnaXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9tb2RlcmF0aW9uL3YxO21vZGVyYXRpb252MaICA1BNWKoCFFBhcml0eS5Nb2RlcmF0aW9uLlYxygIUUGFyaXR5XE1vZGVyYXRpb25cVjHiAiBQYXJpdHlcTW9kZXJhdGlvblxWMVxHUEJNZXRhZGF0YeoCFlBhcml0eTo6TW9kZXJhdGlvbjo6VjFiBnByb3RvMw", [file_parity_common_v1_common]);
 
 /**
  * @generated from message parity.moderation.v1.PairAllowedRequest
@@ -54,6 +54,85 @@ export const PairAllowedResponseSchema: GenMessage<PairAllowedResponse> = /*@__P
   messageDesc(file_parity_moderation_v1_moderation, 1);
 
 /**
+ * @generated from message parity.moderation.v1.CreateBlockRequest
+ */
+export type CreateBlockRequest = Message<"parity.moderation.v1.CreateBlockRequest"> & {
+  /**
+   * @generated from field: string blocker_id = 1;
+   */
+  blockerId: string;
+
+  /**
+   * @generated from field: string blocked_id = 2;
+   */
+  blockedId: string;
+};
+
+/**
+ * Describes the message parity.moderation.v1.CreateBlockRequest.
+ * Use `create(CreateBlockRequestSchema)` to create a new message.
+ */
+export const CreateBlockRequestSchema: GenMessage<CreateBlockRequest> = /*@__PURE__*/
+  messageDesc(file_parity_moderation_v1_moderation, 2);
+
+/**
+ * @generated from message parity.moderation.v1.CreateBlockResponse
+ */
+export type CreateBlockResponse = Message<"parity.moderation.v1.CreateBlockResponse"> & {
+};
+
+/**
+ * Describes the message parity.moderation.v1.CreateBlockResponse.
+ * Use `create(CreateBlockResponseSchema)` to create a new message.
+ */
+export const CreateBlockResponseSchema: GenMessage<CreateBlockResponse> = /*@__PURE__*/
+  messageDesc(file_parity_moderation_v1_moderation, 3);
+
+/**
+ * @generated from message parity.moderation.v1.CreateReportRequest
+ */
+export type CreateReportRequest = Message<"parity.moderation.v1.CreateReportRequest"> & {
+  /**
+   * @generated from field: string reporter_id = 1;
+   */
+  reporterId: string;
+
+  /**
+   * @generated from field: string reported_id = 2;
+   */
+  reportedId: string;
+
+  /**
+   * @generated from field: string category = 3;
+   */
+  category: string;
+};
+
+/**
+ * Describes the message parity.moderation.v1.CreateReportRequest.
+ * Use `create(CreateReportRequestSchema)` to create a new message.
+ */
+export const CreateReportRequestSchema: GenMessage<CreateReportRequest> = /*@__PURE__*/
+  messageDesc(file_parity_moderation_v1_moderation, 4);
+
+/**
+ * @generated from message parity.moderation.v1.CreateReportResponse
+ */
+export type CreateReportResponse = Message<"parity.moderation.v1.CreateReportResponse"> & {
+  /**
+   * @generated from field: string safety_state = 1;
+   */
+  safetyState: string;
+};
+
+/**
+ * Describes the message parity.moderation.v1.CreateReportResponse.
+ * Use `create(CreateReportResponseSchema)` to create a new message.
+ */
+export const CreateReportResponseSchema: GenMessage<CreateReportResponse> = /*@__PURE__*/
+  messageDesc(file_parity_moderation_v1_moderation, 5);
+
+/**
  * @generated from service parity.moderation.v1.ModerationService
  */
 export const ModerationService: GenService<{
@@ -72,6 +151,22 @@ export const ModerationService: GenService<{
     methodKind: "unary";
     input: typeof PairAllowedRequestSchema;
     output: typeof PairAllowedResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.moderation.v1.ModerationService.CreateBlock
+   */
+  createBlock: {
+    methodKind: "unary";
+    input: typeof CreateBlockRequestSchema;
+    output: typeof CreateBlockResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.moderation.v1.ModerationService.CreateReport
+   */
+  createReport: {
+    methodKind: "unary";
+    input: typeof CreateReportRequestSchema;
+    output: typeof CreateReportResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_moderation_v1_moderation, 0);

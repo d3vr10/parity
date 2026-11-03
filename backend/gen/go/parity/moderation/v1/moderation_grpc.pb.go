@@ -20,8 +20,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ModerationService_Ping_FullMethodName        = "/parity.moderation.v1.ModerationService/Ping"
-	ModerationService_PairAllowed_FullMethodName = "/parity.moderation.v1.ModerationService/PairAllowed"
+	ModerationService_Ping_FullMethodName         = "/parity.moderation.v1.ModerationService/Ping"
+	ModerationService_PairAllowed_FullMethodName  = "/parity.moderation.v1.ModerationService/PairAllowed"
+	ModerationService_CreateBlock_FullMethodName  = "/parity.moderation.v1.ModerationService/CreateBlock"
+	ModerationService_CreateReport_FullMethodName = "/parity.moderation.v1.ModerationService/CreateReport"
 )
 
 // ModerationServiceClient is the client API for ModerationService service.
@@ -30,6 +32,8 @@ const (
 type ModerationServiceClient interface {
 	Ping(ctx context.Context, in *v1.PingRequest, opts ...grpc.CallOption) (*v1.PingResponse, error)
 	PairAllowed(ctx context.Context, in *PairAllowedRequest, opts ...grpc.CallOption) (*PairAllowedResponse, error)
+	CreateBlock(ctx context.Context, in *CreateBlockRequest, opts ...grpc.CallOption) (*CreateBlockResponse, error)
+	CreateReport(ctx context.Context, in *CreateReportRequest, opts ...grpc.CallOption) (*CreateReportResponse, error)
 }
 
 type moderationServiceClient struct {
@@ -60,12 +64,34 @@ func (c *moderationServiceClient) PairAllowed(ctx context.Context, in *PairAllow
 	return out, nil
 }
 
+func (c *moderationServiceClient) CreateBlock(ctx context.Context, in *CreateBlockRequest, opts ...grpc.CallOption) (*CreateBlockResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateBlockResponse)
+	err := c.cc.Invoke(ctx, ModerationService_CreateBlock_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *moderationServiceClient) CreateReport(ctx context.Context, in *CreateReportRequest, opts ...grpc.CallOption) (*CreateReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateReportResponse)
+	err := c.cc.Invoke(ctx, ModerationService_CreateReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ModerationServiceServer is the server API for ModerationService service.
 // All implementations must embed UnimplementedModerationServiceServer
 // for forward compatibility.
 type ModerationServiceServer interface {
 	Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error)
 	PairAllowed(context.Context, *PairAllowedRequest) (*PairAllowedResponse, error)
+	CreateBlock(context.Context, *CreateBlockRequest) (*CreateBlockResponse, error)
+	CreateReport(context.Context, *CreateReportRequest) (*CreateReportResponse, error)
 	mustEmbedUnimplementedModerationServiceServer()
 }
 
@@ -81,6 +107,12 @@ func (UnimplementedModerationServiceServer) Ping(context.Context, *v1.PingReques
 }
 func (UnimplementedModerationServiceServer) PairAllowed(context.Context, *PairAllowedRequest) (*PairAllowedResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PairAllowed not implemented")
+}
+func (UnimplementedModerationServiceServer) CreateBlock(context.Context, *CreateBlockRequest) (*CreateBlockResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateBlock not implemented")
+}
+func (UnimplementedModerationServiceServer) CreateReport(context.Context, *CreateReportRequest) (*CreateReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateReport not implemented")
 }
 func (UnimplementedModerationServiceServer) mustEmbedUnimplementedModerationServiceServer() {}
 func (UnimplementedModerationServiceServer) testEmbeddedByValue()                           {}
@@ -139,6 +171,42 @@ func _ModerationService_PairAllowed_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ModerationService_CreateBlock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateBlockRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ModerationServiceServer).CreateBlock(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ModerationService_CreateBlock_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ModerationServiceServer).CreateBlock(ctx, req.(*CreateBlockRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ModerationService_CreateReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ModerationServiceServer).CreateReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ModerationService_CreateReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ModerationServiceServer).CreateReport(ctx, req.(*CreateReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ModerationService_ServiceDesc is the grpc.ServiceDesc for ModerationService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -153,6 +221,14 @@ var ModerationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PairAllowed",
 			Handler:    _ModerationService_PairAllowed_Handler,
+		},
+		{
+			MethodName: "CreateBlock",
+			Handler:    _ModerationService_CreateBlock_Handler,
+		},
+		{
+			MethodName: "CreateReport",
+			Handler:    _ModerationService_CreateReport_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

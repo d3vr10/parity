@@ -118,6 +118,198 @@ func (x *PairAllowedResponse) GetAllowed() bool {
 	return false
 }
 
+type CreateBlockRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BlockerId     string                 `protobuf:"bytes,1,opt,name=blocker_id,json=blockerId,proto3" json:"blocker_id,omitempty"`
+	BlockedId     string                 `protobuf:"bytes,2,opt,name=blocked_id,json=blockedId,proto3" json:"blocked_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBlockRequest) Reset() {
+	*x = CreateBlockRequest{}
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBlockRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBlockRequest) ProtoMessage() {}
+
+func (x *CreateBlockRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBlockRequest.ProtoReflect.Descriptor instead.
+func (*CreateBlockRequest) Descriptor() ([]byte, []int) {
+	return file_parity_moderation_v1_moderation_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CreateBlockRequest) GetBlockerId() string {
+	if x != nil {
+		return x.BlockerId
+	}
+	return ""
+}
+
+func (x *CreateBlockRequest) GetBlockedId() string {
+	if x != nil {
+		return x.BlockedId
+	}
+	return ""
+}
+
+type CreateBlockResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBlockResponse) Reset() {
+	*x = CreateBlockResponse{}
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBlockResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBlockResponse) ProtoMessage() {}
+
+func (x *CreateBlockResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBlockResponse.ProtoReflect.Descriptor instead.
+func (*CreateBlockResponse) Descriptor() ([]byte, []int) {
+	return file_parity_moderation_v1_moderation_proto_rawDescGZIP(), []int{3}
+}
+
+type CreateReportRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ReporterId    string                 `protobuf:"bytes,1,opt,name=reporter_id,json=reporterId,proto3" json:"reporter_id,omitempty"`
+	ReportedId    string                 `protobuf:"bytes,2,opt,name=reported_id,json=reportedId,proto3" json:"reported_id,omitempty"`
+	Category      string                 `protobuf:"bytes,3,opt,name=category,proto3" json:"category,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateReportRequest) Reset() {
+	*x = CreateReportRequest{}
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateReportRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateReportRequest) ProtoMessage() {}
+
+func (x *CreateReportRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateReportRequest.ProtoReflect.Descriptor instead.
+func (*CreateReportRequest) Descriptor() ([]byte, []int) {
+	return file_parity_moderation_v1_moderation_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CreateReportRequest) GetReporterId() string {
+	if x != nil {
+		return x.ReporterId
+	}
+	return ""
+}
+
+func (x *CreateReportRequest) GetReportedId() string {
+	if x != nil {
+		return x.ReportedId
+	}
+	return ""
+}
+
+func (x *CreateReportRequest) GetCategory() string {
+	if x != nil {
+		return x.Category
+	}
+	return ""
+}
+
+type CreateReportResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SafetyState   string                 `protobuf:"bytes,1,opt,name=safety_state,json=safetyState,proto3" json:"safety_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateReportResponse) Reset() {
+	*x = CreateReportResponse{}
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateReportResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateReportResponse) ProtoMessage() {}
+
+func (x *CreateReportResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_moderation_v1_moderation_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateReportResponse.ProtoReflect.Descriptor instead.
+func (*CreateReportResponse) Descriptor() ([]byte, []int) {
+	return file_parity_moderation_v1_moderation_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *CreateReportResponse) GetSafetyState() string {
+	if x != nil {
+		return x.SafetyState
+	}
+	return ""
+}
+
 var File_parity_moderation_v1_moderation_proto protoreflect.FileDescriptor
 
 const file_parity_moderation_v1_moderation_proto_rawDesc = "" +
@@ -127,10 +319,26 @@ const file_parity_moderation_v1_moderation_proto_rawDesc = "" +
 	"\x06user_a\x18\x01 \x01(\tR\x05userA\x12\x15\n" +
 	"\x06user_b\x18\x02 \x01(\tR\x05userB\"/\n" +
 	"\x13PairAllowedResponse\x12\x18\n" +
-	"\aallowed\x18\x01 \x01(\bR\aallowed2\xbe\x01\n" +
+	"\aallowed\x18\x01 \x01(\bR\aallowed\"R\n" +
+	"\x12CreateBlockRequest\x12\x1d\n" +
+	"\n" +
+	"blocker_id\x18\x01 \x01(\tR\tblockerId\x12\x1d\n" +
+	"\n" +
+	"blocked_id\x18\x02 \x01(\tR\tblockedId\"\x15\n" +
+	"\x13CreateBlockResponse\"s\n" +
+	"\x13CreateReportRequest\x12\x1f\n" +
+	"\vreporter_id\x18\x01 \x01(\tR\n" +
+	"reporterId\x12\x1f\n" +
+	"\vreported_id\x18\x02 \x01(\tR\n" +
+	"reportedId\x12\x1a\n" +
+	"\bcategory\x18\x03 \x01(\tR\bcategory\"9\n" +
+	"\x14CreateReportResponse\x12!\n" +
+	"\fsafety_state\x18\x01 \x01(\tR\vsafetyState2\x89\x03\n" +
 	"\x11ModerationService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12b\n" +
-	"\vPairAllowed\x12(.parity.moderation.v1.PairAllowedRequest\x1a).parity.moderation.v1.PairAllowedResponseB\xe0\x01\n" +
+	"\vPairAllowed\x12(.parity.moderation.v1.PairAllowedRequest\x1a).parity.moderation.v1.PairAllowedResponse\x12b\n" +
+	"\vCreateBlock\x12(.parity.moderation.v1.CreateBlockRequest\x1a).parity.moderation.v1.CreateBlockResponse\x12e\n" +
+	"\fCreateReport\x12).parity.moderation.v1.CreateReportRequest\x1a*.parity.moderation.v1.CreateReportResponseB\xe0\x01\n" +
 	"\x18com.parity.moderation.v1B\x0fModerationProtoP\x01ZAgithub.com/parity/parity/gen/go/parity/moderation/v1;moderationv1\xa2\x02\x03PMX\xaa\x02\x14Parity.Moderation.V1\xca\x02\x14Parity\\Moderation\\V1\xe2\x02 Parity\\Moderation\\V1\\GPBMetadata\xea\x02\x16Parity::Moderation::V1b\x06proto3"
 
 var (
@@ -145,20 +353,28 @@ func file_parity_moderation_v1_moderation_proto_rawDescGZIP() []byte {
 	return file_parity_moderation_v1_moderation_proto_rawDescData
 }
 
-var file_parity_moderation_v1_moderation_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_parity_moderation_v1_moderation_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_parity_moderation_v1_moderation_proto_goTypes = []any{
-	(*PairAllowedRequest)(nil),  // 0: parity.moderation.v1.PairAllowedRequest
-	(*PairAllowedResponse)(nil), // 1: parity.moderation.v1.PairAllowedResponse
-	(*v1.PingRequest)(nil),      // 2: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil),     // 3: parity.common.v1.PingResponse
+	(*PairAllowedRequest)(nil),   // 0: parity.moderation.v1.PairAllowedRequest
+	(*PairAllowedResponse)(nil),  // 1: parity.moderation.v1.PairAllowedResponse
+	(*CreateBlockRequest)(nil),   // 2: parity.moderation.v1.CreateBlockRequest
+	(*CreateBlockResponse)(nil),  // 3: parity.moderation.v1.CreateBlockResponse
+	(*CreateReportRequest)(nil),  // 4: parity.moderation.v1.CreateReportRequest
+	(*CreateReportResponse)(nil), // 5: parity.moderation.v1.CreateReportResponse
+	(*v1.PingRequest)(nil),       // 6: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),      // 7: parity.common.v1.PingResponse
 }
 var file_parity_moderation_v1_moderation_proto_depIdxs = []int32{
-	2, // 0: parity.moderation.v1.ModerationService.Ping:input_type -> parity.common.v1.PingRequest
+	6, // 0: parity.moderation.v1.ModerationService.Ping:input_type -> parity.common.v1.PingRequest
 	0, // 1: parity.moderation.v1.ModerationService.PairAllowed:input_type -> parity.moderation.v1.PairAllowedRequest
-	3, // 2: parity.moderation.v1.ModerationService.Ping:output_type -> parity.common.v1.PingResponse
-	1, // 3: parity.moderation.v1.ModerationService.PairAllowed:output_type -> parity.moderation.v1.PairAllowedResponse
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
+	2, // 2: parity.moderation.v1.ModerationService.CreateBlock:input_type -> parity.moderation.v1.CreateBlockRequest
+	4, // 3: parity.moderation.v1.ModerationService.CreateReport:input_type -> parity.moderation.v1.CreateReportRequest
+	7, // 4: parity.moderation.v1.ModerationService.Ping:output_type -> parity.common.v1.PingResponse
+	1, // 5: parity.moderation.v1.ModerationService.PairAllowed:output_type -> parity.moderation.v1.PairAllowedResponse
+	3, // 6: parity.moderation.v1.ModerationService.CreateBlock:output_type -> parity.moderation.v1.CreateBlockResponse
+	5, // 7: parity.moderation.v1.ModerationService.CreateReport:output_type -> parity.moderation.v1.CreateReportResponse
+	4, // [4:8] is the sub-list for method output_type
+	0, // [0:4] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -175,7 +391,7 @@ func file_parity_moderation_v1_moderation_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_moderation_v1_moderation_proto_rawDesc), len(file_parity_moderation_v1_moderation_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -9,6 +9,8 @@ option go_package = "github.com/parity/parity/gen/go/parity/moderation/v1;modera
 service ModerationService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
   rpc PairAllowed(PairAllowedRequest) returns (PairAllowedResponse);
+  rpc CreateBlock(CreateBlockRequest) returns (CreateBlockResponse);
+  rpc CreateReport(CreateReportRequest) returns (CreateReportResponse);
 }
 
 message PairAllowedRequest {
@@ -18,4 +20,21 @@ message PairAllowedRequest {
 
 message PairAllowedResponse {
   bool allowed = 1;
+}
+
+message CreateBlockRequest {
+  string blocker_id = 1;
+  string blocked_id = 2;
+}
+
+message CreateBlockResponse {}
+
+message CreateReportRequest {
+  string reporter_id = 1;
+  string reported_id = 2;
+  string category = 3;
+}
+
+message CreateReportResponse {
+  string safety_state = 1;
 }
