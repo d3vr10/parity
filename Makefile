@@ -1,18 +1,27 @@
-.PHONY: generate lint test tidy dev-coturn
+BACKEND := backend
+FRONTEND := frontend
+
+.PHONY: generate lint test tidy dev-coturn frontend-dev frontend-build
 
 generate:
-	cd proto && buf lint && buf generate
+	cd $(BACKEND)/proto && buf lint && buf generate
 
 lint: generate
-	cd proto && buf lint
+	cd $(BACKEND)/proto && buf lint
 
 test: generate
-	bash scripts/test-all.sh
+	bash $(BACKEND)/scripts/test-all.sh
 
 tidy:
 	@for mod in gen/go pkg/service services/bff services/calls services/chat services/gateway services/identity services/matching services/moderation services/profiles; do \
-		(cd $$mod && go mod tidy); \
+		(cd $(BACKEND)/$$mod && go mod tidy); \
 	done
 
 dev-coturn:
-	docker compose -f deploy/compose/docker-compose.yml up -d coturn
+	docker compose -f $(BACKEND)/deploy/compose/docker-compose.yml up -d coturn
+
+frontend-dev:
+	cd $(FRONTEND) && npm run dev
+
+frontend-build:
+	cd $(FRONTEND) && npm run build
