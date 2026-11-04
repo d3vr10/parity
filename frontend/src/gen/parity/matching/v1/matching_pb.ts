@@ -2,16 +2,175 @@
 // @generated from file parity/matching/v1/matching.proto (package parity.matching.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PingRequestSchema, PingResponseSchema } from "../../common/v1/common_pb";
 import { file_parity_common_v1_common } from "../../common/v1/common_pb";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file parity/matching/v1/matching.proto.
  */
 export const file_parity_matching_v1_matching: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MTJYCg9NYXRjaGluZ1NlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZULQAQoWY29tLnBhcml0eS5tYXRjaGluZy52MUINTWF0Y2hpbmdQcm90b1ABWj1naXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9tYXRjaGluZy92MTttYXRjaGluZ3YxogIDUE1YqgISUGFyaXR5Lk1hdGNoaW5nLlYxygISUGFyaXR5XE1hdGNoaW5nXFYx4gIeUGFyaXR5XE1hdGNoaW5nXFYxXEdQQk1ldGFkYXRh6gIUUGFyaXR5OjpNYXRjaGluZzo6VjFiBnByb3RvMw", [file_parity_common_v1_common]);
+  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MSI9ChBKb2luUXVldWVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSGAoQcXVldWVfc2Vzc2lvbl9pZBgCIAEoCSJUChFKb2luUXVldWVSZXNwb25zZRIQCghlbnRyeV9pZBgBIAEoCRItCgVzdGF0ZRgCIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlIiQKEUxlYXZlUXVldWVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSTGVhdmVRdWV1ZVJlc3BvbnNlIigKFUdldFF1ZXVlU3RhdHVzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIr4BChZHZXRRdWV1ZVN0YXR1c1Jlc3BvbnNlEi0KBXN0YXRlGAEgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUSLQoJam9pbmVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgx3YWl0X3NlY29uZHMYAyABKAUSFwoPd2lkZW5pbmdfc2VhcmNoGAQgASgIEhcKD3BhcnRuZXJfdXNlcl9pZBgFIAEoCSpbCgpRdWV1ZVN0YXRlEhsKF1FVRVVFX1NUQVRFX1VOU1BFQ0lGSUVEEAASFwoTUVVFVUVfU1RBVEVfV0FJVElORxABEhcKE1FVRVVFX1NUQVRFX01BVENIRUQQAjL4AgoPTWF0Y2hpbmdTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USWAoJSm9pblF1ZXVlEiQucGFyaXR5Lm1hdGNoaW5nLnYxLkpvaW5RdWV1ZVJlcXVlc3QaJS5wYXJpdHkubWF0Y2hpbmcudjEuSm9pblF1ZXVlUmVzcG9uc2USWwoKTGVhdmVRdWV1ZRIlLnBhcml0eS5tYXRjaGluZy52MS5MZWF2ZVF1ZXVlUmVxdWVzdBomLnBhcml0eS5tYXRjaGluZy52MS5MZWF2ZVF1ZXVlUmVzcG9uc2USZwoOR2V0UXVldWVTdGF0dXMSKS5wYXJpdHkubWF0Y2hpbmcudjEuR2V0UXVldWVTdGF0dXNSZXF1ZXN0GioucGFyaXR5Lm1hdGNoaW5nLnYxLkdldFF1ZXVlU3RhdHVzUmVzcG9uc2VC0AEKFmNvbS5wYXJpdHkubWF0Y2hpbmcudjFCDU1hdGNoaW5nUHJvdG9QAVo9Z2l0aHViLmNvbS9wYXJpdHkvcGFyaXR5L2dlbi9nby9wYXJpdHkvbWF0Y2hpbmcvdjE7bWF0Y2hpbmd2MaICA1BNWKoCElBhcml0eS5NYXRjaGluZy5WMcoCElBhcml0eVxNYXRjaGluZ1xWMeICHlBhcml0eVxNYXRjaGluZ1xWMVxHUEJNZXRhZGF0YeoCFFBhcml0eTo6TWF0Y2hpbmc6OlYxYgZwcm90bzM", [file_parity_common_v1_common, file_google_protobuf_timestamp]);
+
+/**
+ * @generated from message parity.matching.v1.JoinQueueRequest
+ */
+export type JoinQueueRequest = Message<"parity.matching.v1.JoinQueueRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * Client-generated id for this queue stint (re-proposal rules in later weeks).
+   *
+   * @generated from field: string queue_session_id = 2;
+   */
+  queueSessionId: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.JoinQueueRequest.
+ * Use `create(JoinQueueRequestSchema)` to create a new message.
+ */
+export const JoinQueueRequestSchema: GenMessage<JoinQueueRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 0);
+
+/**
+ * @generated from message parity.matching.v1.JoinQueueResponse
+ */
+export type JoinQueueResponse = Message<"parity.matching.v1.JoinQueueResponse"> & {
+  /**
+   * @generated from field: string entry_id = 1;
+   */
+  entryId: string;
+
+  /**
+   * @generated from field: parity.matching.v1.QueueState state = 2;
+   */
+  state: QueueState;
+};
+
+/**
+ * Describes the message parity.matching.v1.JoinQueueResponse.
+ * Use `create(JoinQueueResponseSchema)` to create a new message.
+ */
+export const JoinQueueResponseSchema: GenMessage<JoinQueueResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 1);
+
+/**
+ * @generated from message parity.matching.v1.LeaveQueueRequest
+ */
+export type LeaveQueueRequest = Message<"parity.matching.v1.LeaveQueueRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.LeaveQueueRequest.
+ * Use `create(LeaveQueueRequestSchema)` to create a new message.
+ */
+export const LeaveQueueRequestSchema: GenMessage<LeaveQueueRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 2);
+
+/**
+ * @generated from message parity.matching.v1.LeaveQueueResponse
+ */
+export type LeaveQueueResponse = Message<"parity.matching.v1.LeaveQueueResponse"> & {
+};
+
+/**
+ * Describes the message parity.matching.v1.LeaveQueueResponse.
+ * Use `create(LeaveQueueResponseSchema)` to create a new message.
+ */
+export const LeaveQueueResponseSchema: GenMessage<LeaveQueueResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 3);
+
+/**
+ * @generated from message parity.matching.v1.GetQueueStatusRequest
+ */
+export type GetQueueStatusRequest = Message<"parity.matching.v1.GetQueueStatusRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.GetQueueStatusRequest.
+ * Use `create(GetQueueStatusRequestSchema)` to create a new message.
+ */
+export const GetQueueStatusRequestSchema: GenMessage<GetQueueStatusRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 4);
+
+/**
+ * @generated from message parity.matching.v1.GetQueueStatusResponse
+ */
+export type GetQueueStatusResponse = Message<"parity.matching.v1.GetQueueStatusResponse"> & {
+  /**
+   * @generated from field: parity.matching.v1.QueueState state = 1;
+   */
+  state: QueueState;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp joined_at = 2;
+   */
+  joinedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 wait_seconds = 3;
+   */
+  waitSeconds: number;
+
+  /**
+   * @generated from field: bool widening_search = 4;
+   */
+  wideningSearch: boolean;
+
+  /**
+   * @generated from field: string partner_user_id = 5;
+   */
+  partnerUserId: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.GetQueueStatusResponse.
+ * Use `create(GetQueueStatusResponseSchema)` to create a new message.
+ */
+export const GetQueueStatusResponseSchema: GenMessage<GetQueueStatusResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 5);
+
+/**
+ * @generated from enum parity.matching.v1.QueueState
+ */
+export enum QueueState {
+  /**
+   * @generated from enum value: QUEUE_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: QUEUE_STATE_WAITING = 1;
+   */
+  WAITING = 1,
+
+  /**
+   * @generated from enum value: QUEUE_STATE_MATCHED = 2;
+   */
+  MATCHED = 2,
+}
+
+/**
+ * Describes the enum parity.matching.v1.QueueState.
+ */
+export const QueueStateSchema: GenEnum<QueueState> = /*@__PURE__*/
+  enumDesc(file_parity_matching_v1_matching, 0);
 
 /**
  * @generated from service parity.matching.v1.MatchingService
@@ -24,6 +183,30 @@ export const MatchingService: GenService<{
     methodKind: "unary";
     input: typeof PingRequestSchema;
     output: typeof PingResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.JoinQueue
+   */
+  joinQueue: {
+    methodKind: "unary";
+    input: typeof JoinQueueRequestSchema;
+    output: typeof JoinQueueResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.LeaveQueue
+   */
+  leaveQueue: {
+    methodKind: "unary";
+    input: typeof LeaveQueueRequestSchema;
+    output: typeof LeaveQueueResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.GetQueueStatus
+   */
+  getQueueStatus: {
+    methodKind: "unary";
+    input: typeof GetQueueStatusRequestSchema;
+    output: typeof GetQueueStatusResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_matching_v1_matching, 0);

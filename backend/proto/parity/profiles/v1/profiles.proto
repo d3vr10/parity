@@ -8,4 +8,37 @@ option go_package = "github.com/parity/parity/gen/go/parity/profiles/v1;profiles
 
 service ProfilesService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
+  rpc UpsertProfile(UpsertProfileRequest) returns (UpsertProfileResponse);
+}
+
+enum ExpressionPreset {
+  EXPRESSION_PRESET_UNSPECIFIED = 0;
+  EXPRESSION_PRESET_TEXT = 1;
+  EXPRESSION_PRESET_VOICE = 2;
+  EXPRESSION_PRESET_FULL = 3;
+}
+
+message Profile {
+  string user_id = 1;
+  ExpressionPreset want = 2;
+  ExpressionPreset offer = 3;
+  string coarse_area = 4;
+  bool relaxation_enabled = 5;
+}
+
+message GetProfileRequest {
+  string user_id = 1;
+}
+
+message GetProfileResponse {
+  Profile profile = 1;
+}
+
+message UpsertProfileRequest {
+  Profile profile = 1;
+}
+
+message UpsertProfileResponse {
+  Profile profile = 1;
 }

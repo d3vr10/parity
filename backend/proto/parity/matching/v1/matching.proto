@@ -3,9 +3,48 @@ syntax = "proto3";
 package parity.matching.v1;
 
 import "parity/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/parity/parity/gen/go/parity/matching/v1;matchingv1";
 
 service MatchingService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+  rpc JoinQueue(JoinQueueRequest) returns (JoinQueueResponse);
+  rpc LeaveQueue(LeaveQueueRequest) returns (LeaveQueueResponse);
+  rpc GetQueueStatus(GetQueueStatusRequest) returns (GetQueueStatusResponse);
+}
+
+enum QueueState {
+  QUEUE_STATE_UNSPECIFIED = 0;
+  QUEUE_STATE_WAITING = 1;
+  QUEUE_STATE_MATCHED = 2;
+}
+
+message JoinQueueRequest {
+  string user_id = 1;
+  // Client-generated id for this queue stint (re-proposal rules in later weeks).
+  string queue_session_id = 2;
+}
+
+message JoinQueueResponse {
+  string entry_id = 1;
+  QueueState state = 2;
+}
+
+message LeaveQueueRequest {
+  string user_id = 1;
+}
+
+message LeaveQueueResponse {}
+
+message GetQueueStatusRequest {
+  string user_id = 1;
+}
+
+message GetQueueStatusResponse {
+  QueueState state = 1;
+  google.protobuf.Timestamp joined_at = 2;
+  int32 wait_seconds = 3;
+  bool widening_search = 4;
+  string partner_user_id = 5;
 }

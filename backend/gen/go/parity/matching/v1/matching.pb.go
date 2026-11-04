@@ -10,7 +10,9 @@ import (
 	v1 "github.com/parity/parity/gen/go/parity/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
+	sync "sync"
 	unsafe "unsafe"
 )
 
@@ -21,27 +23,438 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type QueueState int32
+
+const (
+	QueueState_QUEUE_STATE_UNSPECIFIED QueueState = 0
+	QueueState_QUEUE_STATE_WAITING     QueueState = 1
+	QueueState_QUEUE_STATE_MATCHED     QueueState = 2
+)
+
+// Enum value maps for QueueState.
+var (
+	QueueState_name = map[int32]string{
+		0: "QUEUE_STATE_UNSPECIFIED",
+		1: "QUEUE_STATE_WAITING",
+		2: "QUEUE_STATE_MATCHED",
+	}
+	QueueState_value = map[string]int32{
+		"QUEUE_STATE_UNSPECIFIED": 0,
+		"QUEUE_STATE_WAITING":     1,
+		"QUEUE_STATE_MATCHED":     2,
+	}
+)
+
+func (x QueueState) Enum() *QueueState {
+	p := new(QueueState)
+	*p = x
+	return p
+}
+
+func (x QueueState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (QueueState) Descriptor() protoreflect.EnumDescriptor {
+	return file_parity_matching_v1_matching_proto_enumTypes[0].Descriptor()
+}
+
+func (QueueState) Type() protoreflect.EnumType {
+	return &file_parity_matching_v1_matching_proto_enumTypes[0]
+}
+
+func (x QueueState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use QueueState.Descriptor instead.
+func (QueueState) EnumDescriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{0}
+}
+
+type JoinQueueRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Client-generated id for this queue stint (re-proposal rules in later weeks).
+	QueueSessionId string `protobuf:"bytes,2,opt,name=queue_session_id,json=queueSessionId,proto3" json:"queue_session_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *JoinQueueRequest) Reset() {
+	*x = JoinQueueRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JoinQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JoinQueueRequest) ProtoMessage() {}
+
+func (x *JoinQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JoinQueueRequest.ProtoReflect.Descriptor instead.
+func (*JoinQueueRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *JoinQueueRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *JoinQueueRequest) GetQueueSessionId() string {
+	if x != nil {
+		return x.QueueSessionId
+	}
+	return ""
+}
+
+type JoinQueueResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	State         QueueState             `protobuf:"varint,2,opt,name=state,proto3,enum=parity.matching.v1.QueueState" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *JoinQueueResponse) Reset() {
+	*x = JoinQueueResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JoinQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JoinQueueResponse) ProtoMessage() {}
+
+func (x *JoinQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JoinQueueResponse.ProtoReflect.Descriptor instead.
+func (*JoinQueueResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *JoinQueueResponse) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+func (x *JoinQueueResponse) GetState() QueueState {
+	if x != nil {
+		return x.State
+	}
+	return QueueState_QUEUE_STATE_UNSPECIFIED
+}
+
+type LeaveQueueRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveQueueRequest) Reset() {
+	*x = LeaveQueueRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveQueueRequest) ProtoMessage() {}
+
+func (x *LeaveQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveQueueRequest.ProtoReflect.Descriptor instead.
+func (*LeaveQueueRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *LeaveQueueRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type LeaveQueueResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LeaveQueueResponse) Reset() {
+	*x = LeaveQueueResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LeaveQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LeaveQueueResponse) ProtoMessage() {}
+
+func (x *LeaveQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LeaveQueueResponse.ProtoReflect.Descriptor instead.
+func (*LeaveQueueResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{3}
+}
+
+type GetQueueStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetQueueStatusRequest) Reset() {
+	*x = GetQueueStatusRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetQueueStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetQueueStatusRequest) ProtoMessage() {}
+
+func (x *GetQueueStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetQueueStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetQueueStatusRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetQueueStatusRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetQueueStatusResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	State          QueueState             `protobuf:"varint,1,opt,name=state,proto3,enum=parity.matching.v1.QueueState" json:"state,omitempty"`
+	JoinedAt       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
+	WaitSeconds    int32                  `protobuf:"varint,3,opt,name=wait_seconds,json=waitSeconds,proto3" json:"wait_seconds,omitempty"`
+	WideningSearch bool                   `protobuf:"varint,4,opt,name=widening_search,json=wideningSearch,proto3" json:"widening_search,omitempty"`
+	PartnerUserId  string                 `protobuf:"bytes,5,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetQueueStatusResponse) Reset() {
+	*x = GetQueueStatusResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetQueueStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetQueueStatusResponse) ProtoMessage() {}
+
+func (x *GetQueueStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetQueueStatusResponse.ProtoReflect.Descriptor instead.
+func (*GetQueueStatusResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetQueueStatusResponse) GetState() QueueState {
+	if x != nil {
+		return x.State
+	}
+	return QueueState_QUEUE_STATE_UNSPECIFIED
+}
+
+func (x *GetQueueStatusResponse) GetJoinedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.JoinedAt
+	}
+	return nil
+}
+
+func (x *GetQueueStatusResponse) GetWaitSeconds() int32 {
+	if x != nil {
+		return x.WaitSeconds
+	}
+	return 0
+}
+
+func (x *GetQueueStatusResponse) GetWideningSearch() bool {
+	if x != nil {
+		return x.WideningSearch
+	}
+	return false
+}
+
+func (x *GetQueueStatusResponse) GetPartnerUserId() string {
+	if x != nil {
+		return x.PartnerUserId
+	}
+	return ""
+}
+
 var File_parity_matching_v1_matching_proto protoreflect.FileDescriptor
 
 const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\n" +
-	"!parity/matching/v1/matching.proto\x12\x12parity.matching.v1\x1a\x1dparity/common/v1/common.proto2X\n" +
+	"!parity/matching/v1/matching.proto\x12\x12parity.matching.v1\x1a\x1dparity/common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"U\n" +
+	"\x10JoinQueueRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12(\n" +
+	"\x10queue_session_id\x18\x02 \x01(\tR\x0equeueSessionId\"d\n" +
+	"\x11JoinQueueResponse\x12\x19\n" +
+	"\bentry_id\x18\x01 \x01(\tR\aentryId\x124\n" +
+	"\x05state\x18\x02 \x01(\x0e2\x1e.parity.matching.v1.QueueStateR\x05state\",\n" +
+	"\x11LeaveQueueRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x14\n" +
+	"\x12LeaveQueueResponse\"0\n" +
+	"\x15GetQueueStatusRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xfb\x01\n" +
+	"\x16GetQueueStatusResponse\x124\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1e.parity.matching.v1.QueueStateR\x05state\x127\n" +
+	"\tjoined_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\bjoinedAt\x12!\n" +
+	"\fwait_seconds\x18\x03 \x01(\x05R\vwaitSeconds\x12'\n" +
+	"\x0fwidening_search\x18\x04 \x01(\bR\x0ewideningSearch\x12&\n" +
+	"\x0fpartner_user_id\x18\x05 \x01(\tR\rpartnerUserId*[\n" +
+	"\n" +
+	"QueueState\x12\x1b\n" +
+	"\x17QUEUE_STATE_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13QUEUE_STATE_WAITING\x10\x01\x12\x17\n" +
+	"\x13QUEUE_STATE_MATCHED\x10\x022\xf8\x02\n" +
 	"\x0fMatchingService\x12E\n" +
-	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponseB\xd0\x01\n" +
+	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12X\n" +
+	"\tJoinQueue\x12$.parity.matching.v1.JoinQueueRequest\x1a%.parity.matching.v1.JoinQueueResponse\x12[\n" +
+	"\n" +
+	"LeaveQueue\x12%.parity.matching.v1.LeaveQueueRequest\x1a&.parity.matching.v1.LeaveQueueResponse\x12g\n" +
+	"\x0eGetQueueStatus\x12).parity.matching.v1.GetQueueStatusRequest\x1a*.parity.matching.v1.GetQueueStatusResponseB\xd0\x01\n" +
 	"\x16com.parity.matching.v1B\rMatchingProtoP\x01Z=github.com/parity/parity/gen/go/parity/matching/v1;matchingv1\xa2\x02\x03PMX\xaa\x02\x12Parity.Matching.V1\xca\x02\x12Parity\\Matching\\V1\xe2\x02\x1eParity\\Matching\\V1\\GPBMetadata\xea\x02\x14Parity::Matching::V1b\x06proto3"
 
+var (
+	file_parity_matching_v1_matching_proto_rawDescOnce sync.Once
+	file_parity_matching_v1_matching_proto_rawDescData []byte
+)
+
+func file_parity_matching_v1_matching_proto_rawDescGZIP() []byte {
+	file_parity_matching_v1_matching_proto_rawDescOnce.Do(func() {
+		file_parity_matching_v1_matching_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_parity_matching_v1_matching_proto_rawDesc), len(file_parity_matching_v1_matching_proto_rawDesc)))
+	})
+	return file_parity_matching_v1_matching_proto_rawDescData
+}
+
+var file_parity_matching_v1_matching_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_parity_matching_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_parity_matching_v1_matching_proto_goTypes = []any{
-	(*v1.PingRequest)(nil),  // 0: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil), // 1: parity.common.v1.PingResponse
+	(QueueState)(0),                // 0: parity.matching.v1.QueueState
+	(*JoinQueueRequest)(nil),       // 1: parity.matching.v1.JoinQueueRequest
+	(*JoinQueueResponse)(nil),      // 2: parity.matching.v1.JoinQueueResponse
+	(*LeaveQueueRequest)(nil),      // 3: parity.matching.v1.LeaveQueueRequest
+	(*LeaveQueueResponse)(nil),     // 4: parity.matching.v1.LeaveQueueResponse
+	(*GetQueueStatusRequest)(nil),  // 5: parity.matching.v1.GetQueueStatusRequest
+	(*GetQueueStatusResponse)(nil), // 6: parity.matching.v1.GetQueueStatusResponse
+	(*timestamppb.Timestamp)(nil),  // 7: google.protobuf.Timestamp
+	(*v1.PingRequest)(nil),         // 8: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),        // 9: parity.common.v1.PingResponse
 }
 var file_parity_matching_v1_matching_proto_depIdxs = []int32{
-	0, // 0: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
-	1, // 1: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0, // 0: parity.matching.v1.JoinQueueResponse.state:type_name -> parity.matching.v1.QueueState
+	0, // 1: parity.matching.v1.GetQueueStatusResponse.state:type_name -> parity.matching.v1.QueueState
+	7, // 2: parity.matching.v1.GetQueueStatusResponse.joined_at:type_name -> google.protobuf.Timestamp
+	8, // 3: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
+	1, // 4: parity.matching.v1.MatchingService.JoinQueue:input_type -> parity.matching.v1.JoinQueueRequest
+	3, // 5: parity.matching.v1.MatchingService.LeaveQueue:input_type -> parity.matching.v1.LeaveQueueRequest
+	5, // 6: parity.matching.v1.MatchingService.GetQueueStatus:input_type -> parity.matching.v1.GetQueueStatusRequest
+	9, // 7: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
+	2, // 8: parity.matching.v1.MatchingService.JoinQueue:output_type -> parity.matching.v1.JoinQueueResponse
+	4, // 9: parity.matching.v1.MatchingService.LeaveQueue:output_type -> parity.matching.v1.LeaveQueueResponse
+	6, // 10: parity.matching.v1.MatchingService.GetQueueStatus:output_type -> parity.matching.v1.GetQueueStatusResponse
+	7, // [7:11] is the sub-list for method output_type
+	3, // [3:7] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_parity_matching_v1_matching_proto_init() }
@@ -54,13 +467,15 @@ func file_parity_matching_v1_matching_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_matching_v1_matching_proto_rawDesc), len(file_parity_matching_v1_matching_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   0,
+			NumEnums:      1,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_parity_matching_v1_matching_proto_goTypes,
 		DependencyIndexes: file_parity_matching_v1_matching_proto_depIdxs,
+		EnumInfos:         file_parity_matching_v1_matching_proto_enumTypes,
+		MessageInfos:      file_parity_matching_v1_matching_proto_msgTypes,
 	}.Build()
 	File_parity_matching_v1_matching_proto = out.File
 	file_parity_matching_v1_matching_proto_goTypes = nil

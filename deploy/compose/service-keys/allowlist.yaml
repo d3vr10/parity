@@ -33,3 +33,17 @@ calls:
 matching:
   /parity.matching.v1.MatchingService/Ping:
     - moderation
+  /parity.matching.v1.MatchingService/JoinQueue:
+    - gateway
+  /parity.matching.v1.MatchingService/LeaveQueue:
+    - gateway
+  /parity.matching.v1.MatchingService/GetQueueStatus:
+    - gateway
+profiles:
+  /parity.profiles.v1.ProfilesService/Ping:
+    - matching
+  /parity.profiles.v1.ProfilesService/GetProfile:
+    - matching
+  /parity.profiles.v1.ProfilesService/UpsertProfile:
+    - matching
+    - gateway

@@ -14,7 +14,7 @@ test: generate
 	bash $(BACKEND)/scripts/test-all.sh
 
 tidy:
-	@for mod in gen/go pkg/service pkg/usertoken services/bff services/calls services/chat services/gateway services/identity services/matching services/moderation services/profiles; do \
+	@for mod in gen/go pkg/expression pkg/service pkg/usertoken services/bff services/calls services/chat services/gateway services/identity services/matching services/moderation services/profiles; do \
 		(cd $(BACKEND)/$$mod && go mod tidy); \
 	done
 

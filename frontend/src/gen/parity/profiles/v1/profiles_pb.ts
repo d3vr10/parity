@@ -2,16 +2,153 @@
 // @generated from file parity/profiles/v1/profiles.proto (package parity.profiles.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PingRequestSchema, PingResponseSchema } from "../../common/v1/common_pb";
 import { file_parity_common_v1_common } from "../../common/v1/common_pb";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file parity/profiles/v1/profiles.proto.
  */
 export const file_parity_profiles_v1_profiles: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvcHJvZmlsZXMvdjEvcHJvZmlsZXMucHJvdG8SEnBhcml0eS5wcm9maWxlcy52MTJYCg9Qcm9maWxlc1NlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZULQAQoWY29tLnBhcml0eS5wcm9maWxlcy52MUINUHJvZmlsZXNQcm90b1ABWj1naXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9wcm9maWxlcy92MTtwcm9maWxlc3YxogIDUFBYqgISUGFyaXR5LlByb2ZpbGVzLlYxygISUGFyaXR5XFByb2ZpbGVzXFYx4gIeUGFyaXR5XFByb2ZpbGVzXFYxXEdQQk1ldGFkYXRh6gIUUGFyaXR5OjpQcm9maWxlczo6VjFiBnByb3RvMw", [file_parity_common_v1_common]);
+  fileDesc("CiFwYXJpdHkvcHJvZmlsZXMvdjEvcHJvZmlsZXMucHJvdG8SEnBhcml0eS5wcm9maWxlcy52MSK0AQoHUHJvZmlsZRIPCgd1c2VyX2lkGAEgASgJEjIKBHdhbnQYAiABKA4yJC5wYXJpdHkucHJvZmlsZXMudjEuRXhwcmVzc2lvblByZXNldBIzCgVvZmZlchgDIAEoDjIkLnBhcml0eS5wcm9maWxlcy52MS5FeHByZXNzaW9uUHJlc2V0EhMKC2NvYXJzZV9hcmVhGAQgASgJEhoKEnJlbGF4YXRpb25fZW5hYmxlZBgFIAEoCCIkChFHZXRQcm9maWxlUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIkIKEkdldFByb2ZpbGVSZXNwb25zZRIsCgdwcm9maWxlGAEgASgLMhsucGFyaXR5LnByb2ZpbGVzLnYxLlByb2ZpbGUiRAoUVXBzZXJ0UHJvZmlsZVJlcXVlc3QSLAoHcHJvZmlsZRgBIAEoCzIbLnBhcml0eS5wcm9maWxlcy52MS5Qcm9maWxlIkUKFVVwc2VydFByb2ZpbGVSZXNwb25zZRIsCgdwcm9maWxlGAEgASgLMhsucGFyaXR5LnByb2ZpbGVzLnYxLlByb2ZpbGUqigEKEEV4cHJlc3Npb25QcmVzZXQSIQodRVhQUkVTU0lPTl9QUkVTRVRfVU5TUEVDSUZJRUQQABIaChZFWFBSRVNTSU9OX1BSRVNFVF9URVhUEAESGwoXRVhQUkVTU0lPTl9QUkVTRVRfVk9JQ0UQAhIaChZFWFBSRVNTSU9OX1BSRVNFVF9GVUxMEAMymwIKD1Byb2ZpbGVzU2VydmljZRJFCgRQaW5nEh0ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVxdWVzdBoeLnBhcml0eS5jb21tb24udjEuUGluZ1Jlc3BvbnNlElsKCkdldFByb2ZpbGUSJS5wYXJpdHkucHJvZmlsZXMudjEuR2V0UHJvZmlsZVJlcXVlc3QaJi5wYXJpdHkucHJvZmlsZXMudjEuR2V0UHJvZmlsZVJlc3BvbnNlEmQKDVVwc2VydFByb2ZpbGUSKC5wYXJpdHkucHJvZmlsZXMudjEuVXBzZXJ0UHJvZmlsZVJlcXVlc3QaKS5wYXJpdHkucHJvZmlsZXMudjEuVXBzZXJ0UHJvZmlsZVJlc3BvbnNlQtABChZjb20ucGFyaXR5LnByb2ZpbGVzLnYxQg1Qcm9maWxlc1Byb3RvUAFaPWdpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L3Byb2ZpbGVzL3YxO3Byb2ZpbGVzdjGiAgNQUFiqAhJQYXJpdHkuUHJvZmlsZXMuVjHKAhJQYXJpdHlcUHJvZmlsZXNcVjHiAh5QYXJpdHlcUHJvZmlsZXNcVjFcR1BCTWV0YWRhdGHqAhRQYXJpdHk6OlByb2ZpbGVzOjpWMWIGcHJvdG8z", [file_parity_common_v1_common]);
+
+/**
+ * @generated from message parity.profiles.v1.Profile
+ */
+export type Profile = Message<"parity.profiles.v1.Profile"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: parity.profiles.v1.ExpressionPreset want = 2;
+   */
+  want: ExpressionPreset;
+
+  /**
+   * @generated from field: parity.profiles.v1.ExpressionPreset offer = 3;
+   */
+  offer: ExpressionPreset;
+
+  /**
+   * @generated from field: string coarse_area = 4;
+   */
+  coarseArea: string;
+
+  /**
+   * @generated from field: bool relaxation_enabled = 5;
+   */
+  relaxationEnabled: boolean;
+};
+
+/**
+ * Describes the message parity.profiles.v1.Profile.
+ * Use `create(ProfileSchema)` to create a new message.
+ */
+export const ProfileSchema: GenMessage<Profile> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 0);
+
+/**
+ * @generated from message parity.profiles.v1.GetProfileRequest
+ */
+export type GetProfileRequest = Message<"parity.profiles.v1.GetProfileRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.profiles.v1.GetProfileRequest.
+ * Use `create(GetProfileRequestSchema)` to create a new message.
+ */
+export const GetProfileRequestSchema: GenMessage<GetProfileRequest> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 1);
+
+/**
+ * @generated from message parity.profiles.v1.GetProfileResponse
+ */
+export type GetProfileResponse = Message<"parity.profiles.v1.GetProfileResponse"> & {
+  /**
+   * @generated from field: parity.profiles.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.GetProfileResponse.
+ * Use `create(GetProfileResponseSchema)` to create a new message.
+ */
+export const GetProfileResponseSchema: GenMessage<GetProfileResponse> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 2);
+
+/**
+ * @generated from message parity.profiles.v1.UpsertProfileRequest
+ */
+export type UpsertProfileRequest = Message<"parity.profiles.v1.UpsertProfileRequest"> & {
+  /**
+   * @generated from field: parity.profiles.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.UpsertProfileRequest.
+ * Use `create(UpsertProfileRequestSchema)` to create a new message.
+ */
+export const UpsertProfileRequestSchema: GenMessage<UpsertProfileRequest> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 3);
+
+/**
+ * @generated from message parity.profiles.v1.UpsertProfileResponse
+ */
+export type UpsertProfileResponse = Message<"parity.profiles.v1.UpsertProfileResponse"> & {
+  /**
+   * @generated from field: parity.profiles.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.UpsertProfileResponse.
+ * Use `create(UpsertProfileResponseSchema)` to create a new message.
+ */
+export const UpsertProfileResponseSchema: GenMessage<UpsertProfileResponse> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 4);
+
+/**
+ * @generated from enum parity.profiles.v1.ExpressionPreset
+ */
+export enum ExpressionPreset {
+  /**
+   * @generated from enum value: EXPRESSION_PRESET_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: EXPRESSION_PRESET_TEXT = 1;
+   */
+  TEXT = 1,
+
+  /**
+   * @generated from enum value: EXPRESSION_PRESET_VOICE = 2;
+   */
+  VOICE = 2,
+
+  /**
+   * @generated from enum value: EXPRESSION_PRESET_FULL = 3;
+   */
+  FULL = 3,
+}
+
+/**
+ * Describes the enum parity.profiles.v1.ExpressionPreset.
+ */
+export const ExpressionPresetSchema: GenEnum<ExpressionPreset> = /*@__PURE__*/
+  enumDesc(file_parity_profiles_v1_profiles, 0);
 
 /**
  * @generated from service parity.profiles.v1.ProfilesService
@@ -24,6 +161,22 @@ export const ProfilesService: GenService<{
     methodKind: "unary";
     input: typeof PingRequestSchema;
     output: typeof PingResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.profiles.v1.ProfilesService.GetProfile
+   */
+  getProfile: {
+    methodKind: "unary";
+    input: typeof GetProfileRequestSchema;
+    output: typeof GetProfileResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.profiles.v1.ProfilesService.UpsertProfile
+   */
+  upsertProfile: {
+    methodKind: "unary";
+    input: typeof UpsertProfileRequestSchema;
+    output: typeof UpsertProfileResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_profiles_v1_profiles, 0);
