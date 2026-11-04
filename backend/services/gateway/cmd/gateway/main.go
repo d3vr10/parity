@@ -13,6 +13,7 @@ import (
 	"github.com/parity/parity/services/gateway/internal/calls"
 	gwchat "github.com/parity/parity/services/gateway/internal/chat"
 	gwid "github.com/parity/parity/services/gateway/internal/identity"
+	gwmod "github.com/parity/parity/services/gateway/internal/moderation"
 	gwm "github.com/parity/parity/services/gateway/internal/matching"
 	gwp "github.com/parity/parity/services/gateway/internal/profiles"
 	gws "github.com/parity/parity/services/gateway/internal/ws"
@@ -69,6 +70,13 @@ func main() {
 	}
 	defer chatConn.Close()
 
+	modAddr := envOr("PARITY_MODERATION_GRPC_ADDR", "127.0.0.1:50054")
+	modClient, modConn, err := gwmod.Dial(ctx, modAddr, cfg.PrivateKeyPath)
+	if err != nil {
+		panic(err)
+	}
+	defer modConn.Close()
+
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -92,8 +100,9 @@ func main() {
 		Matching: matchingClient,
 		Profiles: profilesClient,
 		Calls:    callsClient,
-		Chat:     chatClient,
-		Log:      log,
+		Chat:       chatClient,
+		Moderation: modClient,
+		Log:        log,
 	})
 
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}

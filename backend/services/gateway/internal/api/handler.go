@@ -11,6 +11,7 @@ import (
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
+	moderationv1 "github.com/parity/parity/gen/go/parity/moderation/v1"
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -20,13 +21,14 @@ type Handler struct {
 	Identity identityv1.IdentityServiceClient
 	Matching matchingv1.MatchingServiceClient
 	Profiles profilesv1.ProfilesServiceClient
-	Calls    callsv1.CallsServiceClient
-	Chat     chatv1.ChatServiceClient
-	Log      *slog.Logger
+	Calls       callsv1.CallsServiceClient
+	Chat        chatv1.ChatServiceClient
+	Moderation  moderationv1.ModerationServiceClient
+	Log         *slog.Logger
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if h.Identity == nil || h.Matching == nil || h.Profiles == nil || h.Calls == nil || h.Chat == nil {
+	if h.Identity == nil || h.Matching == nil || h.Profiles == nil || h.Calls == nil || h.Chat == nil || h.Moderation == nil {
 		http.Error(w, "api unavailable", http.StatusServiceUnavailable)
 		return
 	}
@@ -70,6 +72,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.mintResume(w, r, userID, callID)
 	case path == "/chat/threads" && r.Method == http.MethodGet:
 		h.listChatThreads(w, r, userID)
+	case path == "/safety/block" && r.Method == http.MethodPost:
+		h.createBlock(w, r, userID)
+	case path == "/safety/report" && r.Method == http.MethodPost:
+		h.createReport(w, r, userID)
 	case strings.HasPrefix(path, "/chat/threads/") && strings.HasSuffix(path, "/messages") && r.Method == http.MethodGet:
 		threadID := strings.TrimSuffix(strings.TrimPrefix(path, "/chat/threads/"), "/messages")
 		h.listChatMessages(w, r, userID, threadID)
@@ -582,4 +588,52 @@ func (h *Handler) sendChatMessage(w http.ResponseWriter, r *http.Request, userID
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"message_id": resp.GetMessageId()})
+}
+
+func (h *Handler) createBlock(w http.ResponseWriter, r *http.Request, userID string) {
+	var body struct {
+		BlockedUserID string `json:"blocked_user_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return
+	}
+	if body.BlockedUserID == "" {
+		http.Error(w, "blocked_user_id required", http.StatusBadRequest)
+		return
+	}
+	_, err := h.Moderation.CreateBlock(r.Context(), &moderationv1.CreateBlockRequest{
+		BlockerId: userID,
+		BlockedId: body.BlockedUserID,
+	})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+func (h *Handler) createReport(w http.ResponseWriter, r *http.Request, userID string) {
+	var body struct {
+		ReportedUserID string `json:"reported_user_id"`
+		Category       string `json:"category"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return
+	}
+	if body.ReportedUserID == "" || body.Category == "" {
+		http.Error(w, "reported_user_id and category required", http.StatusBadRequest)
+		return
+	}
+	resp, err := h.Moderation.CreateReport(r.Context(), &moderationv1.CreateReportRequest{
+		ReporterId: userID,
+		ReportedId: body.ReportedUserID,
+		Category:   body.Category,
+	})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"safety_state": resp.GetSafetyState()})
 }

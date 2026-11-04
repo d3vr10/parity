@@ -118,6 +118,24 @@ func (p *Postgres) participant(ctx context.Context, threadID, userID uuid.UUID) 
 	return nil
 }
 
+func (p *Postgres) ThreadPartner(ctx context.Context, threadID, userID uuid.UUID) (uuid.UUID, error) {
+	var a, b uuid.UUID
+	err := p.pool.QueryRow(ctx, `SELECT user_a, user_b FROM chat_threads WHERE id = $1`, threadID).Scan(&a, &b)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, ErrNotFound
+	}
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if a == userID {
+		return b, nil
+	}
+	if b == userID {
+		return a, nil
+	}
+	return uuid.Nil, ErrNotFound
+}
+
 func (p *Postgres) SendMessage(ctx context.Context, threadID, sender uuid.UUID, body, idempotencyKey string) (uuid.UUID, error) {
 	if err := p.participant(ctx, threadID, sender); err != nil {
 		return uuid.Nil, err

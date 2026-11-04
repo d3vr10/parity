@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useSession } from "../SessionContext";
 import { PresetPicker } from "../components/preset-picker";
+import { AppNav } from "../components/app-nav";
 import { Shell, Wordmark } from "../components/shell";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -47,7 +48,7 @@ export function SettingsPage() {
   };
 
   return (
-    <Shell className="gap-8">
+    <Shell className="gap-8 pb-24">
       <Wordmark />
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between gap-4">
@@ -86,6 +87,7 @@ export function SettingsPage() {
           Back to queue
         </Button>
       </div>
+      <AppNav />
     </Shell>
   );
 }

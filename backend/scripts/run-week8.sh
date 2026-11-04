@@ -8,6 +8,7 @@ export PARITY_SERVICE_REGISTRY="$keys/registry.yaml"
 export PARITY_GRPC_ALLOWLIST="$keys/allowlist.yaml"
 
 run_chat() {
+  export PARITY_MODERATION_GRPC_ADDR=127.0.0.1:50054
   export PARITY_SERVICE_NAME=chat
   export PARITY_GRPC_ADDR=127.0.0.1:50056
   export PARITY_HTTP_ADDR=127.0.0.1:8087
@@ -34,6 +35,7 @@ run_gateway() {
   export PARITY_CALLS_GRPC_ADDR=127.0.0.1:50053
   export PARITY_IDENTITY_GRPC_ADDR=127.0.0.1:50052
   export PARITY_CHAT_GRPC_ADDR=127.0.0.1:50056
+  export PARITY_MODERATION_GRPC_ADDR=127.0.0.1:50054
   export PARITY_SERVICE_PRIVATE_KEY="$keys/gateway.key.pem"
   cd "$backend/services/gateway"
   exec go run ./cmd/gateway

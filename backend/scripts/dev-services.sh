@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start/stop local backend for the Week 8 product UI (identity … chat, gateway).
+# Start/stop local backend for the Week 9 pilot client (identity … chat, gateway).
 # Each run-week*.sh uses exec and blocks — use this script instead of one terminal per service.
 set -euo pipefail
 

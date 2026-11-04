@@ -14,14 +14,17 @@ moderation:
   /parity.moderation.v1.ModerationService/PairAllowed:
     - matching
     - calls
+    - chat
   /parity.moderation.v1.ModerationService/Ping:
     - matching
     - calls
   /parity.moderation.v1.ModerationService/CreateBlock:
     - calls
+    - gateway
   /parity.moderation.v1.ModerationService/CreateReport:
     - calls
     - matching
+    - gateway
 calls:
   /parity.calls.v1.CallsService/Ping:
     - gateway

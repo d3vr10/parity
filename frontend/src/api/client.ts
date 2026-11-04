@@ -139,4 +139,14 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ body, idempotency_key: idempotencyKey }),
     }),
+  blockUser: (token: string, blockedUserId: string) =>
+    request<{ ok: boolean }>("/v1/safety/block", token, {
+      method: "POST",
+      body: JSON.stringify({ blocked_user_id: blockedUserId }),
+    }),
+  reportUser: (token: string, reportedUserId: string, category: string) =>
+    request<{ safety_state: string }>("/v1/safety/report", token, {
+      method: "POST",
+      body: JSON.stringify({ reported_user_id: reportedUserId, category }),
+    }),
 };

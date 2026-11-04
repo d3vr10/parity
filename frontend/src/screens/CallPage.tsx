@@ -5,6 +5,7 @@ import { useAuth } from "../AuthContext";
 import { useSession } from "../SessionContext";
 import { CallConnection } from "../lib/webrtc-call";
 import { Shell } from "../components/shell";
+import { SafetyMenu } from "../components/safety-menu";
 import { Button } from "../components/ui/button";
 import { Heart } from "lucide-react";
 
@@ -29,6 +30,7 @@ export function CallPage() {
   const [pathLabel, setPathLabel] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reconnecting, setReconnecting] = useState(false);
 
   const profile = session.profile;
   const video =
@@ -101,6 +103,36 @@ export function CallPage() {
 
   const pass = () => exitToQueue({ pass: true });
 
+  const reconnect = async () => {
+    if (!auth.accessToken || !callId || reconnecting) {
+      return;
+    }
+    setReconnecting(true);
+    try {
+      const { token } = await api.mintResumeToken(auth.accessToken, callId);
+      connRef.current?.hangup();
+      const conn = new CallConnection({
+        accessToken: auth.accessToken,
+        wsTicket: auth.wsTicket,
+        roomId: state!.roomId,
+        peerId: state!.peerId,
+        userId: profile!.user_id,
+        partnerUserId: state!.partnerUserId,
+        video,
+        resumeToken: token,
+        onConnected: () => setConnected(true),
+        onPath: (p) => setPathLabel(p === "relay" ? "Relay" : p === "direct" ? "Direct" : null),
+        onError: (m) => setError(m),
+      });
+      connRef.current = conn;
+      await conn.start(localVideo.current, remoteVideo.current);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setReconnecting(false);
+    }
+  };
+
   if (!state?.roomId) {
     return (
       <Shell>
@@ -113,11 +145,19 @@ export function CallPage() {
   return (
     <Shell dark className="relative">
       {!video ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4">
-          <p className="font-display text-2xl">Voice</p>
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 text-center">
+          <p className="font-display text-3xl tracking-tight">On a call</p>
+          <p className="text-sm text-muted">
+            {profile?.want_preset === "text" ? "Text mode — speak when you’re ready." : "Voice"}
+          </p>
           <div
-            className={`h-24 w-24 rounded-full border-2 border-primary/30 ${connected ? "animate-pulse motion-reduce:animate-none" : ""}`}
+            className={`h-28 w-28 rounded-full border-2 border-primary/40 ${connected ? "animate-pulse motion-reduce:animate-none" : "opacity-60"}`}
           />
+          {!connected ? (
+            <Button variant="outline" size="sm" disabled={reconnecting} onClick={reconnect}>
+              {reconnecting ? "Reconnecting…" : "Reconnect"}
+            </Button>
+          ) : null}
         </div>
       ) : (
         <>
@@ -139,6 +179,9 @@ export function CallPage() {
       {pathLabel ? (
         <p className="fixed left-4 top-4 z-20 text-xs text-muted">{pathLabel}</p>
       ) : null}
+      <div className="fixed right-4 top-4 z-20">
+        <SafetyMenu partnerUserId={state.partnerUserId} onDone={() => exitToQueue({ pass: true })} />
+      </div>
       <div className="fixed inset-x-0 bottom-8 z-20 flex items-center justify-center gap-6 px-6">
         <Button variant="ghost" size="icon" disabled={!connected || liked} onClick={like} aria-label="Like">
           <Heart className={liked ? "fill-primary text-primary" : ""} />

@@ -2,7 +2,7 @@ BACKEND := backend
 FRONTEND := frontend
 DEPLOY := deploy
 
-.PHONY: generate lint test tidy dev-coturn dev-backend dev-backend-stop frontend-dev frontend-build
+.PHONY: generate lint test tidy dev-coturn dev-backend dev-backend-stop frontend-dev frontend-build migrate-all
 
 generate:
 	cd $(BACKEND)/proto && buf lint && buf generate
@@ -32,3 +32,6 @@ frontend-dev:
 
 frontend-build:
 	cd $(FRONTEND) && npm run build
+
+migrate-all:
+	bash $(BACKEND)/scripts/migrate-all.sh

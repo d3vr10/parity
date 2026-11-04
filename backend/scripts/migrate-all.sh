@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Apply Atlas migrations for every pilot service database.
+set -euo pipefail
+backend="$(cd "$(dirname "$0")/.." && pwd)"
+repo="$(cd "$backend/.." && pwd)"
+
+if ! command -v atlas >/dev/null 2>&1; then
+  echo "atlas CLI not found; install from https://atlasgo.io" >&2
+  exit 1
+fi
+
+apply_one() {
+  local svc=$1
+  local url=$2
+  echo "==> $svc"
+  (cd "$backend/services/$svc/db" && atlas migrate apply --env local --var "database_url=$url")
+}
+
+PG="${PARITY_PG_HOST:-127.0.0.1:5432}"
+
+apply_one identity "postgres://identity:identity@${PG}/identity_db?sslmode=disable"
+apply_one moderation "postgres://moderation:moderation@${PG}/moderation_db?sslmode=disable"
+apply_one profiles "postgres://profiles:profiles@${PG}/profiles_db?sslmode=disable"
+apply_one matching "postgres://matching:matching@${PG}/matching_db?sslmode=disable"
+apply_one calls "postgres://calls:calls@${PG}/calls_db?sslmode=disable"
+apply_one chat "postgres://chat:chat@${PG}/chat_db?sslmode=disable"
+
+echo "All migrations applied."

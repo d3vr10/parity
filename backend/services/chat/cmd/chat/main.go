@@ -13,6 +13,7 @@ import (
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
 	srv "github.com/parity/parity/services/chat/internal/server"
+	"github.com/parity/parity/services/chat/internal/moderation"
 	"github.com/parity/parity/services/chat/internal/store"
 	"google.golang.org/grpc"
 )
@@ -42,6 +43,21 @@ func main() {
 	}
 	defer pg.Close()
 
+	modAddr := os.Getenv("PARITY_MODERATION_GRPC_ADDR")
+	if modAddr == "" {
+		modAddr = "127.0.0.1:50054"
+	}
+	var modClient *moderation.Client
+	if cfg.PrivateKeyPath != "" {
+		mc, modConn, err := moderation.Dial(ctx, modAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("moderation client unavailable", "err", err)
+		} else {
+			defer modConn.Close()
+			modClient = mc
+		}
+	}
+
 	registry, err := grpcauth.LoadRegistry(cfg.RegistryPath)
 	if err != nil {
 		panic(err)
@@ -60,7 +76,7 @@ func main() {
 		panic(err)
 	}
 	s := grpc.NewServer(opts...)
-	chatv1.RegisterChatServiceServer(s, &srv.Server{Store: pg})
+	chatv1.RegisterChatServiceServer(s, &srv.Server{Store: pg, Moderation: modClient})
 	health.RegisterGRPC(s)
 
 	mux := http.NewServeMux()

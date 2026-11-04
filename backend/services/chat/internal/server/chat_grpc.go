@@ -5,6 +5,7 @@ import (
 
 	chatv1 "github.com/parity/parity/gen/go/parity/chat/v1"
 	"github.com/google/uuid"
+	"github.com/parity/parity/services/chat/internal/moderation"
 	"github.com/parity/parity/services/chat/internal/store"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -13,7 +14,8 @@ import (
 
 type Server struct {
 	chatv1.UnimplementedChatServiceServer
-	Store *store.Postgres
+	Store      *store.Postgres
+	Moderation *moderation.Client
 }
 
 func (s *Server) EnsureThreadFromMutualLike(ctx context.Context, req *chatv1.EnsureThreadFromMutualLikeRequest) (*chatv1.EnsureThreadFromMutualLikeResponse, error) {
@@ -57,6 +59,13 @@ func (s *Server) ListThreads(ctx context.Context, req *chatv1.ListThreadsRequest
 		if partner == userID {
 			partner = t.UserA
 		}
+		ok, err := s.pairAllowed(ctx, userID, partner)
+		if err != nil {
+			return nil, status.Error(codes.Internal, err.Error())
+		}
+		if !ok {
+			continue
+		}
 		out = append(out, &chatv1.Thread{
 			ThreadId:       t.ID.String(),
 			CallId:         t.CallID.String(),
@@ -83,6 +92,20 @@ func (s *Server) SendMessage(ctx context.Context, req *chatv1.SendMessageRequest
 	if body == "" {
 		return nil, status.Error(codes.InvalidArgument, "body required")
 	}
+	partner, err := s.Store.ThreadPartner(ctx, threadID, userID)
+	if err != nil {
+		if err == store.ErrNotFound {
+			return nil, status.Error(codes.NotFound, "thread not found")
+		}
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	ok, err := s.pairAllowed(ctx, userID, partner)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	if !ok {
+		return nil, status.Error(codes.FailedPrecondition, "conversation not allowed")
+	}
 	msgID, err := s.Store.SendMessage(ctx, threadID, userID, body, req.GetIdempotencyKey())
 	if err != nil {
 		if err == store.ErrNotFound {
@@ -104,6 +127,20 @@ func (s *Server) ListMessages(ctx context.Context, req *chatv1.ListMessagesReque
 	userID, err := uuid.Parse(req.GetUserId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	partner, err := s.Store.ThreadPartner(ctx, threadID, userID)
+	if err != nil {
+		if err == store.ErrNotFound {
+			return nil, status.Error(codes.NotFound, "thread not found")
+		}
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	ok, err := s.pairAllowed(ctx, userID, partner)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	if !ok {
+		return nil, status.Error(codes.FailedPrecondition, "conversation not allowed")
 	}
 	rows, err := s.Store.ListMessages(ctx, threadID, userID, int(req.GetLimit()))
 	if err != nil {

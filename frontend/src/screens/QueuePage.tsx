@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useSession } from "../SessionContext";
 import { getQueueSessionId } from "../lib/queue-session";
-import { Shell, SettingsLink, Wordmark } from "../components/shell";
+import { AppNav } from "../components/app-nav";
+import { Shell, Wordmark } from "../components/shell";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
 import { presetLabel, type Preset } from "../types/preset";
@@ -143,15 +144,9 @@ export function QueuePage() {
   const inCooldown = cooldownUntil && new Date(cooldownUntil).getTime() > Date.now();
 
   return (
-    <Shell className="justify-between gap-6">
+    <Shell className="justify-between gap-6 pb-24">
       <div className="flex items-center justify-between">
         <Wordmark />
-        <div className="flex items-center gap-4">
-          <Link to="/chat" className="text-sm text-muted hover:text-foreground">
-            Messages
-          </Link>
-          <SettingsLink />
-        </div>
       </div>
 
       {inCooldown ? (
@@ -213,11 +208,7 @@ export function QueuePage() {
 
       <LikeWindowDialog />
 
-      <p className="text-center text-xs text-muted">
-        <Link to="/settings" className="underline-offset-2 hover:underline">
-          Settings
-        </Link>
-      </p>
+      <AppNav />
     </Shell>
   );
 }
@@ -248,6 +239,9 @@ function AcceptCardView({
         </p>
         <p className="text-sm">They want {presetLabel(want)}</p>
         <p className="text-sm">They offer {presetLabel(offer)}</p>
+        {card.partner_accepted ? (
+          <p className="text-sm text-primary">They accepted — waiting on you.</p>
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <Button

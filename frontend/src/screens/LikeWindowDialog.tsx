@@ -31,6 +31,7 @@ export function LikeWindowDialog() {
   const [yourDecision, setYourDecision] = useState<"" | "like" | "pass">("");
   const [tick, setTick] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
+  const [partnerDecision, setPartnerDecision] = useState<"" | "like" | "pass">("");
   const open = Boolean(callId);
 
   useEffect(() => {
@@ -42,12 +43,28 @@ export function LikeWindowDialog() {
       .then((s) => {
         setEndsAt(s.like_window_ends_at ?? null);
         setYourDecision((s.your_decision as "" | "like" | "pass") || "");
+        setPartnerDecision((s.partner_decision as "" | "like" | "pass") || "");
         if (s.state === "closed") {
           session.setLikeWindowCallId(null);
         }
       })
       .catch(() => session.setLikeWindowCallId(null));
   }, [auth.accessToken, callId, session]);
+
+  useEffect(() => {
+    if (!open || !auth.accessToken || !callId) {
+      return;
+    }
+    const id = setInterval(() => {
+      api.getCallState(auth.accessToken!, callId).then((s) => {
+        setPartnerDecision((s.partner_decision as "" | "like" | "pass") || "");
+        if (s.state === "closed" && !yourDecision) {
+          session.setLikeWindowCallId(null);
+        }
+      });
+    }, 2000);
+    return () => clearInterval(id);
+  }, [open, auth.accessToken, callId, session, yourDecision]);
 
   useEffect(() => {
     if (!open) {
@@ -108,6 +125,7 @@ export function LikeWindowDialog() {
           <DialogTitle>Stay in touch?</DialogTitle>
           <DialogDescription>
             {endsAt ? `${formatTimer(left)} left` : "Decide before the window closes."}
+            {partnerDecision === "like" ? " They liked you." : null}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 pt-2">
