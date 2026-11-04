@@ -14,6 +14,7 @@ import (
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/services/matching/internal/client"
+	"github.com/parity/parity/services/matching/internal/proposal"
 	"github.com/parity/parity/services/matching/internal/queue"
 	"github.com/parity/parity/services/matching/internal/server"
 	"github.com/parity/parity/services/matching/internal/store"
@@ -73,22 +74,36 @@ func main() {
 		Moderation: mod,
 		Identity:   ident,
 	}
+	prop := &proposal.Service{
+		Store:      pg,
+		Profiles:   prof,
+		Moderation: mod,
+	}
 
 	go func() {
-		ticker := time.NewTicker(2 * time.Second)
-		defer ticker.Stop()
+		matchTicker := time.NewTicker(2 * time.Second)
+		expireTicker := time.NewTicker(1 * time.Second)
+		defer matchTicker.Stop()
+		defer expireTicker.Stop()
 		for {
 			select {
 			case <-ctx.Done():
 				return
-			case <-ticker.C:
+			case <-matchTicker.C:
 				n, err := q.RunMatchCycle(ctx)
 				if err != nil {
 					log.Error("match cycle", "err", err)
 					continue
 				}
 				if n > 0 {
-					log.Info("matched pairs", "count", n)
+					log.Info("proposals created", "count", n)
+				}
+			case <-expireTicker.C:
+				n, err := prop.ExpireDue(ctx)
+				if err != nil {
+					log.Error("expire proposals", "err", err)
+				} else if n > 0 {
+					log.Info("proposals expired", "count", n)
 				}
 			}
 		}
@@ -111,7 +126,7 @@ func main() {
 		panic(err)
 	}
 	s := grpc.NewServer(opts...)
-	matchingv1.RegisterMatchingServiceServer(s, &server.GRPC{Queue: q})
+	matchingv1.RegisterMatchingServiceServer(s, &server.GRPC{Queue: q, Proposal: prop})
 	health.RegisterGRPC(s)
 
 	mux := http.NewServeMux()

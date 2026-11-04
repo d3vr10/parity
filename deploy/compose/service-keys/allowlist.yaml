@@ -39,6 +39,12 @@ matching:
     - gateway
   /parity.matching.v1.MatchingService/GetQueueStatus:
     - gateway
+  /parity.matching.v1.MatchingService/GetAcceptCard:
+    - gateway
+  /parity.matching.v1.MatchingService/AcceptProposal:
+    - gateway
+  /parity.matching.v1.MatchingService/DeclineProposal:
+    - gateway
 profiles:
   /parity.profiles.v1.ProfilesService/Ping:
     - matching

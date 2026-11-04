@@ -3,6 +3,7 @@ syntax = "proto3";
 package parity.matching.v1;
 
 import "parity/common/v1/common.proto";
+import "parity/profiles/v1/profiles.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/parity/parity/gen/go/parity/matching/v1;matchingv1";
@@ -12,17 +13,28 @@ service MatchingService {
   rpc JoinQueue(JoinQueueRequest) returns (JoinQueueResponse);
   rpc LeaveQueue(LeaveQueueRequest) returns (LeaveQueueResponse);
   rpc GetQueueStatus(GetQueueStatusRequest) returns (GetQueueStatusResponse);
+  rpc GetAcceptCard(GetAcceptCardRequest) returns (GetAcceptCardResponse);
+  rpc AcceptProposal(AcceptProposalRequest) returns (AcceptProposalResponse);
+  rpc DeclineProposal(DeclineProposalRequest) returns (DeclineProposalResponse);
 }
 
 enum QueueState {
   QUEUE_STATE_UNSPECIFIED = 0;
   QUEUE_STATE_WAITING = 1;
-  QUEUE_STATE_MATCHED = 2;
+  QUEUE_STATE_PROPOSED = 2;
+  QUEUE_STATE_COMMITTED = 3;
+}
+
+enum ProposalState {
+  PROPOSAL_STATE_UNSPECIFIED = 0;
+  PROPOSAL_STATE_PENDING = 1;
+  PROPOSAL_STATE_COMMITTED = 2;
+  PROPOSAL_STATE_DECLINED = 3;
+  PROPOSAL_STATE_EXPIRED = 4;
 }
 
 message JoinQueueRequest {
   string user_id = 1;
-  // Client-generated id for this queue stint (re-proposal rules in later weeks).
   string queue_session_id = 2;
 }
 
@@ -47,4 +59,47 @@ message GetQueueStatusResponse {
   int32 wait_seconds = 3;
   bool widening_search = 4;
   string partner_user_id = 5;
+  string proposal_id = 6;
+  google.protobuf.Timestamp decline_cooldown_until = 7;
+}
+
+message AcceptCard {
+  string proposal_id = 1;
+  ProposalState proposal_state = 2;
+  string partner_user_id = 3;
+  parity.profiles.v1.ExpressionPreset partner_want = 4;
+  parity.profiles.v1.ExpressionPreset partner_offer = 5;
+  int32 accept_seconds_remaining = 6;
+  bool you_accepted = 7;
+  bool partner_accepted = 8;
+}
+
+message GetAcceptCardRequest {
+  string user_id = 1;
+}
+
+message GetAcceptCardResponse {
+  AcceptCard card = 1;
+}
+
+message AcceptProposalRequest {
+  string user_id = 1;
+  string proposal_id = 2;
+  string idempotency_key = 3;
+}
+
+message AcceptProposalResponse {
+  ProposalState state = 1;
+  QueueState queue_state = 2;
+}
+
+message DeclineProposalRequest {
+  string user_id = 1;
+  string proposal_id = 2;
+  string idempotency_key = 3;
+}
+
+message DeclineProposalResponse {
+  ProposalState state = 1;
+  google.protobuf.Timestamp decline_cooldown_until = 2;
 }

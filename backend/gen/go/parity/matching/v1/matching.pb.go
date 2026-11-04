@@ -7,7 +7,8 @@
 package matchingv1
 
 import (
-	v1 "github.com/parity/parity/gen/go/parity/common/v1"
+	v11 "github.com/parity/parity/gen/go/parity/common/v1"
+	v1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -28,7 +29,8 @@ type QueueState int32
 const (
 	QueueState_QUEUE_STATE_UNSPECIFIED QueueState = 0
 	QueueState_QUEUE_STATE_WAITING     QueueState = 1
-	QueueState_QUEUE_STATE_MATCHED     QueueState = 2
+	QueueState_QUEUE_STATE_PROPOSED    QueueState = 2
+	QueueState_QUEUE_STATE_COMMITTED   QueueState = 3
 )
 
 // Enum value maps for QueueState.
@@ -36,12 +38,14 @@ var (
 	QueueState_name = map[int32]string{
 		0: "QUEUE_STATE_UNSPECIFIED",
 		1: "QUEUE_STATE_WAITING",
-		2: "QUEUE_STATE_MATCHED",
+		2: "QUEUE_STATE_PROPOSED",
+		3: "QUEUE_STATE_COMMITTED",
 	}
 	QueueState_value = map[string]int32{
 		"QUEUE_STATE_UNSPECIFIED": 0,
 		"QUEUE_STATE_WAITING":     1,
-		"QUEUE_STATE_MATCHED":     2,
+		"QUEUE_STATE_PROPOSED":    2,
+		"QUEUE_STATE_COMMITTED":   3,
 	}
 )
 
@@ -72,11 +76,65 @@ func (QueueState) EnumDescriptor() ([]byte, []int) {
 	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{0}
 }
 
+type ProposalState int32
+
+const (
+	ProposalState_PROPOSAL_STATE_UNSPECIFIED ProposalState = 0
+	ProposalState_PROPOSAL_STATE_PENDING     ProposalState = 1
+	ProposalState_PROPOSAL_STATE_COMMITTED   ProposalState = 2
+	ProposalState_PROPOSAL_STATE_DECLINED    ProposalState = 3
+	ProposalState_PROPOSAL_STATE_EXPIRED     ProposalState = 4
+)
+
+// Enum value maps for ProposalState.
+var (
+	ProposalState_name = map[int32]string{
+		0: "PROPOSAL_STATE_UNSPECIFIED",
+		1: "PROPOSAL_STATE_PENDING",
+		2: "PROPOSAL_STATE_COMMITTED",
+		3: "PROPOSAL_STATE_DECLINED",
+		4: "PROPOSAL_STATE_EXPIRED",
+	}
+	ProposalState_value = map[string]int32{
+		"PROPOSAL_STATE_UNSPECIFIED": 0,
+		"PROPOSAL_STATE_PENDING":     1,
+		"PROPOSAL_STATE_COMMITTED":   2,
+		"PROPOSAL_STATE_DECLINED":    3,
+		"PROPOSAL_STATE_EXPIRED":     4,
+	}
+)
+
+func (x ProposalState) Enum() *ProposalState {
+	p := new(ProposalState)
+	*p = x
+	return p
+}
+
+func (x ProposalState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ProposalState) Descriptor() protoreflect.EnumDescriptor {
+	return file_parity_matching_v1_matching_proto_enumTypes[1].Descriptor()
+}
+
+func (ProposalState) Type() protoreflect.EnumType {
+	return &file_parity_matching_v1_matching_proto_enumTypes[1]
+}
+
+func (x ProposalState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ProposalState.Descriptor instead.
+func (ProposalState) EnumDescriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{1}
+}
+
 type JoinQueueRequest struct {
-	state  protoimpl.MessageState `protogen:"open.v1"`
-	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// Client-generated id for this queue stint (re-proposal rules in later weeks).
-	QueueSessionId string `protobuf:"bytes,2,opt,name=queue_session_id,json=queueSessionId,proto3" json:"queue_session_id,omitempty"`
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	UserId         string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	QueueSessionId string                 `protobuf:"bytes,2,opt,name=queue_session_id,json=queueSessionId,proto3" json:"queue_session_id,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -302,14 +360,16 @@ func (x *GetQueueStatusRequest) GetUserId() string {
 }
 
 type GetQueueStatusResponse struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	State          QueueState             `protobuf:"varint,1,opt,name=state,proto3,enum=parity.matching.v1.QueueState" json:"state,omitempty"`
-	JoinedAt       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
-	WaitSeconds    int32                  `protobuf:"varint,3,opt,name=wait_seconds,json=waitSeconds,proto3" json:"wait_seconds,omitempty"`
-	WideningSearch bool                   `protobuf:"varint,4,opt,name=widening_search,json=wideningSearch,proto3" json:"widening_search,omitempty"`
-	PartnerUserId  string                 `protobuf:"bytes,5,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	State                QueueState             `protobuf:"varint,1,opt,name=state,proto3,enum=parity.matching.v1.QueueState" json:"state,omitempty"`
+	JoinedAt             *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
+	WaitSeconds          int32                  `protobuf:"varint,3,opt,name=wait_seconds,json=waitSeconds,proto3" json:"wait_seconds,omitempty"`
+	WideningSearch       bool                   `protobuf:"varint,4,opt,name=widening_search,json=wideningSearch,proto3" json:"widening_search,omitempty"`
+	PartnerUserId        string                 `protobuf:"bytes,5,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
+	ProposalId           string                 `protobuf:"bytes,6,opt,name=proposal_id,json=proposalId,proto3" json:"proposal_id,omitempty"`
+	DeclineCooldownUntil *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=decline_cooldown_until,json=declineCooldownUntil,proto3" json:"decline_cooldown_until,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *GetQueueStatusResponse) Reset() {
@@ -377,11 +437,437 @@ func (x *GetQueueStatusResponse) GetPartnerUserId() string {
 	return ""
 }
 
+func (x *GetQueueStatusResponse) GetProposalId() string {
+	if x != nil {
+		return x.ProposalId
+	}
+	return ""
+}
+
+func (x *GetQueueStatusResponse) GetDeclineCooldownUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeclineCooldownUntil
+	}
+	return nil
+}
+
+type AcceptCard struct {
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	ProposalId             string                 `protobuf:"bytes,1,opt,name=proposal_id,json=proposalId,proto3" json:"proposal_id,omitempty"`
+	ProposalState          ProposalState          `protobuf:"varint,2,opt,name=proposal_state,json=proposalState,proto3,enum=parity.matching.v1.ProposalState" json:"proposal_state,omitempty"`
+	PartnerUserId          string                 `protobuf:"bytes,3,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
+	PartnerWant            v1.ExpressionPreset    `protobuf:"varint,4,opt,name=partner_want,json=partnerWant,proto3,enum=parity.profiles.v1.ExpressionPreset" json:"partner_want,omitempty"`
+	PartnerOffer           v1.ExpressionPreset    `protobuf:"varint,5,opt,name=partner_offer,json=partnerOffer,proto3,enum=parity.profiles.v1.ExpressionPreset" json:"partner_offer,omitempty"`
+	AcceptSecondsRemaining int32                  `protobuf:"varint,6,opt,name=accept_seconds_remaining,json=acceptSecondsRemaining,proto3" json:"accept_seconds_remaining,omitempty"`
+	YouAccepted            bool                   `protobuf:"varint,7,opt,name=you_accepted,json=youAccepted,proto3" json:"you_accepted,omitempty"`
+	PartnerAccepted        bool                   `protobuf:"varint,8,opt,name=partner_accepted,json=partnerAccepted,proto3" json:"partner_accepted,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *AcceptCard) Reset() {
+	*x = AcceptCard{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcceptCard) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcceptCard) ProtoMessage() {}
+
+func (x *AcceptCard) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcceptCard.ProtoReflect.Descriptor instead.
+func (*AcceptCard) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *AcceptCard) GetProposalId() string {
+	if x != nil {
+		return x.ProposalId
+	}
+	return ""
+}
+
+func (x *AcceptCard) GetProposalState() ProposalState {
+	if x != nil {
+		return x.ProposalState
+	}
+	return ProposalState_PROPOSAL_STATE_UNSPECIFIED
+}
+
+func (x *AcceptCard) GetPartnerUserId() string {
+	if x != nil {
+		return x.PartnerUserId
+	}
+	return ""
+}
+
+func (x *AcceptCard) GetPartnerWant() v1.ExpressionPreset {
+	if x != nil {
+		return x.PartnerWant
+	}
+	return v1.ExpressionPreset(0)
+}
+
+func (x *AcceptCard) GetPartnerOffer() v1.ExpressionPreset {
+	if x != nil {
+		return x.PartnerOffer
+	}
+	return v1.ExpressionPreset(0)
+}
+
+func (x *AcceptCard) GetAcceptSecondsRemaining() int32 {
+	if x != nil {
+		return x.AcceptSecondsRemaining
+	}
+	return 0
+}
+
+func (x *AcceptCard) GetYouAccepted() bool {
+	if x != nil {
+		return x.YouAccepted
+	}
+	return false
+}
+
+func (x *AcceptCard) GetPartnerAccepted() bool {
+	if x != nil {
+		return x.PartnerAccepted
+	}
+	return false
+}
+
+type GetAcceptCardRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAcceptCardRequest) Reset() {
+	*x = GetAcceptCardRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAcceptCardRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAcceptCardRequest) ProtoMessage() {}
+
+func (x *GetAcceptCardRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAcceptCardRequest.ProtoReflect.Descriptor instead.
+func (*GetAcceptCardRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *GetAcceptCardRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetAcceptCardResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Card          *AcceptCard            `protobuf:"bytes,1,opt,name=card,proto3" json:"card,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAcceptCardResponse) Reset() {
+	*x = GetAcceptCardResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAcceptCardResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAcceptCardResponse) ProtoMessage() {}
+
+func (x *GetAcceptCardResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAcceptCardResponse.ProtoReflect.Descriptor instead.
+func (*GetAcceptCardResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetAcceptCardResponse) GetCard() *AcceptCard {
+	if x != nil {
+		return x.Card
+	}
+	return nil
+}
+
+type AcceptProposalRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	UserId         string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ProposalId     string                 `protobuf:"bytes,2,opt,name=proposal_id,json=proposalId,proto3" json:"proposal_id,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,3,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AcceptProposalRequest) Reset() {
+	*x = AcceptProposalRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcceptProposalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcceptProposalRequest) ProtoMessage() {}
+
+func (x *AcceptProposalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcceptProposalRequest.ProtoReflect.Descriptor instead.
+func (*AcceptProposalRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *AcceptProposalRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AcceptProposalRequest) GetProposalId() string {
+	if x != nil {
+		return x.ProposalId
+	}
+	return ""
+}
+
+func (x *AcceptProposalRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type AcceptProposalResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         ProposalState          `protobuf:"varint,1,opt,name=state,proto3,enum=parity.matching.v1.ProposalState" json:"state,omitempty"`
+	QueueState    QueueState             `protobuf:"varint,2,opt,name=queue_state,json=queueState,proto3,enum=parity.matching.v1.QueueState" json:"queue_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcceptProposalResponse) Reset() {
+	*x = AcceptProposalResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcceptProposalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcceptProposalResponse) ProtoMessage() {}
+
+func (x *AcceptProposalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcceptProposalResponse.ProtoReflect.Descriptor instead.
+func (*AcceptProposalResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *AcceptProposalResponse) GetState() ProposalState {
+	if x != nil {
+		return x.State
+	}
+	return ProposalState_PROPOSAL_STATE_UNSPECIFIED
+}
+
+func (x *AcceptProposalResponse) GetQueueState() QueueState {
+	if x != nil {
+		return x.QueueState
+	}
+	return QueueState_QUEUE_STATE_UNSPECIFIED
+}
+
+type DeclineProposalRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	UserId         string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ProposalId     string                 `protobuf:"bytes,2,opt,name=proposal_id,json=proposalId,proto3" json:"proposal_id,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,3,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DeclineProposalRequest) Reset() {
+	*x = DeclineProposalRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeclineProposalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeclineProposalRequest) ProtoMessage() {}
+
+func (x *DeclineProposalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeclineProposalRequest.ProtoReflect.Descriptor instead.
+func (*DeclineProposalRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *DeclineProposalRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *DeclineProposalRequest) GetProposalId() string {
+	if x != nil {
+		return x.ProposalId
+	}
+	return ""
+}
+
+func (x *DeclineProposalRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type DeclineProposalResponse struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	State                ProposalState          `protobuf:"varint,1,opt,name=state,proto3,enum=parity.matching.v1.ProposalState" json:"state,omitempty"`
+	DeclineCooldownUntil *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=decline_cooldown_until,json=declineCooldownUntil,proto3" json:"decline_cooldown_until,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *DeclineProposalResponse) Reset() {
+	*x = DeclineProposalResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeclineProposalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeclineProposalResponse) ProtoMessage() {}
+
+func (x *DeclineProposalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeclineProposalResponse.ProtoReflect.Descriptor instead.
+func (*DeclineProposalResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *DeclineProposalResponse) GetState() ProposalState {
+	if x != nil {
+		return x.State
+	}
+	return ProposalState_PROPOSAL_STATE_UNSPECIFIED
+}
+
+func (x *DeclineProposalResponse) GetDeclineCooldownUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeclineCooldownUntil
+	}
+	return nil
+}
+
 var File_parity_matching_v1_matching_proto protoreflect.FileDescriptor
 
 const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\n" +
-	"!parity/matching/v1/matching.proto\x12\x12parity.matching.v1\x1a\x1dparity/common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"U\n" +
+	"!parity/matching/v1/matching.proto\x12\x12parity.matching.v1\x1a\x1dparity/common/v1/common.proto\x1a!parity/profiles/v1/profiles.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"U\n" +
 	"\x10JoinQueueRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12(\n" +
 	"\x10queue_session_id\x18\x02 \x01(\tR\x0equeueSessionId\"d\n" +
@@ -392,24 +878,69 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x14\n" +
 	"\x12LeaveQueueResponse\"0\n" +
 	"\x15GetQueueStatusRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xfb\x01\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xee\x02\n" +
 	"\x16GetQueueStatusResponse\x124\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1e.parity.matching.v1.QueueStateR\x05state\x127\n" +
 	"\tjoined_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\bjoinedAt\x12!\n" +
 	"\fwait_seconds\x18\x03 \x01(\x05R\vwaitSeconds\x12'\n" +
 	"\x0fwidening_search\x18\x04 \x01(\bR\x0ewideningSearch\x12&\n" +
-	"\x0fpartner_user_id\x18\x05 \x01(\tR\rpartnerUserId*[\n" +
+	"\x0fpartner_user_id\x18\x05 \x01(\tR\rpartnerUserId\x12\x1f\n" +
+	"\vproposal_id\x18\x06 \x01(\tR\n" +
+	"proposalId\x12P\n" +
+	"\x16decline_cooldown_until\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x14declineCooldownUntil\"\xbb\x03\n" +
+	"\n" +
+	"AcceptCard\x12\x1f\n" +
+	"\vproposal_id\x18\x01 \x01(\tR\n" +
+	"proposalId\x12H\n" +
+	"\x0eproposal_state\x18\x02 \x01(\x0e2!.parity.matching.v1.ProposalStateR\rproposalState\x12&\n" +
+	"\x0fpartner_user_id\x18\x03 \x01(\tR\rpartnerUserId\x12G\n" +
+	"\fpartner_want\x18\x04 \x01(\x0e2$.parity.profiles.v1.ExpressionPresetR\vpartnerWant\x12I\n" +
+	"\rpartner_offer\x18\x05 \x01(\x0e2$.parity.profiles.v1.ExpressionPresetR\fpartnerOffer\x128\n" +
+	"\x18accept_seconds_remaining\x18\x06 \x01(\x05R\x16acceptSecondsRemaining\x12!\n" +
+	"\fyou_accepted\x18\a \x01(\bR\vyouAccepted\x12)\n" +
+	"\x10partner_accepted\x18\b \x01(\bR\x0fpartnerAccepted\"/\n" +
+	"\x14GetAcceptCardRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"K\n" +
+	"\x15GetAcceptCardResponse\x122\n" +
+	"\x04card\x18\x01 \x01(\v2\x1e.parity.matching.v1.AcceptCardR\x04card\"z\n" +
+	"\x15AcceptProposalRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
+	"\vproposal_id\x18\x02 \x01(\tR\n" +
+	"proposalId\x12'\n" +
+	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"\x92\x01\n" +
+	"\x16AcceptProposalResponse\x127\n" +
+	"\x05state\x18\x01 \x01(\x0e2!.parity.matching.v1.ProposalStateR\x05state\x12?\n" +
+	"\vqueue_state\x18\x02 \x01(\x0e2\x1e.parity.matching.v1.QueueStateR\n" +
+	"queueState\"{\n" +
+	"\x16DeclineProposalRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
+	"\vproposal_id\x18\x02 \x01(\tR\n" +
+	"proposalId\x12'\n" +
+	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"\xa4\x01\n" +
+	"\x17DeclineProposalResponse\x127\n" +
+	"\x05state\x18\x01 \x01(\x0e2!.parity.matching.v1.ProposalStateR\x05state\x12P\n" +
+	"\x16decline_cooldown_until\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x14declineCooldownUntil*w\n" +
 	"\n" +
 	"QueueState\x12\x1b\n" +
 	"\x17QUEUE_STATE_UNSPECIFIED\x10\x00\x12\x17\n" +
-	"\x13QUEUE_STATE_WAITING\x10\x01\x12\x17\n" +
-	"\x13QUEUE_STATE_MATCHED\x10\x022\xf8\x02\n" +
+	"\x13QUEUE_STATE_WAITING\x10\x01\x12\x18\n" +
+	"\x14QUEUE_STATE_PROPOSED\x10\x02\x12\x19\n" +
+	"\x15QUEUE_STATE_COMMITTED\x10\x03*\xa2\x01\n" +
+	"\rProposalState\x12\x1e\n" +
+	"\x1aPROPOSAL_STATE_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16PROPOSAL_STATE_PENDING\x10\x01\x12\x1c\n" +
+	"\x18PROPOSAL_STATE_COMMITTED\x10\x02\x12\x1b\n" +
+	"\x17PROPOSAL_STATE_DECLINED\x10\x03\x12\x1a\n" +
+	"\x16PROPOSAL_STATE_EXPIRED\x10\x042\xb3\x05\n" +
 	"\x0fMatchingService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12X\n" +
 	"\tJoinQueue\x12$.parity.matching.v1.JoinQueueRequest\x1a%.parity.matching.v1.JoinQueueResponse\x12[\n" +
 	"\n" +
 	"LeaveQueue\x12%.parity.matching.v1.LeaveQueueRequest\x1a&.parity.matching.v1.LeaveQueueResponse\x12g\n" +
-	"\x0eGetQueueStatus\x12).parity.matching.v1.GetQueueStatusRequest\x1a*.parity.matching.v1.GetQueueStatusResponseB\xd0\x01\n" +
+	"\x0eGetQueueStatus\x12).parity.matching.v1.GetQueueStatusRequest\x1a*.parity.matching.v1.GetQueueStatusResponse\x12d\n" +
+	"\rGetAcceptCard\x12(.parity.matching.v1.GetAcceptCardRequest\x1a).parity.matching.v1.GetAcceptCardResponse\x12g\n" +
+	"\x0eAcceptProposal\x12).parity.matching.v1.AcceptProposalRequest\x1a*.parity.matching.v1.AcceptProposalResponse\x12j\n" +
+	"\x0fDeclineProposal\x12*.parity.matching.v1.DeclineProposalRequest\x1a+.parity.matching.v1.DeclineProposalResponseB\xd0\x01\n" +
 	"\x16com.parity.matching.v1B\rMatchingProtoP\x01Z=github.com/parity/parity/gen/go/parity/matching/v1;matchingv1\xa2\x02\x03PMX\xaa\x02\x12Parity.Matching.V1\xca\x02\x12Parity\\Matching\\V1\xe2\x02\x1eParity\\Matching\\V1\\GPBMetadata\xea\x02\x14Parity::Matching::V1b\x06proto3"
 
 var (
@@ -424,37 +955,61 @@ func file_parity_matching_v1_matching_proto_rawDescGZIP() []byte {
 	return file_parity_matching_v1_matching_proto_rawDescData
 }
 
-var file_parity_matching_v1_matching_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_parity_matching_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_parity_matching_v1_matching_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_parity_matching_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_parity_matching_v1_matching_proto_goTypes = []any{
-	(QueueState)(0),                // 0: parity.matching.v1.QueueState
-	(*JoinQueueRequest)(nil),       // 1: parity.matching.v1.JoinQueueRequest
-	(*JoinQueueResponse)(nil),      // 2: parity.matching.v1.JoinQueueResponse
-	(*LeaveQueueRequest)(nil),      // 3: parity.matching.v1.LeaveQueueRequest
-	(*LeaveQueueResponse)(nil),     // 4: parity.matching.v1.LeaveQueueResponse
-	(*GetQueueStatusRequest)(nil),  // 5: parity.matching.v1.GetQueueStatusRequest
-	(*GetQueueStatusResponse)(nil), // 6: parity.matching.v1.GetQueueStatusResponse
-	(*timestamppb.Timestamp)(nil),  // 7: google.protobuf.Timestamp
-	(*v1.PingRequest)(nil),         // 8: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil),        // 9: parity.common.v1.PingResponse
+	(QueueState)(0),                 // 0: parity.matching.v1.QueueState
+	(ProposalState)(0),              // 1: parity.matching.v1.ProposalState
+	(*JoinQueueRequest)(nil),        // 2: parity.matching.v1.JoinQueueRequest
+	(*JoinQueueResponse)(nil),       // 3: parity.matching.v1.JoinQueueResponse
+	(*LeaveQueueRequest)(nil),       // 4: parity.matching.v1.LeaveQueueRequest
+	(*LeaveQueueResponse)(nil),      // 5: parity.matching.v1.LeaveQueueResponse
+	(*GetQueueStatusRequest)(nil),   // 6: parity.matching.v1.GetQueueStatusRequest
+	(*GetQueueStatusResponse)(nil),  // 7: parity.matching.v1.GetQueueStatusResponse
+	(*AcceptCard)(nil),              // 8: parity.matching.v1.AcceptCard
+	(*GetAcceptCardRequest)(nil),    // 9: parity.matching.v1.GetAcceptCardRequest
+	(*GetAcceptCardResponse)(nil),   // 10: parity.matching.v1.GetAcceptCardResponse
+	(*AcceptProposalRequest)(nil),   // 11: parity.matching.v1.AcceptProposalRequest
+	(*AcceptProposalResponse)(nil),  // 12: parity.matching.v1.AcceptProposalResponse
+	(*DeclineProposalRequest)(nil),  // 13: parity.matching.v1.DeclineProposalRequest
+	(*DeclineProposalResponse)(nil), // 14: parity.matching.v1.DeclineProposalResponse
+	(*timestamppb.Timestamp)(nil),   // 15: google.protobuf.Timestamp
+	(v1.ExpressionPreset)(0),        // 16: parity.profiles.v1.ExpressionPreset
+	(*v11.PingRequest)(nil),         // 17: parity.common.v1.PingRequest
+	(*v11.PingResponse)(nil),        // 18: parity.common.v1.PingResponse
 }
 var file_parity_matching_v1_matching_proto_depIdxs = []int32{
-	0, // 0: parity.matching.v1.JoinQueueResponse.state:type_name -> parity.matching.v1.QueueState
-	0, // 1: parity.matching.v1.GetQueueStatusResponse.state:type_name -> parity.matching.v1.QueueState
-	7, // 2: parity.matching.v1.GetQueueStatusResponse.joined_at:type_name -> google.protobuf.Timestamp
-	8, // 3: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
-	1, // 4: parity.matching.v1.MatchingService.JoinQueue:input_type -> parity.matching.v1.JoinQueueRequest
-	3, // 5: parity.matching.v1.MatchingService.LeaveQueue:input_type -> parity.matching.v1.LeaveQueueRequest
-	5, // 6: parity.matching.v1.MatchingService.GetQueueStatus:input_type -> parity.matching.v1.GetQueueStatusRequest
-	9, // 7: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
-	2, // 8: parity.matching.v1.MatchingService.JoinQueue:output_type -> parity.matching.v1.JoinQueueResponse
-	4, // 9: parity.matching.v1.MatchingService.LeaveQueue:output_type -> parity.matching.v1.LeaveQueueResponse
-	6, // 10: parity.matching.v1.MatchingService.GetQueueStatus:output_type -> parity.matching.v1.GetQueueStatusResponse
-	7, // [7:11] is the sub-list for method output_type
-	3, // [3:7] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	0,  // 0: parity.matching.v1.JoinQueueResponse.state:type_name -> parity.matching.v1.QueueState
+	0,  // 1: parity.matching.v1.GetQueueStatusResponse.state:type_name -> parity.matching.v1.QueueState
+	15, // 2: parity.matching.v1.GetQueueStatusResponse.joined_at:type_name -> google.protobuf.Timestamp
+	15, // 3: parity.matching.v1.GetQueueStatusResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	1,  // 4: parity.matching.v1.AcceptCard.proposal_state:type_name -> parity.matching.v1.ProposalState
+	16, // 5: parity.matching.v1.AcceptCard.partner_want:type_name -> parity.profiles.v1.ExpressionPreset
+	16, // 6: parity.matching.v1.AcceptCard.partner_offer:type_name -> parity.profiles.v1.ExpressionPreset
+	8,  // 7: parity.matching.v1.GetAcceptCardResponse.card:type_name -> parity.matching.v1.AcceptCard
+	1,  // 8: parity.matching.v1.AcceptProposalResponse.state:type_name -> parity.matching.v1.ProposalState
+	0,  // 9: parity.matching.v1.AcceptProposalResponse.queue_state:type_name -> parity.matching.v1.QueueState
+	1,  // 10: parity.matching.v1.DeclineProposalResponse.state:type_name -> parity.matching.v1.ProposalState
+	15, // 11: parity.matching.v1.DeclineProposalResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	17, // 12: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
+	2,  // 13: parity.matching.v1.MatchingService.JoinQueue:input_type -> parity.matching.v1.JoinQueueRequest
+	4,  // 14: parity.matching.v1.MatchingService.LeaveQueue:input_type -> parity.matching.v1.LeaveQueueRequest
+	6,  // 15: parity.matching.v1.MatchingService.GetQueueStatus:input_type -> parity.matching.v1.GetQueueStatusRequest
+	9,  // 16: parity.matching.v1.MatchingService.GetAcceptCard:input_type -> parity.matching.v1.GetAcceptCardRequest
+	11, // 17: parity.matching.v1.MatchingService.AcceptProposal:input_type -> parity.matching.v1.AcceptProposalRequest
+	13, // 18: parity.matching.v1.MatchingService.DeclineProposal:input_type -> parity.matching.v1.DeclineProposalRequest
+	18, // 19: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
+	3,  // 20: parity.matching.v1.MatchingService.JoinQueue:output_type -> parity.matching.v1.JoinQueueResponse
+	5,  // 21: parity.matching.v1.MatchingService.LeaveQueue:output_type -> parity.matching.v1.LeaveQueueResponse
+	7,  // 22: parity.matching.v1.MatchingService.GetQueueStatus:output_type -> parity.matching.v1.GetQueueStatusResponse
+	10, // 23: parity.matching.v1.MatchingService.GetAcceptCard:output_type -> parity.matching.v1.GetAcceptCardResponse
+	12, // 24: parity.matching.v1.MatchingService.AcceptProposal:output_type -> parity.matching.v1.AcceptProposalResponse
+	14, // 25: parity.matching.v1.MatchingService.DeclineProposal:output_type -> parity.matching.v1.DeclineProposalResponse
+	19, // [19:26] is the sub-list for method output_type
+	12, // [12:19] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_parity_matching_v1_matching_proto_init() }
@@ -467,8 +1022,8 @@ func file_parity_matching_v1_matching_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_matching_v1_matching_proto_rawDesc), len(file_parity_matching_v1_matching_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   6,
+			NumEnums:      2,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

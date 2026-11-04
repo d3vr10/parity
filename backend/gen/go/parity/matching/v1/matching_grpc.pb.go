@@ -20,10 +20,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MatchingService_Ping_FullMethodName           = "/parity.matching.v1.MatchingService/Ping"
-	MatchingService_JoinQueue_FullMethodName      = "/parity.matching.v1.MatchingService/JoinQueue"
-	MatchingService_LeaveQueue_FullMethodName     = "/parity.matching.v1.MatchingService/LeaveQueue"
-	MatchingService_GetQueueStatus_FullMethodName = "/parity.matching.v1.MatchingService/GetQueueStatus"
+	MatchingService_Ping_FullMethodName            = "/parity.matching.v1.MatchingService/Ping"
+	MatchingService_JoinQueue_FullMethodName       = "/parity.matching.v1.MatchingService/JoinQueue"
+	MatchingService_LeaveQueue_FullMethodName      = "/parity.matching.v1.MatchingService/LeaveQueue"
+	MatchingService_GetQueueStatus_FullMethodName  = "/parity.matching.v1.MatchingService/GetQueueStatus"
+	MatchingService_GetAcceptCard_FullMethodName   = "/parity.matching.v1.MatchingService/GetAcceptCard"
+	MatchingService_AcceptProposal_FullMethodName  = "/parity.matching.v1.MatchingService/AcceptProposal"
+	MatchingService_DeclineProposal_FullMethodName = "/parity.matching.v1.MatchingService/DeclineProposal"
 )
 
 // MatchingServiceClient is the client API for MatchingService service.
@@ -34,6 +37,9 @@ type MatchingServiceClient interface {
 	JoinQueue(ctx context.Context, in *JoinQueueRequest, opts ...grpc.CallOption) (*JoinQueueResponse, error)
 	LeaveQueue(ctx context.Context, in *LeaveQueueRequest, opts ...grpc.CallOption) (*LeaveQueueResponse, error)
 	GetQueueStatus(ctx context.Context, in *GetQueueStatusRequest, opts ...grpc.CallOption) (*GetQueueStatusResponse, error)
+	GetAcceptCard(ctx context.Context, in *GetAcceptCardRequest, opts ...grpc.CallOption) (*GetAcceptCardResponse, error)
+	AcceptProposal(ctx context.Context, in *AcceptProposalRequest, opts ...grpc.CallOption) (*AcceptProposalResponse, error)
+	DeclineProposal(ctx context.Context, in *DeclineProposalRequest, opts ...grpc.CallOption) (*DeclineProposalResponse, error)
 }
 
 type matchingServiceClient struct {
@@ -84,6 +90,36 @@ func (c *matchingServiceClient) GetQueueStatus(ctx context.Context, in *GetQueue
 	return out, nil
 }
 
+func (c *matchingServiceClient) GetAcceptCard(ctx context.Context, in *GetAcceptCardRequest, opts ...grpc.CallOption) (*GetAcceptCardResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAcceptCardResponse)
+	err := c.cc.Invoke(ctx, MatchingService_GetAcceptCard_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchingServiceClient) AcceptProposal(ctx context.Context, in *AcceptProposalRequest, opts ...grpc.CallOption) (*AcceptProposalResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AcceptProposalResponse)
+	err := c.cc.Invoke(ctx, MatchingService_AcceptProposal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchingServiceClient) DeclineProposal(ctx context.Context, in *DeclineProposalRequest, opts ...grpc.CallOption) (*DeclineProposalResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeclineProposalResponse)
+	err := c.cc.Invoke(ctx, MatchingService_DeclineProposal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MatchingServiceServer is the server API for MatchingService service.
 // All implementations must embed UnimplementedMatchingServiceServer
 // for forward compatibility.
@@ -92,6 +128,9 @@ type MatchingServiceServer interface {
 	JoinQueue(context.Context, *JoinQueueRequest) (*JoinQueueResponse, error)
 	LeaveQueue(context.Context, *LeaveQueueRequest) (*LeaveQueueResponse, error)
 	GetQueueStatus(context.Context, *GetQueueStatusRequest) (*GetQueueStatusResponse, error)
+	GetAcceptCard(context.Context, *GetAcceptCardRequest) (*GetAcceptCardResponse, error)
+	AcceptProposal(context.Context, *AcceptProposalRequest) (*AcceptProposalResponse, error)
+	DeclineProposal(context.Context, *DeclineProposalRequest) (*DeclineProposalResponse, error)
 	mustEmbedUnimplementedMatchingServiceServer()
 }
 
@@ -113,6 +152,15 @@ func (UnimplementedMatchingServiceServer) LeaveQueue(context.Context, *LeaveQueu
 }
 func (UnimplementedMatchingServiceServer) GetQueueStatus(context.Context, *GetQueueStatusRequest) (*GetQueueStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetQueueStatus not implemented")
+}
+func (UnimplementedMatchingServiceServer) GetAcceptCard(context.Context, *GetAcceptCardRequest) (*GetAcceptCardResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAcceptCard not implemented")
+}
+func (UnimplementedMatchingServiceServer) AcceptProposal(context.Context, *AcceptProposalRequest) (*AcceptProposalResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AcceptProposal not implemented")
+}
+func (UnimplementedMatchingServiceServer) DeclineProposal(context.Context, *DeclineProposalRequest) (*DeclineProposalResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeclineProposal not implemented")
 }
 func (UnimplementedMatchingServiceServer) mustEmbedUnimplementedMatchingServiceServer() {}
 func (UnimplementedMatchingServiceServer) testEmbeddedByValue()                         {}
@@ -207,6 +255,60 @@ func _MatchingService_GetQueueStatus_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MatchingService_GetAcceptCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAcceptCardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchingServiceServer).GetAcceptCard(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchingService_GetAcceptCard_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchingServiceServer).GetAcceptCard(ctx, req.(*GetAcceptCardRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchingService_AcceptProposal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AcceptProposalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchingServiceServer).AcceptProposal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchingService_AcceptProposal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchingServiceServer).AcceptProposal(ctx, req.(*AcceptProposalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchingService_DeclineProposal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeclineProposalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchingServiceServer).DeclineProposal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchingService_DeclineProposal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchingServiceServer).DeclineProposal(ctx, req.(*DeclineProposalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MatchingService_ServiceDesc is the grpc.ServiceDesc for MatchingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -229,6 +331,18 @@ var MatchingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetQueueStatus",
 			Handler:    _MatchingService_GetQueueStatus_Handler,
+		},
+		{
+			MethodName: "GetAcceptCard",
+			Handler:    _MatchingService_GetAcceptCard_Handler,
+		},
+		{
+			MethodName: "AcceptProposal",
+			Handler:    _MatchingService_AcceptProposal_Handler,
+		},
+		{
+			MethodName: "DeclineProposal",
+			Handler:    _MatchingService_DeclineProposal_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -6,6 +6,7 @@ import (
 	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
 	"github.com/google/uuid"
+	"github.com/parity/parity/services/matching/internal/proposal"
 	"github.com/parity/parity/services/matching/internal/queue"
 	"github.com/parity/parity/services/matching/internal/store"
 	"google.golang.org/grpc/codes"
@@ -15,7 +16,8 @@ import (
 
 type GRPC struct {
 	matchingv1.UnimplementedMatchingServiceServer
-	Queue *queue.Service
+	Queue    *queue.Service
+	Proposal *proposal.Service
 }
 
 func (s *GRPC) Ping(_ context.Context, _ *commonv1.PingRequest) (*commonv1.PingResponse, error) {
@@ -57,20 +59,115 @@ func (s *GRPC) GetQueueStatus(ctx context.Context, req *matchingv1.GetQueueStatu
 	if err != nil {
 		return nil, err
 	}
-	var state matchingv1.QueueState
-	switch st.State {
-	case store.StateMatched:
-		state = matchingv1.QueueState_QUEUE_STATE_MATCHED
-	case store.StateWaiting:
-		state = matchingv1.QueueState_QUEUE_STATE_WAITING
-	default:
-		state = matchingv1.QueueState_QUEUE_STATE_UNSPECIFIED
+	resp := &matchingv1.GetQueueStatusResponse{
+		State:          queueStateToProto(st.State),
+		JoinedAt:       timestamppb.New(st.JoinedAt),
+		WaitSeconds:    st.WaitSeconds,
+		WideningSearch: st.WideningSearch,
+		PartnerUserId:  st.PartnerUserID,
+		ProposalId:     st.ProposalID,
 	}
-	return &matchingv1.GetQueueStatusResponse{
-		State:           state,
-		JoinedAt:        timestamppb.New(st.JoinedAt),
-		WaitSeconds:     st.WaitSeconds,
-		WideningSearch:  st.WideningSearch,
-		PartnerUserId:   st.PartnerUserID,
+	if st.DeclineCooldownUntil != nil {
+		resp.DeclineCooldownUntil = timestamppb.New(*st.DeclineCooldownUntil)
+	}
+	return resp, nil
+}
+
+func (s *GRPC) GetAcceptCard(ctx context.Context, req *matchingv1.GetAcceptCardRequest) (*matchingv1.GetAcceptCardResponse, error) {
+	uid, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	card, err := s.Proposal.GetCard(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	return &matchingv1.GetAcceptCardResponse{
+		Card: &matchingv1.AcceptCard{
+			ProposalId:             card.ProposalID.String(),
+			ProposalState:          proposalStateToProto(card.State),
+			PartnerUserId:          card.PartnerUserID.String(),
+			PartnerWant:            card.PartnerWant,
+			PartnerOffer:           card.PartnerOffer,
+			AcceptSecondsRemaining: card.AcceptSecondsRemaining,
+			YouAccepted:            card.YouAccepted,
+			PartnerAccepted:        card.PartnerAccepted,
+		},
 	}, nil
+}
+
+func (s *GRPC) AcceptProposal(ctx context.Context, req *matchingv1.AcceptProposalRequest) (*matchingv1.AcceptProposalResponse, error) {
+	uid, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	pid, err := uuid.Parse(req.GetProposalId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid proposal_id")
+	}
+	pr, err := s.Proposal.Accept(ctx, uid, pid, req.GetIdempotencyKey())
+	if err != nil {
+		return nil, err
+	}
+	entry, err := s.Queue.Store.GetByUser(ctx, uid)
+	qState := matchingv1.QueueState_QUEUE_STATE_UNSPECIFIED
+	if err == nil {
+		qState = queueStateToProto(entry.State)
+	}
+	return &matchingv1.AcceptProposalResponse{
+		State:      proposalStateToProto(pr.State),
+		QueueState: qState,
+	}, nil
+}
+
+func (s *GRPC) DeclineProposal(ctx context.Context, req *matchingv1.DeclineProposalRequest) (*matchingv1.DeclineProposalResponse, error) {
+	uid, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	pid, err := uuid.Parse(req.GetProposalId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid proposal_id")
+	}
+	_, err = s.Proposal.Decline(ctx, uid, pid, req.GetIdempotencyKey())
+	if err != nil {
+		return nil, err
+	}
+	entry, err := s.Queue.Store.GetByUser(ctx, uid)
+	var cd *timestamppb.Timestamp
+	if err == nil && entry.DeclineCooldownUntil != nil {
+		cd = timestamppb.New(*entry.DeclineCooldownUntil)
+	}
+	return &matchingv1.DeclineProposalResponse{
+		State:                matchingv1.ProposalState_PROPOSAL_STATE_DECLINED,
+		DeclineCooldownUntil: cd,
+	}, nil
+}
+
+func queueStateToProto(state string) matchingv1.QueueState {
+	switch state {
+	case store.StateWaiting:
+		return matchingv1.QueueState_QUEUE_STATE_WAITING
+	case store.StateProposed:
+		return matchingv1.QueueState_QUEUE_STATE_PROPOSED
+	case store.StateCommitted:
+		return matchingv1.QueueState_QUEUE_STATE_COMMITTED
+	default:
+		return matchingv1.QueueState_QUEUE_STATE_UNSPECIFIED
+	}
+}
+
+func proposalStateToProto(state string) matchingv1.ProposalState {
+	switch state {
+	case proposal.StatePending:
+		return matchingv1.ProposalState_PROPOSAL_STATE_PENDING
+	case proposal.StateCommitted:
+		return matchingv1.ProposalState_PROPOSAL_STATE_COMMITTED
+	case proposal.StateDeclined:
+		return matchingv1.ProposalState_PROPOSAL_STATE_DECLINED
+	case proposal.StateExpired:
+		return matchingv1.ProposalState_PROPOSAL_STATE_EXPIRED
+	default:
+		return matchingv1.ProposalState_PROPOSAL_STATE_UNSPECIFIED
+	}
 }

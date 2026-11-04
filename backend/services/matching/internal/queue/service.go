@@ -33,6 +33,10 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 	if queueSessionID == "" {
 		return uuid.Nil, status.Error(codes.InvalidArgument, "queue_session_id required")
 	}
+	entry, err := s.Store.GetByUser(ctx, userID)
+	if err == nil && entry.DeclineCooldownUntil != nil && s.now().Before(*entry.DeclineCooldownUntil) {
+		return uuid.Nil, status.Errorf(codes.FailedPrecondition, "decline cooldown until %s", entry.DeclineCooldownUntil.Format(time.RFC3339))
+	}
 	profResp, err := s.Profiles.API.GetProfile(ctx, &profilesv1.GetProfileRequest{UserId: userID.String()})
 	if err != nil {
 		return uuid.Nil, status.Errorf(codes.FailedPrecondition, "profile required before queue")
@@ -43,7 +47,7 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 	if area == "" {
 		area = "default"
 	}
-	entry := store.QueueEntry{
+	qe := store.QueueEntry{
 		UserID:            userID,
 		QueueSessionID:    queueSessionID,
 		CoarseArea:        area,
@@ -52,7 +56,7 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 		RelaxationEnabled: p.GetRelaxationEnabled(),
 		JoinedAt:          s.now(),
 	}
-	id, err := s.Store.UpsertWaiting(ctx, entry)
+	id, err := s.Store.UpsertWaiting(ctx, qe)
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -64,11 +68,13 @@ func (s *Service) Leave(ctx context.Context, userID uuid.UUID) error {
 }
 
 type Status struct {
-	State          string
-	JoinedAt       time.Time
-	WaitSeconds    int32
-	WideningSearch bool
-	PartnerUserID  string
+	State                 string
+	JoinedAt              time.Time
+	WaitSeconds           int32
+	WideningSearch        bool
+	PartnerUserID         string
+	ProposalID            string
+	DeclineCooldownUntil  *time.Time
 }
 
 func (s *Service) Status(ctx context.Context, userID uuid.UUID) (Status, error) {
@@ -89,6 +95,10 @@ func (s *Service) Status(ctx context.Context, userID uuid.UUID) (Status, error) 
 	if e.PartnerUserID != nil {
 		st.PartnerUserID = e.PartnerUserID.String()
 	}
+	if e.ProposalID != nil {
+		st.ProposalID = e.ProposalID.String()
+	}
+	st.DeclineCooldownUntil = e.DeclineCooldownUntil
 	return st, nil
 }
 
@@ -97,7 +107,7 @@ func (s *Service) RunMatchCycle(ctx context.Context) (int, error) {
 	now := s.now()
 	matched := 0
 	for {
-		ok, err := s.Store.TryMatchOnce(ctx, now, func(a, b store.QueueEntry) bool {
+		ok, err := s.Store.TryProposeOnce(ctx, now, func(a, b store.QueueEntry) bool {
 			if a.CoarseArea != b.CoarseArea {
 				return false
 			}

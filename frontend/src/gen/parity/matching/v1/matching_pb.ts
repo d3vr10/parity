@@ -6,6 +6,8 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PingRequestSchema, PingResponseSchema } from "../../common/v1/common_pb";
 import { file_parity_common_v1_common } from "../../common/v1/common_pb";
+import type { ExpressionPreset } from "../../profiles/v1/profiles_pb";
+import { file_parity_profiles_v1_profiles } from "../../profiles/v1/profiles_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -14,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/matching/v1/matching.proto.
  */
 export const file_parity_matching_v1_matching: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MSI9ChBKb2luUXVldWVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSGAoQcXVldWVfc2Vzc2lvbl9pZBgCIAEoCSJUChFKb2luUXVldWVSZXNwb25zZRIQCghlbnRyeV9pZBgBIAEoCRItCgVzdGF0ZRgCIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlIiQKEUxlYXZlUXVldWVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSTGVhdmVRdWV1ZVJlc3BvbnNlIigKFUdldFF1ZXVlU3RhdHVzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIr4BChZHZXRRdWV1ZVN0YXR1c1Jlc3BvbnNlEi0KBXN0YXRlGAEgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUSLQoJam9pbmVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgx3YWl0X3NlY29uZHMYAyABKAUSFwoPd2lkZW5pbmdfc2VhcmNoGAQgASgIEhcKD3BhcnRuZXJfdXNlcl9pZBgFIAEoCSpbCgpRdWV1ZVN0YXRlEhsKF1FVRVVFX1NUQVRFX1VOU1BFQ0lGSUVEEAASFwoTUVVFVUVfU1RBVEVfV0FJVElORxABEhcKE1FVRVVFX1NUQVRFX01BVENIRUQQAjL4AgoPTWF0Y2hpbmdTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USWAoJSm9pblF1ZXVlEiQucGFyaXR5Lm1hdGNoaW5nLnYxLkpvaW5RdWV1ZVJlcXVlc3QaJS5wYXJpdHkubWF0Y2hpbmcudjEuSm9pblF1ZXVlUmVzcG9uc2USWwoKTGVhdmVRdWV1ZRIlLnBhcml0eS5tYXRjaGluZy52MS5MZWF2ZVF1ZXVlUmVxdWVzdBomLnBhcml0eS5tYXRjaGluZy52MS5MZWF2ZVF1ZXVlUmVzcG9uc2USZwoOR2V0UXVldWVTdGF0dXMSKS5wYXJpdHkubWF0Y2hpbmcudjEuR2V0UXVldWVTdGF0dXNSZXF1ZXN0GioucGFyaXR5Lm1hdGNoaW5nLnYxLkdldFF1ZXVlU3RhdHVzUmVzcG9uc2VC0AEKFmNvbS5wYXJpdHkubWF0Y2hpbmcudjFCDU1hdGNoaW5nUHJvdG9QAVo9Z2l0aHViLmNvbS9wYXJpdHkvcGFyaXR5L2dlbi9nby9wYXJpdHkvbWF0Y2hpbmcvdjE7bWF0Y2hpbmd2MaICA1BNWKoCElBhcml0eS5NYXRjaGluZy5WMcoCElBhcml0eVxNYXRjaGluZ1xWMeICHlBhcml0eVxNYXRjaGluZ1xWMVxHUEJNZXRhZGF0YeoCFFBhcml0eTo6TWF0Y2hpbmc6OlYxYgZwcm90bzM", [file_parity_common_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MSI9ChBKb2luUXVldWVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSGAoQcXVldWVfc2Vzc2lvbl9pZBgCIAEoCSJUChFKb2luUXVldWVSZXNwb25zZRIQCghlbnRyeV9pZBgBIAEoCRItCgVzdGF0ZRgCIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlIiQKEUxlYXZlUXVldWVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSTGVhdmVRdWV1ZVJlc3BvbnNlIigKFUdldFF1ZXVlU3RhdHVzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIo8CChZHZXRRdWV1ZVN0YXR1c1Jlc3BvbnNlEi0KBXN0YXRlGAEgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUSLQoJam9pbmVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgx3YWl0X3NlY29uZHMYAyABKAUSFwoPd2lkZW5pbmdfc2VhcmNoGAQgASgIEhcKD3BhcnRuZXJfdXNlcl9pZBgFIAEoCRITCgtwcm9wb3NhbF9pZBgGIAEoCRI6ChZkZWNsaW5lX2Nvb2xkb3duX3VudGlsGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLAAgoKQWNjZXB0Q2FyZBITCgtwcm9wb3NhbF9pZBgBIAEoCRI5Cg5wcm9wb3NhbF9zdGF0ZRgCIAEoDjIhLnBhcml0eS5tYXRjaGluZy52MS5Qcm9wb3NhbFN0YXRlEhcKD3BhcnRuZXJfdXNlcl9pZBgDIAEoCRI6CgxwYXJ0bmVyX3dhbnQYBCABKA4yJC5wYXJpdHkucHJvZmlsZXMudjEuRXhwcmVzc2lvblByZXNldBI7Cg1wYXJ0bmVyX29mZmVyGAUgASgOMiQucGFyaXR5LnByb2ZpbGVzLnYxLkV4cHJlc3Npb25QcmVzZXQSIAoYYWNjZXB0X3NlY29uZHNfcmVtYWluaW5nGAYgASgFEhQKDHlvdV9hY2NlcHRlZBgHIAEoCBIYChBwYXJ0bmVyX2FjY2VwdGVkGAggASgIIicKFEdldEFjY2VwdENhcmRSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiRQoVR2V0QWNjZXB0Q2FyZFJlc3BvbnNlEiwKBGNhcmQYASABKAsyHi5wYXJpdHkubWF0Y2hpbmcudjEuQWNjZXB0Q2FyZCJWChVBY2NlcHRQcm9wb3NhbFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRITCgtwcm9wb3NhbF9pZBgCIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAkifwoWQWNjZXB0UHJvcG9zYWxSZXNwb25zZRIwCgVzdGF0ZRgBIAEoDjIhLnBhcml0eS5tYXRjaGluZy52MS5Qcm9wb3NhbFN0YXRlEjMKC3F1ZXVlX3N0YXRlGAIgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUiVwoWRGVjbGluZVByb3Bvc2FsUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhMKC3Byb3Bvc2FsX2lkGAIgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgDIAEoCSKHAQoXRGVjbGluZVByb3Bvc2FsUmVzcG9uc2USMAoFc3RhdGUYASABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRI6ChZkZWNsaW5lX2Nvb2xkb3duX3VudGlsGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCp3CgpRdWV1ZVN0YXRlEhsKF1FVRVVFX1NUQVRFX1VOU1BFQ0lGSUVEEAASFwoTUVVFVUVfU1RBVEVfV0FJVElORxABEhgKFFFVRVVFX1NUQVRFX1BST1BPU0VEEAISGQoVUVVFVUVfU1RBVEVfQ09NTUlUVEVEEAMqogEKDVByb3Bvc2FsU3RhdGUSHgoaUFJPUE9TQUxfU1RBVEVfVU5TUEVDSUZJRUQQABIaChZQUk9QT1NBTF9TVEFURV9QRU5ESU5HEAESHAoYUFJPUE9TQUxfU1RBVEVfQ09NTUlUVEVEEAISGwoXUFJPUE9TQUxfU1RBVEVfREVDTElORUQQAxIaChZQUk9QT1NBTF9TVEFURV9FWFBJUkVEEAQyswUKD01hdGNoaW5nU2VydmljZRJFCgRQaW5nEh0ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVxdWVzdBoeLnBhcml0eS5jb21tb24udjEuUGluZ1Jlc3BvbnNlElgKCUpvaW5RdWV1ZRIkLnBhcml0eS5tYXRjaGluZy52MS5Kb2luUXVldWVSZXF1ZXN0GiUucGFyaXR5Lm1hdGNoaW5nLnYxLkpvaW5RdWV1ZVJlc3BvbnNlElsKCkxlYXZlUXVldWUSJS5wYXJpdHkubWF0Y2hpbmcudjEuTGVhdmVRdWV1ZVJlcXVlc3QaJi5wYXJpdHkubWF0Y2hpbmcudjEuTGVhdmVRdWV1ZVJlc3BvbnNlEmcKDkdldFF1ZXVlU3RhdHVzEikucGFyaXR5Lm1hdGNoaW5nLnYxLkdldFF1ZXVlU3RhdHVzUmVxdWVzdBoqLnBhcml0eS5tYXRjaGluZy52MS5HZXRRdWV1ZVN0YXR1c1Jlc3BvbnNlEmQKDUdldEFjY2VwdENhcmQSKC5wYXJpdHkubWF0Y2hpbmcudjEuR2V0QWNjZXB0Q2FyZFJlcXVlc3QaKS5wYXJpdHkubWF0Y2hpbmcudjEuR2V0QWNjZXB0Q2FyZFJlc3BvbnNlEmcKDkFjY2VwdFByb3Bvc2FsEikucGFyaXR5Lm1hdGNoaW5nLnYxLkFjY2VwdFByb3Bvc2FsUmVxdWVzdBoqLnBhcml0eS5tYXRjaGluZy52MS5BY2NlcHRQcm9wb3NhbFJlc3BvbnNlEmoKD0RlY2xpbmVQcm9wb3NhbBIqLnBhcml0eS5tYXRjaGluZy52MS5EZWNsaW5lUHJvcG9zYWxSZXF1ZXN0GisucGFyaXR5Lm1hdGNoaW5nLnYxLkRlY2xpbmVQcm9wb3NhbFJlc3BvbnNlQtABChZjb20ucGFyaXR5Lm1hdGNoaW5nLnYxQg1NYXRjaGluZ1Byb3RvUAFaPWdpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L21hdGNoaW5nL3YxO21hdGNoaW5ndjGiAgNQTViqAhJQYXJpdHkuTWF0Y2hpbmcuVjHKAhJQYXJpdHlcTWF0Y2hpbmdcVjHiAh5QYXJpdHlcTWF0Y2hpbmdcVjFcR1BCTWV0YWRhdGHqAhRQYXJpdHk6Ok1hdGNoaW5nOjpWMWIGcHJvdG8z", [file_parity_common_v1_common, file_parity_profiles_v1_profiles, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message parity.matching.v1.JoinQueueRequest
@@ -26,8 +28,6 @@ export type JoinQueueRequest = Message<"parity.matching.v1.JoinQueueRequest"> & 
   userId: string;
 
   /**
-   * Client-generated id for this queue stint (re-proposal rules in later weeks).
-   *
    * @generated from field: string queue_session_id = 2;
    */
   queueSessionId: string;
@@ -137,6 +137,16 @@ export type GetQueueStatusResponse = Message<"parity.matching.v1.GetQueueStatusR
    * @generated from field: string partner_user_id = 5;
    */
   partnerUserId: string;
+
+  /**
+   * @generated from field: string proposal_id = 6;
+   */
+  proposalId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp decline_cooldown_until = 7;
+   */
+  declineCooldownUntil?: Timestamp | undefined;
 };
 
 /**
@@ -145,6 +155,190 @@ export type GetQueueStatusResponse = Message<"parity.matching.v1.GetQueueStatusR
  */
 export const GetQueueStatusResponseSchema: GenMessage<GetQueueStatusResponse> = /*@__PURE__*/
   messageDesc(file_parity_matching_v1_matching, 5);
+
+/**
+ * @generated from message parity.matching.v1.AcceptCard
+ */
+export type AcceptCard = Message<"parity.matching.v1.AcceptCard"> & {
+  /**
+   * @generated from field: string proposal_id = 1;
+   */
+  proposalId: string;
+
+  /**
+   * @generated from field: parity.matching.v1.ProposalState proposal_state = 2;
+   */
+  proposalState: ProposalState;
+
+  /**
+   * @generated from field: string partner_user_id = 3;
+   */
+  partnerUserId: string;
+
+  /**
+   * @generated from field: parity.profiles.v1.ExpressionPreset partner_want = 4;
+   */
+  partnerWant: ExpressionPreset;
+
+  /**
+   * @generated from field: parity.profiles.v1.ExpressionPreset partner_offer = 5;
+   */
+  partnerOffer: ExpressionPreset;
+
+  /**
+   * @generated from field: int32 accept_seconds_remaining = 6;
+   */
+  acceptSecondsRemaining: number;
+
+  /**
+   * @generated from field: bool you_accepted = 7;
+   */
+  youAccepted: boolean;
+
+  /**
+   * @generated from field: bool partner_accepted = 8;
+   */
+  partnerAccepted: boolean;
+};
+
+/**
+ * Describes the message parity.matching.v1.AcceptCard.
+ * Use `create(AcceptCardSchema)` to create a new message.
+ */
+export const AcceptCardSchema: GenMessage<AcceptCard> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 6);
+
+/**
+ * @generated from message parity.matching.v1.GetAcceptCardRequest
+ */
+export type GetAcceptCardRequest = Message<"parity.matching.v1.GetAcceptCardRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.GetAcceptCardRequest.
+ * Use `create(GetAcceptCardRequestSchema)` to create a new message.
+ */
+export const GetAcceptCardRequestSchema: GenMessage<GetAcceptCardRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 7);
+
+/**
+ * @generated from message parity.matching.v1.GetAcceptCardResponse
+ */
+export type GetAcceptCardResponse = Message<"parity.matching.v1.GetAcceptCardResponse"> & {
+  /**
+   * @generated from field: parity.matching.v1.AcceptCard card = 1;
+   */
+  card?: AcceptCard | undefined;
+};
+
+/**
+ * Describes the message parity.matching.v1.GetAcceptCardResponse.
+ * Use `create(GetAcceptCardResponseSchema)` to create a new message.
+ */
+export const GetAcceptCardResponseSchema: GenMessage<GetAcceptCardResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 8);
+
+/**
+ * @generated from message parity.matching.v1.AcceptProposalRequest
+ */
+export type AcceptProposalRequest = Message<"parity.matching.v1.AcceptProposalRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string proposal_id = 2;
+   */
+  proposalId: string;
+
+  /**
+   * @generated from field: string idempotency_key = 3;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.AcceptProposalRequest.
+ * Use `create(AcceptProposalRequestSchema)` to create a new message.
+ */
+export const AcceptProposalRequestSchema: GenMessage<AcceptProposalRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 9);
+
+/**
+ * @generated from message parity.matching.v1.AcceptProposalResponse
+ */
+export type AcceptProposalResponse = Message<"parity.matching.v1.AcceptProposalResponse"> & {
+  /**
+   * @generated from field: parity.matching.v1.ProposalState state = 1;
+   */
+  state: ProposalState;
+
+  /**
+   * @generated from field: parity.matching.v1.QueueState queue_state = 2;
+   */
+  queueState: QueueState;
+};
+
+/**
+ * Describes the message parity.matching.v1.AcceptProposalResponse.
+ * Use `create(AcceptProposalResponseSchema)` to create a new message.
+ */
+export const AcceptProposalResponseSchema: GenMessage<AcceptProposalResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 10);
+
+/**
+ * @generated from message parity.matching.v1.DeclineProposalRequest
+ */
+export type DeclineProposalRequest = Message<"parity.matching.v1.DeclineProposalRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string proposal_id = 2;
+   */
+  proposalId: string;
+
+  /**
+   * @generated from field: string idempotency_key = 3;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.DeclineProposalRequest.
+ * Use `create(DeclineProposalRequestSchema)` to create a new message.
+ */
+export const DeclineProposalRequestSchema: GenMessage<DeclineProposalRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 11);
+
+/**
+ * @generated from message parity.matching.v1.DeclineProposalResponse
+ */
+export type DeclineProposalResponse = Message<"parity.matching.v1.DeclineProposalResponse"> & {
+  /**
+   * @generated from field: parity.matching.v1.ProposalState state = 1;
+   */
+  state: ProposalState;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp decline_cooldown_until = 2;
+   */
+  declineCooldownUntil?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.matching.v1.DeclineProposalResponse.
+ * Use `create(DeclineProposalResponseSchema)` to create a new message.
+ */
+export const DeclineProposalResponseSchema: GenMessage<DeclineProposalResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 12);
 
 /**
  * @generated from enum parity.matching.v1.QueueState
@@ -161,9 +355,14 @@ export enum QueueState {
   WAITING = 1,
 
   /**
-   * @generated from enum value: QUEUE_STATE_MATCHED = 2;
+   * @generated from enum value: QUEUE_STATE_PROPOSED = 2;
    */
-  MATCHED = 2,
+  PROPOSED = 2,
+
+  /**
+   * @generated from enum value: QUEUE_STATE_COMMITTED = 3;
+   */
+  COMMITTED = 3,
 }
 
 /**
@@ -171,6 +370,42 @@ export enum QueueState {
  */
 export const QueueStateSchema: GenEnum<QueueState> = /*@__PURE__*/
   enumDesc(file_parity_matching_v1_matching, 0);
+
+/**
+ * @generated from enum parity.matching.v1.ProposalState
+ */
+export enum ProposalState {
+  /**
+   * @generated from enum value: PROPOSAL_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PROPOSAL_STATE_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * @generated from enum value: PROPOSAL_STATE_COMMITTED = 2;
+   */
+  COMMITTED = 2,
+
+  /**
+   * @generated from enum value: PROPOSAL_STATE_DECLINED = 3;
+   */
+  DECLINED = 3,
+
+  /**
+   * @generated from enum value: PROPOSAL_STATE_EXPIRED = 4;
+   */
+  EXPIRED = 4,
+}
+
+/**
+ * Describes the enum parity.matching.v1.ProposalState.
+ */
+export const ProposalStateSchema: GenEnum<ProposalState> = /*@__PURE__*/
+  enumDesc(file_parity_matching_v1_matching, 1);
 
 /**
  * @generated from service parity.matching.v1.MatchingService
@@ -207,6 +442,30 @@ export const MatchingService: GenService<{
     methodKind: "unary";
     input: typeof GetQueueStatusRequestSchema;
     output: typeof GetQueueStatusResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.GetAcceptCard
+   */
+  getAcceptCard: {
+    methodKind: "unary";
+    input: typeof GetAcceptCardRequestSchema;
+    output: typeof GetAcceptCardResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.AcceptProposal
+   */
+  acceptProposal: {
+    methodKind: "unary";
+    input: typeof AcceptProposalRequestSchema;
+    output: typeof AcceptProposalResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.DeclineProposal
+   */
+  declineProposal: {
+    methodKind: "unary";
+    input: typeof DeclineProposalRequestSchema;
+    output: typeof DeclineProposalResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_matching_v1_matching, 0);
