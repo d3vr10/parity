@@ -100,9 +100,17 @@ export async function fetchWsTicket(accessToken: string): Promise<string> {
   return res.ticket;
 }
 
-export function gatewayURLWithTicket(ticket: string): string {
+export function gatewayWSURL(ticket: string, resume?: string): string {
   const base = import.meta.env.VITE_GATEWAY_WS ?? "ws://127.0.0.1:8081/ws";
   const url = new URL(base);
   url.searchParams.set("ticket", ticket);
+  if (resume) {
+    url.searchParams.set("resume", resume);
+  }
   return url.toString();
+}
+
+/** @deprecated use gatewayWSURL */
+export function gatewayURLWithTicket(ticket: string): string {
+  return gatewayWSURL(ticket);
 }

@@ -65,6 +65,7 @@ profiles:
     - matching
   /parity.profiles.v1.ProfilesService/GetProfile:
     - matching
+    - gateway
   /parity.profiles.v1.ProfilesService/UpsertProfile:
     - matching
     - gateway

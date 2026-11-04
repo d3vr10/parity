@@ -1,66 +1,30 @@
-:root {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: #e8e8e8;
-  background: #121212;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --color-background: #f6f1e8;
+  --color-foreground: #1c1915;
+  --color-card: #fffdf8;
+  --color-muted: #6f675e;
+  --color-border: #e4dcd0;
+  --color-primary: #9a3412;
+  --color-primary-foreground: #fffdf8;
+  --color-destructive: #9f1239;
+  --color-call: #100e0c;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-}
-
-main {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 1.5rem;
-}
-
-label {
-  display: block;
-  margin-top: 0.75rem;
-}
-
-input[type="text"] {
-  width: 100%;
-  padding: 0.5rem;
-  box-sizing: border-box;
-}
-
-button {
-  margin-top: 0.75rem;
-  margin-right: 0.5rem;
-  padding: 0.5rem 1rem;
-}
-
-video {
-  width: 100%;
-  max-height: 240px;
-  background: #000;
-  margin-top: 0.75rem;
-}
-
-.panel {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #333;
-}
-
-.error {
-  color: #f87171;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.log {
-  margin-top: 1rem;
-  padding: 0.75rem;
-  background: #1e1e1e;
-  border-radius: 6px;
-  font-family: ui-monospace, monospace;
-  font-size: 0.85rem;
-  white-space: pre-wrap;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .mirror {
+    transform: scaleX(-1);
+  }
 }

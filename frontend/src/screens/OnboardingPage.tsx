@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api/client";
+import { useAuth } from "../AuthContext";
+import { useSession } from "../SessionContext";
+import { PresetPicker } from "../components/preset-picker";
+import { Shell, Wordmark } from "../components/shell";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Switch } from "../components/ui/switch";
+import type { Preset } from "../types/preset";
+
+export function OnboardingPage() {
+  const auth = useAuth();
+  const session = useSession();
+  const navigate = useNavigate();
+  const [want, setWant] = useState<Preset | "">("");
+  const [offer, setOffer] = useState<Preset | "">("");
+  const [area, setArea] = useState("");
+  const [relaxation, setRelaxation] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const canSave = want && offer && area.trim().length > 0;
+
+  const save = async () => {
+    if (!auth.accessToken || !canSave) {
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      await api.putProfile(auth.accessToken, {
+        want_preset: want,
+        offer_preset: offer,
+        coarse_area: area.trim(),
+        relaxation_enabled: relaxation,
+      });
+      await session.refreshProfile();
+      navigate("/queue", { replace: true });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Shell className="justify-between gap-8">
+      <Wordmark />
+      <div className="flex flex-1 flex-col gap-8">
+        <PresetPicker label="What you want" value={want} onChange={setWant} />
+        <PresetPicker label="What you offer" value={offer} onChange={setOffer} />
+        <div className="space-y-2">
+          <Label htmlFor="area">Area</Label>
+          <Input id="area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="City or region" />
+          <p className="text-xs text-muted">Never shown as a map.</p>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-sm font-medium">Widen the search if it takes a while</p>
+            <p className="text-xs text-muted">Stays exact for the first 15 seconds.</p>
+          </div>
+          <Switch checked={relaxation} onCheckedChange={setRelaxation} />
+        </div>
+      </div>
+      <Button className="w-full" disabled={!canSave || saving} onClick={save}>
+        Join the queue
+      </Button>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+    </Shell>
+  );
+}

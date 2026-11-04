@@ -9,8 +9,11 @@ import (
 
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/health"
+	"github.com/parity/parity/services/gateway/internal/api"
 	"github.com/parity/parity/services/gateway/internal/calls"
 	gwid "github.com/parity/parity/services/gateway/internal/identity"
+	gwm "github.com/parity/parity/services/gateway/internal/matching"
+	gwp "github.com/parity/parity/services/gateway/internal/profiles"
 	gws "github.com/parity/parity/services/gateway/internal/ws"
 )
 
@@ -44,6 +47,20 @@ func main() {
 	}
 	defer identityConn.Close()
 
+	matchingAddr := envOr("PARITY_MATCHING_GRPC_ADDR", "127.0.0.1:50051")
+	matchingClient, matchingConn, err := gwm.Dial(ctx, matchingAddr, cfg.PrivateKeyPath)
+	if err != nil {
+		panic(err)
+	}
+	defer matchingConn.Close()
+
+	profilesAddr := envOr("PARITY_PROFILES_GRPC_ADDR", "127.0.0.1:50055")
+	profilesClient, profilesConn, err := gwp.Dial(ctx, profilesAddr, cfg.PrivateKeyPath)
+	if err != nil {
+		panic(err)
+	}
+	defer profilesConn.Close()
+
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -62,6 +79,13 @@ func main() {
 		_, _ = w.Write([]byte("ok"))
 	}))
 	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Log: log})
+	mux.Handle("/v1/", &api.Handler{
+		Identity: identityClient,
+		Matching: matchingClient,
+		Profiles: profilesClient,
+		Calls:    callsClient,
+		Log:      log,
+	})
 
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
 	go func() {
@@ -73,4 +97,11 @@ func main() {
 	}()
 	<-ctx.Done()
 	_ = srv.Shutdown(context.Background())
+}
+
+func envOr(key, def string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return def
 }

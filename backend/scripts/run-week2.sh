@@ -22,6 +22,9 @@ run_gateway() {
   export PARITY_SERVICE_NAME=gateway
   export PARITY_HTTP_ADDR=127.0.0.1:8081
   export PARITY_CALLS_GRPC_ADDR=127.0.0.1:50053
+  export PARITY_IDENTITY_GRPC_ADDR=127.0.0.1:50052
+  export PARITY_MATCHING_GRPC_ADDR=127.0.0.1:50051
+  export PARITY_PROFILES_GRPC_ADDR=127.0.0.1:50055
   export PARITY_SERVICE_PRIVATE_KEY="$keys/gateway.key.pem"
   cd "$backend/services/gateway"
   exec go run ./cmd/gateway
