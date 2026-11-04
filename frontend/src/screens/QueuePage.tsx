@@ -146,7 +146,12 @@ export function QueuePage() {
     <Shell className="justify-between gap-6">
       <div className="flex items-center justify-between">
         <Wordmark />
-        <SettingsLink />
+        <div className="flex items-center gap-4">
+          <Link to="/chat" className="text-sm text-muted hover:text-foreground">
+            Messages
+          </Link>
+          <SettingsLink />
+        </div>
       </div>
 
       {inCooldown ? (

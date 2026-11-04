@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start/stop local backend for the Week 7 product UI (identity, profiles, matching, calls, gateway).
+# Start/stop local backend for the Week 8 product UI (identity … chat, gateway).
 # Each run-week*.sh uses exec and blocks — use this script instead of one terminal per service.
 set -euo pipefail
 
@@ -19,6 +19,7 @@ declare -A SERVICE_PORT=(
   [moderation]=8084
   [profiles]=8085
   [matching]=8086
+  [chat]=8087
 )
 
 port_in_use() {
@@ -131,8 +132,9 @@ cmd_start() {
   start_one moderation bash "$backend/scripts/run-week4.sh" moderation || true
   start_one profiles bash "$backend/scripts/run-week5.sh" profiles || true
   start_one matching bash "$backend/scripts/run-week5.sh" matching || true
-  start_one calls bash "$backend/scripts/run-week7.sh" calls || true
-  start_one gateway bash "$backend/scripts/run-week7.sh" gateway || true
+  start_one chat bash "$backend/scripts/run-week8.sh" chat || true
+  start_one calls bash "$backend/scripts/run-week8.sh" calls || true
+  start_one gateway bash "$backend/scripts/run-week8.sh" gateway || true
   echo
   echo "Backend up. Frontend: make frontend-dev"
   echo "Logs: tail -f $log_dir/*.log"
@@ -142,6 +144,7 @@ cmd_start() {
 cmd_stop() {
   stop_one gateway
   stop_one calls
+  stop_one chat
   stop_one matching
   stop_one profiles
   stop_one moderation
@@ -149,7 +152,7 @@ cmd_stop() {
 }
 
 cmd_status() {
-  for name in identity moderation profiles matching calls gateway; do
+  for name in identity moderation profiles matching chat calls gateway; do
     local port="${SERVICE_PORT[$name]:-}"
     if is_running "$name"; then
       echo "$name running pid $(cat "$pid_dir/$name.pid")"
@@ -166,7 +169,7 @@ usage() {
 usage: $(basename "$0") {start|stop|status|logs}
 
   start   — full pilot stack for the product UI (see ports in run-week*.sh)
-  stop    — SIGTERM background processes and free service ports (8081–8086)
+  stop    — SIGTERM background processes and free service ports (8081–8087)
   status  — print running/stopped
   logs    — tail all service logs
 

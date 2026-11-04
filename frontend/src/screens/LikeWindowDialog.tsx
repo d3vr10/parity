@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { useAuth } from "../AuthContext";
@@ -24,6 +25,7 @@ function formatTimer(sec: number): string {
 export function LikeWindowDialog() {
   const auth = useAuth();
   const session = useSession();
+  const navigate = useNavigate();
   const callId = session.likeWindowCallId;
   const [endsAt, setEndsAt] = useState<string | null>(null);
   const [yourDecision, setYourDecision] = useState<"" | "like" | "pass">("");
@@ -70,9 +72,25 @@ export function LikeWindowDialog() {
     if (!auth.accessToken || !callId) {
       return;
     }
-    await api.submitDecision(auth.accessToken, callId, decision, `${decision}:${callId}`);
+    const resp = await api.submitDecision(auth.accessToken, callId, decision, `${decision}:${callId}`);
     if (decision === "like") {
       setYourDecision("like");
+      if (resp.mutual_like) {
+        setHint("It’s mutual — opening chat…");
+        for (let i = 0; i < 12; i++) {
+          const { threads } = await api.listChatThreads(auth.accessToken);
+          const t = threads.find((x) => x.call_id === callId);
+          if (t) {
+            session.setLikeWindowCallId(null);
+            navigate(`/chat/${t.thread_id}`);
+            return;
+          }
+          await new Promise((r) => setTimeout(r, 400));
+        }
+        session.setLikeWindowCallId(null);
+        navigate("/chat");
+        return;
+      }
       setHint("You’ll know if it’s mutual.");
       setTimeout(() => session.setLikeWindowCallId(null), 1200);
     } else {

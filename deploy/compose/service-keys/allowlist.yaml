@@ -45,6 +45,18 @@ calls:
     - gateway
   /parity.calls.v1.CallsService/RedeemResumeToken:
     - gateway
+chat:
+  /parity.chat.v1.ChatService/Ping:
+    - gateway
+    - calls
+  /parity.chat.v1.ChatService/EnsureThreadFromMutualLike:
+    - calls
+  /parity.chat.v1.ChatService/ListThreads:
+    - gateway
+  /parity.chat.v1.ChatService/SendMessage:
+    - gateway
+  /parity.chat.v1.ChatService/ListMessages:
+    - gateway
 matching:
   /parity.matching.v1.MatchingService/Ping:
     - moderation

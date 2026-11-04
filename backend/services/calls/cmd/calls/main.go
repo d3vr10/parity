@@ -13,7 +13,9 @@ import (
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
+	"github.com/parity/parity/services/calls/internal/chatclient"
 	"github.com/parity/parity/services/calls/internal/lifecycle"
+	"github.com/parity/parity/services/calls/internal/outbox"
 	srv "github.com/parity/parity/services/calls/internal/server"
 	"github.com/parity/parity/services/calls/internal/store"
 	"google.golang.org/grpc"
@@ -45,6 +47,38 @@ func main() {
 	defer pg.Close()
 
 	lc := &lifecycle.Service{Store: pg}
+
+	chatAddr := os.Getenv("PARITY_CHAT_GRPC_ADDR")
+	if chatAddr == "" {
+		chatAddr = "127.0.0.1:50056"
+	}
+	if cfg.PrivateKeyPath != "" {
+		chatClient, chatConn, err := chatclient.Dial(ctx, chatAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("chat client unavailable; outbox relay disabled", "err", err)
+		} else {
+			defer chatConn.Close()
+			relay := &outbox.Relay{Store: pg, Chat: chatClient, Log: log}
+			go func() {
+				ticker := time.NewTicker(500 * time.Millisecond)
+				defer ticker.Stop()
+				for {
+					select {
+					case <-ctx.Done():
+						return
+					case <-ticker.C:
+						n, err := relay.PublishBatch(ctx)
+						if err != nil {
+							log.Error("outbox relay", "err", err)
+						} else if n > 0 {
+							log.Info("outbox published", "count", n)
+						}
+					}
+				}
+			}()
+		}
+	}
+
 	go func() {
 		ticker := time.NewTicker(1 * time.Second)
 		defer ticker.Stop()

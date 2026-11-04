@@ -7,6 +7,8 @@ import { OnboardingPage } from "./screens/OnboardingPage";
 import { QueuePage } from "./screens/QueuePage";
 import { CallPage } from "./screens/CallPage";
 import { SettingsPage } from "./screens/SettingsPage";
+import { ChatThreadsPage } from "./screens/ChatThreadsPage";
+import { ChatThreadPage } from "./screens/ChatThreadPage";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const auth = useAuth();
@@ -66,6 +68,26 @@ export default function App() {
           <RequireAuth>
             <ProfileGate>
               <CallPage />
+            </ProfileGate>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/chat"
+        element={
+          <RequireAuth>
+            <ProfileGate>
+              <ChatThreadsPage />
+            </ProfileGate>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/chat/:threadId"
+        element={
+          <RequireAuth>
+            <ProfileGate>
+              <ChatThreadPage />
             </ProfileGate>
           </RequireAuth>
         }

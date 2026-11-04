@@ -63,6 +63,20 @@ export type CallStateResponse = {
   like_window_ends_at?: string;
 };
 
+export type ChatThread = {
+  thread_id: string;
+  call_id: string;
+  partner_user_id: string;
+  created_at?: string;
+};
+
+export type ChatMessage = {
+  id: string;
+  sender_user_id: string;
+  body: string;
+  created_at?: string;
+};
+
 export const api = {
   getProfile: (token: string) => request<Profile>("/v1/profile", token),
   putProfile: (token: string, body: Omit<Profile, "user_id">) =>
@@ -107,7 +121,7 @@ export const api = {
       body: "{}",
     }),
   submitDecision: (token: string, callId: string, decision: "like" | "pass", key: string) =>
-    request<{ mutual_like: boolean }>(`/v1/calls/${callId}/decision`, token, {
+    request<{ mutual_like: boolean; state?: string }>(`/v1/calls/${callId}/decision`, token, {
       method: "POST",
       body: JSON.stringify({ decision, idempotency_key: key }),
     }),
@@ -115,5 +129,14 @@ export const api = {
     request<{ token: string }>(`/v1/calls/${callId}/resume-token`, token, {
       method: "POST",
       body: "{}",
+    }),
+  listChatThreads: (token: string) =>
+    request<{ threads: ChatThread[] }>("/v1/chat/threads", token),
+  listChatMessages: (token: string, threadId: string) =>
+    request<{ messages: ChatMessage[] }>(`/v1/chat/threads/${threadId}/messages`, token),
+  sendChatMessage: (token: string, threadId: string, body: string, idempotencyKey: string) =>
+    request<{ message_id: string }>(`/v1/chat/threads/${threadId}/messages`, token, {
+      method: "POST",
+      body: JSON.stringify({ body, idempotency_key: idempotencyKey }),
     }),
 };

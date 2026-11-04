@@ -447,3 +447,37 @@ func (p *Postgres) CountOutbox(ctx context.Context, eventType string) (int, erro
 	err := p.pool.QueryRow(ctx, `SELECT count(*) FROM outbox WHERE event_type = $1`, eventType).Scan(&n)
 	return n, err
 }
+
+type OutboxRow struct {
+	ID               uuid.UUID
+	EventType        string
+	Payload          []byte
+	IdempotencyKey   string
+}
+
+func (p *Postgres) FetchUnpublishedOutbox(ctx context.Context, limit int) ([]OutboxRow, error) {
+	if limit <= 0 {
+		limit = 10
+	}
+	rows, err := p.pool.Query(ctx, `
+		SELECT id, event_type, payload, idempotency_key FROM outbox
+		WHERE published_at IS NULL ORDER BY created_at ASC LIMIT $1`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []OutboxRow
+	for rows.Next() {
+		var r OutboxRow
+		if err := rows.Scan(&r.ID, &r.EventType, &r.Payload, &r.IdempotencyKey); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+func (p *Postgres) MarkOutboxPublished(ctx context.Context, id uuid.UUID) error {
+	_, err := p.pool.Exec(ctx, `UPDATE outbox SET published_at = now() WHERE id = $1`, id)
+	return err
+}

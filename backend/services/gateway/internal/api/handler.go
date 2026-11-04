@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	chatv1 "github.com/parity/parity/gen/go/parity/chat/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
@@ -20,11 +21,12 @@ type Handler struct {
 	Matching matchingv1.MatchingServiceClient
 	Profiles profilesv1.ProfilesServiceClient
 	Calls    callsv1.CallsServiceClient
+	Chat     chatv1.ChatServiceClient
 	Log      *slog.Logger
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if h.Identity == nil || h.Matching == nil || h.Profiles == nil || h.Calls == nil {
+	if h.Identity == nil || h.Matching == nil || h.Profiles == nil || h.Calls == nil || h.Chat == nil {
 		http.Error(w, "api unavailable", http.StatusServiceUnavailable)
 		return
 	}
@@ -66,6 +68,14 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/resume-token") && r.Method == http.MethodPost:
 		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/resume-token")
 		h.mintResume(w, r, userID, callID)
+	case path == "/chat/threads" && r.Method == http.MethodGet:
+		h.listChatThreads(w, r, userID)
+	case strings.HasPrefix(path, "/chat/threads/") && strings.HasSuffix(path, "/messages") && r.Method == http.MethodGet:
+		threadID := strings.TrimSuffix(strings.TrimPrefix(path, "/chat/threads/"), "/messages")
+		h.listChatMessages(w, r, userID, threadID)
+	case strings.HasPrefix(path, "/chat/threads/") && strings.HasSuffix(path, "/messages") && r.Method == http.MethodPost:
+		threadID := strings.TrimSuffix(strings.TrimPrefix(path, "/chat/threads/"), "/messages")
+		h.sendChatMessage(w, r, userID, threadID)
 	default:
 		http.NotFound(w, r)
 	}
@@ -499,4 +509,77 @@ func (h *Handler) mintResume(w http.ResponseWriter, r *http.Request, userID, cal
 		out["expires_at"] = t.AsTime().Format(time.RFC3339)
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+func (h *Handler) listChatThreads(w http.ResponseWriter, r *http.Request, userID string) {
+	resp, err := h.Chat.ListThreads(r.Context(), &chatv1.ListThreadsRequest{UserId: userID})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	threads := make([]map[string]any, 0, len(resp.GetThreads()))
+	for _, t := range resp.GetThreads() {
+		item := map[string]any{
+			"thread_id":       t.GetThreadId(),
+			"call_id":         t.GetCallId(),
+			"partner_user_id": t.GetPartnerUserId(),
+		}
+		if ts := t.GetCreatedAt(); ts != nil {
+			item["created_at"] = ts.AsTime().Format(time.RFC3339)
+		}
+		threads = append(threads, item)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"threads": threads})
+}
+
+func (h *Handler) listChatMessages(w http.ResponseWriter, r *http.Request, userID, threadID string) {
+	limit := int32(50)
+	resp, err := h.Chat.ListMessages(r.Context(), &chatv1.ListMessagesRequest{
+		ThreadId: threadID,
+		UserId:   userID,
+		Limit:    limit,
+	})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	msgs := make([]map[string]any, 0, len(resp.GetMessages()))
+	for _, m := range resp.GetMessages() {
+		item := map[string]any{
+			"id":             m.GetId(),
+			"sender_user_id": m.GetSenderUserId(),
+			"body":           m.GetBody(),
+		}
+		if ts := m.GetCreatedAt(); ts != nil {
+			item["created_at"] = ts.AsTime().Format(time.RFC3339)
+		}
+		msgs = append(msgs, item)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"messages": msgs})
+}
+
+func (h *Handler) sendChatMessage(w http.ResponseWriter, r *http.Request, userID, threadID string) {
+	var body struct {
+		Body           string `json:"body"`
+		IdempotencyKey string `json:"idempotency_key"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return
+	}
+	if body.Body == "" {
+		http.Error(w, "body required", http.StatusBadRequest)
+		return
+	}
+	resp, err := h.Chat.SendMessage(r.Context(), &chatv1.SendMessageRequest{
+		ThreadId:       threadID,
+		UserId:         userID,
+		Body:           body.Body,
+		IdempotencyKey: body.IdempotencyKey,
+	})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"message_id": resp.GetMessageId()})
 }

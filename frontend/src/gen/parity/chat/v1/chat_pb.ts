@@ -2,16 +2,259 @@
 // @generated from file parity/chat/v1/chat.proto (package parity.chat.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PingRequestSchema, PingResponseSchema } from "../../common/v1/common_pb";
 import { file_parity_common_v1_common } from "../../common/v1/common_pb";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message as Message$1 } from "@bufbuild/protobuf";
 
 /**
  * Describes the file parity/chat/v1/chat.proto.
  */
 export const file_parity_chat_v1_chat: GenFile = /*@__PURE__*/
-  fileDesc("ChlwYXJpdHkvY2hhdC92MS9jaGF0LnByb3RvEg5wYXJpdHkuY2hhdC52MTJUCgtDaGF0U2VydmljZRJFCgRQaW5nEh0ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVxdWVzdBoeLnBhcml0eS5jb21tb24udjEuUGluZ1Jlc3BvbnNlQrABChJjb20ucGFyaXR5LmNoYXQudjFCCUNoYXRQcm90b1ABWjVnaXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9jaGF0L3YxO2NoYXR2MaICA1BDWKoCDlBhcml0eS5DaGF0LlYxygIOUGFyaXR5XENoYXRcVjHiAhpQYXJpdHlcQ2hhdFxWMVxHUEJNZXRhZGF0YeoCEFBhcml0eTo6Q2hhdDo6VjFiBnByb3RvMw", [file_parity_common_v1_common]);
+  fileDesc("ChlwYXJpdHkvY2hhdC92MS9jaGF0LnByb3RvEg5wYXJpdHkuY2hhdC52MSJtCiFFbnN1cmVUaHJlYWRGcm9tTXV0dWFsTGlrZVJlcXVlc3QSDwoHY2FsbF9pZBgBIAEoCRIOCgZ1c2VyX2EYAiABKAkSDgoGdXNlcl9iGAMgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgEIAEoCSI3CiJFbnN1cmVUaHJlYWRGcm9tTXV0dWFsTGlrZVJlc3BvbnNlEhEKCXRocmVhZF9pZBgBIAEoCSJ1CgZUaHJlYWQSEQoJdGhyZWFkX2lkGAEgASgJEg8KB2NhbGxfaWQYAiABKAkSFwoPcGFydG5lcl91c2VyX2lkGAMgASgJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIiUKEkxpc3RUaHJlYWRzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIj4KE0xpc3RUaHJlYWRzUmVzcG9uc2USJwoHdGhyZWFkcxgBIAMoCzIWLnBhcml0eS5jaGF0LnYxLlRocmVhZCJfChJTZW5kTWVzc2FnZVJlcXVlc3QSEQoJdGhyZWFkX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSDAoEYm9keRgDIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiKQoTU2VuZE1lc3NhZ2VSZXNwb25zZRISCgptZXNzYWdlX2lkGAEgASgJImsKB01lc3NhZ2USCgoCaWQYASABKAkSFgoOc2VuZGVyX3VzZXJfaWQYAiABKAkSDAoEYm9keRgDIAEoCRIuCgpjcmVhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJIChNMaXN0TWVzc2FnZXNSZXF1ZXN0EhEKCXRocmVhZF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg0KBWxpbWl0GAMgASgFIkEKFExpc3RNZXNzYWdlc1Jlc3BvbnNlEikKCG1lc3NhZ2VzGAEgAygLMhcucGFyaXR5LmNoYXQudjEuTWVzc2FnZTLlAwoLQ2hhdFNlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZRKDAQoaRW5zdXJlVGhyZWFkRnJvbU11dHVhbExpa2USMS5wYXJpdHkuY2hhdC52MS5FbnN1cmVUaHJlYWRGcm9tTXV0dWFsTGlrZVJlcXVlc3QaMi5wYXJpdHkuY2hhdC52MS5FbnN1cmVUaHJlYWRGcm9tTXV0dWFsTGlrZVJlc3BvbnNlElYKC0xpc3RUaHJlYWRzEiIucGFyaXR5LmNoYXQudjEuTGlzdFRocmVhZHNSZXF1ZXN0GiMucGFyaXR5LmNoYXQudjEuTGlzdFRocmVhZHNSZXNwb25zZRJWCgtTZW5kTWVzc2FnZRIiLnBhcml0eS5jaGF0LnYxLlNlbmRNZXNzYWdlUmVxdWVzdBojLnBhcml0eS5jaGF0LnYxLlNlbmRNZXNzYWdlUmVzcG9uc2USWQoMTGlzdE1lc3NhZ2VzEiMucGFyaXR5LmNoYXQudjEuTGlzdE1lc3NhZ2VzUmVxdWVzdBokLnBhcml0eS5jaGF0LnYxLkxpc3RNZXNzYWdlc1Jlc3BvbnNlQrABChJjb20ucGFyaXR5LmNoYXQudjFCCUNoYXRQcm90b1ABWjVnaXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9jaGF0L3YxO2NoYXR2MaICA1BDWKoCDlBhcml0eS5DaGF0LlYxygIOUGFyaXR5XENoYXRcVjHiAhpQYXJpdHlcQ2hhdFxWMVxHUEJNZXRhZGF0YeoCEFBhcml0eTo6Q2hhdDo6VjFiBnByb3RvMw", [file_parity_common_v1_common, file_google_protobuf_timestamp]);
+
+/**
+ * @generated from message parity.chat.v1.EnsureThreadFromMutualLikeRequest
+ */
+export type EnsureThreadFromMutualLikeRequest = Message$1<"parity.chat.v1.EnsureThreadFromMutualLikeRequest"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string user_a = 2;
+   */
+  userA: string;
+
+  /**
+   * @generated from field: string user_b = 3;
+   */
+  userB: string;
+
+  /**
+   * @generated from field: string idempotency_key = 4;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message parity.chat.v1.EnsureThreadFromMutualLikeRequest.
+ * Use `create(EnsureThreadFromMutualLikeRequestSchema)` to create a new message.
+ */
+export const EnsureThreadFromMutualLikeRequestSchema: GenMessage<EnsureThreadFromMutualLikeRequest> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 0);
+
+/**
+ * @generated from message parity.chat.v1.EnsureThreadFromMutualLikeResponse
+ */
+export type EnsureThreadFromMutualLikeResponse = Message$1<"parity.chat.v1.EnsureThreadFromMutualLikeResponse"> & {
+  /**
+   * @generated from field: string thread_id = 1;
+   */
+  threadId: string;
+};
+
+/**
+ * Describes the message parity.chat.v1.EnsureThreadFromMutualLikeResponse.
+ * Use `create(EnsureThreadFromMutualLikeResponseSchema)` to create a new message.
+ */
+export const EnsureThreadFromMutualLikeResponseSchema: GenMessage<EnsureThreadFromMutualLikeResponse> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 1);
+
+/**
+ * @generated from message parity.chat.v1.Thread
+ */
+export type Thread = Message$1<"parity.chat.v1.Thread"> & {
+  /**
+   * @generated from field: string thread_id = 1;
+   */
+  threadId: string;
+
+  /**
+   * @generated from field: string call_id = 2;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string partner_user_id = 3;
+   */
+  partnerUserId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 4;
+   */
+  createdAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.chat.v1.Thread.
+ * Use `create(ThreadSchema)` to create a new message.
+ */
+export const ThreadSchema: GenMessage<Thread> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 2);
+
+/**
+ * @generated from message parity.chat.v1.ListThreadsRequest
+ */
+export type ListThreadsRequest = Message$1<"parity.chat.v1.ListThreadsRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.chat.v1.ListThreadsRequest.
+ * Use `create(ListThreadsRequestSchema)` to create a new message.
+ */
+export const ListThreadsRequestSchema: GenMessage<ListThreadsRequest> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 3);
+
+/**
+ * @generated from message parity.chat.v1.ListThreadsResponse
+ */
+export type ListThreadsResponse = Message$1<"parity.chat.v1.ListThreadsResponse"> & {
+  /**
+   * @generated from field: repeated parity.chat.v1.Thread threads = 1;
+   */
+  threads: Thread[];
+};
+
+/**
+ * Describes the message parity.chat.v1.ListThreadsResponse.
+ * Use `create(ListThreadsResponseSchema)` to create a new message.
+ */
+export const ListThreadsResponseSchema: GenMessage<ListThreadsResponse> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 4);
+
+/**
+ * @generated from message parity.chat.v1.SendMessageRequest
+ */
+export type SendMessageRequest = Message$1<"parity.chat.v1.SendMessageRequest"> & {
+  /**
+   * @generated from field: string thread_id = 1;
+   */
+  threadId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string body = 3;
+   */
+  body: string;
+
+  /**
+   * @generated from field: string idempotency_key = 4;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message parity.chat.v1.SendMessageRequest.
+ * Use `create(SendMessageRequestSchema)` to create a new message.
+ */
+export const SendMessageRequestSchema: GenMessage<SendMessageRequest> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 5);
+
+/**
+ * @generated from message parity.chat.v1.SendMessageResponse
+ */
+export type SendMessageResponse = Message$1<"parity.chat.v1.SendMessageResponse"> & {
+  /**
+   * @generated from field: string message_id = 1;
+   */
+  messageId: string;
+};
+
+/**
+ * Describes the message parity.chat.v1.SendMessageResponse.
+ * Use `create(SendMessageResponseSchema)` to create a new message.
+ */
+export const SendMessageResponseSchema: GenMessage<SendMessageResponse> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 6);
+
+/**
+ * @generated from message parity.chat.v1.Message
+ */
+export type Message = Message$1<"parity.chat.v1.Message"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string sender_user_id = 2;
+   */
+  senderUserId: string;
+
+  /**
+   * @generated from field: string body = 3;
+   */
+  body: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 4;
+   */
+  createdAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.chat.v1.Message.
+ * Use `create(MessageSchema)` to create a new message.
+ */
+export const MessageSchema: GenMessage<Message> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 7);
+
+/**
+ * @generated from message parity.chat.v1.ListMessagesRequest
+ */
+export type ListMessagesRequest = Message$1<"parity.chat.v1.ListMessagesRequest"> & {
+  /**
+   * @generated from field: string thread_id = 1;
+   */
+  threadId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: int32 limit = 3;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message parity.chat.v1.ListMessagesRequest.
+ * Use `create(ListMessagesRequestSchema)` to create a new message.
+ */
+export const ListMessagesRequestSchema: GenMessage<ListMessagesRequest> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 8);
+
+/**
+ * @generated from message parity.chat.v1.ListMessagesResponse
+ */
+export type ListMessagesResponse = Message$1<"parity.chat.v1.ListMessagesResponse"> & {
+  /**
+   * @generated from field: repeated parity.chat.v1.Message messages = 1;
+   */
+  messages: Message[];
+};
+
+/**
+ * Describes the message parity.chat.v1.ListMessagesResponse.
+ * Use `create(ListMessagesResponseSchema)` to create a new message.
+ */
+export const ListMessagesResponseSchema: GenMessage<ListMessagesResponse> = /*@__PURE__*/
+  messageDesc(file_parity_chat_v1_chat, 9);
 
 /**
  * @generated from service parity.chat.v1.ChatService
@@ -24,6 +267,38 @@ export const ChatService: GenService<{
     methodKind: "unary";
     input: typeof PingRequestSchema;
     output: typeof PingResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.chat.v1.ChatService.EnsureThreadFromMutualLike
+   */
+  ensureThreadFromMutualLike: {
+    methodKind: "unary";
+    input: typeof EnsureThreadFromMutualLikeRequestSchema;
+    output: typeof EnsureThreadFromMutualLikeResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.chat.v1.ChatService.ListThreads
+   */
+  listThreads: {
+    methodKind: "unary";
+    input: typeof ListThreadsRequestSchema;
+    output: typeof ListThreadsResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.chat.v1.ChatService.SendMessage
+   */
+  sendMessage: {
+    methodKind: "unary";
+    input: typeof SendMessageRequestSchema;
+    output: typeof SendMessageResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.chat.v1.ChatService.ListMessages
+   */
+  listMessages: {
+    methodKind: "unary";
+    input: typeof ListMessagesRequestSchema;
+    output: typeof ListMessagesResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_chat_v1_chat, 0);
