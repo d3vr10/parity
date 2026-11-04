@@ -34,7 +34,7 @@ func repoRoot(t *testing.T) string {
 	if !ok {
 		t.Fatal("runtime.Caller failed")
 	}
-	root, err := filepath.Abs(filepath.Join(filepath.Dir(file), "..", "..", "..", ".."))
+	root, err := filepath.Abs(filepath.Join(filepath.Dir(file), "..", "..", "..", "..", ".."))
 	if err != nil {
 		t.Fatal(err)
 	}

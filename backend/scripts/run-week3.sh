@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/.." && pwd)"
-keys="$root/deploy/compose/service-keys"
+backend="$(cd "$(dirname "$0")/.." && pwd)"
+repo="$(cd "$backend/.." && pwd)"
+keys="$repo/deploy/compose/service-keys"
 export PARITY_SERVICE_REGISTRY="$keys/registry.yaml"
 export PARITY_GRPC_ALLOWLIST="$keys/allowlist.yaml"
 
@@ -14,7 +15,7 @@ run_identity() {
   export PARITY_DATABASE_URL="${PARITY_DATABASE_URL:-postgres://identity:identity@127.0.0.1:5432/identity_db?sslmode=disable}"
   export PARITY_WEBAUTHN_RP_ID="${PARITY_WEBAUTHN_RP_ID:-localhost}"
   export PARITY_WEBAUTHN_ORIGIN="${PARITY_WEBAUTHN_ORIGIN:-http://localhost:5173}"
-  cd "$root/services/identity"
+  cd "$backend/services/identity"
   exec go run ./cmd/identity
 }
 

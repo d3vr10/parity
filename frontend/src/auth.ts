@@ -73,6 +73,24 @@ export async function refreshAccessToken(): Promise<string> {
   return res.access_token;
 }
 
+export async function restoreSession(): Promise<{
+  accessToken: string | null;
+  identityUnavailable: boolean;
+}> {
+  try {
+    const accessToken = await refreshAccessToken();
+    return { accessToken, identityUnavailable: false };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    const identityUnavailable =
+      e instanceof TypeError ||
+      /ECONNREFUSED|Failed to fetch|502|503|Bad Gateway|Service Unavailable|connect/i.test(
+        msg,
+      );
+    return { accessToken: null, identityUnavailable };
+  }
+}
+
 export async function logoutSession(): Promise<void> {
   await postJSON<void>("/v1/auth/logout");
 }

@@ -237,6 +237,14 @@ export default function App() {
 
       <section className="panel">
         <h2>Account</h2>
+        {auth.identityUnavailable ? (
+          <p className="error">
+            Identity API is not reachable (expected on{" "}
+            <code>http://localhost:8082</code>). Start it with{" "}
+            <code>bash backend/scripts/run-week3.sh identity</code> (postgres + migrations
+            first), then reload.
+          </p>
+        ) : null}
         {auth.loading ? (
           <p>Restoring session…</p>
         ) : auth.accessToken ? (

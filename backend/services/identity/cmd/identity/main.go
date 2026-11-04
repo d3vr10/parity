@@ -102,7 +102,10 @@ func main() {
 	}))
 	mux.Handle("/", api.Router())
 
-	httpSrv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
+	httpSrv := &http.Server{
+		Addr:    cfg.HTTPAddr,
+		Handler: httpapi.CORSMiddleware(os.Getenv("PARITY_CORS_ORIGINS"), mux),
+	}
 	errCh := make(chan error, 2)
 	go func() {
 		log.Info("grpc listening", "addr", cfg.GRPCAddr)

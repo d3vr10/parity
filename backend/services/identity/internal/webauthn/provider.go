@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/google/uuid"
 	"github.com/parity/parity/services/identity/internal/store"
@@ -52,7 +53,11 @@ func (p *Provider) BeginRegistration(ctx context.Context, userID uuid.UUID) (any
 	if err != nil {
 		return nil, uuid.Nil, err
 	}
-	opts, session, err := p.wa.BeginRegistration(user)
+	// Discoverable login (empty allowCredentials) only finds credentials created as resident keys.
+	opts, session, err := p.wa.BeginRegistration(
+		user,
+		webauthn.WithResidentKeyRequirement(protocol.ResidentKeyRequirementRequired),
+	)
 	if err != nil {
 		return nil, uuid.Nil, err
 	}
@@ -75,14 +80,31 @@ func (p *Provider) FinishRegistration(ctx context.Context, userID uuid.UUID, ses
 	}
 	_ = p.store.DeleteWebAuthnSession(ctx, sessionID)
 	aaguid := cred.Authenticator.AAGUID
-	return cred, p.store.SavePasskey(ctx, userID, cred.ID, cred.PublicKey, aaguid, cred.Authenticator.SignCount)
+	return cred, p.store.SavePasskey(ctx, userID, cred.ID, cred.PublicKey, aaguid, cred.Authenticator.SignCount, cred.Flags.BackupEligible)
 }
 
-func (p *Provider) BeginLogin(ctx context.Context) (any, uuid.UUID, error) {
-	opts, session, err := p.wa.BeginDiscoverableLogin()
+func (p *Provider) BeginLogin(ctx context.Context) (*protocol.CredentialAssertion, uuid.UUID, error) {
+	ids, err := p.store.ListPasskeyDescriptors(ctx)
 	if err != nil {
 		return nil, uuid.Nil, err
 	}
+	allow := make([]protocol.CredentialDescriptor, 0, len(ids))
+	for _, id := range ids {
+		allow = append(allow, protocol.CredentialDescriptor{
+			Type:         protocol.PublicKeyCredentialType,
+			CredentialID: id,
+		})
+	}
+	// The allow list is only a hint for the authenticator (Bitwarden will not
+	// offer passkeys when it is empty). It must not be stored on the session:
+	// go-webauthn then requires the chosen user to own every listed credential.
+	opts, session, err := p.wa.BeginDiscoverableLogin(
+		webauthn.WithUserVerification(protocol.VerificationPreferred),
+	)
+	if err != nil {
+		return nil, uuid.Nil, err
+	}
+	opts.Response.AllowedCredentials = allow
 	sid, err := p.saveSession(ctx, session)
 	return opts, sid, err
 }
@@ -121,9 +143,10 @@ func (p *Provider) loadUser(ctx context.Context, userID uuid.UUID) (User, error)
 	creds := make([]webauthn.Credential, 0, len(pks))
 	for _, pk := range pks {
 		creds = append(creds, webauthn.Credential{
-			ID:              pk.CredentialID,
-			PublicKey:       pk.PublicKey,
-			Authenticator:   webauthn.Authenticator{SignCount: pk.SignCount},
+			ID:            pk.CredentialID,
+			PublicKey:     pk.PublicKey,
+			Authenticator: webauthn.Authenticator{SignCount: pk.SignCount, AAGUID: pk.AAGUID},
+			Flags:         webauthn.CredentialFlags{BackupEligible: pk.BackupEligible},
 		})
 	}
 	return User{ID: userID, Credentials: creds}, nil

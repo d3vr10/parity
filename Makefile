@@ -1,7 +1,8 @@
 BACKEND := backend
 FRONTEND := frontend
+DEPLOY := deploy
 
-.PHONY: generate lint test tidy dev-coturn frontend-dev frontend-build
+.PHONY: generate lint test tidy dev-coturn dev-backend dev-backend-stop frontend-dev frontend-build
 
 generate:
 	cd $(BACKEND)/proto && buf lint && buf generate
@@ -18,7 +19,13 @@ tidy:
 	done
 
 dev-coturn:
-	docker compose -f $(BACKEND)/deploy/compose/docker-compose.yml up -d coturn
+	docker compose -f $(DEPLOY)/compose/docker-compose.yml up -d coturn
+
+dev-backend:
+	bash $(BACKEND)/scripts/dev-services.sh start
+
+dev-backend-stop:
+	bash $(BACKEND)/scripts/dev-services.sh stop
 
 frontend-dev:
 	cd $(FRONTEND) && npm run dev

@@ -11,13 +11,14 @@ import {
   fetchWsTicket,
   loginWithPasskey,
   logoutSession,
-  refreshAccessToken,
   registerWithInvite,
+  restoreSession,
 } from "./auth";
 
 type AuthState = {
   accessToken: string | null;
   loading: boolean;
+  identityUnavailable: boolean;
   register: (inviteCode: string) => Promise<void>;
   login: () => Promise<void>;
   logout: () => Promise<void>;
@@ -29,22 +30,27 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [identityUnavailable, setIdentityUnavailable] = useState(false);
 
   useEffect(() => {
-    refreshAccessToken()
-      .then((token) => setAccessToken(token))
-      .catch(() => setAccessToken(null))
+    restoreSession()
+      .then(({ accessToken: token, identityUnavailable: unavailable }) => {
+        setAccessToken(token);
+        setIdentityUnavailable(unavailable);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   const register = useCallback(async (inviteCode: string) => {
     const token = await registerWithInvite(inviteCode);
     setAccessToken(token);
+    setIdentityUnavailable(false);
   }, []);
 
   const login = useCallback(async () => {
     const token = await loginWithPasskey();
     setAccessToken(token);
+    setIdentityUnavailable(false);
   }, []);
 
   const logout = useCallback(async () => {
@@ -60,8 +66,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [accessToken]);
 
   const value = useMemo(
-    () => ({ accessToken, loading, register, login, logout, wsTicket }),
-    [accessToken, loading, register, login, logout, wsTicket],
+    () => ({
+      accessToken,
+      loading,
+      identityUnavailable,
+      register,
+      login,
+      logout,
+      wsTicket,
+    }),
+    [accessToken, loading, identityUnavailable, register, login, logout, wsTicket],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

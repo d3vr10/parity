@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$(cd "$(dirname "$0")/.." && pwd)"
-keys="$root/deploy/compose/service-keys"
+backend="$(cd "$(dirname "$0")/.." && pwd)"
+repo="$(cd "$backend/.." && pwd)"
+keys="$repo/deploy/compose/service-keys"
 export PARITY_SERVICE_REGISTRY="$keys/registry.yaml"
 export PARITY_GRPC_ALLOWLIST="$keys/allowlist.yaml"
 export PARITY_TURN_SECRET=parity-dev-secret
@@ -12,7 +13,7 @@ run_calls() {
   export PARITY_GRPC_ADDR=127.0.0.1:50053
   export PARITY_HTTP_ADDR=127.0.0.1:8083
   export PARITY_SERVICE_PRIVATE_KEY="$keys/calls.key.pem"
-  cd "$root/services/calls"
+  cd "$backend/services/calls"
   exec go run ./cmd/calls
 }
 
@@ -21,7 +22,7 @@ run_gateway() {
   export PARITY_HTTP_ADDR=127.0.0.1:8081
   export PARITY_CALLS_GRPC_ADDR=127.0.0.1:50053
   export PARITY_SERVICE_PRIVATE_KEY="$keys/gateway.key.pem"
-  cd "$root/services/gateway"
+  cd "$backend/services/gateway"
   exec go run ./cmd/gateway
 }
 

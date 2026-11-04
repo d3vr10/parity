@@ -67,17 +67,17 @@ func (p *Postgres) InsertInvite(ctx context.Context, code string) error {
 	return err
 }
 
-func (p *Postgres) SavePasskey(ctx context.Context, userID uuid.UUID, credentialID, publicKey, aaguid []byte, signCount uint32) error {
+func (p *Postgres) SavePasskey(ctx context.Context, userID uuid.UUID, credentialID, publicKey, aaguid []byte, signCount uint32, backupEligible bool) error {
 	_, err := p.pool.Exec(ctx, `
-		INSERT INTO passkeys (id, user_id, credential_id, public_key, sign_count, aaguid)
-		VALUES ($1, $2, $3, $4, $5, $6)`,
-		uuid.New(), userID, credentialID, publicKey, signCount, aaguid)
+		INSERT INTO passkeys (id, user_id, credential_id, public_key, sign_count, aaguid, backup_eligible)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+		uuid.New(), userID, credentialID, publicKey, signCount, aaguid, backupEligible)
 	return err
 }
 
 func (p *Postgres) ListPasskeys(ctx context.Context, userID uuid.UUID) ([]Passkey, error) {
 	rows, err := p.pool.Query(ctx, `
-		SELECT credential_id, public_key, sign_count, aaguid FROM passkeys WHERE user_id = $1`, userID)
+		SELECT credential_id, public_key, sign_count, aaguid, backup_eligible FROM passkeys WHERE user_id = $1`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -85,10 +85,27 @@ func (p *Postgres) ListPasskeys(ctx context.Context, userID uuid.UUID) ([]Passke
 	var out []Passkey
 	for rows.Next() {
 		var pk Passkey
-		if err := rows.Scan(&pk.CredentialID, &pk.PublicKey, &pk.SignCount, &pk.AAGUID); err != nil {
+		if err := rows.Scan(&pk.CredentialID, &pk.PublicKey, &pk.SignCount, &pk.AAGUID, &pk.BackupEligible); err != nil {
 			return nil, err
 		}
 		out = append(out, pk)
+	}
+	return out, rows.Err()
+}
+
+func (p *Postgres) ListPasskeyDescriptors(ctx context.Context) ([][]byte, error) {
+	rows, err := p.pool.Query(ctx, `SELECT credential_id FROM passkeys`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out [][]byte
+	for rows.Next() {
+		var id []byte
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
 	}
 	return out, rows.Err()
 }
@@ -99,10 +116,11 @@ func (p *Postgres) UpdateSignCount(ctx context.Context, credentialID []byte, sig
 }
 
 type Passkey struct {
-	CredentialID []byte
-	PublicKey    []byte
-	SignCount    uint32
-	AAGUID       []byte
+	CredentialID   []byte
+	PublicKey      []byte
+	SignCount      uint32
+	AAGUID         []byte
+	BackupEligible bool
 }
 
 func (p *Postgres) SaveWebAuthnSession(ctx context.Context, data []byte, ttl time.Duration) (uuid.UUID, error) {
