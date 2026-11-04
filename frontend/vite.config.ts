@@ -20,6 +20,11 @@ export default defineConfig({
         target: gatewayProxyTarget,
         changeOrigin: true,
       },
+      "/ws": {
+        target: gatewayProxyTarget,
+        ws: true,
+        changeOrigin: true,
+      },
     },
   },
   preview: {
@@ -31,6 +36,11 @@ export default defineConfig({
       },
       "/v1": {
         target: gatewayProxyTarget,
+        changeOrigin: true,
+      },
+      "/ws": {
+        target: gatewayProxyTarget,
+        ws: true,
         changeOrigin: true,
       },
     },

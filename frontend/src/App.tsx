@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { SessionProvider, useSession } from "./SessionContext";
+import { ChatRealtimeProvider } from "./ChatRealtimeContext";
 import { InvitePage } from "./screens/InvitePage";
 import { OnboardingPage } from "./screens/OnboardingPage";
 import { QueuePage } from "./screens/QueuePage";
@@ -22,7 +23,11 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (!auth.accessToken) {
     return <Navigate to="/" replace />;
   }
-  return <SessionProvider>{children}</SessionProvider>;
+  return (
+    <SessionProvider>
+      <ChatRealtimeProvider>{children}</ChatRealtimeProvider>
+    </SessionProvider>
+  );
 }
 
 function ProfileGate({ children }: { children: ReactNode }) {

@@ -16,6 +16,7 @@ import (
 	gwmod "github.com/parity/parity/services/gateway/internal/moderation"
 	gwm "github.com/parity/parity/services/gateway/internal/matching"
 	gwp "github.com/parity/parity/services/gateway/internal/profiles"
+	"github.com/parity/parity/services/gateway/internal/chatrealtime"
 	gws "github.com/parity/parity/services/gateway/internal/ws"
 )
 
@@ -77,6 +78,8 @@ func main() {
 	}
 	defer modConn.Close()
 
+	chatHub := chatrealtime.NewHub()
+
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -95,6 +98,7 @@ func main() {
 		_, _ = w.Write([]byte("ok"))
 	}))
 	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Log: log})
+	mux.Handle("/ws/chat", &chatrealtime.WSHandler{Identity: identityClient, Chat: chatClient, Hub: chatHub, Log: log})
 	mux.Handle("/v1/", &api.Handler{
 		Identity: identityClient,
 		Matching: matchingClient,
@@ -102,6 +106,7 @@ func main() {
 		Calls:    callsClient,
 		Chat:       chatClient,
 		Moderation: modClient,
+		ChatRealtime: chatHub,
 		Log:        log,
 	})
 

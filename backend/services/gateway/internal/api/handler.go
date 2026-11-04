@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
 	moderationv1 "github.com/parity/parity/gen/go/parity/moderation/v1"
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
+	"github.com/parity/parity/services/gateway/internal/chatrealtime"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -24,6 +26,7 @@ type Handler struct {
 	Calls       callsv1.CallsServiceClient
 	Chat        chatv1.ChatServiceClient
 	Moderation  moderationv1.ModerationServiceClient
+	ChatRealtime *chatrealtime.Hub
 	Log         *slog.Logger
 }
 
@@ -587,7 +590,42 @@ func (h *Handler) sendChatMessage(w http.ResponseWriter, r *http.Request, userID
 		grpcToHTTP(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"message_id": resp.GetMessageId()})
+	createdAt := time.Now().UTC().Format(time.RFC3339)
+	if h.ChatRealtime != nil {
+		evt := chatrealtime.Event{
+			Type:     "chat_message",
+			ThreadID: threadID,
+			Message: chatrealtime.Message{
+				ID:           resp.GetMessageId(),
+				SenderUserID: userID,
+				Body:         body.Body,
+				CreatedAt:    createdAt,
+			},
+		}
+		partner, err := h.chatPartnerID(r.Context(), userID, threadID)
+		if err == nil {
+			h.ChatRealtime.NotifyPair(userID, partner, evt)
+		} else {
+			h.ChatRealtime.Notify(userID, evt)
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"message_id": resp.GetMessageId(),
+		"created_at": createdAt,
+	})
+}
+
+func (h *Handler) chatPartnerID(ctx context.Context, userID, threadID string) (string, error) {
+	resp, err := h.Chat.ListThreads(ctx, &chatv1.ListThreadsRequest{UserId: userID})
+	if err != nil {
+		return "", err
+	}
+	for _, t := range resp.GetThreads() {
+		if t.GetThreadId() == threadID {
+			return t.GetPartnerUserId(), nil
+		}
+	}
+	return "", errString("thread not found")
 }
 
 func (h *Handler) createBlock(w http.ResponseWriter, r *http.Request, userID string) {
