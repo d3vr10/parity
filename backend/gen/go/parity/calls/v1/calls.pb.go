@@ -10,6 +10,7 @@ import (
 	v1 "github.com/parity/parity/gen/go/parity/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -21,6 +22,110 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+type CallState int32
+
+const (
+	CallState_CALL_STATE_UNSPECIFIED CallState = 0
+	CallState_CALL_STATE_PENDING     CallState = 1
+	CallState_CALL_STATE_ACTIVE      CallState = 2
+	CallState_CALL_STATE_ENDED       CallState = 3
+	CallState_CALL_STATE_CLOSED      CallState = 4
+)
+
+// Enum value maps for CallState.
+var (
+	CallState_name = map[int32]string{
+		0: "CALL_STATE_UNSPECIFIED",
+		1: "CALL_STATE_PENDING",
+		2: "CALL_STATE_ACTIVE",
+		3: "CALL_STATE_ENDED",
+		4: "CALL_STATE_CLOSED",
+	}
+	CallState_value = map[string]int32{
+		"CALL_STATE_UNSPECIFIED": 0,
+		"CALL_STATE_PENDING":     1,
+		"CALL_STATE_ACTIVE":      2,
+		"CALL_STATE_ENDED":       3,
+		"CALL_STATE_CLOSED":      4,
+	}
+)
+
+func (x CallState) Enum() *CallState {
+	p := new(CallState)
+	*p = x
+	return p
+}
+
+func (x CallState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CallState) Descriptor() protoreflect.EnumDescriptor {
+	return file_parity_calls_v1_calls_proto_enumTypes[0].Descriptor()
+}
+
+func (CallState) Type() protoreflect.EnumType {
+	return &file_parity_calls_v1_calls_proto_enumTypes[0]
+}
+
+func (x CallState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CallState.Descriptor instead.
+func (CallState) EnumDescriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{0}
+}
+
+type Decision int32
+
+const (
+	Decision_DECISION_UNSPECIFIED Decision = 0
+	Decision_DECISION_LIKE        Decision = 1
+	Decision_DECISION_PASS        Decision = 2
+)
+
+// Enum value maps for Decision.
+var (
+	Decision_name = map[int32]string{
+		0: "DECISION_UNSPECIFIED",
+		1: "DECISION_LIKE",
+		2: "DECISION_PASS",
+	}
+	Decision_value = map[string]int32{
+		"DECISION_UNSPECIFIED": 0,
+		"DECISION_LIKE":        1,
+		"DECISION_PASS":        2,
+	}
+)
+
+func (x Decision) Enum() *Decision {
+	p := new(Decision)
+	*p = x
+	return p
+}
+
+func (x Decision) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Decision) Descriptor() protoreflect.EnumDescriptor {
+	return file_parity_calls_v1_calls_proto_enumTypes[1].Descriptor()
+}
+
+func (Decision) Type() protoreflect.EnumType {
+	return &file_parity_calls_v1_calls_proto_enumTypes[1]
+}
+
+func (x Decision) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Decision.Descriptor instead.
+func (Decision) EnumDescriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{1}
+}
 
 type GetTurnCredentialsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -262,11 +367,795 @@ func (x *SignalStreamResponse) GetPayload() []byte {
 	return nil
 }
 
+type StartCallRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	UserId         string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	PartnerUserId  string                 `protobuf:"bytes,2,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
+	ProposalId     string                 `protobuf:"bytes,3,opt,name=proposal_id,json=proposalId,proto3" json:"proposal_id,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *StartCallRequest) Reset() {
+	*x = StartCallRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartCallRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartCallRequest) ProtoMessage() {}
+
+func (x *StartCallRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartCallRequest.ProtoReflect.Descriptor instead.
+func (*StartCallRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *StartCallRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *StartCallRequest) GetPartnerUserId() string {
+	if x != nil {
+		return x.PartnerUserId
+	}
+	return ""
+}
+
+func (x *StartCallRequest) GetProposalId() string {
+	if x != nil {
+		return x.ProposalId
+	}
+	return ""
+}
+
+func (x *StartCallRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type StartCallResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	RoomId        string                 `protobuf:"bytes,2,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	PeerId        string                 `protobuf:"bytes,3,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartCallResponse) Reset() {
+	*x = StartCallResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartCallResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartCallResponse) ProtoMessage() {}
+
+func (x *StartCallResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartCallResponse.ProtoReflect.Descriptor instead.
+func (*StartCallResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *StartCallResponse) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *StartCallResponse) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *StartCallResponse) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
+type ReportConnectedRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReportConnectedRequest) Reset() {
+	*x = ReportConnectedRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReportConnectedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReportConnectedRequest) ProtoMessage() {}
+
+func (x *ReportConnectedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReportConnectedRequest.ProtoReflect.Descriptor instead.
+func (*ReportConnectedRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ReportConnectedRequest) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *ReportConnectedRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type ReportConnectedResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         CallState              `protobuf:"varint,1,opt,name=state,proto3,enum=parity.calls.v1.CallState" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReportConnectedResponse) Reset() {
+	*x = ReportConnectedResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReportConnectedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReportConnectedResponse) ProtoMessage() {}
+
+func (x *ReportConnectedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReportConnectedResponse.ProtoReflect.Descriptor instead.
+func (*ReportConnectedResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ReportConnectedResponse) GetState() CallState {
+	if x != nil {
+		return x.State
+	}
+	return CallState_CALL_STATE_UNSPECIFIED
+}
+
+type EndCallRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EndCallRequest) Reset() {
+	*x = EndCallRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EndCallRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EndCallRequest) ProtoMessage() {}
+
+func (x *EndCallRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EndCallRequest.ProtoReflect.Descriptor instead.
+func (*EndCallRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *EndCallRequest) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *EndCallRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type EndCallResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	State            CallState              `protobuf:"varint,1,opt,name=state,proto3,enum=parity.calls.v1.CallState" json:"state,omitempty"`
+	LikeWindowEndsAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=like_window_ends_at,json=likeWindowEndsAt,proto3" json:"like_window_ends_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *EndCallResponse) Reset() {
+	*x = EndCallResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EndCallResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EndCallResponse) ProtoMessage() {}
+
+func (x *EndCallResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EndCallResponse.ProtoReflect.Descriptor instead.
+func (*EndCallResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *EndCallResponse) GetState() CallState {
+	if x != nil {
+		return x.State
+	}
+	return CallState_CALL_STATE_UNSPECIFIED
+}
+
+func (x *EndCallResponse) GetLikeWindowEndsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LikeWindowEndsAt
+	}
+	return nil
+}
+
+type SubmitDecisionRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CallId         string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId         string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Decision       Decision               `protobuf:"varint,3,opt,name=decision,proto3,enum=parity.calls.v1.Decision" json:"decision,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SubmitDecisionRequest) Reset() {
+	*x = SubmitDecisionRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitDecisionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitDecisionRequest) ProtoMessage() {}
+
+func (x *SubmitDecisionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitDecisionRequest.ProtoReflect.Descriptor instead.
+func (*SubmitDecisionRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *SubmitDecisionRequest) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *SubmitDecisionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SubmitDecisionRequest) GetDecision() Decision {
+	if x != nil {
+		return x.Decision
+	}
+	return Decision_DECISION_UNSPECIFIED
+}
+
+func (x *SubmitDecisionRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type SubmitDecisionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         CallState              `protobuf:"varint,1,opt,name=state,proto3,enum=parity.calls.v1.CallState" json:"state,omitempty"`
+	MutualLike    bool                   `protobuf:"varint,2,opt,name=mutual_like,json=mutualLike,proto3" json:"mutual_like,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubmitDecisionResponse) Reset() {
+	*x = SubmitDecisionResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitDecisionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitDecisionResponse) ProtoMessage() {}
+
+func (x *SubmitDecisionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitDecisionResponse.ProtoReflect.Descriptor instead.
+func (*SubmitDecisionResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *SubmitDecisionResponse) GetState() CallState {
+	if x != nil {
+		return x.State
+	}
+	return CallState_CALL_STATE_UNSPECIFIED
+}
+
+func (x *SubmitDecisionResponse) GetMutualLike() bool {
+	if x != nil {
+		return x.MutualLike
+	}
+	return false
+}
+
+type GetCallStateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCallStateRequest) Reset() {
+	*x = GetCallStateRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCallStateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCallStateRequest) ProtoMessage() {}
+
+func (x *GetCallStateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCallStateRequest.ProtoReflect.Descriptor instead.
+func (*GetCallStateRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetCallStateRequest) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *GetCallStateRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetCallStateResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	State            CallState              `protobuf:"varint,1,opt,name=state,proto3,enum=parity.calls.v1.CallState" json:"state,omitempty"`
+	LikeWindowEndsAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=like_window_ends_at,json=likeWindowEndsAt,proto3" json:"like_window_ends_at,omitempty"`
+	YourDecision     Decision               `protobuf:"varint,3,opt,name=your_decision,json=yourDecision,proto3,enum=parity.calls.v1.Decision" json:"your_decision,omitempty"`
+	PartnerDecision  Decision               `protobuf:"varint,4,opt,name=partner_decision,json=partnerDecision,proto3,enum=parity.calls.v1.Decision" json:"partner_decision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetCallStateResponse) Reset() {
+	*x = GetCallStateResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCallStateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCallStateResponse) ProtoMessage() {}
+
+func (x *GetCallStateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCallStateResponse.ProtoReflect.Descriptor instead.
+func (*GetCallStateResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *GetCallStateResponse) GetState() CallState {
+	if x != nil {
+		return x.State
+	}
+	return CallState_CALL_STATE_UNSPECIFIED
+}
+
+func (x *GetCallStateResponse) GetLikeWindowEndsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LikeWindowEndsAt
+	}
+	return nil
+}
+
+func (x *GetCallStateResponse) GetYourDecision() Decision {
+	if x != nil {
+		return x.YourDecision
+	}
+	return Decision_DECISION_UNSPECIFIED
+}
+
+func (x *GetCallStateResponse) GetPartnerDecision() Decision {
+	if x != nil {
+		return x.PartnerDecision
+	}
+	return Decision_DECISION_UNSPECIFIED
+}
+
+type MintResumeTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MintResumeTokenRequest) Reset() {
+	*x = MintResumeTokenRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MintResumeTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MintResumeTokenRequest) ProtoMessage() {}
+
+func (x *MintResumeTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MintResumeTokenRequest.ProtoReflect.Descriptor instead.
+func (*MintResumeTokenRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *MintResumeTokenRequest) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *MintResumeTokenRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type MintResumeTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MintResumeTokenResponse) Reset() {
+	*x = MintResumeTokenResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MintResumeTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MintResumeTokenResponse) ProtoMessage() {}
+
+func (x *MintResumeTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MintResumeTokenResponse.ProtoReflect.Descriptor instead.
+func (*MintResumeTokenResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *MintResumeTokenResponse) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *MintResumeTokenResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type RedeemResumeTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RedeemResumeTokenRequest) Reset() {
+	*x = RedeemResumeTokenRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RedeemResumeTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RedeemResumeTokenRequest) ProtoMessage() {}
+
+func (x *RedeemResumeTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RedeemResumeTokenRequest.ProtoReflect.Descriptor instead.
+func (*RedeemResumeTokenRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *RedeemResumeTokenRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type RedeemResumeTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	RoomId        string                 `protobuf:"bytes,3,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	PeerId        string                 `protobuf:"bytes,4,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RedeemResumeTokenResponse) Reset() {
+	*x = RedeemResumeTokenResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RedeemResumeTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RedeemResumeTokenResponse) ProtoMessage() {}
+
+func (x *RedeemResumeTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RedeemResumeTokenResponse.ProtoReflect.Descriptor instead.
+func (*RedeemResumeTokenResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *RedeemResumeTokenResponse) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *RedeemResumeTokenResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *RedeemResumeTokenResponse) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *RedeemResumeTokenResponse) GetPeerId() string {
+	if x != nil {
+		return x.PeerId
+	}
+	return ""
+}
+
 var File_parity_calls_v1_calls_proto protoreflect.FileDescriptor
 
 const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\n" +
-	"\x1bparity/calls/v1/calls.proto\x12\x0fparity.calls.v1\x1a\x1dparity/common/v1/common.proto\"M\n" +
+	"\x1bparity/calls/v1/calls.proto\x12\x0fparity.calls.v1\x1a\x1dparity/common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"M\n" +
 	"\x19GetTurnCredentialsRequest\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
 	"\apeer_id\x18\x02 \x01(\tR\x06peerId\"\x8d\x01\n" +
@@ -285,11 +1174,80 @@ const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\x14SignalStreamResponse\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x17\n" +
 	"\apeer_id\x18\x02 \x01(\tR\x06peerId\x12\x18\n" +
-	"\apayload\x18\x03 \x01(\fR\apayload2\xa5\x02\n" +
+	"\apayload\x18\x03 \x01(\fR\apayload\"\x9d\x01\n" +
+	"\x10StartCallRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12&\n" +
+	"\x0fpartner_user_id\x18\x02 \x01(\tR\rpartnerUserId\x12\x1f\n" +
+	"\vproposal_id\x18\x03 \x01(\tR\n" +
+	"proposalId\x12'\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"^\n" +
+	"\x11StartCallResponse\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\aroom_id\x18\x02 \x01(\tR\x06roomId\x12\x17\n" +
+	"\apeer_id\x18\x03 \x01(\tR\x06peerId\"J\n" +
+	"\x16ReportConnectedRequest\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"K\n" +
+	"\x17ReportConnectedResponse\x120\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1a.parity.calls.v1.CallStateR\x05state\"B\n" +
+	"\x0eEndCallRequest\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x8e\x01\n" +
+	"\x0fEndCallResponse\x120\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1a.parity.calls.v1.CallStateR\x05state\x12I\n" +
+	"\x13like_window_ends_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x10likeWindowEndsAt\"\xa9\x01\n" +
+	"\x15SubmitDecisionRequest\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x125\n" +
+	"\bdecision\x18\x03 \x01(\x0e2\x19.parity.calls.v1.DecisionR\bdecision\x12'\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"k\n" +
+	"\x16SubmitDecisionResponse\x120\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1a.parity.calls.v1.CallStateR\x05state\x12\x1f\n" +
+	"\vmutual_like\x18\x02 \x01(\bR\n" +
+	"mutualLike\"G\n" +
+	"\x13GetCallStateRequest\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x99\x02\n" +
+	"\x14GetCallStateResponse\x120\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1a.parity.calls.v1.CallStateR\x05state\x12I\n" +
+	"\x13like_window_ends_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x10likeWindowEndsAt\x12>\n" +
+	"\ryour_decision\x18\x03 \x01(\x0e2\x19.parity.calls.v1.DecisionR\fyourDecision\x12D\n" +
+	"\x10partner_decision\x18\x04 \x01(\x0e2\x19.parity.calls.v1.DecisionR\x0fpartnerDecision\"J\n" +
+	"\x16MintResumeTokenRequest\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"j\n" +
+	"\x17MintResumeTokenResponse\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"0\n" +
+	"\x18RedeemResumeTokenRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"\x7f\n" +
+	"\x19RedeemResumeTokenResponse\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x17\n" +
+	"\aroom_id\x18\x03 \x01(\tR\x06roomId\x12\x17\n" +
+	"\apeer_id\x18\x04 \x01(\tR\x06peerId*\x83\x01\n" +
+	"\tCallState\x12\x1a\n" +
+	"\x16CALL_STATE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12CALL_STATE_PENDING\x10\x01\x12\x15\n" +
+	"\x11CALL_STATE_ACTIVE\x10\x02\x12\x14\n" +
+	"\x10CALL_STATE_ENDED\x10\x03\x12\x15\n" +
+	"\x11CALL_STATE_CLOSED\x10\x04*J\n" +
+	"\bDecision\x12\x18\n" +
+	"\x14DECISION_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rDECISION_LIKE\x10\x01\x12\x11\n" +
+	"\rDECISION_PASS\x10\x022\xbf\a\n" +
 	"\fCallsService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12m\n" +
 	"\x12GetTurnCredentials\x12*.parity.calls.v1.GetTurnCredentialsRequest\x1a+.parity.calls.v1.GetTurnCredentialsResponse\x12_\n" +
-	"\fSignalStream\x12$.parity.calls.v1.SignalStreamRequest\x1a%.parity.calls.v1.SignalStreamResponse(\x010\x01B\xb8\x01\n" +
+	"\fSignalStream\x12$.parity.calls.v1.SignalStreamRequest\x1a%.parity.calls.v1.SignalStreamResponse(\x010\x01\x12R\n" +
+	"\tStartCall\x12!.parity.calls.v1.StartCallRequest\x1a\".parity.calls.v1.StartCallResponse\x12d\n" +
+	"\x0fReportConnected\x12'.parity.calls.v1.ReportConnectedRequest\x1a(.parity.calls.v1.ReportConnectedResponse\x12L\n" +
+	"\aEndCall\x12\x1f.parity.calls.v1.EndCallRequest\x1a .parity.calls.v1.EndCallResponse\x12a\n" +
+	"\x0eSubmitDecision\x12&.parity.calls.v1.SubmitDecisionRequest\x1a'.parity.calls.v1.SubmitDecisionResponse\x12[\n" +
+	"\fGetCallState\x12$.parity.calls.v1.GetCallStateRequest\x1a%.parity.calls.v1.GetCallStateResponse\x12d\n" +
+	"\x0fMintResumeToken\x12'.parity.calls.v1.MintResumeTokenRequest\x1a(.parity.calls.v1.MintResumeTokenResponse\x12j\n" +
+	"\x11RedeemResumeToken\x12).parity.calls.v1.RedeemResumeTokenRequest\x1a*.parity.calls.v1.RedeemResumeTokenResponseB\xb8\x01\n" +
 	"\x13com.parity.calls.v1B\n" +
 	"CallsProtoP\x01Z7github.com/parity/parity/gen/go/parity/calls/v1;callsv1\xa2\x02\x03PCX\xaa\x02\x0fParity.Calls.V1\xca\x02\x0fParity\\Calls\\V1\xe2\x02\x1bParity\\Calls\\V1\\GPBMetadata\xea\x02\x11Parity::Calls::V1b\x06proto3"
 
@@ -305,27 +1263,69 @@ func file_parity_calls_v1_calls_proto_rawDescGZIP() []byte {
 	return file_parity_calls_v1_calls_proto_rawDescData
 }
 
-var file_parity_calls_v1_calls_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_parity_calls_v1_calls_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_parity_calls_v1_calls_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_parity_calls_v1_calls_proto_goTypes = []any{
-	(*GetTurnCredentialsRequest)(nil),  // 0: parity.calls.v1.GetTurnCredentialsRequest
-	(*GetTurnCredentialsResponse)(nil), // 1: parity.calls.v1.GetTurnCredentialsResponse
-	(*SignalStreamRequest)(nil),        // 2: parity.calls.v1.SignalStreamRequest
-	(*SignalStreamResponse)(nil),       // 3: parity.calls.v1.SignalStreamResponse
-	(*v1.PingRequest)(nil),             // 4: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil),            // 5: parity.common.v1.PingResponse
+	(CallState)(0),                     // 0: parity.calls.v1.CallState
+	(Decision)(0),                      // 1: parity.calls.v1.Decision
+	(*GetTurnCredentialsRequest)(nil),  // 2: parity.calls.v1.GetTurnCredentialsRequest
+	(*GetTurnCredentialsResponse)(nil), // 3: parity.calls.v1.GetTurnCredentialsResponse
+	(*SignalStreamRequest)(nil),        // 4: parity.calls.v1.SignalStreamRequest
+	(*SignalStreamResponse)(nil),       // 5: parity.calls.v1.SignalStreamResponse
+	(*StartCallRequest)(nil),           // 6: parity.calls.v1.StartCallRequest
+	(*StartCallResponse)(nil),          // 7: parity.calls.v1.StartCallResponse
+	(*ReportConnectedRequest)(nil),     // 8: parity.calls.v1.ReportConnectedRequest
+	(*ReportConnectedResponse)(nil),    // 9: parity.calls.v1.ReportConnectedResponse
+	(*EndCallRequest)(nil),             // 10: parity.calls.v1.EndCallRequest
+	(*EndCallResponse)(nil),            // 11: parity.calls.v1.EndCallResponse
+	(*SubmitDecisionRequest)(nil),      // 12: parity.calls.v1.SubmitDecisionRequest
+	(*SubmitDecisionResponse)(nil),     // 13: parity.calls.v1.SubmitDecisionResponse
+	(*GetCallStateRequest)(nil),        // 14: parity.calls.v1.GetCallStateRequest
+	(*GetCallStateResponse)(nil),       // 15: parity.calls.v1.GetCallStateResponse
+	(*MintResumeTokenRequest)(nil),     // 16: parity.calls.v1.MintResumeTokenRequest
+	(*MintResumeTokenResponse)(nil),    // 17: parity.calls.v1.MintResumeTokenResponse
+	(*RedeemResumeTokenRequest)(nil),   // 18: parity.calls.v1.RedeemResumeTokenRequest
+	(*RedeemResumeTokenResponse)(nil),  // 19: parity.calls.v1.RedeemResumeTokenResponse
+	(*timestamppb.Timestamp)(nil),      // 20: google.protobuf.Timestamp
+	(*v1.PingRequest)(nil),             // 21: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),            // 22: parity.common.v1.PingResponse
 }
 var file_parity_calls_v1_calls_proto_depIdxs = []int32{
-	4, // 0: parity.calls.v1.CallsService.Ping:input_type -> parity.common.v1.PingRequest
-	0, // 1: parity.calls.v1.CallsService.GetTurnCredentials:input_type -> parity.calls.v1.GetTurnCredentialsRequest
-	2, // 2: parity.calls.v1.CallsService.SignalStream:input_type -> parity.calls.v1.SignalStreamRequest
-	5, // 3: parity.calls.v1.CallsService.Ping:output_type -> parity.common.v1.PingResponse
-	1, // 4: parity.calls.v1.CallsService.GetTurnCredentials:output_type -> parity.calls.v1.GetTurnCredentialsResponse
-	3, // 5: parity.calls.v1.CallsService.SignalStream:output_type -> parity.calls.v1.SignalStreamResponse
-	3, // [3:6] is the sub-list for method output_type
-	0, // [0:3] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: parity.calls.v1.ReportConnectedResponse.state:type_name -> parity.calls.v1.CallState
+	0,  // 1: parity.calls.v1.EndCallResponse.state:type_name -> parity.calls.v1.CallState
+	20, // 2: parity.calls.v1.EndCallResponse.like_window_ends_at:type_name -> google.protobuf.Timestamp
+	1,  // 3: parity.calls.v1.SubmitDecisionRequest.decision:type_name -> parity.calls.v1.Decision
+	0,  // 4: parity.calls.v1.SubmitDecisionResponse.state:type_name -> parity.calls.v1.CallState
+	0,  // 5: parity.calls.v1.GetCallStateResponse.state:type_name -> parity.calls.v1.CallState
+	20, // 6: parity.calls.v1.GetCallStateResponse.like_window_ends_at:type_name -> google.protobuf.Timestamp
+	1,  // 7: parity.calls.v1.GetCallStateResponse.your_decision:type_name -> parity.calls.v1.Decision
+	1,  // 8: parity.calls.v1.GetCallStateResponse.partner_decision:type_name -> parity.calls.v1.Decision
+	20, // 9: parity.calls.v1.MintResumeTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	21, // 10: parity.calls.v1.CallsService.Ping:input_type -> parity.common.v1.PingRequest
+	2,  // 11: parity.calls.v1.CallsService.GetTurnCredentials:input_type -> parity.calls.v1.GetTurnCredentialsRequest
+	4,  // 12: parity.calls.v1.CallsService.SignalStream:input_type -> parity.calls.v1.SignalStreamRequest
+	6,  // 13: parity.calls.v1.CallsService.StartCall:input_type -> parity.calls.v1.StartCallRequest
+	8,  // 14: parity.calls.v1.CallsService.ReportConnected:input_type -> parity.calls.v1.ReportConnectedRequest
+	10, // 15: parity.calls.v1.CallsService.EndCall:input_type -> parity.calls.v1.EndCallRequest
+	12, // 16: parity.calls.v1.CallsService.SubmitDecision:input_type -> parity.calls.v1.SubmitDecisionRequest
+	14, // 17: parity.calls.v1.CallsService.GetCallState:input_type -> parity.calls.v1.GetCallStateRequest
+	16, // 18: parity.calls.v1.CallsService.MintResumeToken:input_type -> parity.calls.v1.MintResumeTokenRequest
+	18, // 19: parity.calls.v1.CallsService.RedeemResumeToken:input_type -> parity.calls.v1.RedeemResumeTokenRequest
+	22, // 20: parity.calls.v1.CallsService.Ping:output_type -> parity.common.v1.PingResponse
+	3,  // 21: parity.calls.v1.CallsService.GetTurnCredentials:output_type -> parity.calls.v1.GetTurnCredentialsResponse
+	5,  // 22: parity.calls.v1.CallsService.SignalStream:output_type -> parity.calls.v1.SignalStreamResponse
+	7,  // 23: parity.calls.v1.CallsService.StartCall:output_type -> parity.calls.v1.StartCallResponse
+	9,  // 24: parity.calls.v1.CallsService.ReportConnected:output_type -> parity.calls.v1.ReportConnectedResponse
+	11, // 25: parity.calls.v1.CallsService.EndCall:output_type -> parity.calls.v1.EndCallResponse
+	13, // 26: parity.calls.v1.CallsService.SubmitDecision:output_type -> parity.calls.v1.SubmitDecisionResponse
+	15, // 27: parity.calls.v1.CallsService.GetCallState:output_type -> parity.calls.v1.GetCallStateResponse
+	17, // 28: parity.calls.v1.CallsService.MintResumeToken:output_type -> parity.calls.v1.MintResumeTokenResponse
+	19, // 29: parity.calls.v1.CallsService.RedeemResumeToken:output_type -> parity.calls.v1.RedeemResumeTokenResponse
+	20, // [20:30] is the sub-list for method output_type
+	10, // [10:20] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_parity_calls_v1_calls_proto_init() }
@@ -338,13 +1338,14 @@ func file_parity_calls_v1_calls_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_calls_v1_calls_proto_rawDesc), len(file_parity_calls_v1_calls_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   4,
+			NumEnums:      2,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_parity_calls_v1_calls_proto_goTypes,
 		DependencyIndexes: file_parity_calls_v1_calls_proto_depIdxs,
+		EnumInfos:         file_parity_calls_v1_calls_proto_enumTypes,
 		MessageInfos:      file_parity_calls_v1_calls_proto_msgTypes,
 	}.Build()
 	File_parity_calls_v1_calls_proto = out.File

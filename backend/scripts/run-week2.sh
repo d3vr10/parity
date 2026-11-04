@@ -13,6 +13,7 @@ run_calls() {
   export PARITY_GRPC_ADDR=127.0.0.1:50053
   export PARITY_HTTP_ADDR=127.0.0.1:8083
   export PARITY_SERVICE_PRIVATE_KEY="$keys/calls.key.pem"
+  export PARITY_DATABASE_URL="${PARITY_DATABASE_URL:-postgres://calls:calls@127.0.0.1:5432/calls_db?sslmode=disable}"
   cd "$backend/services/calls"
   exec go run ./cmd/calls
 }

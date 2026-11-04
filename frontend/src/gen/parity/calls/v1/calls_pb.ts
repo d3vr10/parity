@@ -2,17 +2,19 @@
 // @generated from file parity/calls/v1/calls.proto (package parity.calls.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PingRequestSchema, PingResponseSchema } from "../../common/v1/common_pb";
 import { file_parity_common_v1_common } from "../../common/v1/common_pb";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file parity/calls/v1/calls.proto.
  */
 export const file_parity_calls_v1_calls: GenFile = /*@__PURE__*/
-  fileDesc("ChtwYXJpdHkvY2FsbHMvdjEvY2FsbHMucHJvdG8SD3Bhcml0eS5jYWxscy52MSI9ChlHZXRUdXJuQ3JlZGVudGlhbHNSZXF1ZXN0Eg8KB3Jvb21faWQYASABKAkSDwoHcGVlcl9pZBgCIAEoCSJlChpHZXRUdXJuQ3JlZGVudGlhbHNSZXNwb25zZRIMCgR1cmxzGAEgAygJEhAKCHVzZXJuYW1lGAIgASgJEhIKCmNyZWRlbnRpYWwYAyABKAkSEwoLdHRsX3NlY29uZHMYBCABKAMiSAoTU2lnbmFsU3RyZWFtUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJEg8KB3BlZXJfaWQYAiABKAkSDwoHcGF5bG9hZBgDIAEoDCJJChRTaWduYWxTdHJlYW1SZXNwb25zZRIPCgdyb29tX2lkGAEgASgJEg8KB3BlZXJfaWQYAiABKAkSDwoHcGF5bG9hZBgDIAEoDDKlAgoMQ2FsbHNTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USbQoSR2V0VHVybkNyZWRlbnRpYWxzEioucGFyaXR5LmNhbGxzLnYxLkdldFR1cm5DcmVkZW50aWFsc1JlcXVlc3QaKy5wYXJpdHkuY2FsbHMudjEuR2V0VHVybkNyZWRlbnRpYWxzUmVzcG9uc2USXwoMU2lnbmFsU3RyZWFtEiQucGFyaXR5LmNhbGxzLnYxLlNpZ25hbFN0cmVhbVJlcXVlc3QaJS5wYXJpdHkuY2FsbHMudjEuU2lnbmFsU3RyZWFtUmVzcG9uc2UoATABQrgBChNjb20ucGFyaXR5LmNhbGxzLnYxQgpDYWxsc1Byb3RvUAFaN2dpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L2NhbGxzL3YxO2NhbGxzdjGiAgNQQ1iqAg9QYXJpdHkuQ2FsbHMuVjHKAg9QYXJpdHlcQ2FsbHNcVjHiAhtQYXJpdHlcQ2FsbHNcVjFcR1BCTWV0YWRhdGHqAhFQYXJpdHk6OkNhbGxzOjpWMWIGcHJvdG8z", [file_parity_common_v1_common]);
+  fileDesc("ChtwYXJpdHkvY2FsbHMvdjEvY2FsbHMucHJvdG8SD3Bhcml0eS5jYWxscy52MSI9ChlHZXRUdXJuQ3JlZGVudGlhbHNSZXF1ZXN0Eg8KB3Jvb21faWQYASABKAkSDwoHcGVlcl9pZBgCIAEoCSJlChpHZXRUdXJuQ3JlZGVudGlhbHNSZXNwb25zZRIMCgR1cmxzGAEgAygJEhAKCHVzZXJuYW1lGAIgASgJEhIKCmNyZWRlbnRpYWwYAyABKAkSEwoLdHRsX3NlY29uZHMYBCABKAMiSAoTU2lnbmFsU3RyZWFtUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJEg8KB3BlZXJfaWQYAiABKAkSDwoHcGF5bG9hZBgDIAEoDCJJChRTaWduYWxTdHJlYW1SZXNwb25zZRIPCgdyb29tX2lkGAEgASgJEg8KB3BlZXJfaWQYAiABKAkSDwoHcGF5bG9hZBgDIAEoDCJqChBTdGFydENhbGxSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSFwoPcGFydG5lcl91c2VyX2lkGAIgASgJEhMKC3Byb3Bvc2FsX2lkGAMgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgEIAEoCSJGChFTdGFydENhbGxSZXNwb25zZRIPCgdjYWxsX2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSDwoHcGVlcl9pZBgDIAEoCSI6ChZSZXBvcnRDb25uZWN0ZWRSZXF1ZXN0Eg8KB2NhbGxfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCSJEChdSZXBvcnRDb25uZWN0ZWRSZXNwb25zZRIpCgVzdGF0ZRgBIAEoDjIaLnBhcml0eS5jYWxscy52MS5DYWxsU3RhdGUiMgoORW5kQ2FsbFJlcXVlc3QSDwoHY2FsbF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJInUKD0VuZENhbGxSZXNwb25zZRIpCgVzdGF0ZRgBIAEoDjIaLnBhcml0eS5jYWxscy52MS5DYWxsU3RhdGUSNwoTbGlrZV93aW5kb3dfZW5kc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAifwoVU3VibWl0RGVjaXNpb25SZXF1ZXN0Eg8KB2NhbGxfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIrCghkZWNpc2lvbhgDIAEoDjIZLnBhcml0eS5jYWxscy52MS5EZWNpc2lvbhIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiWAoWU3VibWl0RGVjaXNpb25SZXNwb25zZRIpCgVzdGF0ZRgBIAEoDjIaLnBhcml0eS5jYWxscy52MS5DYWxsU3RhdGUSEwoLbXV0dWFsX2xpa2UYAiABKAgiNwoTR2V0Q2FsbFN0YXRlUmVxdWVzdBIPCgdjYWxsX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAki4QEKFEdldENhbGxTdGF0ZVJlc3BvbnNlEikKBXN0YXRlGAEgASgOMhoucGFyaXR5LmNhbGxzLnYxLkNhbGxTdGF0ZRI3ChNsaWtlX3dpbmRvd19lbmRzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCg15b3VyX2RlY2lzaW9uGAMgASgOMhkucGFyaXR5LmNhbGxzLnYxLkRlY2lzaW9uEjMKEHBhcnRuZXJfZGVjaXNpb24YBCABKA4yGS5wYXJpdHkuY2FsbHMudjEuRGVjaXNpb24iOgoWTWludFJlc3VtZVRva2VuUmVxdWVzdBIPCgdjYWxsX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkiWAoXTWludFJlc3VtZVRva2VuUmVzcG9uc2USDQoFdG9rZW4YASABKAkSLgoKZXhwaXJlc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKQoYUmVkZWVtUmVzdW1lVG9rZW5SZXF1ZXN0Eg0KBXRva2VuGAEgASgJIl8KGVJlZGVlbVJlc3VtZVRva2VuUmVzcG9uc2USDwoHY2FsbF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg8KB3Jvb21faWQYAyABKAkSDwoHcGVlcl9pZBgEIAEoCSqDAQoJQ2FsbFN0YXRlEhoKFkNBTExfU1RBVEVfVU5TUEVDSUZJRUQQABIWChJDQUxMX1NUQVRFX1BFTkRJTkcQARIVChFDQUxMX1NUQVRFX0FDVElWRRACEhQKEENBTExfU1RBVEVfRU5ERUQQAxIVChFDQUxMX1NUQVRFX0NMT1NFRBAEKkoKCERlY2lzaW9uEhgKFERFQ0lTSU9OX1VOU1BFQ0lGSUVEEAASEQoNREVDSVNJT05fTElLRRABEhEKDURFQ0lTSU9OX1BBU1MQAjK/BwoMQ2FsbHNTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USbQoSR2V0VHVybkNyZWRlbnRpYWxzEioucGFyaXR5LmNhbGxzLnYxLkdldFR1cm5DcmVkZW50aWFsc1JlcXVlc3QaKy5wYXJpdHkuY2FsbHMudjEuR2V0VHVybkNyZWRlbnRpYWxzUmVzcG9uc2USXwoMU2lnbmFsU3RyZWFtEiQucGFyaXR5LmNhbGxzLnYxLlNpZ25hbFN0cmVhbVJlcXVlc3QaJS5wYXJpdHkuY2FsbHMudjEuU2lnbmFsU3RyZWFtUmVzcG9uc2UoATABElIKCVN0YXJ0Q2FsbBIhLnBhcml0eS5jYWxscy52MS5TdGFydENhbGxSZXF1ZXN0GiIucGFyaXR5LmNhbGxzLnYxLlN0YXJ0Q2FsbFJlc3BvbnNlEmQKD1JlcG9ydENvbm5lY3RlZBInLnBhcml0eS5jYWxscy52MS5SZXBvcnRDb25uZWN0ZWRSZXF1ZXN0GigucGFyaXR5LmNhbGxzLnYxLlJlcG9ydENvbm5lY3RlZFJlc3BvbnNlEkwKB0VuZENhbGwSHy5wYXJpdHkuY2FsbHMudjEuRW5kQ2FsbFJlcXVlc3QaIC5wYXJpdHkuY2FsbHMudjEuRW5kQ2FsbFJlc3BvbnNlEmEKDlN1Ym1pdERlY2lzaW9uEiYucGFyaXR5LmNhbGxzLnYxLlN1Ym1pdERlY2lzaW9uUmVxdWVzdBonLnBhcml0eS5jYWxscy52MS5TdWJtaXREZWNpc2lvblJlc3BvbnNlElsKDEdldENhbGxTdGF0ZRIkLnBhcml0eS5jYWxscy52MS5HZXRDYWxsU3RhdGVSZXF1ZXN0GiUucGFyaXR5LmNhbGxzLnYxLkdldENhbGxTdGF0ZVJlc3BvbnNlEmQKD01pbnRSZXN1bWVUb2tlbhInLnBhcml0eS5jYWxscy52MS5NaW50UmVzdW1lVG9rZW5SZXF1ZXN0GigucGFyaXR5LmNhbGxzLnYxLk1pbnRSZXN1bWVUb2tlblJlc3BvbnNlEmoKEVJlZGVlbVJlc3VtZVRva2VuEikucGFyaXR5LmNhbGxzLnYxLlJlZGVlbVJlc3VtZVRva2VuUmVxdWVzdBoqLnBhcml0eS5jYWxscy52MS5SZWRlZW1SZXN1bWVUb2tlblJlc3BvbnNlQrgBChNjb20ucGFyaXR5LmNhbGxzLnYxQgpDYWxsc1Byb3RvUAFaN2dpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L2NhbGxzL3YxO2NhbGxzdjGiAgNQQ1iqAg9QYXJpdHkuQ2FsbHMuVjHKAg9QYXJpdHlcQ2FsbHNcVjHiAhtQYXJpdHlcQ2FsbHNcVjFcR1BCTWV0YWRhdGHqAhFQYXJpdHk6OkNhbGxzOjpWMWIGcHJvdG8z", [file_parity_common_v1_common, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message parity.calls.v1.GetTurnCredentialsRequest
@@ -123,6 +125,411 @@ export const SignalStreamResponseSchema: GenMessage<SignalStreamResponse> = /*@_
   messageDesc(file_parity_calls_v1_calls, 3);
 
 /**
+ * @generated from message parity.calls.v1.StartCallRequest
+ */
+export type StartCallRequest = Message<"parity.calls.v1.StartCallRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string partner_user_id = 2;
+   */
+  partnerUserId: string;
+
+  /**
+   * @generated from field: string proposal_id = 3;
+   */
+  proposalId: string;
+
+  /**
+   * @generated from field: string idempotency_key = 4;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.StartCallRequest.
+ * Use `create(StartCallRequestSchema)` to create a new message.
+ */
+export const StartCallRequestSchema: GenMessage<StartCallRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 4);
+
+/**
+ * @generated from message parity.calls.v1.StartCallResponse
+ */
+export type StartCallResponse = Message<"parity.calls.v1.StartCallResponse"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string room_id = 2;
+   */
+  roomId: string;
+
+  /**
+   * @generated from field: string peer_id = 3;
+   */
+  peerId: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.StartCallResponse.
+ * Use `create(StartCallResponseSchema)` to create a new message.
+ */
+export const StartCallResponseSchema: GenMessage<StartCallResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 5);
+
+/**
+ * @generated from message parity.calls.v1.ReportConnectedRequest
+ */
+export type ReportConnectedRequest = Message<"parity.calls.v1.ReportConnectedRequest"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.ReportConnectedRequest.
+ * Use `create(ReportConnectedRequestSchema)` to create a new message.
+ */
+export const ReportConnectedRequestSchema: GenMessage<ReportConnectedRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 6);
+
+/**
+ * @generated from message parity.calls.v1.ReportConnectedResponse
+ */
+export type ReportConnectedResponse = Message<"parity.calls.v1.ReportConnectedResponse"> & {
+  /**
+   * @generated from field: parity.calls.v1.CallState state = 1;
+   */
+  state: CallState;
+};
+
+/**
+ * Describes the message parity.calls.v1.ReportConnectedResponse.
+ * Use `create(ReportConnectedResponseSchema)` to create a new message.
+ */
+export const ReportConnectedResponseSchema: GenMessage<ReportConnectedResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 7);
+
+/**
+ * @generated from message parity.calls.v1.EndCallRequest
+ */
+export type EndCallRequest = Message<"parity.calls.v1.EndCallRequest"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.EndCallRequest.
+ * Use `create(EndCallRequestSchema)` to create a new message.
+ */
+export const EndCallRequestSchema: GenMessage<EndCallRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 8);
+
+/**
+ * @generated from message parity.calls.v1.EndCallResponse
+ */
+export type EndCallResponse = Message<"parity.calls.v1.EndCallResponse"> & {
+  /**
+   * @generated from field: parity.calls.v1.CallState state = 1;
+   */
+  state: CallState;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp like_window_ends_at = 2;
+   */
+  likeWindowEndsAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.calls.v1.EndCallResponse.
+ * Use `create(EndCallResponseSchema)` to create a new message.
+ */
+export const EndCallResponseSchema: GenMessage<EndCallResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 9);
+
+/**
+ * @generated from message parity.calls.v1.SubmitDecisionRequest
+ */
+export type SubmitDecisionRequest = Message<"parity.calls.v1.SubmitDecisionRequest"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: parity.calls.v1.Decision decision = 3;
+   */
+  decision: Decision;
+
+  /**
+   * @generated from field: string idempotency_key = 4;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.SubmitDecisionRequest.
+ * Use `create(SubmitDecisionRequestSchema)` to create a new message.
+ */
+export const SubmitDecisionRequestSchema: GenMessage<SubmitDecisionRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 10);
+
+/**
+ * @generated from message parity.calls.v1.SubmitDecisionResponse
+ */
+export type SubmitDecisionResponse = Message<"parity.calls.v1.SubmitDecisionResponse"> & {
+  /**
+   * @generated from field: parity.calls.v1.CallState state = 1;
+   */
+  state: CallState;
+
+  /**
+   * @generated from field: bool mutual_like = 2;
+   */
+  mutualLike: boolean;
+};
+
+/**
+ * Describes the message parity.calls.v1.SubmitDecisionResponse.
+ * Use `create(SubmitDecisionResponseSchema)` to create a new message.
+ */
+export const SubmitDecisionResponseSchema: GenMessage<SubmitDecisionResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 11);
+
+/**
+ * @generated from message parity.calls.v1.GetCallStateRequest
+ */
+export type GetCallStateRequest = Message<"parity.calls.v1.GetCallStateRequest"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.GetCallStateRequest.
+ * Use `create(GetCallStateRequestSchema)` to create a new message.
+ */
+export const GetCallStateRequestSchema: GenMessage<GetCallStateRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 12);
+
+/**
+ * @generated from message parity.calls.v1.GetCallStateResponse
+ */
+export type GetCallStateResponse = Message<"parity.calls.v1.GetCallStateResponse"> & {
+  /**
+   * @generated from field: parity.calls.v1.CallState state = 1;
+   */
+  state: CallState;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp like_window_ends_at = 2;
+   */
+  likeWindowEndsAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: parity.calls.v1.Decision your_decision = 3;
+   */
+  yourDecision: Decision;
+
+  /**
+   * @generated from field: parity.calls.v1.Decision partner_decision = 4;
+   */
+  partnerDecision: Decision;
+};
+
+/**
+ * Describes the message parity.calls.v1.GetCallStateResponse.
+ * Use `create(GetCallStateResponseSchema)` to create a new message.
+ */
+export const GetCallStateResponseSchema: GenMessage<GetCallStateResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 13);
+
+/**
+ * @generated from message parity.calls.v1.MintResumeTokenRequest
+ */
+export type MintResumeTokenRequest = Message<"parity.calls.v1.MintResumeTokenRequest"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.MintResumeTokenRequest.
+ * Use `create(MintResumeTokenRequestSchema)` to create a new message.
+ */
+export const MintResumeTokenRequestSchema: GenMessage<MintResumeTokenRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 14);
+
+/**
+ * @generated from message parity.calls.v1.MintResumeTokenResponse
+ */
+export type MintResumeTokenResponse = Message<"parity.calls.v1.MintResumeTokenResponse"> & {
+  /**
+   * @generated from field: string token = 1;
+   */
+  token: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 2;
+   */
+  expiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.calls.v1.MintResumeTokenResponse.
+ * Use `create(MintResumeTokenResponseSchema)` to create a new message.
+ */
+export const MintResumeTokenResponseSchema: GenMessage<MintResumeTokenResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 15);
+
+/**
+ * @generated from message parity.calls.v1.RedeemResumeTokenRequest
+ */
+export type RedeemResumeTokenRequest = Message<"parity.calls.v1.RedeemResumeTokenRequest"> & {
+  /**
+   * @generated from field: string token = 1;
+   */
+  token: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.RedeemResumeTokenRequest.
+ * Use `create(RedeemResumeTokenRequestSchema)` to create a new message.
+ */
+export const RedeemResumeTokenRequestSchema: GenMessage<RedeemResumeTokenRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 16);
+
+/**
+ * @generated from message parity.calls.v1.RedeemResumeTokenResponse
+ */
+export type RedeemResumeTokenResponse = Message<"parity.calls.v1.RedeemResumeTokenResponse"> & {
+  /**
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string room_id = 3;
+   */
+  roomId: string;
+
+  /**
+   * @generated from field: string peer_id = 4;
+   */
+  peerId: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.RedeemResumeTokenResponse.
+ * Use `create(RedeemResumeTokenResponseSchema)` to create a new message.
+ */
+export const RedeemResumeTokenResponseSchema: GenMessage<RedeemResumeTokenResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 17);
+
+/**
+ * @generated from enum parity.calls.v1.CallState
+ */
+export enum CallState {
+  /**
+   * @generated from enum value: CALL_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: CALL_STATE_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * @generated from enum value: CALL_STATE_ACTIVE = 2;
+   */
+  ACTIVE = 2,
+
+  /**
+   * @generated from enum value: CALL_STATE_ENDED = 3;
+   */
+  ENDED = 3,
+
+  /**
+   * @generated from enum value: CALL_STATE_CLOSED = 4;
+   */
+  CLOSED = 4,
+}
+
+/**
+ * Describes the enum parity.calls.v1.CallState.
+ */
+export const CallStateSchema: GenEnum<CallState> = /*@__PURE__*/
+  enumDesc(file_parity_calls_v1_calls, 0);
+
+/**
+ * @generated from enum parity.calls.v1.Decision
+ */
+export enum Decision {
+  /**
+   * @generated from enum value: DECISION_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: DECISION_LIKE = 1;
+   */
+  LIKE = 1,
+
+  /**
+   * @generated from enum value: DECISION_PASS = 2;
+   */
+  PASS = 2,
+}
+
+/**
+ * Describes the enum parity.calls.v1.Decision.
+ */
+export const DecisionSchema: GenEnum<Decision> = /*@__PURE__*/
+  enumDesc(file_parity_calls_v1_calls, 1);
+
+/**
  * @generated from service parity.calls.v1.CallsService
  */
 export const CallsService: GenService<{
@@ -149,6 +556,62 @@ export const CallsService: GenService<{
     methodKind: "bidi_streaming";
     input: typeof SignalStreamRequestSchema;
     output: typeof SignalStreamResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.StartCall
+   */
+  startCall: {
+    methodKind: "unary";
+    input: typeof StartCallRequestSchema;
+    output: typeof StartCallResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.ReportConnected
+   */
+  reportConnected: {
+    methodKind: "unary";
+    input: typeof ReportConnectedRequestSchema;
+    output: typeof ReportConnectedResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.EndCall
+   */
+  endCall: {
+    methodKind: "unary";
+    input: typeof EndCallRequestSchema;
+    output: typeof EndCallResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.SubmitDecision
+   */
+  submitDecision: {
+    methodKind: "unary";
+    input: typeof SubmitDecisionRequestSchema;
+    output: typeof SubmitDecisionResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.GetCallState
+   */
+  getCallState: {
+    methodKind: "unary";
+    input: typeof GetCallStateRequestSchema;
+    output: typeof GetCallStateResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.MintResumeToken
+   */
+  mintResumeToken: {
+    methodKind: "unary";
+    input: typeof MintResumeTokenRequestSchema;
+    output: typeof MintResumeTokenResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.RedeemResumeToken
+   */
+  redeemResumeToken: {
+    methodKind: "unary";
+    input: typeof RedeemResumeTokenRequestSchema;
+    output: typeof RedeemResumeTokenResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_calls_v1_calls, 0);

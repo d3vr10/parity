@@ -30,6 +30,21 @@ calls:
     - gateway
   /parity.calls.v1.CallsService/SignalStream:
     - gateway
+  /parity.calls.v1.CallsService/StartCall:
+    - matching
+    - gateway
+  /parity.calls.v1.CallsService/ReportConnected:
+    - gateway
+  /parity.calls.v1.CallsService/EndCall:
+    - gateway
+  /parity.calls.v1.CallsService/SubmitDecision:
+    - gateway
+  /parity.calls.v1.CallsService/GetCallState:
+    - gateway
+  /parity.calls.v1.CallsService/MintResumeToken:
+    - gateway
+  /parity.calls.v1.CallsService/RedeemResumeToken:
+    - gateway
 matching:
   /parity.matching.v1.MatchingService/Ping:
     - moderation

@@ -1,0 +1,186 @@
+package server
+
+import (
+	"context"
+
+	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	"github.com/google/uuid"
+	"github.com/parity/parity/services/calls/internal/domain"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+func (s *Server) StartCall(ctx context.Context, req *callsv1.StartCallRequest) (*callsv1.StartCallResponse, error) {
+	if s.Lifecycle == nil {
+		return nil, status.Error(codes.Unimplemented, "lifecycle unavailable")
+	}
+	userA, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	userB, err := uuid.Parse(req.GetPartnerUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid partner_user_id")
+	}
+	var prop *uuid.UUID
+	if req.GetProposalId() != "" {
+		id, err := uuid.Parse(req.GetProposalId())
+		if err != nil {
+			return nil, status.Error(codes.InvalidArgument, "invalid proposal_id")
+		}
+		prop = &id
+	}
+	c, peer, err := s.Lifecycle.StartCall(ctx, userA, userB, prop, req.GetIdempotencyKey())
+	if err != nil {
+		return nil, err
+	}
+	return &callsv1.StartCallResponse{CallId: c.ID.String(), RoomId: c.RoomID, PeerId: peer}, nil
+}
+
+func (s *Server) ReportConnected(ctx context.Context, req *callsv1.ReportConnectedRequest) (*callsv1.ReportConnectedResponse, error) {
+	callID, err := uuid.Parse(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid call_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	c, err := s.Lifecycle.ReportConnected(ctx, callID, userID)
+	if err != nil {
+		return nil, err
+	}
+	return &callsv1.ReportConnectedResponse{State: callStateToProto(c.State)}, nil
+}
+
+func (s *Server) EndCall(ctx context.Context, req *callsv1.EndCallRequest) (*callsv1.EndCallResponse, error) {
+	callID, err := uuid.Parse(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid call_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	c, err := s.Lifecycle.EndCall(ctx, callID, userID)
+	if err != nil {
+		return nil, err
+	}
+	resp := &callsv1.EndCallResponse{State: callStateToProto(c.State)}
+	if c.LikeWindowEndsAt != nil {
+		resp.LikeWindowEndsAt = timestamppb.New(*c.LikeWindowEndsAt)
+	}
+	return resp, nil
+}
+
+func (s *Server) SubmitDecision(ctx context.Context, req *callsv1.SubmitDecisionRequest) (*callsv1.SubmitDecisionResponse, error) {
+	callID, err := uuid.Parse(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid call_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	decision := decisionToDomain(req.GetDecision())
+	c, mutual, err := s.Lifecycle.SubmitDecision(ctx, callID, userID, decision, req.GetIdempotencyKey())
+	if err != nil {
+		return nil, err
+	}
+	return &callsv1.SubmitDecisionResponse{State: callStateToProto(c.State), MutualLike: mutual}, nil
+}
+
+func (s *Server) GetCallState(ctx context.Context, req *callsv1.GetCallStateRequest) (*callsv1.GetCallStateResponse, error) {
+	callID, err := uuid.Parse(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid call_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	c, decisions, err := s.Lifecycle.GetCall(ctx, callID, userID)
+	if err != nil {
+		return nil, err
+	}
+	partner := c.UserB
+	if userID == c.UserB {
+		partner = c.UserA
+	}
+	resp := &callsv1.GetCallStateResponse{
+		State:         callStateToProto(c.State),
+		YourDecision:  decisionToProto(decisions[userID]),
+		PartnerDecision: decisionToProto(decisions[partner]),
+	}
+	if c.LikeWindowEndsAt != nil {
+		resp.LikeWindowEndsAt = timestamppb.New(*c.LikeWindowEndsAt)
+	}
+	return resp, nil
+}
+
+func (s *Server) MintResumeToken(ctx context.Context, req *callsv1.MintResumeTokenRequest) (*callsv1.MintResumeTokenResponse, error) {
+	callID, err := uuid.Parse(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid call_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	token, exp, err := s.Lifecycle.MintResumeToken(ctx, callID, userID)
+	if err != nil {
+		return nil, err
+	}
+	return &callsv1.MintResumeTokenResponse{Token: token, ExpiresAt: timestamppb.New(exp)}, nil
+}
+
+func (s *Server) RedeemResumeToken(ctx context.Context, req *callsv1.RedeemResumeTokenRequest) (*callsv1.RedeemResumeTokenResponse, error) {
+	callID, userID, room, peer, err := s.Lifecycle.RedeemResumeToken(ctx, req.GetToken())
+	if err != nil {
+		return nil, err
+	}
+	return &callsv1.RedeemResumeTokenResponse{
+		CallId: callID.String(),
+		UserId: userID.String(),
+		RoomId: room,
+		PeerId: peer,
+	}, nil
+}
+
+func callStateToProto(state string) callsv1.CallState {
+	switch state {
+	case domain.CallPending:
+		return callsv1.CallState_CALL_STATE_PENDING
+	case domain.CallActive:
+		return callsv1.CallState_CALL_STATE_ACTIVE
+	case domain.CallEnded:
+		return callsv1.CallState_CALL_STATE_ENDED
+	case domain.CallClosed:
+		return callsv1.CallState_CALL_STATE_CLOSED
+	default:
+		return callsv1.CallState_CALL_STATE_UNSPECIFIED
+	}
+}
+
+func decisionToDomain(d callsv1.Decision) string {
+	switch d {
+	case callsv1.Decision_DECISION_LIKE:
+		return domain.DecisionLike
+	case callsv1.Decision_DECISION_PASS:
+		return domain.DecisionPass
+	default:
+		return ""
+	}
+}
+
+func decisionToProto(d string) callsv1.Decision {
+	switch d {
+	case domain.DecisionLike:
+		return callsv1.Decision_DECISION_LIKE
+	case domain.DecisionPass:
+		return callsv1.Decision_DECISION_PASS
+	default:
+		return callsv1.Decision_DECISION_UNSPECIFIED
+	}
+}

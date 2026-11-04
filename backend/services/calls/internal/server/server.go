@@ -9,6 +9,7 @@ import (
 
 	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	"github.com/parity/parity/services/calls/internal/lifecycle"
 	"github.com/parity/parity/services/calls/internal/signaling"
 	"github.com/parity/parity/services/calls/internal/turn"
 	"golang.org/x/sync/errgroup"
@@ -20,12 +21,17 @@ type Server struct {
 	callsv1.UnimplementedCallsServiceServer
 
 	hub        *signaling.Hub
+	Lifecycle  *lifecycle.Service
 	turnSecret string
 	turnURLs   []string
 	turnTTL    time.Duration
 }
 
 func NewFromEnv() *Server {
+	return NewWithLifecycle(nil)
+}
+
+func NewWithLifecycle(lc *lifecycle.Service) *Server {
 	secret := os.Getenv("PARITY_TURN_SECRET")
 	if secret == "" {
 		secret = "parity-dev-secret"
@@ -37,6 +43,7 @@ func NewFromEnv() *Server {
 	ttl := time.Duration(intEnv("PARITY_TURN_TTL_SECONDS", 3600)) * time.Second
 	return &Server{
 		hub:        signaling.NewHub(),
+		Lifecycle:  lc,
 		turnSecret: secret,
 		turnURLs:   urls,
 		turnTTL:    ttl,

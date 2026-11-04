@@ -3,6 +3,7 @@ syntax = "proto3";
 package parity.calls.v1;
 
 import "parity/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/parity/parity/gen/go/parity/calls/v1;callsv1";
 
@@ -10,6 +11,27 @@ service CallsService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
   rpc GetTurnCredentials(GetTurnCredentialsRequest) returns (GetTurnCredentialsResponse);
   rpc SignalStream(stream SignalStreamRequest) returns (stream SignalStreamResponse);
+  rpc StartCall(StartCallRequest) returns (StartCallResponse);
+  rpc ReportConnected(ReportConnectedRequest) returns (ReportConnectedResponse);
+  rpc EndCall(EndCallRequest) returns (EndCallResponse);
+  rpc SubmitDecision(SubmitDecisionRequest) returns (SubmitDecisionResponse);
+  rpc GetCallState(GetCallStateRequest) returns (GetCallStateResponse);
+  rpc MintResumeToken(MintResumeTokenRequest) returns (MintResumeTokenResponse);
+  rpc RedeemResumeToken(RedeemResumeTokenRequest) returns (RedeemResumeTokenResponse);
+}
+
+enum CallState {
+  CALL_STATE_UNSPECIFIED = 0;
+  CALL_STATE_PENDING = 1;
+  CALL_STATE_ACTIVE = 2;
+  CALL_STATE_ENDED = 3;
+  CALL_STATE_CLOSED = 4;
+}
+
+enum Decision {
+  DECISION_UNSPECIFIED = 0;
+  DECISION_LIKE = 1;
+  DECISION_PASS = 2;
 }
 
 message GetTurnCredentialsRequest {
@@ -34,4 +56,81 @@ message SignalStreamResponse {
   string room_id = 1;
   string peer_id = 2;
   bytes payload = 3;
+}
+
+message StartCallRequest {
+  string user_id = 1;
+  string partner_user_id = 2;
+  string proposal_id = 3;
+  string idempotency_key = 4;
+}
+
+message StartCallResponse {
+  string call_id = 1;
+  string room_id = 2;
+  string peer_id = 3;
+}
+
+message ReportConnectedRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message ReportConnectedResponse {
+  CallState state = 1;
+}
+
+message EndCallRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message EndCallResponse {
+  CallState state = 1;
+  google.protobuf.Timestamp like_window_ends_at = 2;
+}
+
+message SubmitDecisionRequest {
+  string call_id = 1;
+  string user_id = 2;
+  Decision decision = 3;
+  string idempotency_key = 4;
+}
+
+message SubmitDecisionResponse {
+  CallState state = 1;
+  bool mutual_like = 2;
+}
+
+message GetCallStateRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message GetCallStateResponse {
+  CallState state = 1;
+  google.protobuf.Timestamp like_window_ends_at = 2;
+  Decision your_decision = 3;
+  Decision partner_decision = 4;
+}
+
+message MintResumeTokenRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message MintResumeTokenResponse {
+  string token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message RedeemResumeTokenRequest {
+  string token = 1;
+}
+
+message RedeemResumeTokenResponse {
+  string call_id = 1;
+  string user_id = 2;
+  string room_id = 3;
+  string peer_id = 4;
 }

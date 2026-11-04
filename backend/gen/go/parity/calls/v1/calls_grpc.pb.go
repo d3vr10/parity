@@ -23,6 +23,13 @@ const (
 	CallsService_Ping_FullMethodName               = "/parity.calls.v1.CallsService/Ping"
 	CallsService_GetTurnCredentials_FullMethodName = "/parity.calls.v1.CallsService/GetTurnCredentials"
 	CallsService_SignalStream_FullMethodName       = "/parity.calls.v1.CallsService/SignalStream"
+	CallsService_StartCall_FullMethodName          = "/parity.calls.v1.CallsService/StartCall"
+	CallsService_ReportConnected_FullMethodName    = "/parity.calls.v1.CallsService/ReportConnected"
+	CallsService_EndCall_FullMethodName            = "/parity.calls.v1.CallsService/EndCall"
+	CallsService_SubmitDecision_FullMethodName     = "/parity.calls.v1.CallsService/SubmitDecision"
+	CallsService_GetCallState_FullMethodName       = "/parity.calls.v1.CallsService/GetCallState"
+	CallsService_MintResumeToken_FullMethodName    = "/parity.calls.v1.CallsService/MintResumeToken"
+	CallsService_RedeemResumeToken_FullMethodName  = "/parity.calls.v1.CallsService/RedeemResumeToken"
 )
 
 // CallsServiceClient is the client API for CallsService service.
@@ -32,6 +39,13 @@ type CallsServiceClient interface {
 	Ping(ctx context.Context, in *v1.PingRequest, opts ...grpc.CallOption) (*v1.PingResponse, error)
 	GetTurnCredentials(ctx context.Context, in *GetTurnCredentialsRequest, opts ...grpc.CallOption) (*GetTurnCredentialsResponse, error)
 	SignalStream(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[SignalStreamRequest, SignalStreamResponse], error)
+	StartCall(ctx context.Context, in *StartCallRequest, opts ...grpc.CallOption) (*StartCallResponse, error)
+	ReportConnected(ctx context.Context, in *ReportConnectedRequest, opts ...grpc.CallOption) (*ReportConnectedResponse, error)
+	EndCall(ctx context.Context, in *EndCallRequest, opts ...grpc.CallOption) (*EndCallResponse, error)
+	SubmitDecision(ctx context.Context, in *SubmitDecisionRequest, opts ...grpc.CallOption) (*SubmitDecisionResponse, error)
+	GetCallState(ctx context.Context, in *GetCallStateRequest, opts ...grpc.CallOption) (*GetCallStateResponse, error)
+	MintResumeToken(ctx context.Context, in *MintResumeTokenRequest, opts ...grpc.CallOption) (*MintResumeTokenResponse, error)
+	RedeemResumeToken(ctx context.Context, in *RedeemResumeTokenRequest, opts ...grpc.CallOption) (*RedeemResumeTokenResponse, error)
 }
 
 type callsServiceClient struct {
@@ -75,6 +89,76 @@ func (c *callsServiceClient) SignalStream(ctx context.Context, opts ...grpc.Call
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type CallsService_SignalStreamClient = grpc.BidiStreamingClient[SignalStreamRequest, SignalStreamResponse]
 
+func (c *callsServiceClient) StartCall(ctx context.Context, in *StartCallRequest, opts ...grpc.CallOption) (*StartCallResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartCallResponse)
+	err := c.cc.Invoke(ctx, CallsService_StartCall_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) ReportConnected(ctx context.Context, in *ReportConnectedRequest, opts ...grpc.CallOption) (*ReportConnectedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReportConnectedResponse)
+	err := c.cc.Invoke(ctx, CallsService_ReportConnected_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) EndCall(ctx context.Context, in *EndCallRequest, opts ...grpc.CallOption) (*EndCallResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EndCallResponse)
+	err := c.cc.Invoke(ctx, CallsService_EndCall_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) SubmitDecision(ctx context.Context, in *SubmitDecisionRequest, opts ...grpc.CallOption) (*SubmitDecisionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SubmitDecisionResponse)
+	err := c.cc.Invoke(ctx, CallsService_SubmitDecision_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) GetCallState(ctx context.Context, in *GetCallStateRequest, opts ...grpc.CallOption) (*GetCallStateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCallStateResponse)
+	err := c.cc.Invoke(ctx, CallsService_GetCallState_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) MintResumeToken(ctx context.Context, in *MintResumeTokenRequest, opts ...grpc.CallOption) (*MintResumeTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MintResumeTokenResponse)
+	err := c.cc.Invoke(ctx, CallsService_MintResumeToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) RedeemResumeToken(ctx context.Context, in *RedeemResumeTokenRequest, opts ...grpc.CallOption) (*RedeemResumeTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RedeemResumeTokenResponse)
+	err := c.cc.Invoke(ctx, CallsService_RedeemResumeToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CallsServiceServer is the server API for CallsService service.
 // All implementations must embed UnimplementedCallsServiceServer
 // for forward compatibility.
@@ -82,6 +166,13 @@ type CallsServiceServer interface {
 	Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error)
 	GetTurnCredentials(context.Context, *GetTurnCredentialsRequest) (*GetTurnCredentialsResponse, error)
 	SignalStream(grpc.BidiStreamingServer[SignalStreamRequest, SignalStreamResponse]) error
+	StartCall(context.Context, *StartCallRequest) (*StartCallResponse, error)
+	ReportConnected(context.Context, *ReportConnectedRequest) (*ReportConnectedResponse, error)
+	EndCall(context.Context, *EndCallRequest) (*EndCallResponse, error)
+	SubmitDecision(context.Context, *SubmitDecisionRequest) (*SubmitDecisionResponse, error)
+	GetCallState(context.Context, *GetCallStateRequest) (*GetCallStateResponse, error)
+	MintResumeToken(context.Context, *MintResumeTokenRequest) (*MintResumeTokenResponse, error)
+	RedeemResumeToken(context.Context, *RedeemResumeTokenRequest) (*RedeemResumeTokenResponse, error)
 	mustEmbedUnimplementedCallsServiceServer()
 }
 
@@ -100,6 +191,27 @@ func (UnimplementedCallsServiceServer) GetTurnCredentials(context.Context, *GetT
 }
 func (UnimplementedCallsServiceServer) SignalStream(grpc.BidiStreamingServer[SignalStreamRequest, SignalStreamResponse]) error {
 	return status.Error(codes.Unimplemented, "method SignalStream not implemented")
+}
+func (UnimplementedCallsServiceServer) StartCall(context.Context, *StartCallRequest) (*StartCallResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartCall not implemented")
+}
+func (UnimplementedCallsServiceServer) ReportConnected(context.Context, *ReportConnectedRequest) (*ReportConnectedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportConnected not implemented")
+}
+func (UnimplementedCallsServiceServer) EndCall(context.Context, *EndCallRequest) (*EndCallResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EndCall not implemented")
+}
+func (UnimplementedCallsServiceServer) SubmitDecision(context.Context, *SubmitDecisionRequest) (*SubmitDecisionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SubmitDecision not implemented")
+}
+func (UnimplementedCallsServiceServer) GetCallState(context.Context, *GetCallStateRequest) (*GetCallStateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetCallState not implemented")
+}
+func (UnimplementedCallsServiceServer) MintResumeToken(context.Context, *MintResumeTokenRequest) (*MintResumeTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MintResumeToken not implemented")
+}
+func (UnimplementedCallsServiceServer) RedeemResumeToken(context.Context, *RedeemResumeTokenRequest) (*RedeemResumeTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RedeemResumeToken not implemented")
 }
 func (UnimplementedCallsServiceServer) mustEmbedUnimplementedCallsServiceServer() {}
 func (UnimplementedCallsServiceServer) testEmbeddedByValue()                      {}
@@ -165,6 +277,132 @@ func _CallsService_SignalStream_Handler(srv interface{}, stream grpc.ServerStrea
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type CallsService_SignalStreamServer = grpc.BidiStreamingServer[SignalStreamRequest, SignalStreamResponse]
 
+func _CallsService_StartCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartCallRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).StartCall(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_StartCall_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).StartCall(ctx, req.(*StartCallRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_ReportConnected_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReportConnectedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).ReportConnected(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_ReportConnected_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).ReportConnected(ctx, req.(*ReportConnectedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_EndCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EndCallRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).EndCall(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_EndCall_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).EndCall(ctx, req.(*EndCallRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_SubmitDecision_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SubmitDecisionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).SubmitDecision(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_SubmitDecision_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).SubmitDecision(ctx, req.(*SubmitDecisionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_GetCallState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCallStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).GetCallState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_GetCallState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).GetCallState(ctx, req.(*GetCallStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_MintResumeToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MintResumeTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).MintResumeToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_MintResumeToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).MintResumeToken(ctx, req.(*MintResumeTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_RedeemResumeToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RedeemResumeTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).RedeemResumeToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_RedeemResumeToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).RedeemResumeToken(ctx, req.(*RedeemResumeTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CallsService_ServiceDesc is the grpc.ServiceDesc for CallsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -179,6 +417,34 @@ var CallsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTurnCredentials",
 			Handler:    _CallsService_GetTurnCredentials_Handler,
+		},
+		{
+			MethodName: "StartCall",
+			Handler:    _CallsService_StartCall_Handler,
+		},
+		{
+			MethodName: "ReportConnected",
+			Handler:    _CallsService_ReportConnected_Handler,
+		},
+		{
+			MethodName: "EndCall",
+			Handler:    _CallsService_EndCall_Handler,
+		},
+		{
+			MethodName: "SubmitDecision",
+			Handler:    _CallsService_SubmitDecision_Handler,
+		},
+		{
+			MethodName: "GetCallState",
+			Handler:    _CallsService_GetCallState_Handler,
+		},
+		{
+			MethodName: "MintResumeToken",
+			Handler:    _CallsService_MintResumeToken_Handler,
+		},
+		{
+			MethodName: "RedeemResumeToken",
+			Handler:    _CallsService_RedeemResumeToken_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

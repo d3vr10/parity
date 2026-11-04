@@ -1,0 +1,380 @@
+package store
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	eventsv1 "github.com/parity/parity/gen/go/parity/events/v1"
+	"github.com/parity/parity/services/calls/internal/domain"
+	"google.golang.org/protobuf/proto"
+)
+
+var ErrNotFound = errors.New("not found")
+
+type Call struct {
+	ID               uuid.UUID
+	ProposalID       *uuid.UUID
+	UserA            uuid.UUID
+	UserB            uuid.UUID
+	RoomID           string
+	State            string
+	CreatedAt        time.Time
+	ConnectedAt      *time.Time
+	EndedAt          *time.Time
+	LikeWindowEndsAt *time.Time
+}
+
+type Postgres struct {
+	pool *pgxpool.Pool
+}
+
+func NewPostgres(ctx context.Context, url string) (*Postgres, error) {
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		return nil, err
+	}
+	return &Postgres{pool: pool}, nil
+}
+
+func (p *Postgres) Close() { p.pool.Close() }
+
+func (p *Postgres) Ping(ctx context.Context) error { return p.pool.Ping(ctx) }
+
+func (p *Postgres) StartCall(ctx context.Context, userA, userB uuid.UUID, proposalID *uuid.UUID, idempotencyKey string, now time.Time) (Call, string, error) {
+	if idempotencyKey != "" {
+		var callID uuid.UUID
+		err := p.pool.QueryRow(ctx, `SELECT call_id FROM call_idempotency WHERE idempotency_key = $1`, idempotencyKey).Scan(&callID)
+		if err == nil {
+			c, err := p.GetCall(ctx, callID)
+			if err != nil {
+				return Call{}, "", err
+			}
+			peer, err := p.peerID(ctx, callID, userA)
+			return c, peer, err
+		}
+	}
+	callID := uuid.New()
+	roomID := callID.String()
+	peerA := userA.String()[:8]
+	peerB := userB.String()[:8]
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return Call{}, "", err
+	}
+	defer tx.Rollback(ctx)
+	_, err = tx.Exec(ctx, `
+		INSERT INTO calls (id, proposal_id, user_a, user_b, room_id, state, created_at)
+		VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+		callID, proposalID, userA, userB, roomID, domain.CallPending, now)
+	if err != nil {
+		return Call{}, "", err
+	}
+	for _, row := range []struct {
+		uid  uuid.UUID
+		peer string
+	}{
+		{userA, peerA},
+		{userB, peerB},
+	} {
+		_, err = tx.Exec(ctx, `INSERT INTO call_participants (call_id, user_id, peer_id) VALUES ($1,$2,$3)`, callID, row.uid, row.peer)
+		if err != nil {
+			return Call{}, "", err
+		}
+	}
+	if idempotencyKey != "" {
+		_, err = tx.Exec(ctx, `INSERT INTO call_idempotency (idempotency_key, call_id) VALUES ($1,$2)`, idempotencyKey, callID)
+		if err != nil {
+			return Call{}, "", err
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Call{}, "", err
+	}
+	c, err := p.GetCall(ctx, callID)
+	if err != nil {
+		return Call{}, "", err
+	}
+	peer, err := p.peerID(ctx, callID, userA)
+	return c, peer, err
+}
+
+func (p *Postgres) peerID(ctx context.Context, callID, userID uuid.UUID) (string, error) {
+	var peer string
+	err := p.pool.QueryRow(ctx, `SELECT peer_id FROM call_participants WHERE call_id = $1 AND user_id = $2`, callID, userID).Scan(&peer)
+	return peer, err
+}
+
+func (p *Postgres) GetCall(ctx context.Context, id uuid.UUID) (Call, error) {
+	var c Call
+	var prop *uuid.UUID
+	err := p.pool.QueryRow(ctx, `
+		SELECT id, proposal_id, user_a, user_b, room_id, state, created_at, connected_at, ended_at, like_window_ends_at
+		FROM calls WHERE id = $1`, id).Scan(
+		&c.ID, &prop, &c.UserA, &c.UserB, &c.RoomID, &c.State, &c.CreatedAt, &c.ConnectedAt, &c.EndedAt, &c.LikeWindowEndsAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Call{}, ErrNotFound
+	}
+	c.ProposalID = prop
+	return c, err
+}
+
+func (p *Postgres) ParticipantCheck(ctx context.Context, callID, userID uuid.UUID) error {
+	return p.participant(ctx, callID, userID)
+}
+
+func (p *Postgres) participant(ctx context.Context, callID, userID uuid.UUID) error {
+	c, err := p.GetCall(ctx, callID)
+	if err != nil {
+		return err
+	}
+	if userID != c.UserA && userID != c.UserB {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (p *Postgres) ReportConnected(ctx context.Context, callID, userID uuid.UUID, now time.Time) (Call, error) {
+	if err := p.participant(ctx, callID, userID); err != nil {
+		return Call{}, err
+	}
+	_, err := p.pool.Exec(ctx, `
+		UPDATE calls SET state = $2, connected_at = COALESCE(connected_at, $3)
+		WHERE id = $1 AND state IN ($4, $5)`,
+		callID, domain.CallActive, now, domain.CallPending, domain.CallActive)
+	if err != nil {
+		return Call{}, err
+	}
+	return p.GetCall(ctx, callID)
+}
+
+func (p *Postgres) EndCall(ctx context.Context, callID, userID uuid.UUID, now time.Time) (Call, error) {
+	if err := p.participant(ctx, callID, userID); err != nil {
+		return Call{}, err
+	}
+	windowEnd := now.Add(domain.LikeWindow)
+	_, err := p.pool.Exec(ctx, `
+		UPDATE calls SET state = $2, ended_at = $3, like_window_ends_at = $4
+		WHERE id = $1 AND state = $5`,
+		callID, domain.CallEnded, now, windowEnd, domain.CallActive)
+	if err != nil {
+		return Call{}, err
+	}
+	return p.GetCall(ctx, callID)
+}
+
+func (p *Postgres) SubmitDecision(ctx context.Context, callID, userID uuid.UUID, decision string, idempotencyKey string, now time.Time) (Call, bool, error) {
+	if err := p.participant(ctx, callID, userID); err != nil {
+		return Call{}, false, err
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return Call{}, false, err
+	}
+	defer tx.Rollback(ctx)
+
+	c, err := loadCallTx(ctx, tx, callID)
+	if err != nil {
+		return Call{}, false, err
+	}
+	if c.State != domain.CallActive && c.State != domain.CallEnded {
+		return c, false, tx.Commit(ctx)
+	}
+	if c.State == domain.CallEnded && c.LikeWindowEndsAt != nil && now.After(*c.LikeWindowEndsAt) {
+		return c, false, nil
+	}
+	_, err = tx.Exec(ctx, `
+		INSERT INTO call_decisions (call_id, user_id, decision) VALUES ($1,$2,$3)
+		ON CONFLICT (call_id, user_id) DO UPDATE SET decision = EXCLUDED.decision`,
+		callID, userID, decision)
+	if err != nil {
+		return Call{}, false, err
+	}
+	decisions, err := loadDecisionsTx(ctx, tx, callID)
+	if err != nil {
+		return Call{}, false, err
+	}
+	mutual := false
+	if len(decisions) == 2 {
+		if decisions[c.UserA] == domain.DecisionLike && decisions[c.UserB] == domain.DecisionLike {
+			mutual = true
+			if err := closeCallTx(ctx, tx, c, now); err != nil {
+				return Call{}, false, err
+			}
+			payload, _ := proto.Marshal(&eventsv1.MutualLikeConfirmed{
+				CallId: callID.String(),
+				UserA:  c.UserA.String(),
+				UserB:  c.UserB.String(),
+			})
+			if err := insertOutbox(ctx, tx, "MutualLikeConfirmed", payload, "mutual:"+callID.String()); err != nil {
+				return Call{}, false, err
+			}
+		} else {
+			if err := closeCallTx(ctx, tx, c, now); err != nil {
+				return Call{}, false, err
+			}
+		}
+	} else if decision == domain.DecisionPass {
+		if err := closeCallTx(ctx, tx, c, now); err != nil {
+			return Call{}, false, err
+		}
+		endPayload, _ := proto.Marshal(&eventsv1.CallEnded{CallId: callID.String()})
+		_ = insertOutbox(ctx, tx, "CallEnded", endPayload, "ended:"+callID.String())
+	}
+	c, err = loadCallTx(ctx, tx, callID)
+	if err != nil {
+		return Call{}, false, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Call{}, false, err
+	}
+	return c, mutual, nil
+}
+
+func (p *Postgres) CloseExpiredLikeWindows(ctx context.Context, now time.Time) (int, error) {
+	rows, err := p.pool.Query(ctx, `
+		SELECT id FROM calls WHERE state = $1 AND like_window_ends_at IS NOT NULL AND like_window_ends_at <= $2`,
+		domain.CallEnded, now)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	n := 0
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return n, err
+		}
+		tx, err := p.pool.Begin(ctx)
+		if err != nil {
+			return n, err
+		}
+		c, err := loadCallTx(ctx, tx, id)
+		if err != nil {
+			tx.Rollback(ctx)
+			continue
+		}
+		if err := closeCallTx(ctx, tx, c, now); err != nil {
+			tx.Rollback(ctx)
+			continue
+		}
+		endPayload, _ := proto.Marshal(&eventsv1.CallEnded{CallId: id.String()})
+		_ = insertOutbox(ctx, tx, "CallEnded", endPayload, "ended:"+id.String())
+		if err := tx.Commit(ctx); err != nil {
+			continue
+		}
+		n++
+	}
+	return n, rows.Err()
+}
+
+func loadDecisionsTx(ctx context.Context, tx pgx.Tx, callID uuid.UUID) (map[uuid.UUID]string, error) {
+	rows, err := tx.Query(ctx, `SELECT user_id, decision FROM call_decisions WHERE call_id = $1`, callID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := make(map[uuid.UUID]string)
+	for rows.Next() {
+		var uid uuid.UUID
+		var d string
+		if err := rows.Scan(&uid, &d); err != nil {
+			return nil, err
+		}
+		out[uid] = d
+	}
+	return out, rows.Err()
+}
+
+func closeCallTx(ctx context.Context, tx pgx.Tx, c Call, now time.Time) error {
+	_, err := tx.Exec(ctx, `UPDATE calls SET state = $2 WHERE id = $1`, c.ID, domain.CallClosed)
+	return err
+}
+
+func loadCallTx(ctx context.Context, tx pgx.Tx, id uuid.UUID) (Call, error) {
+	var c Call
+	var prop *uuid.UUID
+	err := tx.QueryRow(ctx, `
+		SELECT id, proposal_id, user_a, user_b, room_id, state, created_at, connected_at, ended_at, like_window_ends_at
+		FROM calls WHERE id = $1 FOR UPDATE`, id).Scan(
+		&c.ID, &prop, &c.UserA, &c.UserB, &c.RoomID, &c.State, &c.CreatedAt, &c.ConnectedAt, &c.EndedAt, &c.LikeWindowEndsAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Call{}, ErrNotFound
+	}
+	c.ProposalID = prop
+	return c, err
+}
+
+func insertOutbox(ctx context.Context, tx pgx.Tx, eventType string, payload []byte, idempotencyKey string) error {
+	_, err := tx.Exec(ctx, `
+		INSERT INTO outbox (id, event_type, payload, idempotency_key, created_at)
+		VALUES ($1, $2, $3, $4, now())
+		ON CONFLICT (idempotency_key) DO NOTHING`, uuid.New(), eventType, payload, idempotencyKey)
+	return err
+}
+
+func (p *Postgres) SaveResumeToken(ctx context.Context, callID, userID uuid.UUID, tokenHash []byte, expiresAt time.Time) error {
+	_, err := p.pool.Exec(ctx, `
+		INSERT INTO resume_tokens (id, call_id, user_id, token_hash, expires_at)
+		VALUES ($1,$2,$3,$4,$5)`, uuid.New(), callID, userID, tokenHash, expiresAt)
+	return err
+}
+
+func (p *Postgres) RedeemResumeToken(ctx context.Context, tokenHash []byte, now time.Time) (uuid.UUID, uuid.UUID, string, string, error) {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, "", "", err
+	}
+	defer tx.Rollback(ctx)
+	var id, callID, userID uuid.UUID
+	err = tx.QueryRow(ctx, `
+		SELECT id, call_id, user_id FROM resume_tokens
+		WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2 FOR UPDATE`,
+		tokenHash, now).Scan(&id, &callID, &userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, uuid.Nil, "", "", ErrNotFound
+	}
+	if err != nil {
+		return uuid.Nil, uuid.Nil, "", "", err
+	}
+	_, err = tx.Exec(ctx, `UPDATE resume_tokens SET used_at = $2 WHERE id = $1`, id, now)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, "", "", err
+	}
+	c, err := loadCallTx(ctx, tx, callID)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, "", "", err
+	}
+	if c.State != domain.CallPending && c.State != domain.CallActive {
+		return uuid.Nil, uuid.Nil, "", "", ErrNotFound
+	}
+	var peer string
+	err = tx.QueryRow(ctx, `SELECT peer_id FROM call_participants WHERE call_id = $1 AND user_id = $2`, callID, userID).Scan(&peer)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, "", "", err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return uuid.Nil, uuid.Nil, "", "", err
+	}
+	return callID, userID, c.RoomID, peer, nil
+}
+
+func (p *Postgres) GetDecision(ctx context.Context, callID, userID uuid.UUID) (string, bool, error) {
+	var d string
+	err := p.pool.QueryRow(ctx, `SELECT decision FROM call_decisions WHERE call_id = $1 AND user_id = $2`, callID, userID).Scan(&d)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", false, nil
+	}
+	return d, true, err
+}
+
+func (p *Postgres) CountOutbox(ctx context.Context, eventType string) (int, error) {
+	var n int
+	err := p.pool.QueryRow(ctx, `SELECT count(*) FROM outbox WHERE event_type = $1`, eventType).Scan(&n)
+	return n, err
+}

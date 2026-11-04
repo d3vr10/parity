@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/coder/websocket"
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
@@ -20,6 +21,14 @@ type Handler struct {
 	Calls    callsv1.CallsServiceClient
 	Identity identityv1.IdentityServiceClient
 	Log      *slog.Logger
+	limits   *userLimiter
+}
+
+func (h *Handler) limiter() *userLimiter {
+	if h.limits == nil {
+		h.limits = newUserLimiter(120, time.Minute)
+	}
+	return h.limits
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -40,19 +49,38 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = conn.Close(websocket.StatusPolicyViolation, "ticket required")
 		return
 	}
+	var wsUserID string
 	if h.Identity != nil {
-		if _, err := h.Identity.RedeemWSTicket(ctx, &identityv1.RedeemWSTicketRequest{Ticket: ticket}); err != nil {
+		redeem, err := h.Identity.RedeemWSTicket(ctx, &identityv1.RedeemWSTicketRequest{Ticket: ticket})
+		if err != nil {
 			h.Log.Warn("ticket redeem failed", "err", err)
 			_ = conn.Close(websocket.StatusPolicyViolation, "invalid ticket")
 			return
 		}
+		wsUserID = redeem.GetUserId()
 	}
 
-	join, err := h.readJoin(ctx, conn)
-	if err != nil {
-		h.Log.Warn("join failed", "err", err)
-		_ = conn.Close(websocket.StatusPolicyViolation, "join required")
-		return
+	var join *gatewayv1.Join
+	if resumeToken := r.URL.Query().Get("resume"); resumeToken != "" {
+		res, err := h.Calls.RedeemResumeToken(ctx, &callsv1.RedeemResumeTokenRequest{Token: resumeToken})
+		if err != nil {
+			h.Log.Warn("resume redeem failed", "err", err)
+			_ = conn.Close(websocket.StatusPolicyViolation, "invalid resume")
+			return
+		}
+		if wsUserID != "" && res.GetUserId() != wsUserID {
+			_ = conn.Close(websocket.StatusPolicyViolation, "resume user mismatch")
+			return
+		}
+		join = &gatewayv1.Join{RoomId: res.GetRoomId(), PeerId: res.GetPeerId()}
+	} else {
+		var err error
+		join, err = h.readJoin(ctx, conn)
+		if err != nil {
+			h.Log.Warn("join failed", "err", err)
+			_ = conn.Close(websocket.StatusPolicyViolation, "join required")
+			return
+		}
 	}
 
 	stream, err := h.Calls.SignalStream(ctx)
@@ -96,7 +124,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	errCh := make(chan error, 2)
-	go func() { errCh <- h.pumpWSToStream(ctx, conn, stream, join.RoomId, join.PeerId) }()
+	go func() { errCh <- h.pumpWSToStream(ctx, conn, stream, join.RoomId, join.PeerId, wsUserID) }()
 	go func() { errCh <- h.pumpStreamToWS(ctx, stream, conn) }()
 	if err := <-errCh; err != nil && err != context.Canceled && err != io.EOF {
 		h.Log.Debug("session ended", "err", err)
@@ -128,7 +156,8 @@ func (h *Handler) readJoin(ctx context.Context, conn *websocket.Conn) (*gatewayv
 	}
 }
 
-func (h *Handler) pumpWSToStream(ctx context.Context, conn *websocket.Conn, stream callsv1.CallsService_SignalStreamClient, roomID, peerID string) error {
+func (h *Handler) pumpWSToStream(ctx context.Context, conn *websocket.Conn, stream callsv1.CallsService_SignalStreamClient, roomID, peerID, userID string) error {
+	lim := h.limiter()
 	for {
 		_, data, err := conn.Read(ctx)
 		if err != nil {
@@ -146,6 +175,10 @@ func (h *Handler) pumpWSToStream(ctx context.Context, conn *websocket.Conn, stre
 			continue
 		}
 		if payload.GetJoin() != nil {
+			continue
+		}
+		if !lim.allow(userID) {
+			h.Log.Warn("signaling rate limit", "user_id", userID)
 			continue
 		}
 		body, err := proto.Marshal(payload)
