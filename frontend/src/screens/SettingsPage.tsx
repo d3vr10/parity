@@ -6,6 +6,8 @@ import { useSession } from "../SessionContext";
 import { PresetPicker } from "../components/preset-picker";
 import { Shell, Wordmark } from "../components/shell";
 import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
 import { Switch } from "../components/ui/switch";
 import type { Preset } from "../types/preset";
 
@@ -17,6 +19,7 @@ export function SettingsPage() {
   const [want, setWant] = useState<Preset | "">("");
   const [offer, setOffer] = useState<Preset | "">("");
   const [relaxation, setRelaxation] = useState(true);
+  const [area, setArea] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -24,18 +27,19 @@ export function SettingsPage() {
       setWant(p.want_preset);
       setOffer(p.offer_preset);
       setRelaxation(p.relaxation_enabled);
+      setArea(p.coarse_area);
     }
   }, [p]);
 
   const save = async () => {
-    if (!auth.accessToken || !p || !want || !offer) {
+    if (!auth.accessToken || !p || !want || !offer || !area.trim()) {
       return;
     }
     setSaving(true);
     await api.putProfile(auth.accessToken, {
       want_preset: want,
       offer_preset: offer,
-      coarse_area: p.coarse_area,
+      coarse_area: area.trim(),
       relaxation_enabled: relaxation,
     });
     await session.refreshProfile();
@@ -52,6 +56,13 @@ export function SettingsPage() {
             <p className="text-xs text-muted">Stays exact for the first 15 seconds.</p>
           </div>
           <Switch checked={relaxation} onCheckedChange={setRelaxation} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="area">Area</Label>
+          <Input id="area" value={area} onChange={(e) => setArea(e.target.value)} />
+          <p className="text-xs text-muted">
+            Must match your partner&apos;s area exactly. Leave queue and rejoin after changing.
+          </p>
         </div>
         {want && offer ? (
           <>

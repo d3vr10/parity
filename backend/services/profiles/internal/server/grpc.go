@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"strings"
 
 	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
@@ -70,10 +71,7 @@ func fromProto(p *profilesv1.Profile) (store.Profile, error) {
 	if err != nil {
 		return store.Profile{}, errors.New("invalid user_id")
 	}
-	area := p.GetCoarseArea()
-	if area == "" {
-		area = "default"
-	}
+	area := normalizeCoarseArea(p.GetCoarseArea())
 	return store.Profile{
 		UserID:            uid,
 		WantPreset:        presetFromProto(p.GetWant()),
@@ -103,4 +101,12 @@ func presetFromProto(p profilesv1.ExpressionPreset) int {
 	default:
 		return expression.LevelText
 	}
+}
+
+func normalizeCoarseArea(area string) string {
+	area = strings.TrimSpace(strings.ToLower(area))
+	if area == "" {
+		return "default"
+	}
+	return area
 }

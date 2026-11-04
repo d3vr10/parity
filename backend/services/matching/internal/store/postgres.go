@@ -96,8 +96,9 @@ func (p *Postgres) UpsertWaiting(ctx context.Context, e QueueEntry) (uuid.UUID, 
 
 func (p *Postgres) Leave(ctx context.Context, userID uuid.UUID) error {
 	tag, err := p.pool.Exec(ctx, `
-		UPDATE queue_entries SET state = $2 WHERE user_id = $1 AND state IN ($3, $4)`,
-		userID, StateLeft, StateWaiting, StateProposed,
+		UPDATE queue_entries SET state = $2, partner_user_id = NULL, proposal_id = NULL
+		WHERE user_id = $1 AND state IN ($3, $4, $5)`,
+		userID, StateLeft, StateWaiting, StateProposed, StateCommitted,
 	)
 	if err != nil {
 		return err

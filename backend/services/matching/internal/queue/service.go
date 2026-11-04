@@ -3,6 +3,7 @@ package queue
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -43,10 +44,7 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 	}
 	p := profResp.GetProfile()
 	want, offer := presetLevels(p.GetWant(), p.GetOffer())
-	area := p.GetCoarseArea()
-	if area == "" {
-		area = "default"
-	}
+	area := normalizeCoarseArea(p.GetCoarseArea())
 	qe := store.QueueEntry{
 		UserID:            userID,
 		QueueSessionID:    queueSessionID,
@@ -152,4 +150,12 @@ func presetLevels(want, offer profilesv1.ExpressionPreset) (int, int) {
 		}
 	}
 	return toLevel(want), toLevel(offer)
+}
+
+func normalizeCoarseArea(area string) string {
+	area = strings.TrimSpace(strings.ToLower(area))
+	if area == "" {
+		return "default"
+	}
+	return area
 }

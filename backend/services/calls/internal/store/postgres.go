@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
 	"errors"
 	"time"
 
@@ -44,32 +46,92 @@ func (p *Postgres) Close() { p.pool.Close() }
 
 func (p *Postgres) Ping(ctx context.Context) error { return p.pool.Ping(ctx) }
 
-func (p *Postgres) StartCall(ctx context.Context, userA, userB uuid.UUID, proposalID *uuid.UUID, idempotencyKey string, now time.Time) (Call, string, error) {
+func canonicalPair(a, b uuid.UUID) (uuid.UUID, uuid.UUID) {
+	if a.String() > b.String() {
+		return b, a
+	}
+	return a, b
+}
+
+func idempotencyAdvisoryKey(key string) int64 {
+	sum := sha256.Sum256([]byte(key))
+	return int64(binary.BigEndian.Uint64(sum[:8]))
+}
+
+func (p *Postgres) callForUser(ctx context.Context, callID, caller uuid.UUID) (Call, string, error) {
+	c, err := p.GetCall(ctx, callID)
+	if err != nil {
+		return Call{}, "", err
+	}
+	peer, err := p.peerID(ctx, callID, caller)
+	return c, peer, err
+}
+
+func (p *Postgres) StartCall(ctx context.Context, caller, partner uuid.UUID, proposalID *uuid.UUID, idempotencyKey string, now time.Time) (Call, string, error) {
 	if idempotencyKey != "" {
 		var callID uuid.UUID
 		err := p.pool.QueryRow(ctx, `SELECT call_id FROM call_idempotency WHERE idempotency_key = $1`, idempotencyKey).Scan(&callID)
 		if err == nil {
-			c, err := p.GetCall(ctx, callID)
-			if err != nil {
-				return Call{}, "", err
-			}
-			peer, err := p.peerID(ctx, callID, userA)
-			return c, peer, err
+			return p.callForUser(ctx, callID, caller)
 		}
 	}
-	callID := uuid.New()
-	roomID := callID.String()
-	peerA := userA.String()[:8]
-	peerB := userB.String()[:8]
+	if proposalID != nil {
+		var callID uuid.UUID
+		err := p.pool.QueryRow(ctx, `
+			SELECT id FROM calls
+			WHERE proposal_id = $1 AND state IN ($2, $3, $4)
+			LIMIT 1`, *proposalID, domain.CallPending, domain.CallActive, domain.CallEnded).Scan(&callID)
+		if err == nil {
+			return p.callForUser(ctx, callID, caller)
+		}
+	}
+
+	storedA, storedB := canonicalPair(caller, partner)
 	tx, err := p.pool.Begin(ctx)
 	if err != nil {
 		return Call{}, "", err
 	}
 	defer tx.Rollback(ctx)
+
+	if idempotencyKey != "" {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, idempotencyAdvisoryKey(idempotencyKey)); err != nil {
+			return Call{}, "", err
+		}
+		var existing uuid.UUID
+		err := tx.QueryRow(ctx, `SELECT call_id FROM call_idempotency WHERE idempotency_key = $1`, idempotencyKey).Scan(&existing)
+		if err == nil {
+			if err := tx.Commit(ctx); err != nil {
+				return Call{}, "", err
+			}
+			return p.callForUser(ctx, existing, caller)
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return Call{}, "", err
+		}
+	}
+	if proposalID != nil {
+		var existing uuid.UUID
+		err := tx.QueryRow(ctx, `
+			SELECT id FROM calls
+			WHERE proposal_id = $1 AND state IN ($2, $3, $4)
+			LIMIT 1 FOR UPDATE`, *proposalID, domain.CallPending, domain.CallActive, domain.CallEnded).Scan(&existing)
+		if err == nil {
+			if err := tx.Commit(ctx); err != nil {
+				return Call{}, "", err
+			}
+			return p.callForUser(ctx, existing, caller)
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return Call{}, "", err
+		}
+	}
+
+	callID := uuid.New()
+	roomID := callID.String()
 	_, err = tx.Exec(ctx, `
 		INSERT INTO calls (id, proposal_id, user_a, user_b, room_id, state, created_at)
 		VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-		callID, proposalID, userA, userB, roomID, domain.CallPending, now)
+		callID, proposalID, storedA, storedB, roomID, domain.CallPending, now)
 	if err != nil {
 		return Call{}, "", err
 	}
@@ -77,8 +139,8 @@ func (p *Postgres) StartCall(ctx context.Context, userA, userB uuid.UUID, propos
 		uid  uuid.UUID
 		peer string
 	}{
-		{userA, peerA},
-		{userB, peerB},
+		{caller, caller.String()[:8]},
+		{partner, partner.String()[:8]},
 	} {
 		_, err = tx.Exec(ctx, `INSERT INTO call_participants (call_id, user_id, peer_id) VALUES ($1,$2,$3)`, callID, row.uid, row.peer)
 		if err != nil {
@@ -86,20 +148,27 @@ func (p *Postgres) StartCall(ctx context.Context, userA, userB uuid.UUID, propos
 		}
 	}
 	if idempotencyKey != "" {
-		_, err = tx.Exec(ctx, `INSERT INTO call_idempotency (idempotency_key, call_id) VALUES ($1,$2)`, idempotencyKey, callID)
+		tag, err := tx.Exec(ctx, `
+			INSERT INTO call_idempotency (idempotency_key, call_id) VALUES ($1,$2)
+			ON CONFLICT (idempotency_key) DO NOTHING`, idempotencyKey, callID)
 		if err != nil {
 			return Call{}, "", err
+		}
+		if tag.RowsAffected() == 0 {
+			var existing uuid.UUID
+			if err := tx.QueryRow(ctx, `SELECT call_id FROM call_idempotency WHERE idempotency_key = $1`, idempotencyKey).Scan(&existing); err != nil {
+				return Call{}, "", err
+			}
+			if err := tx.Commit(ctx); err != nil {
+				return Call{}, "", err
+			}
+			return p.callForUser(ctx, existing, caller)
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return Call{}, "", err
 	}
-	c, err := p.GetCall(ctx, callID)
-	if err != nil {
-		return Call{}, "", err
-	}
-	peer, err := p.peerID(ctx, callID, userA)
-	return c, peer, err
+	return p.callForUser(ctx, callID, caller)
 }
 
 func (p *Postgres) peerID(ctx context.Context, callID, userID uuid.UUID) (string, error) {

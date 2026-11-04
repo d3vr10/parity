@@ -141,6 +141,14 @@ func presetFromJSON(s string) profilesv1.ExpressionPreset {
 	}
 }
 
+func normalizeCoarseArea(area string) string {
+	area = strings.TrimSpace(strings.ToLower(area))
+	if area == "" {
+		return "default"
+	}
+	return area
+}
+
 func (h *Handler) getProfile(w http.ResponseWriter, r *http.Request, userID string) {
 	resp, err := h.Profiles.GetProfile(r.Context(), &profilesv1.GetProfileRequest{UserId: userID})
 	if err != nil {
@@ -168,12 +176,13 @@ func (h *Handler) putProfile(w http.ResponseWriter, r *http.Request, userID stri
 		http.Error(w, "invalid json", http.StatusBadRequest)
 		return
 	}
+	area := normalizeCoarseArea(body.CoarseArea)
 	resp, err := h.Profiles.UpsertProfile(r.Context(), &profilesv1.UpsertProfileRequest{
 		Profile: &profilesv1.Profile{
 			UserId:            userID,
 			Want:              presetFromJSON(body.WantPreset),
 			Offer:             presetFromJSON(body.OfferPreset),
-			CoarseArea:        body.CoarseArea,
+			CoarseArea:        area,
 			RelaxationEnabled: body.RelaxationEnabled,
 		},
 	})

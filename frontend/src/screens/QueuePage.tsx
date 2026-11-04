@@ -51,6 +51,9 @@ export function QueuePage() {
     if (queue.state !== "committed" || !auth.accessToken || commitStarted.current) {
       return;
     }
+    if (session.likeWindowCallId) {
+      return;
+    }
     if (!queue.partner_user_id || !queue.proposal_id) {
       return;
     }
@@ -76,16 +79,16 @@ export function QueuePage() {
         setError(e instanceof Error ? e.message : String(e));
       }
     })();
-  }, [queue.state, queue.partner_user_id, queue.proposal_id, auth.accessToken, navigate]);
+  }, [queue.state, queue.partner_user_id, queue.proposal_id, auth.accessToken, navigate, session.likeWindowCallId]);
 
   const join = async () => {
-    if (!auth.accessToken) {
+    if (!auth.accessToken || !session.profile?.user_id) {
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      await api.joinQueue(auth.accessToken, getQueueSessionId());
+      await api.joinQueue(auth.accessToken, getQueueSessionId(session.profile.user_id));
       await session.refreshQueue();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -169,6 +172,13 @@ export function QueuePage() {
           <div className="absolute inset-x-0 top-0 h-0.5 animate-pulse bg-primary/40 motion-reduce:animate-none" />
           <CardHeader>
             <h2 className="font-display text-2xl">Looking.</h2>
+            {session.profile?.coarse_area ? (
+              <p className="text-sm text-muted">
+                Area: <span className="font-medium text-foreground">{session.profile.coarse_area}</span>
+                {" · "}
+                only others in the same area match
+              </p>
+            ) : null}
             <p className="font-mono text-sm tabular-nums text-muted">{queue.wait_seconds ?? 0}s</p>
             {queue.widening_search ? <p className="text-sm text-muted">Search is widening.</p> : null}
           </CardHeader>

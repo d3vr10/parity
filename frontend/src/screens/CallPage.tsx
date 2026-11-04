@@ -64,18 +64,32 @@ export function CallPage() {
     };
   }, [callId, auth.accessToken, auth.wsTicket, state, profile?.user_id, video]);
 
-  const endCall = async () => {
+  const exitToQueue = async (opts: { endCall?: boolean; pass?: boolean }) => {
     if (!auth.accessToken || !callId) {
       return;
     }
     connRef.current?.hangup();
-    const res = await api.endCall(auth.accessToken, callId);
-    session.setLikeWindowCallId(callId);
-    if (res.like_window_ends_at) {
-      sessionStorage.setItem("parity.like_ends", res.like_window_ends_at);
+    try {
+      if (opts.endCall) {
+        const res = await api.endCall(auth.accessToken, callId);
+        session.setLikeWindowCallId(callId);
+        if (res.like_window_ends_at) {
+          sessionStorage.setItem("parity.like_ends", res.like_window_ends_at);
+        }
+      }
+      if (opts.pass) {
+        await api.submitDecision(auth.accessToken, callId, "pass", `pass-in-call:${callId}`);
+      }
+      await api.leaveQueue(auth.accessToken);
+      await session.refreshQueue();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      return;
     }
     navigate("/queue", { replace: true });
   };
+
+  const endCall = () => exitToQueue({ endCall: true });
 
   const like = async () => {
     if (!auth.accessToken || !callId || liked) {
@@ -85,14 +99,7 @@ export function CallPage() {
     setLiked(true);
   };
 
-  const pass = async () => {
-    if (!auth.accessToken || !callId) {
-      return;
-    }
-    await api.submitDecision(auth.accessToken, callId, "pass", `pass-in-call:${callId}`);
-    connRef.current?.hangup();
-    navigate("/queue", { replace: true });
-  };
+  const pass = () => exitToQueue({ pass: true });
 
   if (!state?.roomId) {
     return (

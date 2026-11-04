@@ -9,6 +9,7 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Switch } from "../components/ui/switch";
+import { getQueueSessionId } from "../lib/queue-session";
 import type { Preset } from "../types/preset";
 
 export function OnboardingPage() {
@@ -31,16 +32,25 @@ export function OnboardingPage() {
     setSaving(true);
     setError(null);
     try {
-      await api.putProfile(auth.accessToken, {
+      const saved = await api.putProfile(auth.accessToken, {
         want_preset: want,
         offer_preset: offer,
         coarse_area: area.trim(),
         relaxation_enabled: relaxation,
       });
       await session.refreshProfile();
+      await api.joinQueue(auth.accessToken, getQueueSessionId(saved.user_id));
+      await session.refreshQueue();
       navigate("/queue", { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      const msg = e instanceof Error ? e.message : String(e);
+      if (/404 page not found|404 not found/i.test(msg)) {
+        setError(
+          "Gateway on :8081 is an old build or port is stuck. Run: make dev-backend-stop && make dev-backend, then check backend/scripts/dev-services.sh status (gateway should be running, not “port still in use”).",
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setSaving(false);
     }
@@ -55,7 +65,7 @@ export function OnboardingPage() {
         <div className="space-y-2">
           <Label htmlFor="area">Area</Label>
           <Input id="area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="City or region" />
-          <p className="text-xs text-muted">Never shown as a map.</p>
+          <p className="text-xs text-muted">Never shown as a map. Two testers must use the same area string.</p>
         </div>
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1">
