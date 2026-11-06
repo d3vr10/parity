@@ -83,8 +83,10 @@ func main() {
 	go func() {
 		matchTicker := time.NewTicker(2 * time.Second)
 		expireTicker := time.NewTicker(1 * time.Second)
+		presenceTicker := time.NewTicker(5 * time.Second)
 		defer matchTicker.Stop()
 		defer expireTicker.Stop()
+		defer presenceTicker.Stop()
 		for {
 			select {
 			case <-ctx.Done():
@@ -104,6 +106,13 @@ func main() {
 					log.Error("expire proposals", "err", err)
 				} else if n > 0 {
 					log.Info("proposals expired", "count", n)
+				}
+			case <-presenceTicker.C:
+				n, err := q.EvictAbsent(ctx)
+				if err != nil {
+					log.Error("evict inactive queue clients", "err", err)
+				} else if n > 0 {
+					log.Info("evicted inactive queue clients", "count", n)
 				}
 			}
 		}

@@ -61,6 +61,15 @@ message GetQueueStatusResponse {
   string partner_user_id = 5;
   string proposal_id = 6;
   google.protobuf.Timestamp decline_cooldown_until = 7;
+  // Remaining decline cooldown from server clock; 0 when not in cooldown.
+  int64 decline_cooldown_retry_after_ms = 8;
+  // Per-account flat policy (default 30s); for display only via retry_after_ms polling.
+  int64 decline_cooldown_policy_ms = 9;
+}
+
+// Attached to JoinQueue FAILED_PRECONDITION when still in decline cooldown.
+message CooldownActiveError {
+  int64 retry_after_ms = 1;
 }
 
 message AcceptCard {

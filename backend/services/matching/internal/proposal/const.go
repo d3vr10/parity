@@ -7,9 +7,10 @@ import (
 )
 
 const (
-	AcceptWindow    = domain.AcceptWindow
-	DeclineCooldown = domain.DeclineCooldown
+	AcceptWindow = domain.AcceptWindow
 )
+
+var DeclineCooldown = domain.DeclineCooldown
 
 const (
 	StatePending   = domain.ProposalPending

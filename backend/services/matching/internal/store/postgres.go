@@ -1,6 +1,7 @@
 package store
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"time"
@@ -19,6 +20,9 @@ const (
 	StateProposed  = "proposed"
 	StateCommitted = "committed"
 	StateLeft      = "left"
+
+	// QueuePresenceTTL is how long without a client status poll before the user is removed from matching.
+	QueuePresenceTTL = 45 * time.Second
 )
 
 type QueueEntry struct {
@@ -30,11 +34,13 @@ type QueueEntry struct {
 	OfferPreset           int
 	RelaxationEnabled     bool
 	JoinedAt              time.Time
+	LastActiveAt          time.Time
 	State                 string
 	PartnerUserID         *uuid.UUID
 	MatchedAt             *time.Time
 	ProposalID            *uuid.UUID
 	DeclineCooldownUntil  *time.Time
+	DeclineCooldownSeconds int
 }
 
 type Proposal struct {
@@ -71,11 +77,13 @@ func (p *Postgres) UpsertWaiting(ctx context.Context, e QueueEntry) (uuid.UUID, 
 	if id == uuid.Nil {
 		id = uuid.New()
 	}
+	defaultCooldownSec := int(domain.DeclineCooldown / time.Second)
 	_, err := p.pool.Exec(ctx, `
 		INSERT INTO queue_entries (
 			id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
-			relaxation_enabled, joined_at, state, partner_user_id, matched_at, proposal_id, decline_cooldown_until
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL,NULL,NULL,NULL)
+			relaxation_enabled, joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
+			decline_cooldown_until, decline_cooldown_seconds
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8,$9,NULL,NULL,NULL,NULL,$10)
 		ON CONFLICT (user_id) DO UPDATE SET
 			queue_session_id = EXCLUDED.queue_session_id,
 			coarse_area = EXCLUDED.coarse_area,
@@ -83,15 +91,29 @@ func (p *Postgres) UpsertWaiting(ctx context.Context, e QueueEntry) (uuid.UUID, 
 			offer_preset = EXCLUDED.offer_preset,
 			relaxation_enabled = EXCLUDED.relaxation_enabled,
 			joined_at = EXCLUDED.joined_at,
+			last_active_at = EXCLUDED.last_active_at,
 			state = 'waiting',
 			partner_user_id = NULL,
 			matched_at = NULL,
-			proposal_id = NULL
+			proposal_id = NULL,
+			decline_cooldown_until = NULL
 		WHERE queue_entries.decline_cooldown_until IS NULL OR queue_entries.decline_cooldown_until <= now()`,
 		id, e.UserID, e.QueueSessionID, e.CoarseArea, e.WantPreset, e.OfferPreset,
-		e.RelaxationEnabled, e.JoinedAt, StateWaiting,
+		e.RelaxationEnabled, e.JoinedAt, StateWaiting, defaultCooldownSec,
 	)
+	if err != nil {
+		return id, err
+	}
 	return id, err
+}
+
+func (p *Postgres) TouchActive(ctx context.Context, userID uuid.UUID, now time.Time) error {
+	_, err := p.pool.Exec(ctx, `
+		UPDATE queue_entries SET last_active_at = $2
+		WHERE user_id = $1 AND state IN ($3, $4, $5)`,
+		userID, now, StateWaiting, StateProposed, StateCommitted,
+	)
+	return err
 }
 
 func (p *Postgres) Leave(ctx context.Context, userID uuid.UUID) error {
@@ -112,7 +134,8 @@ func (p *Postgres) Leave(ctx context.Context, userID uuid.UUID) error {
 func (p *Postgres) GetByUser(ctx context.Context, userID uuid.UUID) (QueueEntry, error) {
 	return p.scanEntry(ctx, `
 		SELECT id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
-			relaxation_enabled, joined_at, state, partner_user_id, matched_at, proposal_id, decline_cooldown_until
+			relaxation_enabled, joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
+			decline_cooldown_until, decline_cooldown_seconds
 		FROM queue_entries WHERE user_id = $1`, userID)
 }
 
@@ -124,7 +147,8 @@ func (p *Postgres) scanEntry(ctx context.Context, q string, args ...any) (QueueE
 	var cooldown *time.Time
 	err := p.pool.QueryRow(ctx, q, args...).Scan(
 		&e.ID, &e.UserID, &e.QueueSessionID, &e.CoarseArea, &e.WantPreset, &e.OfferPreset,
-		&e.RelaxationEnabled, &e.JoinedAt, &e.State, &partner, &matched, &prop, &cooldown,
+		&e.RelaxationEnabled, &e.JoinedAt, &e.LastActiveAt, &e.State, &partner, &matched, &prop, &cooldown,
+		&e.DeclineCooldownSeconds,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return QueueEntry{}, ErrNotFound
@@ -136,27 +160,36 @@ func (p *Postgres) scanEntry(ctx context.Context, q string, args ...any) (QueueE
 	return e, err
 }
 
-func (p *Postgres) SessionBlocked(ctx context.Context, queueSessionID string, otherUserID uuid.UUID) (bool, error) {
+func orderedUserPair(a, b uuid.UUID) (low, high uuid.UUID) {
+	if bytes.Compare(a[:], b[:]) < 0 {
+		return a, b
+	}
+	return b, a
+}
+
+func upsertPairSuppressionTx(ctx context.Context, tx pgx.Tx, userA, userB uuid.UUID, now time.Time) error {
+	low, high := orderedUserPair(userA, userB)
+	until := now.Add(domain.PairSuppressionPeriod)
+	_, err := tx.Exec(ctx, `
+		INSERT INTO pair_suppressions (user_low, user_high, until_at)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (user_low, user_high) DO UPDATE SET
+			until_at = GREATEST(pair_suppressions.until_at, EXCLUDED.until_at)`,
+		low, high, until)
+	return err
+}
+
+func pairSuppressedTx(ctx context.Context, tx pgx.Tx, userA, userB uuid.UUID, now time.Time) (bool, error) {
+	low, high := orderedUserPair(userA, userB)
 	var one int
-	err := p.pool.QueryRow(ctx, `
-		SELECT 1 FROM queue_session_blocks
-		WHERE queue_session_id = $1 AND blocked_user_id = $2`, queueSessionID, otherUserID).Scan(&one)
+	err := tx.QueryRow(ctx, `
+		SELECT 1 FROM pair_suppressions
+		WHERE user_low = $1 AND user_high = $2 AND until_at > $3`,
+		low, high, now).Scan(&one)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}
 	return err == nil, err
-}
-
-func (p *Postgres) BlockSessionPair(ctx context.Context, sessionA string, userB uuid.UUID, sessionB string, userA uuid.UUID) error {
-	for _, pair := range [][2]any{{sessionA, userB}, {sessionB, userA}} {
-		_, err := p.pool.Exec(ctx, `
-			INSERT INTO queue_session_blocks (queue_session_id, blocked_user_id)
-			VALUES ($1, $2) ON CONFLICT DO NOTHING`, pair[0], pair[1])
-		if err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func (p *Postgres) TryProposeOnce(ctx context.Context, now time.Time, compatible func(a, b QueueEntry) bool) (bool, error) {
@@ -168,13 +201,15 @@ func (p *Postgres) TryProposeOnce(ctx context.Context, now time.Time, compatible
 
 	rows, err := tx.Query(ctx, `
 		SELECT id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
-			relaxation_enabled, joined_at, state, partner_user_id, matched_at, proposal_id, decline_cooldown_until
+			relaxation_enabled, joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
+			decline_cooldown_until, decline_cooldown_seconds
 		FROM queue_entries
 		WHERE state = $1
 		  AND (decline_cooldown_until IS NULL OR decline_cooldown_until <= $2)
+		  AND last_active_at >= $3
 		ORDER BY joined_at
 		FOR UPDATE SKIP LOCKED
-		LIMIT 32`, StateWaiting, now)
+		LIMIT 32`, StateWaiting, now, now.Add(-QueuePresenceTTL))
 	if err != nil {
 		return false, err
 	}
@@ -199,12 +234,8 @@ func (p *Postgres) TryProposeOnce(ctx context.Context, now time.Time, compatible
 			if a.CoarseArea != b.CoarseArea || !compatible(a, b) {
 				continue
 			}
-			blockedA, err := sessionBlockedTx(ctx, tx, a.QueueSessionID, b.UserID)
-			if err != nil || blockedA {
-				continue
-			}
-			blockedB, err := sessionBlockedTx(ctx, tx, b.QueueSessionID, a.UserID)
-			if err != nil || blockedB {
+			suppressed, err := pairSuppressedTx(ctx, tx, a.UserID, b.UserID, now)
+			if err != nil || suppressed {
 				continue
 			}
 			pair = &[2]QueueEntry{a, b}
@@ -258,24 +289,14 @@ func scanEntryRow(rows pgx.Rows) (QueueEntry, error) {
 	var cooldown *time.Time
 	err := rows.Scan(
 		&e.ID, &e.UserID, &e.QueueSessionID, &e.CoarseArea, &e.WantPreset, &e.OfferPreset,
-		&e.RelaxationEnabled, &e.JoinedAt, &e.State, &partner, &matched, &prop, &cooldown,
+		&e.RelaxationEnabled, &e.JoinedAt, &e.LastActiveAt, &e.State, &partner, &matched, &prop, &cooldown,
+		&e.DeclineCooldownSeconds,
 	)
 	e.PartnerUserID = partner
 	e.MatchedAt = matched
 	e.ProposalID = prop
 	e.DeclineCooldownUntil = cooldown
 	return e, err
-}
-
-func sessionBlockedTx(ctx context.Context, tx pgx.Tx, sessionID string, userID uuid.UUID) (bool, error) {
-	var one int
-	err := tx.QueryRow(ctx, `
-		SELECT 1 FROM queue_session_blocks WHERE queue_session_id = $1 AND blocked_user_id = $2`,
-		sessionID, userID).Scan(&one)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return false, nil
-	}
-	return err == nil, err
 }
 
 func (p *Postgres) GetProposal(ctx context.Context, id uuid.UUID) (Proposal, error) {
@@ -351,7 +372,7 @@ func (p *Postgres) AcceptProposal(ctx context.Context, proposalID, userID uuid.U
 		return Proposal{}, err
 	}
 	if !allowed {
-		if err := releaseProposalTx(ctx, tx, pr, domain.ProposalDeclined, now, uuid.Nil); err != nil {
+		if err := releaseProposalNeutralTx(ctx, tx, pr, now); err != nil {
 			return Proposal{}, err
 		}
 		pr.State = domain.ProposalDeclined
@@ -381,7 +402,7 @@ func (p *Postgres) DeclineProposal(ctx context.Context, proposalID, decliner uui
 	if decliner != pr.UserA && decliner != pr.UserB {
 		return Proposal{}, ErrNotFound
 	}
-	if err := releaseProposalTx(ctx, tx, pr, domain.ProposalDeclined, now, decliner); err != nil {
+	if err := releaseProposalDeclineTx(ctx, tx, pr, now, decliner); err != nil {
 		return Proposal{}, err
 	}
 	pr.State = domain.ProposalDeclined
@@ -418,7 +439,7 @@ func (p *Postgres) ExpireDueProposals(ctx context.Context, now time.Time) (int, 
 			tx.Rollback(ctx)
 			continue
 		}
-		if err := releaseProposalTx(ctx, tx, pr, domain.ProposalExpired, now, uuid.Nil); err != nil {
+		if err := releaseProposalExpireTx(ctx, tx, pr, now); err != nil {
 			tx.Rollback(ctx)
 			continue
 		}
@@ -476,29 +497,17 @@ func commitProposalTx(ctx context.Context, tx pgx.Tx, pr Proposal, now time.Time
 	return nil
 }
 
-func releaseProposalTx(ctx context.Context, tx pgx.Tx, pr Proposal, state string, now time.Time, decliner uuid.UUID) error {
-	_, err := tx.Exec(ctx, `UPDATE proposals SET state = $2 WHERE id = $1`, pr.ID, state)
+func releaseProposalNeutralTx(ctx context.Context, tx pgx.Tx, pr Proposal, _ time.Time) error {
+	_, err := tx.Exec(ctx, `UPDATE proposals SET state = $2 WHERE id = $1`, pr.ID, domain.ProposalDeclined)
 	if err != nil {
 		return err
 	}
-	if err := blockSessionPairTx(ctx, tx, pr.QueueSessionA, pr.UserB, pr.QueueSessionB, pr.UserA); err != nil {
-		return err
-	}
-	var cooldown *time.Time
-	if decliner != uuid.Nil {
-		t := now.Add(domain.DeclineCooldown)
-		cooldown = &t
-	}
 	for _, uid := range []uuid.UUID{pr.UserA, pr.UserB} {
-		var cd *time.Time
-		if decliner != uuid.Nil && uid == decliner {
-			cd = cooldown
-		}
 		_, err = tx.Exec(ctx, `
 			UPDATE queue_entries
-			SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL, decline_cooldown_until = COALESCE($3, decline_cooldown_until)
-			WHERE user_id = $1 AND proposal_id = $4 AND state = $5`,
-			uid, StateWaiting, cd, pr.ID, StateProposed,
+			SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL
+			WHERE user_id = $1 AND proposal_id = $3 AND state = $4`,
+			uid, StateWaiting, pr.ID, StateProposed,
 		)
 		if err != nil {
 			return err
@@ -507,20 +516,224 @@ func releaseProposalTx(ctx context.Context, tx pgx.Tx, pr Proposal, state string
 	return nil
 }
 
-func blockSessionPairTx(ctx context.Context, tx pgx.Tx, sessionA string, userB uuid.UUID, sessionB string, userA uuid.UUID) error {
-	for _, pair := range [][2]any{{sessionA, userB}, {sessionB, userA}} {
+func releaseProposalDeclineTx(ctx context.Context, tx pgx.Tx, pr Proposal, now time.Time, decliner uuid.UUID) error {
+	_, err := tx.Exec(ctx, `UPDATE proposals SET state = $2 WHERE id = $1`, pr.ID, domain.ProposalDeclined)
+	if err != nil {
+		return err
+	}
+	partner := pr.UserB
+	if decliner == pr.UserB {
+		partner = pr.UserA
+	}
+	_, err = tx.Exec(ctx, `
+		UPDATE queue_entries
+		SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL
+		WHERE user_id = $1 AND proposal_id = $3 AND state = $4`,
+		partner, StateWaiting, pr.ID, StateProposed,
+	)
+	if err != nil {
+		return err
+	}
+	var cooldownSec int
+	err = tx.QueryRow(ctx, `
+		SELECT decline_cooldown_seconds FROM queue_entries WHERE user_id = $1`, decliner,
+	).Scan(&cooldownSec)
+	if err != nil {
+		return err
+	}
+	if cooldownSec <= 0 {
+		cooldownSec = domain.DefaultDeclineCooldownSeconds
+	}
+	cooldownUntil := now.Add(time.Duration(cooldownSec) * time.Second)
+	_, err = tx.Exec(ctx, `
+		UPDATE queue_entries
+		SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL,
+		    decline_cooldown_until = COALESCE(decline_cooldown_until, $3)
+		WHERE user_id = $1 AND proposal_id = $4 AND state = $5`,
+		decliner, StateLeft, cooldownUntil, pr.ID, StateProposed,
+	)
+	if err != nil {
+		return err
+	}
+	return upsertPairSuppressionTx(ctx, tx, pr.UserA, pr.UserB, now)
+}
+
+func releaseProposalExpireTx(ctx context.Context, tx pgx.Tx, pr Proposal, now time.Time) error {
+	_, err := tx.Exec(ctx, `UPDATE proposals SET state = $2 WHERE id = $1`, pr.ID, domain.ProposalExpired)
+	if err != nil {
+		return err
+	}
+	aAccepted := pr.AcceptAAt != nil
+	bAccepted := pr.AcceptBAt != nil
+	resumeWaiting := func(uid uuid.UUID) error {
 		_, err := tx.Exec(ctx, `
-			INSERT INTO queue_session_blocks (queue_session_id, blocked_user_id)
-			VALUES ($1, $2) ON CONFLICT DO NOTHING`, pair[0], pair[1])
-		if err != nil {
+			UPDATE queue_entries
+			SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL
+			WHERE user_id = $1 AND proposal_id = $3 AND state = $4`,
+			uid, StateWaiting, pr.ID, StateProposed,
+		)
+		return err
+	}
+	leaveQueue := func(uid uuid.UUID) error {
+		_, err := tx.Exec(ctx, `
+			UPDATE queue_entries
+			SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL
+			WHERE user_id = $1 AND proposal_id = $3 AND state = $4`,
+			uid, StateLeft, pr.ID, StateProposed,
+		)
+		return err
+	}
+	switch {
+	case !aAccepted && !bAccepted:
+		if err := leaveQueue(pr.UserA); err != nil {
+			return err
+		}
+		if err := leaveQueue(pr.UserB); err != nil {
+			return err
+		}
+	case aAccepted && !bAccepted:
+		if err := resumeWaiting(pr.UserA); err != nil {
+			return err
+		}
+		if err := leaveQueue(pr.UserB); err != nil {
+			return err
+		}
+	case bAccepted && !aAccepted:
+		if err := resumeWaiting(pr.UserB); err != nil {
+			return err
+		}
+		if err := leaveQueue(pr.UserA); err != nil {
+			return err
+		}
+	default:
+		if err := resumeWaiting(pr.UserA); err != nil {
+			return err
+		}
+		if err := resumeWaiting(pr.UserB); err != nil {
 			return err
 		}
 	}
-	return nil
+	return upsertPairSuppressionTx(ctx, tx, pr.UserA, pr.UserB, now)
 }
 
 func (p *Postgres) CountWaiting(ctx context.Context) (int, error) {
 	var n int
 	err := p.pool.QueryRow(ctx, `SELECT count(*) FROM queue_entries WHERE state = $1`, StateWaiting).Scan(&n)
 	return n, err
+}
+
+// EvictInactive removes queue clients that stopped polling (closed tab, crashed browser).
+func (p *Postgres) EvictInactive(ctx context.Context, now time.Time) (int, error) {
+	cutoff := now.Add(-QueuePresenceTTL)
+	rows, err := p.pool.Query(ctx, `
+		SELECT user_id FROM queue_entries
+		WHERE state IN ($1, $2, $3) AND last_active_at < $4`,
+		StateWaiting, StateProposed, StateCommitted, cutoff,
+	)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	var ids []uuid.UUID
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return 0, err
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	evicted := 0
+	for _, id := range ids {
+		if err := p.removeAbsentClient(ctx, id, now, cutoff); err != nil {
+			continue
+		}
+		evicted++
+	}
+	return evicted, nil
+}
+
+func (p *Postgres) removeAbsentClient(ctx context.Context, userID uuid.UUID, now, cutoff time.Time) error {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	e, err := p.scanEntryTx(ctx, tx, userID)
+	if errors.Is(err, ErrNotFound) {
+		return tx.Commit(ctx)
+	}
+	if err != nil {
+		return err
+	}
+	if e.LastActiveAt.After(cutoff) || e.LastActiveAt.Equal(cutoff) {
+		return tx.Commit(ctx)
+	}
+
+	if e.ProposalID != nil && (e.State == StateProposed || e.State == StateCommitted) {
+		pr, err := loadProposalTx(ctx, tx, *e.ProposalID)
+		if err == nil && pr.State == domain.ProposalPending {
+			if err := releaseProposalExpireTx(ctx, tx, pr, now); err != nil {
+				return err
+			}
+		}
+		partnerID := e.PartnerUserID
+		if _, err := tx.Exec(ctx, `
+			UPDATE queue_entries
+			SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL
+			WHERE user_id = $1 AND state IN ($3, $4)`,
+			userID, StateLeft, StateWaiting, StateProposed, StateCommitted,
+		); err != nil {
+			return err
+		}
+		if partnerID != nil {
+			_, _ = tx.Exec(ctx, `
+				UPDATE queue_entries
+				SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL
+				WHERE user_id = $1 AND state = $3 AND proposal_id = $4`,
+				*partnerID, StateWaiting, StateCommitted, *e.ProposalID,
+			)
+		}
+		return tx.Commit(ctx)
+	}
+
+	_, err = tx.Exec(ctx, `
+		UPDATE queue_entries
+		SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL
+		WHERE user_id = $1 AND state IN ($3, $4, $5)`,
+		userID, StateLeft, StateWaiting, StateProposed, StateCommitted,
+	)
+	if err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func (p *Postgres) scanEntryTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID) (QueueEntry, error) {
+	var e QueueEntry
+	var partner *uuid.UUID
+	var matched *time.Time
+	var prop *uuid.UUID
+	var cooldown *time.Time
+	err := tx.QueryRow(ctx, `
+		SELECT id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
+			relaxation_enabled, joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
+			decline_cooldown_until, decline_cooldown_seconds
+		FROM queue_entries WHERE user_id = $1 FOR UPDATE`, userID,
+	).Scan(
+		&e.ID, &e.UserID, &e.QueueSessionID, &e.CoarseArea, &e.WantPreset, &e.OfferPreset,
+		&e.RelaxationEnabled, &e.JoinedAt, &e.LastActiveAt, &e.State, &partner, &matched, &prop, &cooldown,
+		&e.DeclineCooldownSeconds,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return QueueEntry{}, ErrNotFound
+	}
+	e.PartnerUserID = partner
+	e.MatchedAt = matched
+	e.ProposalID = prop
+	e.DeclineCooldownUntil = cooldown
+	return e, err
 }

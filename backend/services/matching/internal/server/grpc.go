@@ -60,12 +60,16 @@ func (s *GRPC) GetQueueStatus(ctx context.Context, req *matchingv1.GetQueueStatu
 		return nil, err
 	}
 	resp := &matchingv1.GetQueueStatusResponse{
-		State:          queueStateToProto(st.State),
-		JoinedAt:       timestamppb.New(st.JoinedAt),
-		WaitSeconds:    st.WaitSeconds,
-		WideningSearch: st.WideningSearch,
-		PartnerUserId:  st.PartnerUserID,
-		ProposalId:     st.ProposalID,
+		State:                         queueStateToProto(st.State),
+		WaitSeconds:                   st.WaitSeconds,
+		WideningSearch:                st.WideningSearch,
+		PartnerUserId:                 st.PartnerUserID,
+		ProposalId:                    st.ProposalID,
+		DeclineCooldownRetryAfterMs:   st.DeclineCooldownRetryAfterMs,
+		DeclineCooldownPolicyMs:       st.DeclineCooldownPolicyMs,
+	}
+	if !st.JoinedAt.IsZero() {
+		resp.JoinedAt = timestamppb.New(st.JoinedAt)
 	}
 	if st.DeclineCooldownUntil != nil {
 		resp.DeclineCooldownUntil = timestamppb.New(*st.DeclineCooldownUntil)
