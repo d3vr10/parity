@@ -56,10 +56,21 @@ chat:
     - calls
   /parity.chat.v1.ChatService/ListThreads:
     - gateway
+  /parity.chat.v1.ChatService/ListContacts:
+    - gateway
   /parity.chat.v1.ChatService/SendMessage:
     - gateway
   /parity.chat.v1.ChatService/ListMessages:
     - gateway
+  /parity.chat.v1.ChatService/UpdateConversationUserState:
+    - gateway
+  /parity.chat.v1.ChatService/OpenConversation:
+    - gateway
+  /parity.chat.v1.ChatService/RemoveContact:
+    - gateway
+  /parity.chat.v1.ChatService/AreContacts:
+    - presence
+    - profiles
 matching:
   /parity.matching.v1.MatchingService/Ping:
     - moderation
@@ -84,3 +95,24 @@ profiles:
   /parity.profiles.v1.ProfilesService/UpsertProfile:
     - matching
     - gateway
+presence:
+  /parity.presence.v1.PresenceService/Ping:
+    - gateway
+    - calls
+    - identity
+  /parity.presence.v1.PresenceService/Connected:
+    - gateway
+  /parity.presence.v1.PresenceService/Heartbeat:
+    - gateway
+  /parity.presence.v1.PresenceService/Disconnected:
+    - gateway
+  /parity.presence.v1.PresenceService/SetInCall:
+    - calls
+  /parity.presence.v1.PresenceService/GetSettings:
+    - gateway
+  /parity.presence.v1.PresenceService/UpdateSettings:
+    - gateway
+  /parity.presence.v1.PresenceService/GetStatuses:
+    - gateway
+  /parity.presence.v1.PresenceService/DeleteAccountData:
+    - identity

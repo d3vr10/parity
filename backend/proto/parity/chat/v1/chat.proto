@@ -10,9 +10,23 @@ option go_package = "github.com/parity/parity/gen/go/parity/chat/v1;chatv1";
 service ChatService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
   rpc EnsureThreadFromMutualLike(EnsureThreadFromMutualLikeRequest) returns (EnsureThreadFromMutualLikeResponse);
+  rpc ListContacts(ListContactsRequest) returns (ListContactsResponse);
   rpc ListThreads(ListThreadsRequest) returns (ListThreadsResponse);
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
   rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+  rpc UpdateConversationUserState(UpdateConversationUserStateRequest) returns (UpdateConversationUserStateResponse);
+  rpc OpenConversation(OpenConversationRequest) returns (OpenConversationResponse);
+  rpc RemoveContact(RemoveContactRequest) returns (RemoveContactResponse);
+  rpc AreContacts(AreContactsRequest) returns (AreContactsResponse);
+}
+
+message AreContactsRequest {
+  string user_a = 1;
+  string user_b = 2;
+}
+
+message AreContactsResponse {
+  bool contacts = 1;
 }
 
 message EnsureThreadFromMutualLikeRequest {
@@ -26,11 +40,35 @@ message EnsureThreadFromMutualLikeResponse {
   string thread_id = 1;
 }
 
+message ContactEntry {
+  string contact_id = 1;
+  string partner_user_id = 2;
+  string thread_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message ListContactsRequest {
+  string user_id = 1;
+}
+
+message ListContactsResponse {
+  repeated ContactEntry contacts = 1;
+}
+
+message ConversationUserState {
+  bool pinned = 1;
+  bool muted = 2;
+  bool archived = 3;
+  bool hidden = 4;
+  google.protobuf.Timestamp cleared_at = 5;
+}
+
 message Thread {
   string thread_id = 1;
   string call_id = 2;
   string partner_user_id = 3;
   google.protobuf.Timestamp created_at = 4;
+  ConversationUserState state = 5;
 }
 
 message ListThreadsRequest {
@@ -68,3 +106,31 @@ message ListMessagesRequest {
 message ListMessagesResponse {
   repeated Message messages = 1;
 }
+
+message UpdateConversationUserStateRequest {
+  string thread_id = 1;
+  string user_id = 2;
+  optional bool pinned = 3;
+  optional bool muted = 4;
+  optional bool archived = 5;
+  optional bool hidden = 6;
+  bool clear_history = 7;
+}
+
+message UpdateConversationUserStateResponse {
+  ConversationUserState state = 1;
+}
+
+message OpenConversationRequest {
+  string thread_id = 1;
+  string user_id = 2;
+}
+
+message OpenConversationResponse {}
+
+message RemoveContactRequest {
+  string user_id = 1;
+  string partner_user_id = 2;
+}
+
+message RemoveContactResponse {}

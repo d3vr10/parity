@@ -23,6 +23,102 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type AreContactsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserA         string                 `protobuf:"bytes,1,opt,name=user_a,json=userA,proto3" json:"user_a,omitempty"`
+	UserB         string                 `protobuf:"bytes,2,opt,name=user_b,json=userB,proto3" json:"user_b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AreContactsRequest) Reset() {
+	*x = AreContactsRequest{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AreContactsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AreContactsRequest) ProtoMessage() {}
+
+func (x *AreContactsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AreContactsRequest.ProtoReflect.Descriptor instead.
+func (*AreContactsRequest) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *AreContactsRequest) GetUserA() string {
+	if x != nil {
+		return x.UserA
+	}
+	return ""
+}
+
+func (x *AreContactsRequest) GetUserB() string {
+	if x != nil {
+		return x.UserB
+	}
+	return ""
+}
+
+type AreContactsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Contacts      bool                   `protobuf:"varint,1,opt,name=contacts,proto3" json:"contacts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AreContactsResponse) Reset() {
+	*x = AreContactsResponse{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AreContactsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AreContactsResponse) ProtoMessage() {}
+
+func (x *AreContactsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AreContactsResponse.ProtoReflect.Descriptor instead.
+func (*AreContactsResponse) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AreContactsResponse) GetContacts() bool {
+	if x != nil {
+		return x.Contacts
+	}
+	return false
+}
+
 type EnsureThreadFromMutualLikeRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	CallId         string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
@@ -35,7 +131,7 @@ type EnsureThreadFromMutualLikeRequest struct {
 
 func (x *EnsureThreadFromMutualLikeRequest) Reset() {
 	*x = EnsureThreadFromMutualLikeRequest{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[0]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -47,7 +143,7 @@ func (x *EnsureThreadFromMutualLikeRequest) String() string {
 func (*EnsureThreadFromMutualLikeRequest) ProtoMessage() {}
 
 func (x *EnsureThreadFromMutualLikeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[0]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60,7 +156,7 @@ func (x *EnsureThreadFromMutualLikeRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use EnsureThreadFromMutualLikeRequest.ProtoReflect.Descriptor instead.
 func (*EnsureThreadFromMutualLikeRequest) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{0}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *EnsureThreadFromMutualLikeRequest) GetCallId() string {
@@ -100,7 +196,7 @@ type EnsureThreadFromMutualLikeResponse struct {
 
 func (x *EnsureThreadFromMutualLikeResponse) Reset() {
 	*x = EnsureThreadFromMutualLikeResponse{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[1]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -112,7 +208,7 @@ func (x *EnsureThreadFromMutualLikeResponse) String() string {
 func (*EnsureThreadFromMutualLikeResponse) ProtoMessage() {}
 
 func (x *EnsureThreadFromMutualLikeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[1]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -125,7 +221,7 @@ func (x *EnsureThreadFromMutualLikeResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use EnsureThreadFromMutualLikeResponse.ProtoReflect.Descriptor instead.
 func (*EnsureThreadFromMutualLikeResponse) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{1}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *EnsureThreadFromMutualLikeResponse) GetThreadId() string {
@@ -135,19 +231,252 @@ func (x *EnsureThreadFromMutualLikeResponse) GetThreadId() string {
 	return ""
 }
 
+type ContactEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ContactId     string                 `protobuf:"bytes,1,opt,name=contact_id,json=contactId,proto3" json:"contact_id,omitempty"`
+	PartnerUserId string                 `protobuf:"bytes,2,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
+	ThreadId      string                 `protobuf:"bytes,3,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContactEntry) Reset() {
+	*x = ContactEntry{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContactEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContactEntry) ProtoMessage() {}
+
+func (x *ContactEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContactEntry.ProtoReflect.Descriptor instead.
+func (*ContactEntry) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ContactEntry) GetContactId() string {
+	if x != nil {
+		return x.ContactId
+	}
+	return ""
+}
+
+func (x *ContactEntry) GetPartnerUserId() string {
+	if x != nil {
+		return x.PartnerUserId
+	}
+	return ""
+}
+
+func (x *ContactEntry) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
+}
+
+func (x *ContactEntry) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type ListContactsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListContactsRequest) Reset() {
+	*x = ListContactsRequest{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListContactsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListContactsRequest) ProtoMessage() {}
+
+func (x *ListContactsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListContactsRequest.ProtoReflect.Descriptor instead.
+func (*ListContactsRequest) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ListContactsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type ListContactsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Contacts      []*ContactEntry        `protobuf:"bytes,1,rep,name=contacts,proto3" json:"contacts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListContactsResponse) Reset() {
+	*x = ListContactsResponse{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListContactsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListContactsResponse) ProtoMessage() {}
+
+func (x *ListContactsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListContactsResponse.ProtoReflect.Descriptor instead.
+func (*ListContactsResponse) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListContactsResponse) GetContacts() []*ContactEntry {
+	if x != nil {
+		return x.Contacts
+	}
+	return nil
+}
+
+type ConversationUserState struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Pinned        bool                   `protobuf:"varint,1,opt,name=pinned,proto3" json:"pinned,omitempty"`
+	Muted         bool                   `protobuf:"varint,2,opt,name=muted,proto3" json:"muted,omitempty"`
+	Archived      bool                   `protobuf:"varint,3,opt,name=archived,proto3" json:"archived,omitempty"`
+	Hidden        bool                   `protobuf:"varint,4,opt,name=hidden,proto3" json:"hidden,omitempty"`
+	ClearedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=cleared_at,json=clearedAt,proto3" json:"cleared_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConversationUserState) Reset() {
+	*x = ConversationUserState{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConversationUserState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConversationUserState) ProtoMessage() {}
+
+func (x *ConversationUserState) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConversationUserState.ProtoReflect.Descriptor instead.
+func (*ConversationUserState) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ConversationUserState) GetPinned() bool {
+	if x != nil {
+		return x.Pinned
+	}
+	return false
+}
+
+func (x *ConversationUserState) GetMuted() bool {
+	if x != nil {
+		return x.Muted
+	}
+	return false
+}
+
+func (x *ConversationUserState) GetArchived() bool {
+	if x != nil {
+		return x.Archived
+	}
+	return false
+}
+
+func (x *ConversationUserState) GetHidden() bool {
+	if x != nil {
+		return x.Hidden
+	}
+	return false
+}
+
+func (x *ConversationUserState) GetClearedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ClearedAt
+	}
+	return nil
+}
+
 type Thread struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ThreadId      string                 `protobuf:"bytes,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	CallId        string                 `protobuf:"bytes,2,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
 	PartnerUserId string                 `protobuf:"bytes,3,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	State         *ConversationUserState `protobuf:"bytes,5,opt,name=state,proto3" json:"state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Thread) Reset() {
 	*x = Thread{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[2]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -159,7 +488,7 @@ func (x *Thread) String() string {
 func (*Thread) ProtoMessage() {}
 
 func (x *Thread) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[2]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -172,7 +501,7 @@ func (x *Thread) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Thread.ProtoReflect.Descriptor instead.
 func (*Thread) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{2}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Thread) GetThreadId() string {
@@ -203,6 +532,13 @@ func (x *Thread) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Thread) GetState() *ConversationUserState {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
 type ListThreadsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -212,7 +548,7 @@ type ListThreadsRequest struct {
 
 func (x *ListThreadsRequest) Reset() {
 	*x = ListThreadsRequest{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[3]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +560,7 @@ func (x *ListThreadsRequest) String() string {
 func (*ListThreadsRequest) ProtoMessage() {}
 
 func (x *ListThreadsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[3]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +573,7 @@ func (x *ListThreadsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListThreadsRequest.ProtoReflect.Descriptor instead.
 func (*ListThreadsRequest) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{3}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListThreadsRequest) GetUserId() string {
@@ -256,7 +592,7 @@ type ListThreadsResponse struct {
 
 func (x *ListThreadsResponse) Reset() {
 	*x = ListThreadsResponse{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[4]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -268,7 +604,7 @@ func (x *ListThreadsResponse) String() string {
 func (*ListThreadsResponse) ProtoMessage() {}
 
 func (x *ListThreadsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[4]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -281,7 +617,7 @@ func (x *ListThreadsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListThreadsResponse.ProtoReflect.Descriptor instead.
 func (*ListThreadsResponse) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{4}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListThreadsResponse) GetThreads() []*Thread {
@@ -303,7 +639,7 @@ type SendMessageRequest struct {
 
 func (x *SendMessageRequest) Reset() {
 	*x = SendMessageRequest{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[5]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -315,7 +651,7 @@ func (x *SendMessageRequest) String() string {
 func (*SendMessageRequest) ProtoMessage() {}
 
 func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[5]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -328,7 +664,7 @@ func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageRequest.ProtoReflect.Descriptor instead.
 func (*SendMessageRequest) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{5}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SendMessageRequest) GetThreadId() string {
@@ -368,7 +704,7 @@ type SendMessageResponse struct {
 
 func (x *SendMessageResponse) Reset() {
 	*x = SendMessageResponse{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[6]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -380,7 +716,7 @@ func (x *SendMessageResponse) String() string {
 func (*SendMessageResponse) ProtoMessage() {}
 
 func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[6]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -393,7 +729,7 @@ func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageResponse.ProtoReflect.Descriptor instead.
 func (*SendMessageResponse) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{6}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SendMessageResponse) GetMessageId() string {
@@ -415,7 +751,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[7]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -427,7 +763,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[7]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -440,7 +776,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{7}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Message) GetId() string {
@@ -482,7 +818,7 @@ type ListMessagesRequest struct {
 
 func (x *ListMessagesRequest) Reset() {
 	*x = ListMessagesRequest{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[8]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -494,7 +830,7 @@ func (x *ListMessagesRequest) String() string {
 func (*ListMessagesRequest) ProtoMessage() {}
 
 func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[8]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -507,7 +843,7 @@ func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesRequest.ProtoReflect.Descriptor instead.
 func (*ListMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{8}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListMessagesRequest) GetThreadId() string {
@@ -540,7 +876,7 @@ type ListMessagesResponse struct {
 
 func (x *ListMessagesResponse) Reset() {
 	*x = ListMessagesResponse{}
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[9]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -552,7 +888,7 @@ func (x *ListMessagesResponse) String() string {
 func (*ListMessagesResponse) ProtoMessage() {}
 
 func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_chat_v1_chat_proto_msgTypes[9]
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -565,7 +901,7 @@ func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesResponse.ProtoReflect.Descriptor instead.
 func (*ListMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{9}
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListMessagesResponse) GetMessages() []*Message {
@@ -575,24 +911,360 @@ func (x *ListMessagesResponse) GetMessages() []*Message {
 	return nil
 }
 
+type UpdateConversationUserStateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ThreadId      string                 `protobuf:"bytes,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Pinned        *bool                  `protobuf:"varint,3,opt,name=pinned,proto3,oneof" json:"pinned,omitempty"`
+	Muted         *bool                  `protobuf:"varint,4,opt,name=muted,proto3,oneof" json:"muted,omitempty"`
+	Archived      *bool                  `protobuf:"varint,5,opt,name=archived,proto3,oneof" json:"archived,omitempty"`
+	Hidden        *bool                  `protobuf:"varint,6,opt,name=hidden,proto3,oneof" json:"hidden,omitempty"`
+	ClearHistory  bool                   `protobuf:"varint,7,opt,name=clear_history,json=clearHistory,proto3" json:"clear_history,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateConversationUserStateRequest) Reset() {
+	*x = UpdateConversationUserStateRequest{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateConversationUserStateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateConversationUserStateRequest) ProtoMessage() {}
+
+func (x *UpdateConversationUserStateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateConversationUserStateRequest.ProtoReflect.Descriptor instead.
+func (*UpdateConversationUserStateRequest) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *UpdateConversationUserStateRequest) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
+}
+
+func (x *UpdateConversationUserStateRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *UpdateConversationUserStateRequest) GetPinned() bool {
+	if x != nil && x.Pinned != nil {
+		return *x.Pinned
+	}
+	return false
+}
+
+func (x *UpdateConversationUserStateRequest) GetMuted() bool {
+	if x != nil && x.Muted != nil {
+		return *x.Muted
+	}
+	return false
+}
+
+func (x *UpdateConversationUserStateRequest) GetArchived() bool {
+	if x != nil && x.Archived != nil {
+		return *x.Archived
+	}
+	return false
+}
+
+func (x *UpdateConversationUserStateRequest) GetHidden() bool {
+	if x != nil && x.Hidden != nil {
+		return *x.Hidden
+	}
+	return false
+}
+
+func (x *UpdateConversationUserStateRequest) GetClearHistory() bool {
+	if x != nil {
+		return x.ClearHistory
+	}
+	return false
+}
+
+type UpdateConversationUserStateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         *ConversationUserState `protobuf:"bytes,1,opt,name=state,proto3" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateConversationUserStateResponse) Reset() {
+	*x = UpdateConversationUserStateResponse{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateConversationUserStateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateConversationUserStateResponse) ProtoMessage() {}
+
+func (x *UpdateConversationUserStateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateConversationUserStateResponse.ProtoReflect.Descriptor instead.
+func (*UpdateConversationUserStateResponse) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *UpdateConversationUserStateResponse) GetState() *ConversationUserState {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
+type OpenConversationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ThreadId      string                 `protobuf:"bytes,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OpenConversationRequest) Reset() {
+	*x = OpenConversationRequest{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OpenConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OpenConversationRequest) ProtoMessage() {}
+
+func (x *OpenConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OpenConversationRequest.ProtoReflect.Descriptor instead.
+func (*OpenConversationRequest) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *OpenConversationRequest) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
+}
+
+func (x *OpenConversationRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type OpenConversationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OpenConversationResponse) Reset() {
+	*x = OpenConversationResponse{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OpenConversationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OpenConversationResponse) ProtoMessage() {}
+
+func (x *OpenConversationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OpenConversationResponse.ProtoReflect.Descriptor instead.
+func (*OpenConversationResponse) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{19}
+}
+
+type RemoveContactRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	PartnerUserId string                 `protobuf:"bytes,2,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveContactRequest) Reset() {
+	*x = RemoveContactRequest{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveContactRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveContactRequest) ProtoMessage() {}
+
+func (x *RemoveContactRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveContactRequest.ProtoReflect.Descriptor instead.
+func (*RemoveContactRequest) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *RemoveContactRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *RemoveContactRequest) GetPartnerUserId() string {
+	if x != nil {
+		return x.PartnerUserId
+	}
+	return ""
+}
+
+type RemoveContactResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveContactResponse) Reset() {
+	*x = RemoveContactResponse{}
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveContactResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveContactResponse) ProtoMessage() {}
+
+func (x *RemoveContactResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_chat_v1_chat_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveContactResponse.ProtoReflect.Descriptor instead.
+func (*RemoveContactResponse) Descriptor() ([]byte, []int) {
+	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{21}
+}
+
 var File_parity_chat_v1_chat_proto protoreflect.FileDescriptor
 
 const file_parity_chat_v1_chat_proto_rawDesc = "" +
 	"\n" +
-	"\x19parity/chat/v1/chat.proto\x12\x0eparity.chat.v1\x1a\x1dparity/common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x93\x01\n" +
+	"\x19parity/chat/v1/chat.proto\x12\x0eparity.chat.v1\x1a\x1dparity/common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"B\n" +
+	"\x12AreContactsRequest\x12\x15\n" +
+	"\x06user_a\x18\x01 \x01(\tR\x05userA\x12\x15\n" +
+	"\x06user_b\x18\x02 \x01(\tR\x05userB\"1\n" +
+	"\x13AreContactsResponse\x12\x1a\n" +
+	"\bcontacts\x18\x01 \x01(\bR\bcontacts\"\x93\x01\n" +
 	"!EnsureThreadFromMutualLikeRequest\x12\x17\n" +
 	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x15\n" +
 	"\x06user_a\x18\x02 \x01(\tR\x05userA\x12\x15\n" +
 	"\x06user_b\x18\x03 \x01(\tR\x05userB\x12'\n" +
 	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"A\n" +
 	"\"EnsureThreadFromMutualLikeResponse\x12\x1b\n" +
-	"\tthread_id\x18\x01 \x01(\tR\bthreadId\"\xa1\x01\n" +
+	"\tthread_id\x18\x01 \x01(\tR\bthreadId\"\xad\x01\n" +
+	"\fContactEntry\x12\x1d\n" +
+	"\n" +
+	"contact_id\x18\x01 \x01(\tR\tcontactId\x12&\n" +
+	"\x0fpartner_user_id\x18\x02 \x01(\tR\rpartnerUserId\x12\x1b\n" +
+	"\tthread_id\x18\x03 \x01(\tR\bthreadId\x129\n" +
+	"\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\".\n" +
+	"\x13ListContactsRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"P\n" +
+	"\x14ListContactsResponse\x128\n" +
+	"\bcontacts\x18\x01 \x03(\v2\x1c.parity.chat.v1.ContactEntryR\bcontacts\"\xb4\x01\n" +
+	"\x15ConversationUserState\x12\x16\n" +
+	"\x06pinned\x18\x01 \x01(\bR\x06pinned\x12\x14\n" +
+	"\x05muted\x18\x02 \x01(\bR\x05muted\x12\x1a\n" +
+	"\barchived\x18\x03 \x01(\bR\barchived\x12\x16\n" +
+	"\x06hidden\x18\x04 \x01(\bR\x06hidden\x129\n" +
+	"\n" +
+	"cleared_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tclearedAt\"\xde\x01\n" +
 	"\x06Thread\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12\x17\n" +
 	"\acall_id\x18\x02 \x01(\tR\x06callId\x12&\n" +
 	"\x0fpartner_user_id\x18\x03 \x01(\tR\rpartnerUserId\x129\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"-\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12;\n" +
+	"\x05state\x18\x05 \x01(\v2%.parity.chat.v1.ConversationUserStateR\x05state\"-\n" +
 	"\x12ListThreadsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"G\n" +
 	"\x13ListThreadsResponse\x120\n" +
@@ -616,13 +1288,40 @@ const file_parity_chat_v1_chat_proto_rawDesc = "" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05limit\x18\x03 \x01(\x05R\x05limit\"K\n" +
 	"\x14ListMessagesResponse\x123\n" +
-	"\bmessages\x18\x01 \x03(\v2\x17.parity.chat.v1.MessageR\bmessages2\xe5\x03\n" +
+	"\bmessages\x18\x01 \x03(\v2\x17.parity.chat.v1.MessageR\bmessages\"\xa2\x02\n" +
+	"\"UpdateConversationUserStateRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
+	"\x06pinned\x18\x03 \x01(\bH\x00R\x06pinned\x88\x01\x01\x12\x19\n" +
+	"\x05muted\x18\x04 \x01(\bH\x01R\x05muted\x88\x01\x01\x12\x1f\n" +
+	"\barchived\x18\x05 \x01(\bH\x02R\barchived\x88\x01\x01\x12\x1b\n" +
+	"\x06hidden\x18\x06 \x01(\bH\x03R\x06hidden\x88\x01\x01\x12#\n" +
+	"\rclear_history\x18\a \x01(\bR\fclearHistoryB\t\n" +
+	"\a_pinnedB\b\n" +
+	"\x06_mutedB\v\n" +
+	"\t_archivedB\t\n" +
+	"\a_hidden\"b\n" +
+	"#UpdateConversationUserStateResponse\x12;\n" +
+	"\x05state\x18\x01 \x01(\v2%.parity.chat.v1.ConversationUserStateR\x05state\"O\n" +
+	"\x17OpenConversationRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x1a\n" +
+	"\x18OpenConversationResponse\"W\n" +
+	"\x14RemoveContactRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12&\n" +
+	"\x0fpartner_user_id\x18\x02 \x01(\tR\rpartnerUserId\"\x17\n" +
+	"\x15RemoveContactResponse2\xe6\a\n" +
 	"\vChatService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12\x83\x01\n" +
-	"\x1aEnsureThreadFromMutualLike\x121.parity.chat.v1.EnsureThreadFromMutualLikeRequest\x1a2.parity.chat.v1.EnsureThreadFromMutualLikeResponse\x12V\n" +
+	"\x1aEnsureThreadFromMutualLike\x121.parity.chat.v1.EnsureThreadFromMutualLikeRequest\x1a2.parity.chat.v1.EnsureThreadFromMutualLikeResponse\x12Y\n" +
+	"\fListContacts\x12#.parity.chat.v1.ListContactsRequest\x1a$.parity.chat.v1.ListContactsResponse\x12V\n" +
 	"\vListThreads\x12\".parity.chat.v1.ListThreadsRequest\x1a#.parity.chat.v1.ListThreadsResponse\x12V\n" +
 	"\vSendMessage\x12\".parity.chat.v1.SendMessageRequest\x1a#.parity.chat.v1.SendMessageResponse\x12Y\n" +
-	"\fListMessages\x12#.parity.chat.v1.ListMessagesRequest\x1a$.parity.chat.v1.ListMessagesResponseB\xb0\x01\n" +
+	"\fListMessages\x12#.parity.chat.v1.ListMessagesRequest\x1a$.parity.chat.v1.ListMessagesResponse\x12\x86\x01\n" +
+	"\x1bUpdateConversationUserState\x122.parity.chat.v1.UpdateConversationUserStateRequest\x1a3.parity.chat.v1.UpdateConversationUserStateResponse\x12e\n" +
+	"\x10OpenConversation\x12'.parity.chat.v1.OpenConversationRequest\x1a(.parity.chat.v1.OpenConversationResponse\x12\\\n" +
+	"\rRemoveContact\x12$.parity.chat.v1.RemoveContactRequest\x1a%.parity.chat.v1.RemoveContactResponse\x12V\n" +
+	"\vAreContacts\x12\".parity.chat.v1.AreContactsRequest\x1a#.parity.chat.v1.AreContactsResponseB\xb0\x01\n" +
 	"\x12com.parity.chat.v1B\tChatProtoP\x01Z5github.com/parity/parity/gen/go/parity/chat/v1;chatv1\xa2\x02\x03PCX\xaa\x02\x0eParity.Chat.V1\xca\x02\x0eParity\\Chat\\V1\xe2\x02\x1aParity\\Chat\\V1\\GPBMetadata\xea\x02\x10Parity::Chat::V1b\x06proto3"
 
 var (
@@ -637,42 +1336,69 @@ func file_parity_chat_v1_chat_proto_rawDescGZIP() []byte {
 	return file_parity_chat_v1_chat_proto_rawDescData
 }
 
-var file_parity_chat_v1_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_parity_chat_v1_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_parity_chat_v1_chat_proto_goTypes = []any{
-	(*EnsureThreadFromMutualLikeRequest)(nil),  // 0: parity.chat.v1.EnsureThreadFromMutualLikeRequest
-	(*EnsureThreadFromMutualLikeResponse)(nil), // 1: parity.chat.v1.EnsureThreadFromMutualLikeResponse
-	(*Thread)(nil),                // 2: parity.chat.v1.Thread
-	(*ListThreadsRequest)(nil),    // 3: parity.chat.v1.ListThreadsRequest
-	(*ListThreadsResponse)(nil),   // 4: parity.chat.v1.ListThreadsResponse
-	(*SendMessageRequest)(nil),    // 5: parity.chat.v1.SendMessageRequest
-	(*SendMessageResponse)(nil),   // 6: parity.chat.v1.SendMessageResponse
-	(*Message)(nil),               // 7: parity.chat.v1.Message
-	(*ListMessagesRequest)(nil),   // 8: parity.chat.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),  // 9: parity.chat.v1.ListMessagesResponse
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
-	(*v1.PingRequest)(nil),        // 11: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil),       // 12: parity.common.v1.PingResponse
+	(*AreContactsRequest)(nil),                  // 0: parity.chat.v1.AreContactsRequest
+	(*AreContactsResponse)(nil),                 // 1: parity.chat.v1.AreContactsResponse
+	(*EnsureThreadFromMutualLikeRequest)(nil),   // 2: parity.chat.v1.EnsureThreadFromMutualLikeRequest
+	(*EnsureThreadFromMutualLikeResponse)(nil),  // 3: parity.chat.v1.EnsureThreadFromMutualLikeResponse
+	(*ContactEntry)(nil),                        // 4: parity.chat.v1.ContactEntry
+	(*ListContactsRequest)(nil),                 // 5: parity.chat.v1.ListContactsRequest
+	(*ListContactsResponse)(nil),                // 6: parity.chat.v1.ListContactsResponse
+	(*ConversationUserState)(nil),               // 7: parity.chat.v1.ConversationUserState
+	(*Thread)(nil),                              // 8: parity.chat.v1.Thread
+	(*ListThreadsRequest)(nil),                  // 9: parity.chat.v1.ListThreadsRequest
+	(*ListThreadsResponse)(nil),                 // 10: parity.chat.v1.ListThreadsResponse
+	(*SendMessageRequest)(nil),                  // 11: parity.chat.v1.SendMessageRequest
+	(*SendMessageResponse)(nil),                 // 12: parity.chat.v1.SendMessageResponse
+	(*Message)(nil),                             // 13: parity.chat.v1.Message
+	(*ListMessagesRequest)(nil),                 // 14: parity.chat.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),                // 15: parity.chat.v1.ListMessagesResponse
+	(*UpdateConversationUserStateRequest)(nil),  // 16: parity.chat.v1.UpdateConversationUserStateRequest
+	(*UpdateConversationUserStateResponse)(nil), // 17: parity.chat.v1.UpdateConversationUserStateResponse
+	(*OpenConversationRequest)(nil),             // 18: parity.chat.v1.OpenConversationRequest
+	(*OpenConversationResponse)(nil),            // 19: parity.chat.v1.OpenConversationResponse
+	(*RemoveContactRequest)(nil),                // 20: parity.chat.v1.RemoveContactRequest
+	(*RemoveContactResponse)(nil),               // 21: parity.chat.v1.RemoveContactResponse
+	(*timestamppb.Timestamp)(nil),               // 22: google.protobuf.Timestamp
+	(*v1.PingRequest)(nil),                      // 23: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),                     // 24: parity.common.v1.PingResponse
 }
 var file_parity_chat_v1_chat_proto_depIdxs = []int32{
-	10, // 0: parity.chat.v1.Thread.created_at:type_name -> google.protobuf.Timestamp
-	2,  // 1: parity.chat.v1.ListThreadsResponse.threads:type_name -> parity.chat.v1.Thread
-	10, // 2: parity.chat.v1.Message.created_at:type_name -> google.protobuf.Timestamp
-	7,  // 3: parity.chat.v1.ListMessagesResponse.messages:type_name -> parity.chat.v1.Message
-	11, // 4: parity.chat.v1.ChatService.Ping:input_type -> parity.common.v1.PingRequest
-	0,  // 5: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:input_type -> parity.chat.v1.EnsureThreadFromMutualLikeRequest
-	3,  // 6: parity.chat.v1.ChatService.ListThreads:input_type -> parity.chat.v1.ListThreadsRequest
-	5,  // 7: parity.chat.v1.ChatService.SendMessage:input_type -> parity.chat.v1.SendMessageRequest
-	8,  // 8: parity.chat.v1.ChatService.ListMessages:input_type -> parity.chat.v1.ListMessagesRequest
-	12, // 9: parity.chat.v1.ChatService.Ping:output_type -> parity.common.v1.PingResponse
-	1,  // 10: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:output_type -> parity.chat.v1.EnsureThreadFromMutualLikeResponse
-	4,  // 11: parity.chat.v1.ChatService.ListThreads:output_type -> parity.chat.v1.ListThreadsResponse
-	6,  // 12: parity.chat.v1.ChatService.SendMessage:output_type -> parity.chat.v1.SendMessageResponse
-	9,  // 13: parity.chat.v1.ChatService.ListMessages:output_type -> parity.chat.v1.ListMessagesResponse
-	9,  // [9:14] is the sub-list for method output_type
-	4,  // [4:9] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	22, // 0: parity.chat.v1.ContactEntry.created_at:type_name -> google.protobuf.Timestamp
+	4,  // 1: parity.chat.v1.ListContactsResponse.contacts:type_name -> parity.chat.v1.ContactEntry
+	22, // 2: parity.chat.v1.ConversationUserState.cleared_at:type_name -> google.protobuf.Timestamp
+	22, // 3: parity.chat.v1.Thread.created_at:type_name -> google.protobuf.Timestamp
+	7,  // 4: parity.chat.v1.Thread.state:type_name -> parity.chat.v1.ConversationUserState
+	8,  // 5: parity.chat.v1.ListThreadsResponse.threads:type_name -> parity.chat.v1.Thread
+	22, // 6: parity.chat.v1.Message.created_at:type_name -> google.protobuf.Timestamp
+	13, // 7: parity.chat.v1.ListMessagesResponse.messages:type_name -> parity.chat.v1.Message
+	7,  // 8: parity.chat.v1.UpdateConversationUserStateResponse.state:type_name -> parity.chat.v1.ConversationUserState
+	23, // 9: parity.chat.v1.ChatService.Ping:input_type -> parity.common.v1.PingRequest
+	2,  // 10: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:input_type -> parity.chat.v1.EnsureThreadFromMutualLikeRequest
+	5,  // 11: parity.chat.v1.ChatService.ListContacts:input_type -> parity.chat.v1.ListContactsRequest
+	9,  // 12: parity.chat.v1.ChatService.ListThreads:input_type -> parity.chat.v1.ListThreadsRequest
+	11, // 13: parity.chat.v1.ChatService.SendMessage:input_type -> parity.chat.v1.SendMessageRequest
+	14, // 14: parity.chat.v1.ChatService.ListMessages:input_type -> parity.chat.v1.ListMessagesRequest
+	16, // 15: parity.chat.v1.ChatService.UpdateConversationUserState:input_type -> parity.chat.v1.UpdateConversationUserStateRequest
+	18, // 16: parity.chat.v1.ChatService.OpenConversation:input_type -> parity.chat.v1.OpenConversationRequest
+	20, // 17: parity.chat.v1.ChatService.RemoveContact:input_type -> parity.chat.v1.RemoveContactRequest
+	0,  // 18: parity.chat.v1.ChatService.AreContacts:input_type -> parity.chat.v1.AreContactsRequest
+	24, // 19: parity.chat.v1.ChatService.Ping:output_type -> parity.common.v1.PingResponse
+	3,  // 20: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:output_type -> parity.chat.v1.EnsureThreadFromMutualLikeResponse
+	6,  // 21: parity.chat.v1.ChatService.ListContacts:output_type -> parity.chat.v1.ListContactsResponse
+	10, // 22: parity.chat.v1.ChatService.ListThreads:output_type -> parity.chat.v1.ListThreadsResponse
+	12, // 23: parity.chat.v1.ChatService.SendMessage:output_type -> parity.chat.v1.SendMessageResponse
+	15, // 24: parity.chat.v1.ChatService.ListMessages:output_type -> parity.chat.v1.ListMessagesResponse
+	17, // 25: parity.chat.v1.ChatService.UpdateConversationUserState:output_type -> parity.chat.v1.UpdateConversationUserStateResponse
+	19, // 26: parity.chat.v1.ChatService.OpenConversation:output_type -> parity.chat.v1.OpenConversationResponse
+	21, // 27: parity.chat.v1.ChatService.RemoveContact:output_type -> parity.chat.v1.RemoveContactResponse
+	1,  // 28: parity.chat.v1.ChatService.AreContacts:output_type -> parity.chat.v1.AreContactsResponse
+	19, // [19:29] is the sub-list for method output_type
+	9,  // [9:19] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_parity_chat_v1_chat_proto_init() }
@@ -680,13 +1406,14 @@ func file_parity_chat_v1_chat_proto_init() {
 	if File_parity_chat_v1_chat_proto != nil {
 		return
 	}
+	file_parity_chat_v1_chat_proto_msgTypes[16].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_chat_v1_chat_proto_rawDesc), len(file_parity_chat_v1_chat_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -117,7 +117,7 @@ func freshStore(t *testing.T) (*store.Postgres, *fixedClock) {
 		t.Fatal(err)
 	}
 	tables := []string{
-		"chat_messages", "chat_threads", "processed_events", "contacts", "chat_schema_jobs",
+		"chat_messages", "conversation_user_state", "chat_threads", "processed_events", "contacts", "chat_schema_jobs", "outbox",
 	}
 	for _, tbl := range tables {
 		if _, err := admin.Exec(ctx, "TRUNCATE "+tbl+" CASCADE"); err != nil {
@@ -384,4 +384,140 @@ func contactCount(ctx context.Context, t *testing.T, pg *store.Postgres) int {
 		t.Fatal(err)
 	}
 	return n
+}
+
+func TestRemoveContactEmitsOnce(t *testing.T) {
+	pg, _ := freshStore(t)
+	ctx := context.Background()
+	a, b := uuid.New(), uuid.New()
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = threadID
+	if err := pg.RemoveContact(ctx, a, b); err != nil {
+		t.Fatal(err)
+	}
+	var contactID uuid.UUID
+	low, high := a, b
+	if a.String() > b.String() {
+		low, high = b, a
+	}
+	if err := pg.Pool().QueryRow(ctx, `SELECT id FROM contacts WHERE user_low=$1 AND user_high=$2`, low, high).Scan(&contactID); err != nil {
+		t.Fatal(err)
+	}
+	n, err := pg.CountOutboxByKey(ctx, "contact_removed:"+contactID.String())
+	if err != nil || n != 1 {
+		t.Fatalf("outbox count=%d err=%v", n, err)
+	}
+	if err := pg.RemoveContact(ctx, a, b); err == nil {
+		t.Fatal("expected error on second remove")
+	}
+	n2, _ := pg.CountOutboxByKey(ctx, "contact_removed:"+contactID.String())
+	if n2 != 1 {
+		t.Fatalf("outbox duplicated: %d", n2)
+	}
+	if store.ContactsRemovedTotal() != 1 {
+		t.Fatalf("metric=%d", store.ContactsRemovedTotal())
+	}
+}
+
+func TestNewMutualLikeAfterRemove(t *testing.T) {
+	pg, _ := freshStore(t)
+	ctx := context.Background()
+	a, b := uuid.New(), uuid.New()
+	id1, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := pg.RemoveContact(ctx, a, b); err != nil {
+		t.Fatal(err)
+	}
+	id2, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id1 == id2 {
+		t.Fatal("expected new thread after remove")
+	}
+	if contactCount(ctx, t, pg) != 1 {
+		t.Fatalf("active contacts=%d", contactCount(ctx, t, pg))
+	}
+}
+
+func TestHiddenChatResurfacesOnMessage(t *testing.T) {
+	pg, clock := freshStore(t)
+	ctx := context.Background()
+	a, b := uuid.New(), uuid.New()
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hidden := true
+	if _, err := pg.UpsertConversationState(ctx, threadID, a, store.StatePatch{Hidden: &hidden}); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := pg.ListThreadsForUser(ctx, a)
+	if err != nil || len(rows) != 0 {
+		t.Fatalf("hidden listed: %d err=%v", len(rows), err)
+	}
+	if _, err := pg.SendMessageActive(ctx, threadID, b, "ping", ""); err != nil {
+		t.Fatal(err)
+	}
+	rows, err = pg.ListThreadsForUser(ctx, a)
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("after message threads=%d err=%v", len(rows), err)
+	}
+	_ = clock
+}
+
+func TestClearHistoryPerUser(t *testing.T) {
+	pg, clock := freshStore(t)
+	ctx := context.Background()
+	a, b := uuid.New(), uuid.New()
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = pg.SendMessageActive(ctx, threadID, a, "old", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	clock.t = clock.t.Add(time.Minute)
+	if _, err := pg.UpsertConversationState(ctx, threadID, a, store.StatePatch{ClearHistory: true}); err != nil {
+		t.Fatal(err)
+	}
+	msgsA, _ := pg.ListMessagesFiltered(ctx, threadID, a, 50)
+	if len(msgsA) != 0 {
+		t.Fatalf("cleared user saw %d", len(msgsA))
+	}
+	msgsB, _ := pg.ListMessagesFiltered(ctx, threadID, b, 50)
+	if len(msgsB) != 1 {
+		t.Fatalf("peer saw %d", len(msgsB))
+	}
+	ok, _ := pg.AreContacts(ctx, a, b)
+	if !ok {
+		t.Fatal("contact removed by clear")
+	}
+}
+
+func TestAreContactsRequiresActive(t *testing.T) {
+	pg, _ := freshStore(t)
+	ctx := context.Background()
+	a, b := uuid.New(), uuid.New()
+	_, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ok, err := pg.AreContacts(ctx, a, b)
+	if err != nil || !ok {
+		t.Fatalf("active=%v err=%v", ok, err)
+	}
+	if err := pg.RemoveContact(ctx, a, b); err != nil {
+		t.Fatal(err)
+	}
+	ok, err = pg.AreContacts(ctx, a, b)
+	if err != nil || ok {
+		t.Fatalf("removed active=%v err=%v", ok, err)
+	}
 }

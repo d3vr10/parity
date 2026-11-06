@@ -20,11 +20,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ChatService_Ping_FullMethodName                       = "/parity.chat.v1.ChatService/Ping"
-	ChatService_EnsureThreadFromMutualLike_FullMethodName = "/parity.chat.v1.ChatService/EnsureThreadFromMutualLike"
-	ChatService_ListThreads_FullMethodName                = "/parity.chat.v1.ChatService/ListThreads"
-	ChatService_SendMessage_FullMethodName                = "/parity.chat.v1.ChatService/SendMessage"
-	ChatService_ListMessages_FullMethodName               = "/parity.chat.v1.ChatService/ListMessages"
+	ChatService_Ping_FullMethodName                        = "/parity.chat.v1.ChatService/Ping"
+	ChatService_EnsureThreadFromMutualLike_FullMethodName  = "/parity.chat.v1.ChatService/EnsureThreadFromMutualLike"
+	ChatService_ListContacts_FullMethodName                = "/parity.chat.v1.ChatService/ListContacts"
+	ChatService_ListThreads_FullMethodName                 = "/parity.chat.v1.ChatService/ListThreads"
+	ChatService_SendMessage_FullMethodName                 = "/parity.chat.v1.ChatService/SendMessage"
+	ChatService_ListMessages_FullMethodName                = "/parity.chat.v1.ChatService/ListMessages"
+	ChatService_UpdateConversationUserState_FullMethodName = "/parity.chat.v1.ChatService/UpdateConversationUserState"
+	ChatService_OpenConversation_FullMethodName            = "/parity.chat.v1.ChatService/OpenConversation"
+	ChatService_RemoveContact_FullMethodName               = "/parity.chat.v1.ChatService/RemoveContact"
+	ChatService_AreContacts_FullMethodName                 = "/parity.chat.v1.ChatService/AreContacts"
 )
 
 // ChatServiceClient is the client API for ChatService service.
@@ -33,9 +38,14 @@ const (
 type ChatServiceClient interface {
 	Ping(ctx context.Context, in *v1.PingRequest, opts ...grpc.CallOption) (*v1.PingResponse, error)
 	EnsureThreadFromMutualLike(ctx context.Context, in *EnsureThreadFromMutualLikeRequest, opts ...grpc.CallOption) (*EnsureThreadFromMutualLikeResponse, error)
+	ListContacts(ctx context.Context, in *ListContactsRequest, opts ...grpc.CallOption) (*ListContactsResponse, error)
 	ListThreads(ctx context.Context, in *ListThreadsRequest, opts ...grpc.CallOption) (*ListThreadsResponse, error)
 	SendMessage(ctx context.Context, in *SendMessageRequest, opts ...grpc.CallOption) (*SendMessageResponse, error)
 	ListMessages(ctx context.Context, in *ListMessagesRequest, opts ...grpc.CallOption) (*ListMessagesResponse, error)
+	UpdateConversationUserState(ctx context.Context, in *UpdateConversationUserStateRequest, opts ...grpc.CallOption) (*UpdateConversationUserStateResponse, error)
+	OpenConversation(ctx context.Context, in *OpenConversationRequest, opts ...grpc.CallOption) (*OpenConversationResponse, error)
+	RemoveContact(ctx context.Context, in *RemoveContactRequest, opts ...grpc.CallOption) (*RemoveContactResponse, error)
+	AreContacts(ctx context.Context, in *AreContactsRequest, opts ...grpc.CallOption) (*AreContactsResponse, error)
 }
 
 type chatServiceClient struct {
@@ -60,6 +70,16 @@ func (c *chatServiceClient) EnsureThreadFromMutualLike(ctx context.Context, in *
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(EnsureThreadFromMutualLikeResponse)
 	err := c.cc.Invoke(ctx, ChatService_EnsureThreadFromMutualLike_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) ListContacts(ctx context.Context, in *ListContactsRequest, opts ...grpc.CallOption) (*ListContactsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListContactsResponse)
+	err := c.cc.Invoke(ctx, ChatService_ListContacts_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -96,15 +116,60 @@ func (c *chatServiceClient) ListMessages(ctx context.Context, in *ListMessagesRe
 	return out, nil
 }
 
+func (c *chatServiceClient) UpdateConversationUserState(ctx context.Context, in *UpdateConversationUserStateRequest, opts ...grpc.CallOption) (*UpdateConversationUserStateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateConversationUserStateResponse)
+	err := c.cc.Invoke(ctx, ChatService_UpdateConversationUserState_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) OpenConversation(ctx context.Context, in *OpenConversationRequest, opts ...grpc.CallOption) (*OpenConversationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OpenConversationResponse)
+	err := c.cc.Invoke(ctx, ChatService_OpenConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) RemoveContact(ctx context.Context, in *RemoveContactRequest, opts ...grpc.CallOption) (*RemoveContactResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveContactResponse)
+	err := c.cc.Invoke(ctx, ChatService_RemoveContact_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) AreContacts(ctx context.Context, in *AreContactsRequest, opts ...grpc.CallOption) (*AreContactsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AreContactsResponse)
+	err := c.cc.Invoke(ctx, ChatService_AreContacts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ChatServiceServer is the server API for ChatService service.
 // All implementations must embed UnimplementedChatServiceServer
 // for forward compatibility.
 type ChatServiceServer interface {
 	Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error)
 	EnsureThreadFromMutualLike(context.Context, *EnsureThreadFromMutualLikeRequest) (*EnsureThreadFromMutualLikeResponse, error)
+	ListContacts(context.Context, *ListContactsRequest) (*ListContactsResponse, error)
 	ListThreads(context.Context, *ListThreadsRequest) (*ListThreadsResponse, error)
 	SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error)
 	ListMessages(context.Context, *ListMessagesRequest) (*ListMessagesResponse, error)
+	UpdateConversationUserState(context.Context, *UpdateConversationUserStateRequest) (*UpdateConversationUserStateResponse, error)
+	OpenConversation(context.Context, *OpenConversationRequest) (*OpenConversationResponse, error)
+	RemoveContact(context.Context, *RemoveContactRequest) (*RemoveContactResponse, error)
+	AreContacts(context.Context, *AreContactsRequest) (*AreContactsResponse, error)
 	mustEmbedUnimplementedChatServiceServer()
 }
 
@@ -121,6 +186,9 @@ func (UnimplementedChatServiceServer) Ping(context.Context, *v1.PingRequest) (*v
 func (UnimplementedChatServiceServer) EnsureThreadFromMutualLike(context.Context, *EnsureThreadFromMutualLikeRequest) (*EnsureThreadFromMutualLikeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method EnsureThreadFromMutualLike not implemented")
 }
+func (UnimplementedChatServiceServer) ListContacts(context.Context, *ListContactsRequest) (*ListContactsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListContacts not implemented")
+}
 func (UnimplementedChatServiceServer) ListThreads(context.Context, *ListThreadsRequest) (*ListThreadsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListThreads not implemented")
 }
@@ -129,6 +197,18 @@ func (UnimplementedChatServiceServer) SendMessage(context.Context, *SendMessageR
 }
 func (UnimplementedChatServiceServer) ListMessages(context.Context, *ListMessagesRequest) (*ListMessagesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMessages not implemented")
+}
+func (UnimplementedChatServiceServer) UpdateConversationUserState(context.Context, *UpdateConversationUserStateRequest) (*UpdateConversationUserStateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateConversationUserState not implemented")
+}
+func (UnimplementedChatServiceServer) OpenConversation(context.Context, *OpenConversationRequest) (*OpenConversationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method OpenConversation not implemented")
+}
+func (UnimplementedChatServiceServer) RemoveContact(context.Context, *RemoveContactRequest) (*RemoveContactResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveContact not implemented")
+}
+func (UnimplementedChatServiceServer) AreContacts(context.Context, *AreContactsRequest) (*AreContactsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AreContacts not implemented")
 }
 func (UnimplementedChatServiceServer) mustEmbedUnimplementedChatServiceServer() {}
 func (UnimplementedChatServiceServer) testEmbeddedByValue()                     {}
@@ -187,6 +267,24 @@ func _ChatService_EnsureThreadFromMutualLike_Handler(srv interface{}, ctx contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_ListContacts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListContactsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).ListContacts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_ListContacts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).ListContacts(ctx, req.(*ListContactsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ChatService_ListThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListThreadsRequest)
 	if err := dec(in); err != nil {
@@ -241,6 +339,78 @@ func _ChatService_ListMessages_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_UpdateConversationUserState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateConversationUserStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateConversationUserState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateConversationUserState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateConversationUserState(ctx, req.(*UpdateConversationUserStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_OpenConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OpenConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).OpenConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_OpenConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).OpenConversation(ctx, req.(*OpenConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_RemoveContact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveContactRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).RemoveContact(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_RemoveContact_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).RemoveContact(ctx, req.(*RemoveContactRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_AreContacts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AreContactsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).AreContacts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_AreContacts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).AreContacts(ctx, req.(*AreContactsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ChatService_ServiceDesc is the grpc.ServiceDesc for ChatService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -257,6 +427,10 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ChatService_EnsureThreadFromMutualLike_Handler,
 		},
 		{
+			MethodName: "ListContacts",
+			Handler:    _ChatService_ListContacts_Handler,
+		},
+		{
 			MethodName: "ListThreads",
 			Handler:    _ChatService_ListThreads_Handler,
 		},
@@ -267,6 +441,22 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListMessages",
 			Handler:    _ChatService_ListMessages_Handler,
+		},
+		{
+			MethodName: "UpdateConversationUserState",
+			Handler:    _ChatService_UpdateConversationUserState_Handler,
+		},
+		{
+			MethodName: "OpenConversation",
+			Handler:    _ChatService_OpenConversation_Handler,
+		},
+		{
+			MethodName: "RemoveContact",
+			Handler:    _ChatService_RemoveContact_Handler,
+		},
+		{
+			MethodName: "AreContacts",
+			Handler:    _ChatService_AreContacts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
