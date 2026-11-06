@@ -20,9 +20,15 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ProfilesService_Ping_FullMethodName          = "/parity.profiles.v1.ProfilesService/Ping"
-	ProfilesService_GetProfile_FullMethodName    = "/parity.profiles.v1.ProfilesService/GetProfile"
-	ProfilesService_UpsertProfile_FullMethodName = "/parity.profiles.v1.ProfilesService/UpsertProfile"
+	ProfilesService_Ping_FullMethodName                      = "/parity.profiles.v1.ProfilesService/Ping"
+	ProfilesService_GetQueueProfile_FullMethodName           = "/parity.profiles.v1.ProfilesService/GetQueueProfile"
+	ProfilesService_GetProfile_FullMethodName                = "/parity.profiles.v1.ProfilesService/GetProfile"
+	ProfilesService_UpsertProfile_FullMethodName             = "/parity.profiles.v1.ProfilesService/UpsertProfile"
+	ProfilesService_ReserveUsername_FullMethodName           = "/parity.profiles.v1.ProfilesService/ReserveUsername"
+	ProfilesService_ConfirmUsername_FullMethodName           = "/parity.profiles.v1.ProfilesService/ConfirmUsername"
+	ProfilesService_CheckUsernameAvailability_FullMethodName = "/parity.profiles.v1.ProfilesService/CheckUsernameAvailability"
+	ProfilesService_UpdateSocialProfile_FullMethodName       = "/parity.profiles.v1.ProfilesService/UpdateSocialProfile"
+	ProfilesService_BatchResolveDisplayLabels_FullMethodName = "/parity.profiles.v1.ProfilesService/BatchResolveDisplayLabels"
 )
 
 // ProfilesServiceClient is the client API for ProfilesService service.
@@ -30,8 +36,14 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ProfilesServiceClient interface {
 	Ping(ctx context.Context, in *v1.PingRequest, opts ...grpc.CallOption) (*v1.PingResponse, error)
+	GetQueueProfile(ctx context.Context, in *GetQueueProfileRequest, opts ...grpc.CallOption) (*GetQueueProfileResponse, error)
 	GetProfile(ctx context.Context, in *GetProfileRequest, opts ...grpc.CallOption) (*GetProfileResponse, error)
 	UpsertProfile(ctx context.Context, in *UpsertProfileRequest, opts ...grpc.CallOption) (*UpsertProfileResponse, error)
+	ReserveUsername(ctx context.Context, in *ReserveUsernameRequest, opts ...grpc.CallOption) (*ReserveUsernameResponse, error)
+	ConfirmUsername(ctx context.Context, in *ConfirmUsernameRequest, opts ...grpc.CallOption) (*ConfirmUsernameResponse, error)
+	CheckUsernameAvailability(ctx context.Context, in *CheckUsernameAvailabilityRequest, opts ...grpc.CallOption) (*CheckUsernameAvailabilityResponse, error)
+	UpdateSocialProfile(ctx context.Context, in *UpdateSocialProfileRequest, opts ...grpc.CallOption) (*UpdateSocialProfileResponse, error)
+	BatchResolveDisplayLabels(ctx context.Context, in *BatchResolveDisplayLabelsRequest, opts ...grpc.CallOption) (*BatchResolveDisplayLabelsResponse, error)
 }
 
 type profilesServiceClient struct {
@@ -46,6 +58,16 @@ func (c *profilesServiceClient) Ping(ctx context.Context, in *v1.PingRequest, op
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(v1.PingResponse)
 	err := c.cc.Invoke(ctx, ProfilesService_Ping_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) GetQueueProfile(ctx context.Context, in *GetQueueProfileRequest, opts ...grpc.CallOption) (*GetQueueProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetQueueProfileResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_GetQueueProfile_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -72,13 +94,69 @@ func (c *profilesServiceClient) UpsertProfile(ctx context.Context, in *UpsertPro
 	return out, nil
 }
 
+func (c *profilesServiceClient) ReserveUsername(ctx context.Context, in *ReserveUsernameRequest, opts ...grpc.CallOption) (*ReserveUsernameResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReserveUsernameResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_ReserveUsername_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) ConfirmUsername(ctx context.Context, in *ConfirmUsernameRequest, opts ...grpc.CallOption) (*ConfirmUsernameResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConfirmUsernameResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_ConfirmUsername_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) CheckUsernameAvailability(ctx context.Context, in *CheckUsernameAvailabilityRequest, opts ...grpc.CallOption) (*CheckUsernameAvailabilityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckUsernameAvailabilityResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_CheckUsernameAvailability_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) UpdateSocialProfile(ctx context.Context, in *UpdateSocialProfileRequest, opts ...grpc.CallOption) (*UpdateSocialProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateSocialProfileResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_UpdateSocialProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) BatchResolveDisplayLabels(ctx context.Context, in *BatchResolveDisplayLabelsRequest, opts ...grpc.CallOption) (*BatchResolveDisplayLabelsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchResolveDisplayLabelsResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_BatchResolveDisplayLabels_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProfilesServiceServer is the server API for ProfilesService service.
 // All implementations must embed UnimplementedProfilesServiceServer
 // for forward compatibility.
 type ProfilesServiceServer interface {
 	Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error)
+	GetQueueProfile(context.Context, *GetQueueProfileRequest) (*GetQueueProfileResponse, error)
 	GetProfile(context.Context, *GetProfileRequest) (*GetProfileResponse, error)
 	UpsertProfile(context.Context, *UpsertProfileRequest) (*UpsertProfileResponse, error)
+	ReserveUsername(context.Context, *ReserveUsernameRequest) (*ReserveUsernameResponse, error)
+	ConfirmUsername(context.Context, *ConfirmUsernameRequest) (*ConfirmUsernameResponse, error)
+	CheckUsernameAvailability(context.Context, *CheckUsernameAvailabilityRequest) (*CheckUsernameAvailabilityResponse, error)
+	UpdateSocialProfile(context.Context, *UpdateSocialProfileRequest) (*UpdateSocialProfileResponse, error)
+	BatchResolveDisplayLabels(context.Context, *BatchResolveDisplayLabelsRequest) (*BatchResolveDisplayLabelsResponse, error)
 	mustEmbedUnimplementedProfilesServiceServer()
 }
 
@@ -92,11 +170,29 @@ type UnimplementedProfilesServiceServer struct{}
 func (UnimplementedProfilesServiceServer) Ping(context.Context, *v1.PingRequest) (*v1.PingResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Ping not implemented")
 }
+func (UnimplementedProfilesServiceServer) GetQueueProfile(context.Context, *GetQueueProfileRequest) (*GetQueueProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetQueueProfile not implemented")
+}
 func (UnimplementedProfilesServiceServer) GetProfile(context.Context, *GetProfileRequest) (*GetProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetProfile not implemented")
 }
 func (UnimplementedProfilesServiceServer) UpsertProfile(context.Context, *UpsertProfileRequest) (*UpsertProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpsertProfile not implemented")
+}
+func (UnimplementedProfilesServiceServer) ReserveUsername(context.Context, *ReserveUsernameRequest) (*ReserveUsernameResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReserveUsername not implemented")
+}
+func (UnimplementedProfilesServiceServer) ConfirmUsername(context.Context, *ConfirmUsernameRequest) (*ConfirmUsernameResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmUsername not implemented")
+}
+func (UnimplementedProfilesServiceServer) CheckUsernameAvailability(context.Context, *CheckUsernameAvailabilityRequest) (*CheckUsernameAvailabilityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckUsernameAvailability not implemented")
+}
+func (UnimplementedProfilesServiceServer) UpdateSocialProfile(context.Context, *UpdateSocialProfileRequest) (*UpdateSocialProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSocialProfile not implemented")
+}
+func (UnimplementedProfilesServiceServer) BatchResolveDisplayLabels(context.Context, *BatchResolveDisplayLabelsRequest) (*BatchResolveDisplayLabelsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchResolveDisplayLabels not implemented")
 }
 func (UnimplementedProfilesServiceServer) mustEmbedUnimplementedProfilesServiceServer() {}
 func (UnimplementedProfilesServiceServer) testEmbeddedByValue()                         {}
@@ -137,6 +233,24 @@ func _ProfilesService_Ping_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProfilesService_GetQueueProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetQueueProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).GetQueueProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_GetQueueProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).GetQueueProfile(ctx, req.(*GetQueueProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ProfilesService_GetProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetProfileRequest)
 	if err := dec(in); err != nil {
@@ -173,6 +287,96 @@ func _ProfilesService_UpsertProfile_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProfilesService_ReserveUsername_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReserveUsernameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).ReserveUsername(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_ReserveUsername_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).ReserveUsername(ctx, req.(*ReserveUsernameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_ConfirmUsername_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmUsernameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).ConfirmUsername(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_ConfirmUsername_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).ConfirmUsername(ctx, req.(*ConfirmUsernameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_CheckUsernameAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckUsernameAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).CheckUsernameAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_CheckUsernameAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).CheckUsernameAvailability(ctx, req.(*CheckUsernameAvailabilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_UpdateSocialProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSocialProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).UpdateSocialProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_UpdateSocialProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).UpdateSocialProfile(ctx, req.(*UpdateSocialProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_BatchResolveDisplayLabels_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchResolveDisplayLabelsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).BatchResolveDisplayLabels(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_BatchResolveDisplayLabels_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).BatchResolveDisplayLabels(ctx, req.(*BatchResolveDisplayLabelsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ProfilesService_ServiceDesc is the grpc.ServiceDesc for ProfilesService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -185,12 +389,36 @@ var ProfilesService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ProfilesService_Ping_Handler,
 		},
 		{
+			MethodName: "GetQueueProfile",
+			Handler:    _ProfilesService_GetQueueProfile_Handler,
+		},
+		{
 			MethodName: "GetProfile",
 			Handler:    _ProfilesService_GetProfile_Handler,
 		},
 		{
 			MethodName: "UpsertProfile",
 			Handler:    _ProfilesService_UpsertProfile_Handler,
+		},
+		{
+			MethodName: "ReserveUsername",
+			Handler:    _ProfilesService_ReserveUsername_Handler,
+		},
+		{
+			MethodName: "ConfirmUsername",
+			Handler:    _ProfilesService_ConfirmUsername_Handler,
+		},
+		{
+			MethodName: "CheckUsernameAvailability",
+			Handler:    _ProfilesService_CheckUsernameAvailability_Handler,
+		},
+		{
+			MethodName: "UpdateSocialProfile",
+			Handler:    _ProfilesService_UpdateSocialProfile_Handler,
+		},
+		{
+			MethodName: "BatchResolveDisplayLabels",
+			Handler:    _ProfilesService_BatchResolveDisplayLabels_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

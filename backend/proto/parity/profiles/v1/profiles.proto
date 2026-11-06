@@ -3,13 +3,20 @@ syntax = "proto3";
 package parity.profiles.v1;
 
 import "parity/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/parity/parity/gen/go/parity/profiles/v1;profilesv1";
 
 service ProfilesService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+  rpc GetQueueProfile(GetQueueProfileRequest) returns (GetQueueProfileResponse);
   rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
   rpc UpsertProfile(UpsertProfileRequest) returns (UpsertProfileResponse);
+  rpc ReserveUsername(ReserveUsernameRequest) returns (ReserveUsernameResponse);
+  rpc ConfirmUsername(ConfirmUsernameRequest) returns (ConfirmUsernameResponse);
+  rpc CheckUsernameAvailability(CheckUsernameAvailabilityRequest) returns (CheckUsernameAvailabilityResponse);
+  rpc UpdateSocialProfile(UpdateSocialProfileRequest) returns (UpdateSocialProfileResponse);
+  rpc BatchResolveDisplayLabels(BatchResolveDisplayLabelsRequest) returns (BatchResolveDisplayLabelsResponse);
 }
 
 enum ExpressionPreset {
@@ -19,7 +26,14 @@ enum ExpressionPreset {
   EXPRESSION_PRESET_FULL = 3;
 }
 
-message Profile {
+enum UsernameError {
+  USERNAME_ERROR_UNSPECIFIED = 0;
+  USERNAME_ERROR_INVALID = 1;
+  USERNAME_ERROR_TAKEN = 2;
+  USERNAME_ERROR_RESERVED = 3;
+}
+
+message QueueProfile {
   string user_id = 1;
   ExpressionPreset want = 2;
   ExpressionPreset offer = 3;
@@ -27,8 +41,30 @@ message Profile {
   bool relaxation_enabled = 5;
 }
 
-message GetProfileRequest {
+message GetQueueProfileRequest {
   string user_id = 1;
+}
+
+message GetQueueProfileResponse {
+  QueueProfile profile = 1;
+}
+
+message Profile {
+  string user_id = 1;
+  ExpressionPreset want = 2;
+  ExpressionPreset offer = 3;
+  string coarse_area = 4;
+  bool relaxation_enabled = 5;
+  string username = 6;
+  string display_name = 7;
+  string bio = 8;
+  bool username_set = 9;
+  google.protobuf.Timestamp username_change_available_at = 10;
+}
+
+message GetProfileRequest {
+  string target_user_id = 1;
+  string viewer_user_id = 2;
 }
 
 message GetProfileResponse {
@@ -41,4 +77,53 @@ message UpsertProfileRequest {
 
 message UpsertProfileResponse {
   Profile profile = 1;
+}
+
+message ReserveUsernameRequest {
+  string username = 1;
+  string user_id = 2;
+}
+
+message ReserveUsernameResponse {}
+
+message ConfirmUsernameRequest {
+  string username = 1;
+  string user_id = 2;
+}
+
+message ConfirmUsernameResponse {}
+
+message CheckUsernameAvailabilityRequest {
+  string username = 1;
+}
+
+message CheckUsernameAvailabilityResponse {
+  bool available = 1;
+  UsernameError error = 2;
+}
+
+message UpdateSocialProfileRequest {
+  string user_id = 1;
+  optional string username = 2;
+  optional string display_name = 3;
+  optional string bio = 4;
+}
+
+message UpdateSocialProfileResponse {
+  Profile profile = 1;
+  UsernameError username_error = 2;
+}
+
+message BatchResolveDisplayLabelsRequest {
+  string viewer_user_id = 1;
+  repeated string target_user_ids = 2;
+}
+
+message DisplayLabel {
+  string user_id = 1;
+  string label = 2;
+}
+
+message BatchResolveDisplayLabelsResponse {
+  repeated DisplayLabel labels = 1;
 }
