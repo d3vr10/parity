@@ -35,10 +35,13 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 		return uuid.Nil, status.Error(codes.InvalidArgument, "queue_session_id required")
 	}
 	entry, err := s.Store.GetByUser(ctx, userID)
-	if err == nil && entry.DeclineCooldownUntil != nil && s.now().Before(*entry.DeclineCooldownUntil) {
-		return uuid.Nil, status.Errorf(codes.FailedPrecondition, "decline cooldown until %s", entry.DeclineCooldownUntil.Format(time.RFC3339))
+	if err == nil {
+		now := s.now()
+		if entry.DeclineCooldownUntil != nil && now.Before(*entry.DeclineCooldownUntil) {
+			return uuid.Nil, cooldownActiveStatus(entry.DeclineCooldownUntil.Sub(now))
+		}
 	}
-	profResp, err := s.Profiles.API.GetProfile(ctx, &profilesv1.GetProfileRequest{UserId: userID.String()})
+	profResp, err := s.Profiles.API.GetQueueProfile(ctx, &profilesv1.GetQueueProfileRequest{UserId: userID.String()})
 	if err != nil {
 		return uuid.Nil, status.Errorf(codes.FailedPrecondition, "profile required before queue")
 	}
@@ -65,14 +68,20 @@ func (s *Service) Leave(ctx context.Context, userID uuid.UUID) error {
 	return s.Store.Leave(ctx, userID)
 }
 
+func (s *Service) EvictAbsent(ctx context.Context) (int, error) {
+	return s.Store.EvictInactive(ctx, s.now())
+}
+
 type Status struct {
-	State                 string
-	JoinedAt              time.Time
-	WaitSeconds           int32
-	WideningSearch        bool
-	PartnerUserID         string
-	ProposalID            string
-	DeclineCooldownUntil  *time.Time
+	State                        string
+	JoinedAt                     time.Time
+	WaitSeconds                  int32
+	WideningSearch               bool
+	PartnerUserID                string
+	ProposalID                   string
+	DeclineCooldownUntil         *time.Time
+	DeclineCooldownRetryAfterMs  int64
+	DeclineCooldownPolicyMs      int64
 }
 
 func (s *Service) Status(ctx context.Context, userID uuid.UUID) (Status, error) {
@@ -83,20 +92,30 @@ func (s *Service) Status(ctx context.Context, userID uuid.UUID) (Status, error) 
 	if err != nil {
 		return Status{}, err
 	}
-	wait := s.now().Sub(e.JoinedAt)
+	now := s.now()
 	st := Status{
-		State:          e.State,
-		JoinedAt:       e.JoinedAt,
-		WaitSeconds:    int32(wait.Seconds()),
-		WideningSearch: expression.WideningSearch(wait, e.RelaxationEnabled),
+		DeclineCooldownUntil:        e.DeclineCooldownUntil,
+		DeclineCooldownRetryAfterMs: cooldownRetryAfter(now, e.DeclineCooldownUntil),
+		DeclineCooldownPolicyMs:     declineCooldownPolicyMs(e),
 	}
+	if e.State == store.StateLeft {
+		st.State = store.StateLeft
+		return st, nil
+	}
+	wait := now.Sub(e.JoinedAt)
+	st.State = e.State
+	st.JoinedAt = e.JoinedAt
+	st.WaitSeconds = int32(wait.Seconds())
+	st.WideningSearch = expression.WideningSearch(wait, e.RelaxationEnabled)
 	if e.PartnerUserID != nil {
 		st.PartnerUserID = e.PartnerUserID.String()
 	}
 	if e.ProposalID != nil {
 		st.ProposalID = e.ProposalID.String()
 	}
-	st.DeclineCooldownUntil = e.DeclineCooldownUntil
+	if e.State == store.StateWaiting || e.State == store.StateProposed || e.State == store.StateCommitted {
+		_ = s.Store.TouchActive(ctx, userID, now)
+	}
 	return st, nil
 }
 

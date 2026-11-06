@@ -93,10 +93,11 @@ func (s *Service) GetCard(ctx context.Context, userID uuid.UUID) (Card, error) {
 	if userID == pr.UserB {
 		partnerID = pr.UserA
 	}
-	prof, err := s.Profiles.API.GetProfile(ctx, &profilesv1.GetProfileRequest{UserId: partnerID.String()})
+	profResp, err := s.Profiles.API.GetQueueProfile(ctx, &profilesv1.GetQueueProfileRequest{UserId: partnerID.String()})
 	if err != nil {
 		return Card{}, status.Errorf(codes.Internal, "partner profile: %v", err)
 	}
+	p := profResp.GetProfile()
 	remaining := int32(pr.ExpiresAt.Sub(s.now()).Seconds())
 	if remaining < 0 {
 		remaining = 0
@@ -107,8 +108,8 @@ func (s *Service) GetCard(ctx context.Context, userID uuid.UUID) (Card, error) {
 		ProposalID:             pr.ID,
 		State:                  pr.State,
 		PartnerUserID:          partnerID,
-		PartnerWant:            prof.GetProfile().GetWant(),
-		PartnerOffer:           prof.GetProfile().GetOffer(),
+		PartnerWant:            p.GetWant(),
+		PartnerOffer:           p.GetOffer(),
 		AcceptSecondsRemaining: remaining,
 		YouAccepted:            youAccepted,
 		PartnerAccepted:        partnerAccepted,
