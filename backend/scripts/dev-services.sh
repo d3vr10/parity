@@ -11,6 +11,14 @@ log_dir="$state_dir/logs"
 
 mkdir -p "$pid_dir" "$log_dir"
 
+compose_env="$repo/deploy/compose/.env"
+if [[ -f "$compose_env" ]]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "$compose_env"
+  set +a
+fi
+
 # go run leaves the compiled binary listening after the wrapper exits; free these on stop/start.
 declare -A SERVICE_PORT=(
   [gateway]=8081

@@ -1,6 +1,7 @@
 /bin/
 *.exe
 .env
+deploy/compose/.env
 .idea/
 .vscode/
 frontend/node_modules/
