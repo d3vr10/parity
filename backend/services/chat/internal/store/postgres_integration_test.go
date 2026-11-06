@@ -183,6 +183,9 @@ func TestEnsureThreadSecondMeetingSamePair(t *testing.T) {
 	if n := threadCount(ctx, t, pg); n != 1 {
 		t.Fatalf("thread count=%d", n)
 	}
+	if c := contactCount(ctx, t, pg); c != 1 {
+		t.Fatalf("active contact count=%d", c)
+	}
 	if store.DuplicateEventIgnoredTotal() != 1 {
 		t.Fatalf("duplicate ignored=%d", store.DuplicateEventIgnoredTotal())
 	}
