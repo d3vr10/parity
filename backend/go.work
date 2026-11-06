@@ -12,5 +12,6 @@ use (
 	./services/identity
 	./services/matching
 	./services/moderation
+	./services/presence
 	./services/profiles
 )

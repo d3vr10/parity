@@ -193,6 +193,19 @@ func parseServiceToken(token string, registry *Registry, audience string) (strin
 	return claims.Service, nil
 }
 
+// CallerFromContext returns the authenticated service name from incoming metadata.
+func CallerFromContext(ctx context.Context, registry *Registry, audience string) (string, error) {
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return "", status.Error(codes.Unauthenticated, "missing metadata")
+	}
+	raw, err := bearerFromMD(md)
+	if err != nil {
+		return "", err
+	}
+	return parseServiceToken(raw, registry, audience)
+}
+
 func authorize(ctx context.Context, calleeService, fullMethod string, registry *Registry, allowlist *Allowlist) error {
 	if fullMethod == "/grpc.health.v1.Health/Check" || fullMethod == "/grpc.health.v1.Health/Watch" {
 		return nil
