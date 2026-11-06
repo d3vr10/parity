@@ -16,6 +16,7 @@ import (
 )
 
 var ErrNotFound = errors.New("not found")
+var ErrCallFinished = errors.New("call finished for proposal")
 
 type Call struct {
 	ID               uuid.UUID
@@ -77,12 +78,22 @@ func (p *Postgres) StartCall(ctx context.Context, caller, partner uuid.UUID, pro
 	}
 	if proposalID != nil {
 		var callID uuid.UUID
+		var callState string
 		err := p.pool.QueryRow(ctx, `
-			SELECT id FROM calls
-			WHERE proposal_id = $1 AND state IN ($2, $3, $4)
-			LIMIT 1`, *proposalID, domain.CallPending, domain.CallActive, domain.CallEnded).Scan(&callID)
+			SELECT id, state FROM calls
+			WHERE proposal_id = $1
+			ORDER BY created_at DESC
+			LIMIT 1`, *proposalID).Scan(&callID, &callState)
 		if err == nil {
-			return p.callForUser(ctx, callID, caller)
+			switch callState {
+			case domain.CallPending, domain.CallActive:
+				return p.callForUser(ctx, callID, caller)
+			case domain.CallEnded, domain.CallClosed:
+				return Call{}, "", ErrCallFinished
+			}
+		}
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return Call{}, "", err
 		}
 	}
 
@@ -111,19 +122,44 @@ func (p *Postgres) StartCall(ctx context.Context, caller, partner uuid.UUID, pro
 	}
 	if proposalID != nil {
 		var existing uuid.UUID
+		var callState string
 		err := tx.QueryRow(ctx, `
-			SELECT id FROM calls
-			WHERE proposal_id = $1 AND state IN ($2, $3, $4)
-			LIMIT 1 FOR UPDATE`, *proposalID, domain.CallPending, domain.CallActive, domain.CallEnded).Scan(&existing)
+			SELECT id, state FROM calls
+			WHERE proposal_id = $1
+			ORDER BY created_at DESC
+			LIMIT 1 FOR UPDATE`, *proposalID).Scan(&existing, &callState)
 		if err == nil {
 			if err := tx.Commit(ctx); err != nil {
 				return Call{}, "", err
 			}
-			return p.callForUser(ctx, existing, caller)
+			switch callState {
+			case domain.CallPending, domain.CallActive:
+				return p.callForUser(ctx, existing, caller)
+			case domain.CallEnded, domain.CallClosed:
+				return Call{}, "", ErrCallFinished
+			}
 		}
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return Call{}, "", err
 		}
+	}
+
+	var openID uuid.UUID
+	var openState string
+	err = tx.QueryRow(ctx, `
+		SELECT id, state FROM calls
+		WHERE user_a = $1 AND user_b = $2 AND state IN ($3, $4)
+		ORDER BY created_at DESC
+		LIMIT 1 FOR UPDATE`,
+		storedA, storedB, domain.CallPending, domain.CallActive).Scan(&openID, &openState)
+	if err == nil {
+		if err := tx.Commit(ctx); err != nil {
+			return Call{}, "", err
+		}
+		return p.callForUser(ctx, openID, caller)
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return Call{}, "", err
 	}
 
 	callID := uuid.New()
@@ -228,8 +264,8 @@ func (p *Postgres) EndCall(ctx context.Context, callID, userID uuid.UUID, now ti
 	windowEnd := now.Add(domain.LikeWindow)
 	_, err := p.pool.Exec(ctx, `
 		UPDATE calls SET state = $2, ended_at = $3, like_window_ends_at = $4
-		WHERE id = $1 AND state = $5`,
-		callID, domain.CallEnded, now, windowEnd, domain.CallActive)
+		WHERE id = $1 AND state IN ($5, $6)`,
+		callID, domain.CallEnded, now, windowEnd, domain.CallPending, domain.CallActive)
 	if err != nil {
 		return Call{}, err
 	}

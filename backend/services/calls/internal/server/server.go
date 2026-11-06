@@ -9,6 +9,7 @@ import (
 
 	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	presencev1 "github.com/parity/parity/gen/go/parity/presence/v1"
 	"github.com/parity/parity/services/calls/internal/lifecycle"
 	"github.com/parity/parity/services/calls/internal/signaling"
 	"github.com/parity/parity/services/calls/internal/turn"
@@ -22,6 +23,7 @@ type Server struct {
 
 	hub        *signaling.Hub
 	Lifecycle  *lifecycle.Service
+	Presence   presencev1.PresenceServiceClient
 	turnSecret string
 	turnURLs   []string
 	turnTTL    time.Duration

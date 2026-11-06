@@ -10,10 +10,12 @@ import (
 	"time"
 
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	presencev1 "github.com/parity/parity/gen/go/parity/presence/v1"
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/services/calls/internal/chatclient"
+	callpresence "github.com/parity/parity/services/calls/internal/presence"
 	"github.com/parity/parity/services/calls/internal/lifecycle"
 	"github.com/parity/parity/services/calls/internal/outbox"
 	srv "github.com/parity/parity/services/calls/internal/server"
@@ -47,6 +49,21 @@ func main() {
 	defer pg.Close()
 
 	lc := &lifecycle.Service{Store: pg}
+
+	presenceAddr := os.Getenv("PARITY_PRESENCE_GRPC_ADDR")
+	if presenceAddr == "" {
+		presenceAddr = "127.0.0.1:50057"
+	}
+	var presenceClient presencev1.PresenceServiceClient
+	if cfg.PrivateKeyPath != "" {
+		pc, presConn, err := callpresence.Dial(ctx, presenceAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("presence client unavailable", "err", err)
+		} else {
+			defer presConn.Close()
+			presenceClient = pc
+		}
+	}
 
 	chatAddr := os.Getenv("PARITY_CHAT_GRPC_ADDR")
 	if chatAddr == "" {
@@ -116,7 +133,9 @@ func main() {
 		panic(err)
 	}
 	s := grpc.NewServer(opts...)
-	callsv1.RegisterCallsServiceServer(s, srv.NewWithLifecycle(lc))
+	srvInst := srv.NewWithLifecycle(lc)
+	srvInst.Presence = presenceClient
+	callsv1.RegisterCallsServiceServer(s, srvInst)
 	health.RegisterGRPC(s)
 
 	mux := http.NewServeMux()

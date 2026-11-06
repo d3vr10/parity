@@ -9,7 +9,7 @@ require (
 	github.com/parity/parity/pkg/service v0.0.0
 	golang.org/x/sync v0.24.0
 	google.golang.org/grpc v1.76.0
-	google.golang.org/protobuf v1.36.10
+	google.golang.org/protobuf v1.36.12
 )
 
 require (

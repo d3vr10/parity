@@ -2,10 +2,13 @@ package server
 
 import (
 	"context"
+	"errors"
 
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	"github.com/google/uuid"
 	"github.com/parity/parity/services/calls/internal/domain"
+	"github.com/parity/parity/services/calls/internal/presence"
+	"github.com/parity/parity/services/calls/internal/store"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -32,6 +35,9 @@ func (s *Server) StartCall(ctx context.Context, req *callsv1.StartCallRequest) (
 		prop = &id
 	}
 	c, peer, err := s.Lifecycle.StartCall(ctx, userA, userB, prop, req.GetIdempotencyKey())
+	if errors.Is(err, store.ErrCallFinished) {
+		return nil, status.Error(codes.FailedPrecondition, "call already ended for this match")
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -51,6 +57,7 @@ func (s *Server) ReportConnected(ctx context.Context, req *callsv1.ReportConnect
 	if err != nil {
 		return nil, err
 	}
+	presence.SetInCall(ctx, s.Presence, userID.String(), true)
 	return &callsv1.ReportConnectedResponse{State: callStateToProto(c.State)}, nil
 }
 
@@ -67,6 +74,7 @@ func (s *Server) EndCall(ctx context.Context, req *callsv1.EndCallRequest) (*cal
 	if err != nil {
 		return nil, err
 	}
+	presence.SetInCall(ctx, s.Presence, userID.String(), false)
 	resp := &callsv1.EndCallResponse{State: callStateToProto(c.State)}
 	if c.LikeWindowEndsAt != nil {
 		resp.LikeWindowEndsAt = timestamppb.New(*c.LikeWindowEndsAt)
