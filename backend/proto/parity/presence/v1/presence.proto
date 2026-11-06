@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package parity.presence.v1;
+
+import "parity/common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/parity/parity/gen/go/parity/presence/v1;presencev1";
+
+service PresenceService {
+  rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+
+  // Gateway-only (service identity).
+  rpc Connected(ConnectedRequest) returns (ConnectedResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc Disconnected(DisconnectedRequest) returns (DisconnectedResponse);
+
+  // Calls service (ReportConnected / EndCall lifecycle).
+  rpc SetInCall(SetInCallRequest) returns (SetInCallResponse);
+
+  // Viewer id from x-parity-user-id metadata (gateway-only callers).
+  rpc GetSettings(GetSettingsRequest) returns (GetSettingsResponse);
+  rpc UpdateSettings(UpdateSettingsRequest) returns (UpdateSettingsResponse);
+  rpc GetStatuses(GetStatusesRequest) returns (GetStatusesResponse);
+
+  // Identity on account deletion.
+  rpc DeleteAccountData(DeleteAccountDataRequest) returns (DeleteAccountDataResponse);
+}
+
+message ConnectedRequest {
+  string user_id = 1;
+}
+
+message ConnectedResponse {}
+
+message HeartbeatRequest {
+  repeated string user_ids = 1;
+}
+
+message HeartbeatResponse {}
+
+message DisconnectedRequest {
+  string user_id = 1;
+  google.protobuf.Timestamp at = 2;
+}
+
+message DisconnectedResponse {}
+
+message SetInCallRequest {
+  string user_id = 1;
+  bool in_call = 2;
+}
+
+message SetInCallResponse {}
+
+message GetSettingsRequest {}
+
+message PresenceSettings {
+  bool show_online = 1;
+  bool show_last_seen = 2;
+  bool share_typing = 3;
+}
+
+message GetSettingsResponse {
+  PresenceSettings settings = 1;
+}
+
+message UpdateSettingsRequest {
+  PresenceSettings settings = 1;
+}
+
+message UpdateSettingsResponse {
+  PresenceSettings settings = 1;
+}
+
+message GetStatusesRequest {
+  repeated string target_user_ids = 1;
+}
+
+enum PresenceStatus {
+  PRESENCE_STATUS_UNSPECIFIED = 0;
+  PRESENCE_STATUS_OFFLINE_OR_HIDDEN = 1;
+  PRESENCE_STATUS_ONLINE = 2;
+}
+
+enum LastSeenBucket {
+  LAST_SEEN_BUCKET_UNSPECIFIED = 0;
+  LAST_SEEN_BUCKET_RECENTLY = 1;
+  LAST_SEEN_BUCKET_TODAY = 2;
+  LAST_SEEN_BUCKET_THIS_WEEK = 3;
+}
+
+message TargetStatus {
+  string target_user_id = 1;
+  PresenceStatus status = 2;
+  LastSeenBucket last_seen = 3;
+}
+
+message GetStatusesResponse {
+  repeated TargetStatus statuses = 1;
+}
+
+message DeleteAccountDataRequest {
+  string user_id = 1;
+}
+
+message DeleteAccountDataResponse {}
