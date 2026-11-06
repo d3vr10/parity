@@ -1,0 +1,2 @@
+user default off
+user presence on >${VALKEY_PRESENCE_PASSWORD} ~presence:* &* +get +set +del +expire +ttl +mget +exists +scan +ping +info -flushall -flushdb -config -keys -@all

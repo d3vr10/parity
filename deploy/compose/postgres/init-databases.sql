@@ -34,3 +34,9 @@ CREATE USER moderation WITH PASSWORD 'moderation';
 GRANT ALL PRIVILEGES ON DATABASE moderation_db TO moderation;
 \c moderation_db
 GRANT ALL ON SCHEMA public TO moderation;
+
+CREATE DATABASE presence_db;
+CREATE USER presence WITH PASSWORD 'presence';
+GRANT ALL PRIVILEGES ON DATABASE presence_db TO presence;
+\c presence_db
+GRANT ALL ON SCHEMA public TO presence;

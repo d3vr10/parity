@@ -1,10 +1,12 @@
 services:
   postgres:
     image: postgres:18-alpine
+    env_file:
+      - .env
     environment:
-      POSTGRES_USER: parity
-      POSTGRES_PASSWORD: parity
-      POSTGRES_DB: parity
+      POSTGRES_USER: ${POSTGRES_USER:-parity}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-parity}
+      POSTGRES_DB: ${POSTGRES_DB:-parity}
     ports:
       - "5432:5432"
     volumes:
@@ -12,10 +14,30 @@ services:
       - postgres_data:/var/lib/postgresql
       - ./postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U parity"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-parity}"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  valkey:
+    image: valkey/valkey:8.0.2
+    env_file:
+      - .env
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sed "s|$${VALKEY_PRESENCE_PASSWORD}|$$VALKEY_PRESENCE_PASSWORD|g" /etc/valkey/users.acl.template > /tmp/users.acl
+        exec valkey-server --protected-mode yes --save "" --appendonly no --maxmemory 64mb --maxmemory-policy volatile-ttl --aclfile /tmp/users.acl
+    volumes:
+      - ./valkey/users.acl.template:/etc/valkey/users.acl.template:ro
+    environment:
+      VALKEY_PRESENCE_PASSWORD: ${VALKEY_PRESENCE_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -u presence -a \"$$VALKEY_PRESENCE_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 128m
 
   coturn:
     image: coturn/coturn:4.6.3
