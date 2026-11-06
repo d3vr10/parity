@@ -12,7 +12,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 	"github.com/parity/parity/pkg/usertoken"
+	"github.com/parity/parity/services/identity/internal/profiles"
 	"github.com/parity/parity/services/identity/internal/refresh"
 	"github.com/parity/parity/services/identity/internal/store"
 	idwebauthn "github.com/parity/parity/services/identity/internal/webauthn"
@@ -26,12 +28,14 @@ type API struct {
 	Signer   *usertoken.Signer
 	Verifier *usertoken.Verifier
 	WebAuthn *idwebauthn.Provider
+	Profiles *profiles.Client
 }
 
 func (a *API) Router() http.Handler {
 	r := chi.NewRouter()
 	r.Post("/v1/auth/register/begin", a.registerBegin)
 	r.Post("/v1/auth/register/finish", a.registerFinish)
+	r.Get("/v1/auth/username/check", a.checkUsername)
 	r.Post("/v1/auth/login/begin", a.loginBegin)
 	r.Post("/v1/auth/login/finish", a.loginFinish)
 	r.Post("/v1/auth/refresh", a.refreshToken)
@@ -43,9 +47,10 @@ func (a *API) Router() http.Handler {
 func (a *API) registerBegin(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		InviteCode string `json:"invite_code"`
+		Username   string `json:"username"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.InviteCode == "" {
-		http.Error(w, "invite_code required", http.StatusBadRequest)
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.InviteCode == "" || body.Username == "" {
+		http.Error(w, "invite_code and username required", http.StatusBadRequest)
 		return
 	}
 	userID, err := a.WebAuthn.NewUserForRegistration(r.Context(), body.InviteCode)
@@ -57,6 +62,12 @@ func (a *API) registerBegin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	if a.Profiles != nil {
+		if err := a.Profiles.ReserveUsername(r.Context(), userID.String(), body.Username); err != nil {
+			http.Error(w, "username unavailable", http.StatusConflict)
+			return
+		}
+	}
 	opts, sessionID, err := a.WebAuthn.BeginRegistration(r.Context(), userID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -65,6 +76,7 @@ func (a *API) registerBegin(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{
 		"user_id":    userID.String(),
 		"session_id": sessionID.String(),
+		"username":   body.Username,
 		"options":    opts,
 	})
 }
@@ -73,6 +85,7 @@ func (a *API) registerFinish(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		UserID    string          `json:"user_id"`
 		SessionID string          `json:"session_id"`
+		Username  string          `json:"username"`
 		Response  json.RawMessage `json:"response"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -99,7 +112,42 @@ func (a *API) registerFinish(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+	if a.Profiles != nil && body.Username != "" {
+		if err := a.Profiles.ConfirmUsername(r.Context(), userID.String(), body.Username); err != nil {
+			http.Error(w, "username confirmation failed", http.StatusConflict)
+			return
+		}
+	}
 	a.issueSession(w, r, userID, true)
+}
+
+func (a *API) checkUsername(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimSpace(r.URL.Query().Get("username"))
+	if name == "" {
+		http.Error(w, "username required", http.StatusBadRequest)
+		return
+	}
+	if a.Profiles == nil {
+		writeJSON(w, map[string]any{"available": true})
+		return
+	}
+	ok, uerr, err := a.Profiles.CheckUsername(r.Context(), name)
+	if err != nil {
+		http.Error(w, "unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	out := map[string]any{"available": ok}
+	if !ok {
+		switch uerr {
+		case profilesv1.UsernameError_USERNAME_ERROR_TAKEN:
+			out["reason"] = "taken"
+		case profilesv1.UsernameError_USERNAME_ERROR_RESERVED:
+			out["reason"] = "reserved"
+		default:
+			out["reason"] = "invalid"
+		}
+	}
+	writeJSON(w, out)
 }
 
 func (a *API) loginBegin(w http.ResponseWriter, r *http.Request) {

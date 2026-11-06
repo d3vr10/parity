@@ -15,6 +15,7 @@ import (
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/pkg/usertoken"
 	"github.com/parity/parity/services/identity/internal/httpapi"
+	"github.com/parity/parity/services/identity/internal/profiles"
 	"github.com/parity/parity/services/identity/internal/refresh"
 	"github.com/parity/parity/services/identity/internal/server"
 	"github.com/parity/parity/services/identity/internal/store"
@@ -65,7 +66,21 @@ func main() {
 		panic(err)
 	}
 	refreshSvc := &refresh.Service{Store: pg, TTL: 30 * 24 * time.Hour}
-	api := &httpapi.API{Store: pg, Refresh: refreshSvc, Signer: signer, Verifier: verifier, WebAuthn: wa}
+	var profClient *profiles.Client
+	profAddr := os.Getenv("PARITY_PROFILES_GRPC_ADDR")
+	if profAddr == "" {
+		profAddr = "127.0.0.1:50055"
+	}
+	if cfg.PrivateKeyPath != "" {
+		pc, profConn, err := profiles.Dial(ctx, profAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("profiles client unavailable", "err", err)
+		} else {
+			defer profConn.Close()
+			profClient = pc
+		}
+	}
+	api := &httpapi.API{Store: pg, Refresh: refreshSvc, Signer: signer, Verifier: verifier, WebAuthn: wa, Profiles: profClient}
 	grpcSrv := &server.GRPC{Store: pg, Verifier: verifier}
 
 	registry, err := grpcauth.LoadRegistry(cfg.RegistryPath)
