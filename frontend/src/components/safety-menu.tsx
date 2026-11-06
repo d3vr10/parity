@@ -67,7 +67,7 @@ export function SafetyMenu({
 
   return (
     <>
-      <Button variant="ghost" size="sm" className="text-muted" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setOpen(true)}>
         Safety
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -102,7 +102,7 @@ export function SafetyMenu({
         </DialogContent>
       </Dialog>
       {message ? (
-        <p className="text-center text-xs text-muted" role="status">
+        <p className="text-center text-xs text-muted-foreground" role="status">
           {message}
         </p>
       ) : null}

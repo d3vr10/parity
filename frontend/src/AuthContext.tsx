@@ -14,12 +14,13 @@ import {
   registerWithInvite,
   restoreSession,
 } from "./auth";
+import { api } from "./api/client";
 
 type AuthState = {
   accessToken: string | null;
   loading: boolean;
   identityUnavailable: boolean;
-  register: (inviteCode: string) => Promise<void>;
+  register: (inviteCode: string, username: string) => Promise<void>;
   login: () => Promise<void>;
   logout: () => Promise<void>;
   wsTicket: () => Promise<string>;
@@ -41,8 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const register = useCallback(async (inviteCode: string) => {
-    const token = await registerWithInvite(inviteCode);
+  const register = useCallback(async (inviteCode: string, username: string) => {
+    const token = await registerWithInvite(inviteCode, username);
     setAccessToken(token);
     setIdentityUnavailable(false);
   }, []);
@@ -54,9 +55,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    if (accessToken) {
+      try {
+        await api.leaveQueue(accessToken);
+      } catch {
+        /* ignore */
+      }
+    }
     await logoutSession();
     setAccessToken(null);
-  }, []);
+  }, [accessToken]);
 
   const wsTicket = useCallback(async () => {
     if (!accessToken) {

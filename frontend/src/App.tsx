@@ -10,12 +10,15 @@ import { CallPage } from "./screens/CallPage";
 import { SettingsPage } from "./screens/SettingsPage";
 import { ChatThreadsPage } from "./screens/ChatThreadsPage";
 import { ChatThreadPage } from "./screens/ChatThreadPage";
+import { UsernameSetupPage } from "./screens/UsernameSetupPage";
+import { ContactsPage } from "./screens/ContactsPage";
+import { QueueLayoutPreview } from "./dev/queue-layout-preview";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const auth = useAuth();
   if (auth.loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background text-muted">
+      <div className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground">
         Restoring session…
       </div>
     );
@@ -30,11 +33,26 @@ function RequireAuth({ children }: { children: ReactNode }) {
   );
 }
 
+function UsernameGate({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (session.profileLoading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground">
+        Loading…
+      </div>
+    );
+  }
+  if (session.needsUsername) {
+    return <Navigate to="/username" replace />;
+  }
+  return children;
+}
+
 function ProfileGate({ children }: { children: ReactNode }) {
   const session = useSession();
   if (session.profileLoading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background text-muted">
+      <div className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground">
         Loading…
       </div>
     );
@@ -50,10 +68,20 @@ export default function App() {
     <Routes>
       <Route path="/" element={<InvitePage />} />
       <Route
+        path="/username"
+        element={
+          <RequireAuth>
+            <UsernameSetupPage />
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/onboarding"
         element={
           <RequireAuth>
-            <OnboardingPage />
+            <UsernameGate>
+              <OnboardingPage />
+            </UsernameGate>
           </RequireAuth>
         }
       />
@@ -61,9 +89,11 @@ export default function App() {
         path="/queue"
         element={
           <RequireAuth>
-            <ProfileGate>
-              <QueuePage />
-            </ProfileGate>
+            <UsernameGate>
+              <ProfileGate>
+                <QueuePage />
+              </ProfileGate>
+            </UsernameGate>
           </RequireAuth>
         }
       />
@@ -71,9 +101,23 @@ export default function App() {
         path="/call/:callId"
         element={
           <RequireAuth>
-            <ProfileGate>
-              <CallPage />
-            </ProfileGate>
+            <UsernameGate>
+              <ProfileGate>
+                <CallPage />
+              </ProfileGate>
+            </UsernameGate>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/contacts"
+        element={
+          <RequireAuth>
+            <UsernameGate>
+              <ProfileGate>
+                <ContactsPage />
+              </ProfileGate>
+            </UsernameGate>
           </RequireAuth>
         }
       />
@@ -81,9 +125,11 @@ export default function App() {
         path="/chat"
         element={
           <RequireAuth>
-            <ProfileGate>
-              <ChatThreadsPage />
-            </ProfileGate>
+            <UsernameGate>
+              <ProfileGate>
+                <ChatThreadsPage />
+              </ProfileGate>
+            </UsernameGate>
           </RequireAuth>
         }
       />
@@ -91,9 +137,11 @@ export default function App() {
         path="/chat/:threadId"
         element={
           <RequireAuth>
-            <ProfileGate>
-              <ChatThreadPage />
-            </ProfileGate>
+            <UsernameGate>
+              <ProfileGate>
+                <ChatThreadPage />
+              </ProfileGate>
+            </UsernameGate>
           </RequireAuth>
         }
       />
@@ -101,12 +149,20 @@ export default function App() {
         path="/settings"
         element={
           <RequireAuth>
-            <ProfileGate>
-              <SettingsPage />
-            </ProfileGate>
+            <UsernameGate>
+              <ProfileGate>
+                <SettingsPage />
+              </ProfileGate>
+            </UsernameGate>
           </RequireAuth>
         }
       />
+      {import.meta.env.DEV ? (
+        <>
+          <Route path="/__dev/queue-idle" element={<QueueLayoutPreview mode="idle" />} />
+          <Route path="/__dev/queue-search" element={<QueueLayoutPreview mode="search" />} />
+        </>
+      ) : null}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

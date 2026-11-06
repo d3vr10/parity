@@ -2,6 +2,18 @@ import type { Preset } from "../types/preset";
 
 const apiBase = () => import.meta.env.VITE_API_BASE ?? "";
 
+export class ApiError extends Error {
+  status: number;
+  body: unknown;
+
+  constructor(message: string, status: number, body?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.body = body;
+  }
+}
+
 async function request<T>(
   path: string,
   accessToken: string,
@@ -14,7 +26,13 @@ async function request<T>(
   const res = await fetch(`${apiBase()}${path}`, { ...init, headers });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(text || res.statusText);
+    let body: unknown = text;
+    try {
+      body = JSON.parse(text) as unknown;
+    } catch {
+      /* plain text */
+    }
+    throw new ApiError(text || res.statusText, res.status, body);
   }
   if (res.status === 204) {
     return undefined as T;
@@ -28,6 +46,11 @@ export type Profile = {
   offer_preset: Preset;
   coarse_area: string;
   relaxation_enabled: boolean;
+  username?: string;
+  display_name?: string;
+  bio?: string;
+  username_set?: boolean;
+  username_change_available_at?: string;
 };
 
 export type AcceptCard = {
@@ -47,6 +70,8 @@ export type QueueStatus = {
   proposal_id?: string;
   joined_at?: string;
   decline_cooldown_until?: string;
+  decline_cooldown_retry_after_ms?: number;
+  decline_cooldown_policy_ms?: number;
   accept_card?: AcceptCard;
 };
 
@@ -67,7 +92,11 @@ export type ChatThread = {
   thread_id: string;
   call_id: string;
   partner_user_id: string;
+  partner_label?: string;
   created_at?: string;
+  pinned?: boolean;
+  muted?: boolean;
+  archived?: boolean;
 };
 
 export type ChatMessage = {
@@ -79,8 +108,41 @@ export type ChatMessage = {
 
 export const api = {
   getProfile: (token: string) => request<Profile>("/v1/profile", token),
-  putProfile: (token: string, body: Omit<Profile, "user_id">) =>
+  putProfile: (token: string, body: Omit<Profile, "user_id" | "username" | "display_name" | "bio" | "username_set" | "username_change_available_at">) =>
     request<Profile>("/v1/profile", token, { method: "PUT", body: JSON.stringify(body) }),
+  putSocialProfile: (
+    token: string,
+    body: { username?: string; display_name?: string; bio?: string },
+  ) =>
+    request<{ username?: string; display_name?: string; bio?: string; username_set?: boolean }>(
+      "/v1/profile/social",
+      token,
+      { method: "PUT", body: JSON.stringify(body) },
+    ),
+  checkUsername: (token: string, username: string) =>
+    request<{ available: boolean; error?: string }>(
+      `/v1/username/check?username=${encodeURIComponent(username)}`,
+      token,
+    ),
+  listContacts: (token: string) =>
+    request<{ contacts: { contact_id: string; partner_user_id: string; thread_id: string; partner_label?: string }[] }>(
+      "/v1/contacts",
+      token,
+    ),
+  patchChatState: (
+    token: string,
+    threadId: string,
+    body: { pinned?: boolean; muted?: boolean; archived?: boolean; hidden?: boolean; clear_history?: boolean },
+  ) =>
+    request<{ pinned: boolean; muted: boolean; archived: boolean; hidden: boolean }>(
+      `/v1/chat/threads/${threadId}/state`,
+      token,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+  openChat: (token: string, threadId: string) =>
+    request<{ ok: boolean }>(`/v1/chat/threads/${threadId}/open`, token, { method: "POST", body: "{}" }),
+  removeContact: (token: string, partnerUserId: string) =>
+    request<{ ok: boolean }>(`/v1/contacts/${partnerUserId}`, token, { method: "DELETE" }),
   joinQueue: (token: string, queueSessionId: string) =>
     request<{ entry_id: string }>("/v1/queue/join", token, {
       method: "POST",

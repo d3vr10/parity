@@ -65,18 +65,18 @@ export function OnboardingPage() {
         <div className="space-y-2">
           <Label htmlFor="area">Area</Label>
           <Input id="area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="City or region" />
-          <p className="text-xs text-muted">Never shown as a map. Two testers must use the same area string.</p>
+          <p className="text-xs text-muted-foreground">Never shown as a map. Two testers must use the same area string.</p>
         </div>
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-sm font-medium">Widen the search if it takes a while</p>
-            <p className="text-xs text-muted">Stays exact for the first 15 seconds.</p>
+            <p className="text-xs text-muted-foreground">Stays exact for the first 15 seconds.</p>
           </div>
           <Switch checked={relaxation} onCheckedChange={setRelaxation} />
         </div>
       </div>
       <Button className="w-full" disabled={!canSave || saving} onClick={save}>
-        Join the queue
+        Find someone
       </Button>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </Shell>

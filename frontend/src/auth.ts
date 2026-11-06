@@ -36,9 +36,10 @@ type BeginRegister = {
 
 type TokenResponse = { access_token: string };
 
-export async function registerWithInvite(inviteCode: string): Promise<string> {
-  const begin = await postJSON<BeginRegister>("/v1/auth/register/begin", {
+export async function registerWithInvite(inviteCode: string, username: string): Promise<string> {
+  const begin = await postJSON<BeginRegister & { username?: string }>("/v1/auth/register/begin", {
     invite_code: inviteCode,
+    username: username.trim(),
   });
   const attResp = await startRegistration({
     optionsJSON: begin.options.publicKey,
@@ -46,9 +47,20 @@ export async function registerWithInvite(inviteCode: string): Promise<string> {
   const finish = await postJSON<TokenResponse>("/v1/auth/register/finish", {
     user_id: begin.user_id,
     session_id: begin.session_id,
+    username: username.trim(),
     response: attResp,
   });
   return finish.access_token;
+}
+
+export async function checkUsernameAvailability(name: string): Promise<{ available: boolean; reason?: string }> {
+  const res = await fetch(
+    `${authBase()}/v1/auth/username/check?username=${encodeURIComponent(name.trim())}`,
+  );
+  if (!res.ok) {
+    return { available: false, reason: "unavailable" };
+  }
+  return (await res.json()) as { available: boolean; reason?: string };
 }
 
 type BeginLogin = {

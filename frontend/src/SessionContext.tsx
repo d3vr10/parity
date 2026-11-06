@@ -9,11 +9,13 @@ import {
 } from "react";
 import { api, type Profile, type QueueStatus } from "./api/client";
 import { useAuth } from "./AuthContext";
+import { useQueueTabPresence } from "./lib/queue-presence";
 
 type SessionState = {
   profile: Profile | null;
   profileLoading: boolean;
   needsProfile: boolean;
+  needsUsername: boolean;
   queue: QueueStatus;
   refreshProfile: () => Promise<void>;
   refreshQueue: () => Promise<void>;
@@ -28,6 +30,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [needsProfile, setNeedsProfile] = useState(false);
+  const [needsUsername, setNeedsUsername] = useState(false);
   const [queue, setQueue] = useState<QueueStatus>({ state: "idle" });
   const [likeWindowCallId, setLikeWindowCallId] = useState<string | null>(() =>
     sessionStorage.getItem("parity.like_call_id"),
@@ -37,6 +40,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!auth.accessToken) {
       setProfile(null);
       setNeedsProfile(false);
+      setNeedsUsername(false);
       setProfileLoading(false);
       return;
     }
@@ -45,11 +49,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const p = await api.getProfile(auth.accessToken);
       setProfile(p);
       setNeedsProfile(!p.coarse_area || !p.want_preset || !p.offer_preset);
+      setNeedsUsername(!p.username_set);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (/404|not found/i.test(msg)) {
         setProfile(null);
         setNeedsProfile(true);
+        setNeedsUsername(true);
       } else {
         throw e;
       }
@@ -66,6 +72,44 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const q = await api.queueStatus(auth.accessToken);
     setQueue(q);
   }, [auth.accessToken]);
+
+  useEffect(() => {
+    if (!auth.accessToken) {
+      return;
+    }
+    refreshQueue().catch(() => {});
+  }, [auth.accessToken, refreshQueue]);
+
+  const queuePolling =
+    queue.state === "waiting" ||
+    queue.state === "proposed" ||
+    queue.state === "committed" ||
+    (queue.decline_cooldown_retry_after_ms ?? 0) > 0;
+
+  useQueueTabPresence(auth.accessToken, queuePolling);
+
+  useEffect(() => {
+    if (!auth.accessToken || !queuePolling) {
+      return;
+    }
+    const tick = () => refreshQueue().catch(() => {});
+    tick();
+    let ms = document.visibilityState === "visible" ? 1000 : 5000;
+    let id = window.setInterval(tick, ms);
+    const onVisibility = () => {
+      tick();
+      window.clearInterval(id);
+      ms = document.visibilityState === "visible" ? 1000 : 5000;
+      id = window.setInterval(tick, ms);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", tick);
+    };
+  }, [auth.accessToken, queuePolling, refreshQueue]);
 
   useEffect(() => {
     refreshProfile().catch(() => {
@@ -86,6 +130,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       profile,
       profileLoading,
       needsProfile,
+      needsUsername,
       queue,
       refreshProfile,
       refreshQueue,
@@ -96,6 +141,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       profile,
       profileLoading,
       needsProfile,
+      needsUsername,
       queue,
       refreshProfile,
       refreshQueue,

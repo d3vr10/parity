@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { checkUsernameAvailability } from "../auth";
 import { useAuth } from "../AuthContext";
 import { Shell, Wordmark } from "../components/shell";
 import { Button } from "../components/ui/button";
@@ -10,7 +11,30 @@ export function InvitePage() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [inviteCode, setInviteCode] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameHint, setUsernameHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const usernameOk = useMemo(() => username.trim().length >= 3, [username]);
+
+  useEffect(() => {
+    if (username.trim().length < 3) {
+      setUsernameHint(null);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      checkUsernameAvailability(username)
+        .then((r) => {
+          if (r.available) {
+            setUsernameHint("Available");
+          } else {
+            setUsernameHint(r.reason === "taken" ? "Taken" : "Invalid or reserved");
+          }
+        })
+        .catch(() => setUsernameHint(null));
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [username]);
 
   if (!auth.loading && auth.accessToken) {
     navigate("/queue", { replace: true });
@@ -32,7 +56,7 @@ export function InvitePage() {
       <div className="flex flex-1 flex-col justify-center gap-8">
         <div className="space-y-2 text-center">
           <Wordmark />
-          <p className="text-muted">An invited call. No profiles.</p>
+          <p className="text-muted-foreground">Invite code, username, then passkey.</p>
         </div>
         {auth.identityUnavailable ? (
           <p className="text-center text-sm text-destructive">
@@ -49,10 +73,20 @@ export function InvitePage() {
               autoComplete="off"
             />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="username">Username</Label>
+            <Input
+              id="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="off"
+            />
+            {usernameHint ? <p className="text-xs text-muted-foreground">{usernameHint}</p> : null}
+          </div>
           <Button
             className="w-full"
-            disabled={!inviteCode.trim() || auth.loading}
-            onClick={() => run(() => auth.register(inviteCode.trim()), "/onboarding")}
+            disabled={!inviteCode.trim() || !usernameOk || auth.loading}
+            onClick={() => run(() => auth.register(inviteCode.trim(), username.trim()), "/onboarding")}
           >
             Continue with passkey
           </Button>
