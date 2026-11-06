@@ -11,12 +11,14 @@ import (
 	"github.com/coder/websocket"
 	chatv1 "github.com/parity/parity/gen/go/parity/chat/v1"
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
+	"github.com/parity/parity/services/gateway/internal/presence"
 )
 
 type WSHandler struct {
 	Identity identityv1.IdentityServiceClient
 	Chat     chatv1.ChatServiceClient
 	Hub      *Hub
+	Presence *presence.Tracker
 	Log      *slog.Logger
 }
 
@@ -57,6 +59,10 @@ func (h *WSHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	unregister := h.Hub.Register(userID, conn)
 	defer unregister()
+	if h.Presence != nil {
+		h.Presence.SocketOpened(userID)
+		defer h.Presence.SocketClosed(userID)
+	}
 
 	ack, _ := json.Marshal(Event{Type: "connected"})
 	_ = conn.Write(ctx, websocket.MessageText, ack)

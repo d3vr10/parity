@@ -11,6 +11,7 @@ import (
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	gatewayv1 "github.com/parity/parity/gen/go/parity/gateway/v1"
+	"github.com/parity/parity/services/gateway/internal/presence"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
@@ -20,6 +21,7 @@ var protoJSON = protojson.MarshalOptions{UseProtoNames: true}
 type Handler struct {
 	Calls    callsv1.CallsServiceClient
 	Identity identityv1.IdentityServiceClient
+	Presence *presence.Tracker
 	Log      *slog.Logger
 	limits   *userLimiter
 }
@@ -58,6 +60,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		wsUserID = redeem.GetUserId()
+	}
+	if h.Presence != nil && wsUserID != "" {
+		h.Presence.SocketOpened(wsUserID)
+		defer h.Presence.SocketClosed(wsUserID)
 	}
 
 	var join *gatewayv1.Join

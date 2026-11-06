@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/health"
@@ -14,6 +15,7 @@ import (
 	gwchat "github.com/parity/parity/services/gateway/internal/chat"
 	gwid "github.com/parity/parity/services/gateway/internal/identity"
 	gwmod "github.com/parity/parity/services/gateway/internal/moderation"
+	gwpres "github.com/parity/parity/services/gateway/internal/presence"
 	gwm "github.com/parity/parity/services/gateway/internal/matching"
 	gwp "github.com/parity/parity/services/gateway/internal/profiles"
 	"github.com/parity/parity/services/gateway/internal/chatrealtime"
@@ -78,6 +80,14 @@ func main() {
 	}
 	defer modConn.Close()
 
+	presenceAddr := envOr("PARITY_PRESENCE_GRPC_ADDR", "127.0.0.1:50057")
+	presenceClient, presenceConn, err := gwpres.Dial(ctx, presenceAddr, cfg.PrivateKeyPath)
+	if err != nil {
+		panic(err)
+	}
+	defer presenceConn.Close()
+	presenceTracker := gwpres.NewTracker(presenceClient, log, 15*time.Second)
+
 	chatHub := chatrealtime.NewHub()
 
 	mux := http.NewServeMux()
@@ -97,8 +107,8 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	}))
-	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Log: log})
-	mux.Handle("/ws/chat", &chatrealtime.WSHandler{Identity: identityClient, Chat: chatClient, Hub: chatHub, Log: log})
+	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Presence: presenceTracker, Log: log})
+	mux.Handle("/ws/chat", &chatrealtime.WSHandler{Identity: identityClient, Chat: chatClient, Hub: chatHub, Presence: presenceTracker, Log: log})
 	mux.Handle("/v1/", &api.Handler{
 		Identity: identityClient,
 		Matching: matchingClient,
