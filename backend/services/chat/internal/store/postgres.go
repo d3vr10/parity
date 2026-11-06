@@ -15,6 +15,7 @@ var ErrNotFound = errors.New("not found")
 type Thread struct {
 	ID        uuid.UUID
 	CallID    uuid.UUID
+	ContactID uuid.UUID
 	UserA     uuid.UUID
 	UserB     uuid.UUID
 	CreatedAt time.Time
@@ -30,6 +31,7 @@ type Message struct {
 
 type Postgres struct {
 	pool *pgxpool.Pool
+	Now  func() time.Time
 }
 
 func NewPostgres(ctx context.Context, url string) (*Postgres, error) {
@@ -44,6 +46,13 @@ func (p *Postgres) Close() { p.pool.Close() }
 
 func (p *Postgres) Ping(ctx context.Context) error { return p.pool.Ping(ctx) }
 
+func (p *Postgres) now() time.Time {
+	if p.Now != nil {
+		return p.Now()
+	}
+	return time.Now().UTC()
+}
+
 func canonicalPair(a, b uuid.UUID) (uuid.UUID, uuid.UUID) {
 	if a.String() > b.String() {
 		return b, a
@@ -53,29 +62,14 @@ func canonicalPair(a, b uuid.UUID) (uuid.UUID, uuid.UUID) {
 
 func (p *Postgres) EnsureThreadFromMutualLike(ctx context.Context, callID, userA, userB uuid.UUID, idempotencyKey string) (uuid.UUID, error) {
 	storedA, storedB := canonicalPair(userA, userB)
-	var existing uuid.UUID
-	err := p.pool.QueryRow(ctx, `SELECT id FROM chat_threads WHERE call_id = $1`, callID).Scan(&existing)
-	if err == nil {
-		return existing, nil
-	}
-	if !errors.Is(err, pgx.ErrNoRows) {
-		return uuid.Nil, err
-	}
-	threadID := uuid.New()
 	tx, err := p.pool.Begin(ctx)
 	if err != nil {
 		return uuid.Nil, err
 	}
 	defer tx.Rollback(ctx)
-	_, err = tx.Exec(ctx, `
-		INSERT INTO chat_threads (id, call_id, user_a, user_b, created_at)
-		VALUES ($1,$2,$3,$4,now())`, threadID, callID, storedA, storedB)
+
+	threadID, err := p.ensureThreadFromMutualLikeTx(ctx, tx, callID, storedA, storedB)
 	if err != nil {
-		// concurrent insert for same call_id
-		err2 := p.pool.QueryRow(ctx, `SELECT id FROM chat_threads WHERE call_id = $1`, callID).Scan(&existing)
-		if err2 == nil {
-			return existing, nil
-		}
 		return uuid.Nil, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -84,9 +78,94 @@ func (p *Postgres) EnsureThreadFromMutualLike(ctx context.Context, callID, userA
 	return threadID, nil
 }
 
+func (p *Postgres) ensureThreadFromMutualLikeTx(ctx context.Context, tx pgx.Tx, callID, userLow, userHigh uuid.UUID) (uuid.UUID, error) {
+	if _, err := tx.Exec(ctx, `
+		SELECT pg_advisory_xact_lock(hashtext($1::text), hashtext($2::text))`,
+		userLow.String(), userHigh.String()); err != nil {
+		return uuid.Nil, err
+	}
+
+	tag, err := tx.Exec(ctx, `
+		INSERT INTO processed_events (call_id, processed_at) VALUES ($1, $2)
+		ON CONFLICT (call_id) DO NOTHING`, callID, p.now())
+	if err != nil {
+		return uuid.Nil, err
+	}
+	eventAlreadySeen := tag.RowsAffected() == 0
+
+	if eventAlreadySeen {
+		var threadID uuid.UUID
+		err = tx.QueryRow(ctx, `SELECT id FROM chat_threads WHERE call_id = $1`, callID).Scan(&threadID)
+		if err == nil {
+			incDuplicateEventIgnored()
+			return threadID, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return uuid.Nil, err
+		}
+	}
+
+	contactID, createdContact, err := p.getOrCreateActiveContactTx(ctx, tx, userLow, userHigh)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if createdContact {
+		incContactsCreated()
+	}
+
+	var threadID uuid.UUID
+	err = tx.QueryRow(ctx, `SELECT id FROM chat_threads WHERE contact_id = $1`, contactID).Scan(&threadID)
+	if err == nil {
+		if eventAlreadySeen || !createdContact {
+			incDuplicateEventIgnored()
+		}
+		return threadID, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, err
+	}
+
+	threadID = uuid.New()
+	_, err = tx.Exec(ctx, `
+		INSERT INTO chat_threads (id, call_id, user_a, user_b, contact_id, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6)
+		ON CONFLICT (contact_id) WHERE (contact_id IS NOT NULL) DO NOTHING`,
+		threadID, callID, userLow, userHigh, contactID, p.now())
+	if err != nil {
+		return uuid.Nil, err
+	}
+	err = tx.QueryRow(ctx, `SELECT id FROM chat_threads WHERE contact_id = $1`, contactID).Scan(&threadID)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	return threadID, nil
+}
+
+func (p *Postgres) getOrCreateActiveContactTx(ctx context.Context, tx pgx.Tx, userLow, userHigh uuid.UUID) (uuid.UUID, bool, error) {
+	var contactID uuid.UUID
+	err := tx.QueryRow(ctx, `
+		SELECT id FROM contacts
+		WHERE user_low = $1 AND user_high = $2 AND status = 'active'`, userLow, userHigh).Scan(&contactID)
+	if err == nil {
+		return contactID, false, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, false, err
+	}
+	contactID = uuid.New()
+	_, err = tx.Exec(ctx, `
+		INSERT INTO contacts (id, user_low, user_high, status, created_at)
+		VALUES ($1, $2, $3, 'active', $4)`,
+		contactID, userLow, userHigh, p.now())
+	if err != nil {
+		return uuid.Nil, false, err
+	}
+	return contactID, true, nil
+}
+
 func (p *Postgres) ListThreads(ctx context.Context, userID uuid.UUID) ([]Thread, error) {
 	rows, err := p.pool.Query(ctx, `
-		SELECT id, call_id, user_a, user_b, created_at FROM chat_threads
+		SELECT id, call_id, contact_id, user_a, user_b, created_at FROM chat_threads
 		WHERE user_a = $1 OR user_b = $1 ORDER BY created_at DESC`, userID)
 	if err != nil {
 		return nil, err
@@ -95,8 +174,12 @@ func (p *Postgres) ListThreads(ctx context.Context, userID uuid.UUID) ([]Thread,
 	var out []Thread
 	for rows.Next() {
 		var t Thread
-		if err := rows.Scan(&t.ID, &t.CallID, &t.UserA, &t.UserB, &t.CreatedAt); err != nil {
+		var contactID *uuid.UUID
+		if err := rows.Scan(&t.ID, &t.CallID, &contactID, &t.UserA, &t.UserB, &t.CreatedAt); err != nil {
 			return nil, err
+		}
+		if contactID != nil {
+			t.ContactID = *contactID
 		}
 		out = append(out, t)
 	}
@@ -176,7 +259,7 @@ func (p *Postgres) ListMessages(ctx context.Context, threadID, userID uuid.UUID,
 	}
 	rows, err := p.pool.Query(ctx, `
 		SELECT id, thread_id, sender_user_id, body, created_at FROM chat_messages
-		WHERE thread_id = $1 ORDER BY created_at ASC LIMIT $2`, threadID, limit)
+	 WHERE thread_id = $1 ORDER BY created_at ASC LIMIT $2`, threadID, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -191,3 +274,16 @@ func (p *Postgres) ListMessages(ctx context.Context, threadID, userID uuid.UUID,
 	}
 	return out, rows.Err()
 }
+
+func (p *Postgres) AreContacts(ctx context.Context, userA, userB uuid.UUID) (bool, error) {
+	a, b := canonicalPair(userA, userB)
+	var ok bool
+	err := p.pool.QueryRow(ctx, `
+		SELECT EXISTS(
+			SELECT 1 FROM contacts WHERE user_low = $1 AND user_high = $2 AND status = 'active'
+		)`, a, b).Scan(&ok)
+	return ok, err
+}
+
+// Pool exposes the underlying pool for integration tests.
+func (p *Postgres) Pool() *pgxpool.Pool { return p.pool }

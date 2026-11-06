@@ -1,3 +1,5 @@
-h1:om3hRQ0SkuOuEaHkzVUk3PBlL9Aw2hmmxMDQ8a6lVU8=
+h1:uBBpoYQWEdy1FIBcYVgPGP3VFqYYLMZ57akEVqQnNi8=
 20251103160000_outbox.sql h1:4siir++S1uNbPE466NBHYblPxSb9lfOP/XAqohd15KM=
 20251104060000_chat_threads.sql h1:RI2WNPoMvsqtJShMRUz1/nG2l/hPKaorDCy4p7fwbrg=
+20251106120000_contacts_expand.sql h1:W66j035YSYH+AYLBbzu9+GzpZtbDJoVv+PVeC40qRR4=
+20251106120100_contacts_finalize.sql h1:vZwscaisHbdIRhFwhtLw8V/7LHYlBaDPTX55SMhgsCA=
