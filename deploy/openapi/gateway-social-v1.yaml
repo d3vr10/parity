@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Parity Gateway API (social extensions)
+  version: 0.1.0
+paths:
+  /v1/profile:
+    get:
+      summary: Own profile (viewer from token)
+    put:
+      summary: Queue matching fields
+  /v1/profile/social:
+    put:
+      summary: Username, display name, bio
+  /v1/username/check:
+    get:
+      summary: Username availability (debounced client)
+  /v1/contacts:
+    get:
+      summary: Active contacts with resolved labels
+  /v1/contacts/{partner_user_id}:
+    delete:
+      summary: Remove contact
+  /v1/chat/threads:
+    get:
+      summary: Threads with partner_label batch resolve
+  /v1/chat/threads/{thread_id}/state:
+    patch:
+      summary: Pin, mute, archive, hide, clear
+  /v1/chat/threads/{thread_id}/open:
+    post:
+      summary: Unhide thread from contacts

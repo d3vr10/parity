@@ -89,11 +89,23 @@ matching:
 profiles:
   /parity.profiles.v1.ProfilesService/Ping:
     - matching
-  /parity.profiles.v1.ProfilesService/GetProfile:
+  /parity.profiles.v1.ProfilesService/GetQueueProfile:
     - matching
+  /parity.profiles.v1.ProfilesService/GetProfile:
     - gateway
   /parity.profiles.v1.ProfilesService/UpsertProfile:
     - matching
+    - gateway
+  /parity.profiles.v1.ProfilesService/ReserveUsername:
+    - identity
+  /parity.profiles.v1.ProfilesService/ConfirmUsername:
+    - identity
+  /parity.profiles.v1.ProfilesService/CheckUsernameAvailability:
+    - identity
+    - gateway
+  /parity.profiles.v1.ProfilesService/UpdateSocialProfile:
+    - gateway
+  /parity.profiles.v1.ProfilesService/BatchResolveDisplayLabels:
     - gateway
 presence:
   /parity.presence.v1.PresenceService/Ping:
