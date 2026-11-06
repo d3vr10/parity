@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { loadDesignPreferences } from "./design-preferences";
 import { useChatRealtime } from "../ChatRealtimeContext";
 
 const TYPING_IDLE_MS = 2200;
@@ -12,7 +13,7 @@ export function useTypingSignals(threadId: string | undefined, draft: string, en
   const typingActive = useRef(false);
 
   useEffect(() => {
-    if (!threadId || !enabled) {
+    if (!threadId || !enabled || !loadDesignPreferences().shareTypingStatus) {
       return;
     }
 

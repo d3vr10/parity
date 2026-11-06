@@ -1,13 +1,14 @@
+import { Shield } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useSession } from "../SessionContext";
 import { CallConnection } from "../lib/webrtc-call";
-import { Shell } from "../components/shell";
 import { SafetyMenu } from "../components/safety-menu";
+import { Shell } from "../components/shell";
 import { Button } from "../components/ui/button";
-import { Heart } from "lucide-react";
+import { cn } from "../lib/utils";
 
 type CallLocationState = {
   roomId: string;
@@ -27,15 +28,13 @@ export function CallPage() {
   const remoteVideo = useRef<HTMLVideoElement>(null);
   const connRef = useRef<CallConnection | null>(null);
   const [connected, setConnected] = useState(false);
-  const [pathLabel, setPathLabel] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
+  const [safetyOpen, setSafetyOpen] = useState(false);
 
   const profile = session.profile;
-  const video =
-    profile?.want_preset === "full" ||
-    profile?.offer_preset === "full";
+  const mode = profile?.want_preset === "full" || profile?.offer_preset === "full" ? "full" : profile?.want_preset === "voice" ? "voice" : "text";
 
   useEffect(() => {
     if (!callId || !auth.accessToken || !state?.roomId || !profile?.user_id) {
@@ -48,12 +47,13 @@ export function CallPage() {
       peerId: state.peerId,
       userId: profile.user_id,
       partnerUserId: state.partnerUserId,
-      video,
+      video: mode === "full",
       onConnected: () => {
         setConnected(true);
+        setReconnecting(false);
         api.reportConnected(auth.accessToken!, callId).catch(() => {});
       },
-      onPath: (p) => setPathLabel(p === "relay" ? "Relay" : p === "direct" ? "Direct" : null),
+      onPath: () => {},
       onError: (m) => setError(m),
     });
     connRef.current = conn;
@@ -64,7 +64,7 @@ export function CallPage() {
       conn.hangup();
       connRef.current = null;
     };
-  }, [callId, auth.accessToken, auth.wsTicket, state, profile?.user_id, video]);
+  }, [callId, auth.accessToken, auth.wsTicket, state, profile?.user_id, mode]);
 
   const exitToQueue = async (opts: { endCall?: boolean; pass?: boolean }) => {
     if (!auth.accessToken || !callId) {
@@ -91,20 +91,28 @@ export function CallPage() {
     navigate("/queue", { replace: true });
   };
 
-  const endCall = () => exitToQueue({ endCall: true });
-
-  const like = async () => {
-    if (!auth.accessToken || !callId || liked) {
+  useEffect(() => {
+    if (!callId || !auth.accessToken || connected) {
       return;
     }
-    await api.submitDecision(auth.accessToken, callId, "like", `like-in-call:${callId}`);
-    setLiked(true);
-  };
-
-  const pass = () => exitToQueue({ pass: true });
+    const id = setInterval(() => {
+      api
+        .getCallState(auth.accessToken!, callId)
+        .then((st) => {
+          if (st.state === "ended" || st.state === "closed") {
+            connRef.current?.hangup();
+            void api.leaveQueue(auth.accessToken!).finally(() => {
+              navigate("/queue", { replace: true });
+            });
+          }
+        })
+        .catch(() => {});
+    }, 2000);
+    return () => clearInterval(id);
+  }, [callId, auth.accessToken, connected, navigate]);
 
   const reconnect = async () => {
-    if (!auth.accessToken || !callId || reconnecting) {
+    if (!auth.accessToken || !callId || reconnecting || !state) {
       return;
     }
     setReconnecting(true);
@@ -114,86 +122,134 @@ export function CallPage() {
       const conn = new CallConnection({
         accessToken: auth.accessToken,
         wsTicket: auth.wsTicket,
-        roomId: state!.roomId,
-        peerId: state!.peerId,
+        roomId: state.roomId,
+        peerId: state.peerId,
         userId: profile!.user_id,
-        partnerUserId: state!.partnerUserId,
-        video,
+        partnerUserId: state.partnerUserId,
+        video: mode === "full",
         resumeToken: token,
-        onConnected: () => setConnected(true),
-        onPath: (p) => setPathLabel(p === "relay" ? "Relay" : p === "direct" ? "Direct" : null),
+        onConnected: () => {
+          setConnected(true);
+          setReconnecting(false);
+        },
+        onPath: () => {},
         onError: (m) => setError(m),
       });
       connRef.current = conn;
       await conn.start(localVideo.current, remoteVideo.current);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-    } finally {
       setReconnecting(false);
     }
+  };
+
+  const like = async () => {
+    if (!auth.accessToken || !callId || liked) {
+      return;
+    }
+    await api.submitDecision(auth.accessToken, callId, "like", `like-in-call:${callId}`);
+    setLiked(true);
   };
 
   if (!state?.roomId) {
     return (
       <Shell>
-        <p className="text-muted">Missing call session. Return to the queue.</p>
+        <p className="text-muted-foreground">Return to the queue to start a call.</p>
         <Button onClick={() => navigate("/queue")}>Back</Button>
       </Shell>
     );
   }
 
   return (
-    <Shell dark className="relative">
-      {!video ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 text-center">
-          <p className="font-display text-3xl tracking-tight">On a call</p>
-          <p className="text-sm text-muted">
-            {profile?.want_preset === "text" ? "Text mode — speak when you’re ready." : "Voice"}
-          </p>
-          <div
-            className={`h-28 w-28 rounded-full border-2 border-primary/40 ${connected ? "animate-pulse motion-reduce:animate-none" : "opacity-60"}`}
-          />
-          {!connected ? (
-            <Button variant="outline" size="sm" disabled={reconnecting} onClick={reconnect}>
-              {reconnecting ? "Reconnecting…" : "Reconnect"}
-            </Button>
-          ) : null}
+    <Shell stage className="relative min-h-dvh bg-[var(--mist)] text-ink">
+      {reconnecting ? (
+        <div className="absolute inset-x-0 top-0 z-30 border-b border-line bg-card/90 px-4 py-2 text-center text-sm">
+          Reconnecting. Your call continues
         </div>
-      ) : (
-        <>
-          <video
-            ref={remoteVideo}
-            autoPlay
-            playsInline
-            className="fixed inset-0 h-full w-full object-cover"
-          />
-          <video
-            ref={localVideo}
-            autoPlay
-            playsInline
-            muted
-            className="fixed bottom-24 left-4 z-10 h-32 w-24 rotate-y-180 rounded-xl object-cover mirror"
-          />
-        </>
-      )}
-      {pathLabel ? (
-        <p className="fixed left-4 top-4 z-20 text-xs text-muted">{pathLabel}</p>
       ) : null}
-      <div className="fixed right-4 top-4 z-20">
-        <SafetyMenu partnerUserId={state.partnerUserId} onDone={() => exitToQueue({ pass: true })} />
+
+      <div className="flex min-h-dvh flex-col lg:flex-row">
+        <div className="relative flex flex-1 flex-col lg:flex-row">
+          <div
+            className={cn(
+              "relative flex flex-1 items-center justify-center bg-[var(--mist)]",
+              mode === "full" && "min-h-[40dvh] lg:min-h-0",
+            )}
+            aria-label="Them"
+          >
+            {mode === "full" ? (
+              <video ref={remoteVideo} autoPlay playsInline className="h-full w-full object-cover" />
+            ) : mode === "voice" ? (
+              <div className="h-32 w-32 rounded-full border-[1.5px] border-them bg-them-tint" />
+            ) : (
+              <p className="px-6 text-center text-sm text-muted-foreground">Text mode — voice when you are ready</p>
+            )}
+          </div>
+          <div className="seam-h lg:seam-h-0 lg:seam-v lg:w-[2px]" />
+          <div
+            className="relative flex flex-1 items-center justify-center bg-[var(--mist)]"
+            aria-label="You"
+          >
+            {mode === "full" ? (
+              <video
+                ref={localVideo}
+                autoPlay
+                playsInline
+                muted
+                className="mirror h-full max-h-[40dvh] w-full object-cover lg:max-h-none shadow-lift lg:rounded-[var(--radius-stage)]"
+              />
+            ) : (
+              <div className="h-28 w-28 rounded-full border-[1.5px] border-you bg-you-tint" />
+            )}
+          </div>
+        </div>
       </div>
-      <div className="fixed inset-x-0 bottom-8 z-20 flex items-center justify-center gap-6 px-6">
-        <Button variant="ghost" size="icon" disabled={!connected || liked} onClick={like} aria-label="Like">
-          <Heart className={liked ? "fill-primary text-primary" : ""} />
+
+      <div className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-40">
+        <Button
+          variant="outline"
+          size="icon"
+          className="border-alert text-alert"
+          aria-label="Report or block"
+          onClick={() => setSafetyOpen(true)}
+        >
+          <Shield className="h-5 w-5" />
         </Button>
-        <Button variant="destructive" size="icon" onClick={endCall} aria-label="End call">
-          ✕
+      </div>
+      {safetyOpen ? (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/20 p-4 lg:items-center">
+          <div className="w-full max-w-md rounded-[var(--radius-panel)] border-[1.5px] border-line bg-card p-6 shadow-lift">
+            <SafetyMenu
+              partnerUserId={state.partnerUserId}
+              onDone={() => {
+                setSafetyOpen(false);
+                void exitToQueue({ pass: true });
+              }}
+            />
+            <Button variant="ghost" className="mt-4 w-full" onClick={() => setSafetyOpen(false)}>
+              Close
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-center gap-3 border-t border-line bg-card/95 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <Button variant="outline" size="sm" disabled={!connected || liked} onClick={() => void like()}>
+          Like
         </Button>
-        <Button variant="ghost" onClick={pass}>
+        <Button variant="outline" size="sm" disabled={!connected} onClick={() => void exitToQueue({ pass: true })}>
           Pass
         </Button>
+        {!connected ? (
+          <Button variant="ghost" size="sm" disabled={reconnecting} onClick={reconnect}>
+            Reconnect
+          </Button>
+        ) : null}
+        <Button variant="destructive" size="sm" onClick={() => void exitToQueue({ endCall: true })}>
+          End
+        </Button>
       </div>
-      {error ? <p className="fixed bottom-2 left-0 right-0 text-center text-xs text-destructive">{error}</p> : null}
+      {error ? <p className="fixed bottom-24 left-0 right-0 text-center text-xs text-destructive">{error}</p> : null}
     </Shell>
   );
 }

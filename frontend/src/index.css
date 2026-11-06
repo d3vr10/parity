@@ -1,30 +1,126 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+
+:root {
+  --ink: #1b2559;
+  --mist: #eef1f6;
+  --saffron: #f4b63d;
+  --lagoon: #12a6a0;
+  --lagoon-deep: #0a7a76;
+  --line: #cbd3e0;
+  --alert: #d8434f;
+  --surface: #f8f9fc;
+  --ink-soft: #4a5580;
+  --saffron-tint: #fbe7be;
+  --lagoon-tint: #cdefed;
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --radius-stage: 24px;
+  --radius-sheet: 28px;
+  --shadow-lift: 0 8px 24px rgb(27 37 89 / 14%);
+}
+
+.dark {
+  --ink: #eaeff8;
+  --mist: #0f1530;
+  --lagoon: #3cc4be;
+  --line: #2b3566;
+  --alert: #f06a74;
+  --surface: #171f45;
+  --ink-soft: #a9b4d6;
+}
 
 @theme {
-  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --color-background: #f6f1e8;
-  --color-foreground: #1c1915;
-  --color-card: #fffdf8;
-  --color-muted: #6f675e;
-  --color-border: #e4dcd0;
-  --color-primary: #9a3412;
-  --color-primary-foreground: #fffdf8;
-  --color-destructive: #9f1239;
-  --color-call: #100e0c;
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--mist);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-muted: #e3e8f1;
+  --color-muted-foreground: var(--ink-soft);
+  --color-border: var(--line);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--mist);
+  --color-destructive: var(--alert);
+  --color-destructive-foreground: #fff;
+  --color-you: var(--saffron);
+  --color-them: var(--lagoon);
+  --color-you-tint: var(--saffron-tint);
+  --color-them-tint: var(--lagoon-tint);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-alert: var(--alert);
+  --color-stage: var(--mist);
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-panel);
+  --radius-lg: var(--radius-stage);
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans text-base leading-normal antialiased;
   }
   .font-display {
     font-family: var(--font-display);
+    line-height: 1.15;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
   .mirror {
     transform: scaleX(-1);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .dark :focus-visible {
+    outline-color: var(--saffron);
+  }
+}
+
+@layer utilities {
+  .shell-grain {
+    position: relative;
+  }
+  .shell-grain::before {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
+    .shell-grain::before {
+      display: none;
+    }
+  }
+  .shadow-lift {
+    box-shadow: var(--shadow-lift);
+  }
+  .seam-v {
+    width: 2px;
+    background: var(--line);
+    flex-shrink: 0;
+  }
+  .seam-h {
+    height: 2px;
+    background: var(--line);
+    flex-shrink: 0;
   }
 }
