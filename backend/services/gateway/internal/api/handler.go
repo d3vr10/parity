@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -46,6 +47,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.getProfile(w, r, userID)
 	case path == "/profile" && r.Method == http.MethodPut:
 		h.putProfile(w, r, userID)
+	case path == "/profile/social" && r.Method == http.MethodPut:
+		h.putSocialProfile(w, r, userID)
+	case path == "/username/check" && r.Method == http.MethodGet:
+		h.checkUsername(w, r)
+	case path == "/contacts" && r.Method == http.MethodGet:
+		h.listContacts(w, r, userID)
 	case path == "/queue/join" && r.Method == http.MethodPost:
 		h.joinQueue(w, r, userID)
 	case path == "/queue/leave" && r.Method == http.MethodPost:
@@ -75,6 +82,15 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.mintResume(w, r, userID, callID)
 	case path == "/chat/threads" && r.Method == http.MethodGet:
 		h.listChatThreads(w, r, userID)
+	case strings.HasPrefix(path, "/chat/threads/") && strings.HasSuffix(path, "/state") && r.Method == http.MethodPatch:
+		threadID := strings.TrimSuffix(strings.TrimPrefix(path, "/chat/threads/"), "/state")
+		h.patchChatState(w, r, userID, threadID)
+	case strings.HasPrefix(path, "/chat/threads/") && strings.HasSuffix(path, "/open") && r.Method == http.MethodPost:
+		threadID := strings.TrimSuffix(strings.TrimPrefix(path, "/chat/threads/"), "/open")
+		h.openChat(w, r, userID, threadID)
+	case strings.HasPrefix(path, "/contacts/") && r.Method == http.MethodDelete:
+		partnerID := strings.TrimPrefix(path, "/contacts/")
+		h.removeContact(w, r, userID, partnerID)
 	case path == "/safety/block" && r.Method == http.MethodPost:
 		h.createBlock(w, r, userID)
 	case path == "/safety/report" && r.Method == http.MethodPost:
@@ -128,6 +144,25 @@ func grpcToHTTP(w http.ResponseWriter, err error) {
 	case codes.InvalidArgument:
 		http.Error(w, st.Message(), http.StatusBadRequest)
 	case codes.FailedPrecondition, codes.Aborted:
+		if st.Code() == codes.FailedPrecondition && st.Message() == "COOLDOWN_ACTIVE" {
+			ms := int64(0)
+			for _, d := range st.Details() {
+				if detail, ok := d.(*matchingv1.CooldownActiveError); ok {
+					ms = detail.GetRetryAfterMs()
+					break
+				}
+			}
+			sec := (ms + 999) / 1000
+			if sec < 1 && ms > 0 {
+				sec = 1
+			}
+			w.Header().Set("Retry-After", strconv.FormatInt(sec, 10))
+			writeJSON(w, http.StatusTooManyRequests, map[string]any{
+				"code":           "COOLDOWN_ACTIVE",
+				"retry_after_ms": ms,
+			})
+			return
+		}
 		http.Error(w, st.Message(), http.StatusConflict)
 	default:
 		http.Error(w, st.Message(), http.StatusInternalServerError)
@@ -168,21 +203,6 @@ func normalizeCoarseArea(area string) string {
 	return area
 }
 
-func (h *Handler) getProfile(w http.ResponseWriter, r *http.Request, userID string) {
-	resp, err := h.Profiles.GetProfile(r.Context(), &profilesv1.GetProfileRequest{UserId: userID})
-	if err != nil {
-		grpcToHTTP(w, err)
-		return
-	}
-	p := resp.GetProfile()
-	writeJSON(w, http.StatusOK, map[string]any{
-		"user_id":             p.GetUserId(),
-		"want_preset":         presetToJSON(p.GetWant()),
-		"offer_preset":        presetToJSON(p.GetOffer()),
-		"coarse_area":         p.GetCoarseArea(),
-		"relaxation_enabled":  p.GetRelaxationEnabled(),
-	})
-}
 
 func (h *Handler) putProfile(w http.ResponseWriter, r *http.Request, userID string) {
 	var body struct {
@@ -283,6 +303,8 @@ func (h *Handler) queueStatus(w http.ResponseWriter, r *http.Request, userID str
 	if t := resp.GetDeclineCooldownUntil(); t != nil {
 		out["decline_cooldown_until"] = t.AsTime().Format(time.RFC3339)
 	}
+	out["decline_cooldown_retry_after_ms"] = resp.GetDeclineCooldownRetryAfterMs()
+	out["decline_cooldown_policy_ms"] = resp.GetDeclineCooldownPolicyMs()
 	if resp.GetState() == matchingv1.QueueState_QUEUE_STATE_PROPOSED {
 		card, err := h.Matching.GetAcceptCard(r.Context(), &matchingv1.GetAcceptCardRequest{UserId: userID})
 		if err == nil && card.GetCard() != nil {
@@ -526,15 +548,29 @@ func (h *Handler) listChatThreads(w http.ResponseWriter, r *http.Request, userID
 		grpcToHTTP(w, err)
 		return
 	}
-	threads := make([]map[string]any, 0, len(resp.GetThreads()))
+	partnerIDs := make([]string, 0, len(resp.GetThreads()))
 	for _, t := range resp.GetThreads() {
+		partnerIDs = append(partnerIDs, t.GetPartnerUserId())
+	}
+	labels := h.resolveLabels(r, userID, partnerIDs)
+	threads := make([]map[string]any, 0, len(resp.GetThreads()))
+	for i, t := range resp.GetThreads() {
 		item := map[string]any{
 			"thread_id":       t.GetThreadId(),
 			"call_id":         t.GetCallId(),
 			"partner_user_id": t.GetPartnerUserId(),
+			"partner_label":   "Someone",
+		}
+		if i < len(labels) {
+			item["partner_label"] = labels[i]
 		}
 		if ts := t.GetCreatedAt(); ts != nil {
 			item["created_at"] = ts.AsTime().Format(time.RFC3339)
+		}
+		if st := t.GetState(); st != nil {
+			item["pinned"] = st.GetPinned()
+			item["muted"] = st.GetMuted()
+			item["archived"] = st.GetArchived()
 		}
 		threads = append(threads, item)
 	}
