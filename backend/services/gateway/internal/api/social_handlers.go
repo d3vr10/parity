@@ -30,6 +30,9 @@ func (h *Handler) getProfile(w http.ResponseWriter, r *http.Request, userID stri
 		"bio":                p.GetBio(),
 		"username_set":       p.GetUsernameSet(),
 	}
+	if prefs := p.GetPreferences(); prefs != nil {
+		out["preferences"] = preferencesToJSON(prefs)
+	}
 	if t := p.GetUsernameChangeAvailableAt(); t != nil {
 		out["username_change_available_at"] = t.AsTime().Format("2006-01-02T15:04:05Z07:00")
 	}
@@ -64,10 +67,10 @@ func (h *Handler) putSocialProfile(w http.ResponseWriter, r *http.Request, userI
 	}
 	p := resp.GetProfile()
 	writeJSON(w, http.StatusOK, map[string]any{
-		"username":      p.GetUsername(),
-		"display_name":  p.GetDisplayName(),
-		"bio":           p.GetBio(),
-		"username_set":  p.GetUsernameSet(),
+		"username":     p.GetUsername(),
+		"display_name": p.GetDisplayName(),
+		"bio":          p.GetBio(),
+		"username_set": p.GetUsernameSet(),
 	})
 }
 
@@ -119,7 +122,7 @@ func (h *Handler) resolveLabels(r *http.Request, viewer string, targetIDs []stri
 		return nil
 	}
 	resp, err := h.Profiles.BatchResolveDisplayLabels(r.Context(), &profilesv1.BatchResolveDisplayLabelsRequest{
-		ViewerUserId:   viewer,
+		ViewerUserId:  viewer,
 		TargetUserIds: targetIDs,
 	})
 	if err != nil {

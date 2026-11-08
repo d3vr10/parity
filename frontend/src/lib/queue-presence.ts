@@ -19,8 +19,14 @@ export function useQueueTabPresence(accessToken: string | null, active: boolean)
         keepalive: true,
       });
     };
-    window.addEventListener("pagehide", leave);
-    return () => window.removeEventListener("pagehide", leave);
+    const onHide = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        return;
+      }
+      leave();
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
   }, [accessToken, active]);
 }
 

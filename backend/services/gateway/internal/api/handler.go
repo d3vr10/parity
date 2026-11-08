@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	chatv1 "github.com/parity/parity/gen/go/parity/chat/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	chatv1 "github.com/parity/parity/gen/go/parity/chat/v1"
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
 	moderationv1 "github.com/parity/parity/gen/go/parity/moderation/v1"
@@ -21,14 +21,14 @@ import (
 )
 
 type Handler struct {
-	Identity identityv1.IdentityServiceClient
-	Matching matchingv1.MatchingServiceClient
-	Profiles profilesv1.ProfilesServiceClient
-	Calls       callsv1.CallsServiceClient
-	Chat        chatv1.ChatServiceClient
-	Moderation  moderationv1.ModerationServiceClient
+	Identity     identityv1.IdentityServiceClient
+	Matching     matchingv1.MatchingServiceClient
+	Profiles     profilesv1.ProfilesServiceClient
+	Calls        callsv1.CallsServiceClient
+	Chat         chatv1.ChatServiceClient
+	Moderation   moderationv1.ModerationServiceClient
 	ChatRealtime *chatrealtime.Hub
-	Log         *slog.Logger
+	Log          *slog.Logger
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -36,17 +36,27 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "api unavailable", http.StatusServiceUnavailable)
 		return
 	}
+	path := strings.TrimPrefix(r.URL.Path, "/v1")
+	if strings.HasPrefix(path, "/invites") {
+		h.serveInvites(w, r, path)
+		return
+	}
 	userID, err := h.authenticate(r)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusUnauthorized)
 		return
 	}
-	path := strings.TrimPrefix(r.URL.Path, "/v1")
 	switch {
 	case path == "/profile" && r.Method == http.MethodGet:
 		h.getProfile(w, r, userID)
 	case path == "/profile" && r.Method == http.MethodPut:
 		h.putProfile(w, r, userID)
+	case path == "/me/preferences" && r.Method == http.MethodGet:
+		h.getMePreferences(w, r, userID)
+	case path == "/me/preferences" && r.Method == http.MethodPut:
+		h.putMePreferences(w, r, userID)
+	case path == "/preferences/catalog" && r.Method == http.MethodGet:
+		h.getPreferencesCatalog(w, r)
 	case path == "/profile/social" && r.Method == http.MethodPut:
 		h.putSocialProfile(w, r, userID)
 	case path == "/username/check" && r.Method == http.MethodGet:
@@ -57,6 +67,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.joinQueue(w, r, userID)
 	case path == "/queue/leave" && r.Method == http.MethodPost:
 		h.leaveQueue(w, r, userID)
+	case path == "/queue/heartbeat" && r.Method == http.MethodPost:
+		h.queueHeartbeat(w, r, userID)
 	case path == "/queue/status" && r.Method == http.MethodGet:
 		h.queueStatus(w, r, userID)
 	case path == "/queue/accept" && r.Method == http.MethodPost:
@@ -68,6 +80,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/state") && r.Method == http.MethodGet:
 		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/state")
 		h.getCallState(w, r, userID, callID)
+	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/media-state") && r.Method == http.MethodGet:
+		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/media-state")
+		h.getCallMediaState(w, r, userID, callID)
 	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/connected") && r.Method == http.MethodPost:
 		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/connected")
 		h.reportConnected(w, r, userID, callID)
@@ -144,6 +159,26 @@ func grpcToHTTP(w http.ResponseWriter, err error) {
 	case codes.InvalidArgument:
 		http.Error(w, st.Message(), http.StatusBadRequest)
 	case codes.FailedPrecondition, codes.Aborted:
+		if st.Code() == codes.FailedPrecondition && st.Message() == "preference change locked" {
+			var field string
+			var lockedUntil string
+			for _, d := range st.Details() {
+				if detail, ok := d.(*profilesv1.PreferenceLockError); ok {
+					field = detail.GetField()
+					if t := detail.GetLockedUntil(); t != nil {
+						lockedUntil = t.AsTime().Format(time.RFC3339)
+					}
+					break
+				}
+			}
+			writeJSON(w, http.StatusConflict, map[string]any{
+				"code":         "PREFERENCE_LOCKED",
+				"field":        field,
+				"locked_until": lockedUntil,
+				"message":      st.Message(),
+			})
+			return
+		}
 		if st.Code() == codes.FailedPrecondition && st.Message() == "COOLDOWN_ACTIVE" {
 			ms := int64(0)
 			for _, d := range st.Details() {
@@ -163,7 +198,13 @@ func grpcToHTTP(w http.ResponseWriter, err error) {
 			})
 			return
 		}
-		http.Error(w, st.Message(), http.StatusConflict)
+		msg := st.Message()
+		switch msg {
+		case "cannot change while in queue", "cannot change while in call":
+			writeJSON(w, http.StatusConflict, map[string]any{"code": "PREFERENCE_BLOCKED", "message": msg})
+		default:
+			http.Error(w, msg, http.StatusConflict)
+		}
 	default:
 		http.Error(w, st.Message(), http.StatusInternalServerError)
 	}
@@ -180,6 +221,52 @@ func presetToJSON(p profilesv1.ExpressionPreset) string {
 	default:
 		return ""
 	}
+}
+
+func presetLevelFromProto(p profilesv1.ExpressionPreset) int32 {
+	switch p {
+	case profilesv1.ExpressionPreset_EXPRESSION_PRESET_TEXT:
+		return 1
+	case profilesv1.ExpressionPreset_EXPRESSION_PRESET_VOICE:
+		return 2
+	case profilesv1.ExpressionPreset_EXPRESSION_PRESET_FULL:
+		return 3
+	default:
+		return 0
+	}
+}
+
+func presetLevelFromJSON(s string) int32 {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "":
+		return 0
+	case "text":
+		return 1
+	case "voice":
+		return 2
+	case "full":
+		return 3
+	default:
+		return 0
+	}
+}
+
+func minMediaLevel(vals ...int32) int32 {
+	m := int32(3)
+	any := false
+	for _, v := range vals {
+		if v <= 0 {
+			continue
+		}
+		any = true
+		if v < m {
+			m = v
+		}
+	}
+	if !any {
+		return 1
+	}
+	return m
 }
 
 func presetFromJSON(s string) profilesv1.ExpressionPreset {
@@ -202,7 +289,6 @@ func normalizeCoarseArea(area string) string {
 	}
 	return area
 }
-
 
 func (h *Handler) putProfile(w http.ResponseWriter, r *http.Request, userID string) {
 	var body struct {
@@ -230,23 +316,29 @@ func (h *Handler) putProfile(w http.ResponseWriter, r *http.Request, userID stri
 		return
 	}
 	p := resp.GetProfile()
-	writeJSON(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"user_id":            p.GetUserId(),
 		"want_preset":        presetToJSON(p.GetWant()),
 		"offer_preset":       presetToJSON(p.GetOffer()),
 		"coarse_area":        p.GetCoarseArea(),
 		"relaxation_enabled": p.GetRelaxationEnabled(),
-	})
+	}
+	if prefs := p.GetPreferences(); prefs != nil {
+		out["preferences"] = preferencesToJSON(prefs)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (h *Handler) joinQueue(w http.ResponseWriter, r *http.Request, userID string) {
 	var body struct {
-		QueueSessionID string `json:"queue_session_id"`
+		QueueSessionID  string `json:"queue_session_id"`
+		PreferSoftMatch bool   `json:"prefer_soft_match"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&body)
 	resp, err := h.Matching.JoinQueue(r.Context(), &matchingv1.JoinQueueRequest{
-		UserId:         userID,
-		QueueSessionId: body.QueueSessionID,
+		UserId:          userID,
+		QueueSessionId:  body.QueueSessionID,
+		PreferSoftMatch: body.PreferSoftMatch,
 	})
 	if err != nil {
 		grpcToHTTP(w, err)
@@ -265,6 +357,19 @@ func (h *Handler) leaveQueue(w http.ResponseWriter, r *http.Request, userID stri
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+func (h *Handler) queueHeartbeat(w http.ResponseWriter, r *http.Request, userID string) {
+	_, err := h.Matching.QueueHeartbeat(r.Context(), &matchingv1.QueueHeartbeatRequest{UserId: userID})
+	if err != nil {
+		if status.Code(err) == codes.NotFound {
+			writeJSON(w, http.StatusNotFound, map[string]any{"state": "idle"})
+			return
+		}
+		grpcToHTTP(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func queueStateJSON(s matchingv1.QueueState) string {
@@ -291,11 +396,13 @@ func (h *Handler) queueStatus(w http.ResponseWriter, r *http.Request, userID str
 		return
 	}
 	out := map[string]any{
-		"state":            queueStateJSON(resp.GetState()),
-		"wait_seconds":     resp.GetWaitSeconds(),
-		"widening_search":  resp.GetWideningSearch(),
-		"partner_user_id":  resp.GetPartnerUserId(),
-		"proposal_id":      resp.GetProposalId(),
+		"state":                  queueStateJSON(resp.GetState()),
+		"wait_seconds":           resp.GetWaitSeconds(),
+		"widening_search":        resp.GetWideningSearch(),
+		"no_match_suggest_widen": resp.GetNoMatchSuggestWiden(),
+		"prefer_soft_match":      resp.GetPreferSoftMatch(),
+		"partner_user_id":        resp.GetPartnerUserId(),
+		"proposal_id":            resp.GetProposalId(),
 	}
 	if t := resp.GetJoinedAt(); t != nil {
 		out["joined_at"] = t.AsTime().Format(time.RFC3339)
@@ -310,12 +417,12 @@ func (h *Handler) queueStatus(w http.ResponseWriter, r *http.Request, userID str
 		if err == nil && card.GetCard() != nil {
 			c := card.GetCard()
 			out["accept_card"] = map[string]any{
-				"proposal_id":              c.GetProposalId(),
-				"seconds_left":             c.GetAcceptSecondsRemaining(),
-				"you_accepted":             c.GetYouAccepted(),
-				"partner_accepted":         c.GetPartnerAccepted(),
-				"partner_want_preset":      presetToJSON(c.GetPartnerWant()),
-				"partner_offer_preset":     presetToJSON(c.GetPartnerOffer()),
+				"proposal_id":          c.GetProposalId(),
+				"seconds_left":         c.GetAcceptSecondsRemaining(),
+				"you_accepted":         c.GetYouAccepted(),
+				"partner_accepted":     c.GetPartnerAccepted(),
+				"partner_want_preset":  presetToJSON(c.GetPartnerWant()),
+				"partner_offer_preset": presetToJSON(c.GetPartnerOffer()),
 			}
 		}
 	}
@@ -391,6 +498,10 @@ func (h *Handler) startCall(w http.ResponseWriter, r *http.Request, userID strin
 		PartnerUserID  string `json:"partner_user_id"`
 		ProposalID     string `json:"proposal_id"`
 		IdempotencyKey string `json:"idempotency_key"`
+		CallerOffer    string `json:"caller_offer"`
+		PartnerOffer   string `json:"partner_offer"`
+		CallerWant     string `json:"caller_want"`
+		PartnerWant    string `json:"partner_want"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
@@ -400,11 +511,33 @@ func (h *Handler) startCall(w http.ResponseWriter, r *http.Request, userID strin
 	if key == "" && body.ProposalID != "" {
 		key = "proposal:" + body.ProposalID
 	}
+	callerOffer := presetLevelFromJSON(body.CallerOffer)
+	partnerOffer := presetLevelFromJSON(body.PartnerOffer)
+	if h.Profiles != nil {
+		cp, err := h.Profiles.GetQueueProfile(r.Context(), &profilesv1.GetQueueProfileRequest{UserId: userID})
+		if err == nil && cp.GetProfile() != nil {
+			if callerOffer == 0 {
+				callerOffer = presetLevelFromProto(cp.GetProfile().GetOffer())
+			}
+		}
+		if body.PartnerUserID != "" {
+			pp, err := h.Profiles.GetQueueProfile(r.Context(), &profilesv1.GetQueueProfileRequest{UserId: body.PartnerUserID})
+			if err == nil && pp.GetProfile() != nil {
+				if partnerOffer == 0 {
+					partnerOffer = presetLevelFromProto(pp.GetProfile().GetOffer())
+				}
+			}
+		}
+	}
+	// Start at the highest level both people offered to send.
+	start := minMediaLevel(callerOffer, partnerOffer)
 	resp, err := h.Calls.StartCall(r.Context(), &callsv1.StartCallRequest{
 		UserId:         userID,
 		PartnerUserId:  body.PartnerUserID,
 		ProposalId:     body.ProposalID,
 		IdempotencyKey: key,
+		CallerOffer:    start,
+		PartnerOffer:   start,
 	})
 	if err != nil {
 		grpcToHTTP(w, err)
@@ -443,6 +576,32 @@ func decisionJSON(d callsv1.Decision) string {
 	}
 }
 
+func (h *Handler) getCallMediaState(w http.ResponseWriter, r *http.Request, userID, callID string) {
+	resp, err := h.Calls.GetMediaState(r.Context(), &callsv1.GetMediaStateRequest{
+		CallId: callID,
+		UserId: userID,
+	})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	st := resp.GetState()
+	if st == nil {
+		writeJSON(w, http.StatusOK, map[string]any{})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"version":       st.GetVersion(),
+		"my_send":       st.GetMySend(),
+		"my_recv":       st.GetMyRecv(),
+		"partner_send":  st.GetPartnerSend(),
+		"partner_recv":  st.GetPartnerRecv(),
+		"effective_out": st.GetEffectiveOut(),
+		"effective_in":  st.GetEffectiveIn(),
+		"can_propose":   st.GetCanPropose(),
+	})
+}
+
 func (h *Handler) getCallState(w http.ResponseWriter, r *http.Request, userID, callID string) {
 	resp, err := h.Calls.GetCallState(r.Context(), &callsv1.GetCallStateRequest{
 		CallId: callID,
@@ -453,9 +612,9 @@ func (h *Handler) getCallState(w http.ResponseWriter, r *http.Request, userID, c
 		return
 	}
 	out := map[string]any{
-		"state":             callStateJSON(resp.GetState()),
-		"your_decision":     decisionJSON(resp.GetYourDecision()),
-		"partner_decision":  decisionJSON(resp.GetPartnerDecision()),
+		"state":            callStateJSON(resp.GetState()),
+		"your_decision":    decisionJSON(resp.GetYourDecision()),
+		"partner_decision": decisionJSON(resp.GetPartnerDecision()),
 	}
 	if t := resp.GetLikeWindowEndsAt(); t != nil {
 		out["like_window_ends_at"] = t.AsTime().Format(time.RFC3339)

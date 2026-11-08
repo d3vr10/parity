@@ -104,7 +104,7 @@ export function LikeWindowDialog() {
     <>
       <div className="relative h-1 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className="absolute inset-y-0 right-0 bg-ink transition-[width] duration-1000 linear"
+          className="absolute inset-y-0 right-0 bg-primary transition-[width] duration-1000 linear"
           style={{ width: `${100 - drain}%` }}
         />
       </div>
@@ -124,7 +124,7 @@ export function LikeWindowDialog() {
   if (mobile) {
     return (
       <Drawer open={open} onOpenChange={() => {}}>
-        <DrawerContent className="rounded-t-[var(--radius-sheet)] border-[1.5px] border-line px-6 pb-8">
+        <DrawerContent className="rounded-t-[var(--radius-sheet)] border border-border px-6 pb-8">
           <DrawerHeader className="text-left">
             <DrawerTitle className="font-display text-[23px]">{title}</DrawerTitle>
             <DrawerDescription className="sr-only">Two minute window to like or pass</DrawerDescription>

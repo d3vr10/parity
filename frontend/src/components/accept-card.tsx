@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { QueueStatus } from "../api/client";
+import { useDeadlineClock } from "../lib/use-deadline-clock";
 import { presetLabel, type Preset } from "../types/preset";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/button";
@@ -18,22 +19,29 @@ import { haptics } from "../lib/haptics";
 
 type Card = NonNullable<QueueStatus["accept_card"]>;
 
+const ACCEPT_WINDOW_MS = 20_000;
+const RING_R = 38;
+const RING_C = 2 * Math.PI * RING_R;
+
 function AcceptCardBody({
   card,
+  expiresAt,
   onAccept,
   onDecline,
   busy,
   acceptRef,
 }: {
   card: Card;
+  expiresAt: number;
   onAccept: () => void;
   onDecline: () => void;
   busy: boolean;
   acceptRef: RefObject<HTMLButtonElement | null>;
 }) {
+  const clock = useDeadlineClock(expiresAt, 100);
   const want = card.partner_want_preset as Preset;
   const offer = card.partner_offer_preset as Preset;
-  const progress = Math.max(0, Math.min(1, card.seconds_left / 20));
+  const progress = Math.max(0, Math.min(1, clock.remainingMs / ACCEPT_WINDOW_MS));
   const mode = `${presetLabel(want)} · ${presetLabel(offer)}`;
 
   const handleAccept = () => {
@@ -44,32 +52,37 @@ function AcceptCardBody({
 
   return (
     <div className="flex flex-col gap-6 px-1 pb-2">
-      <div className="flex justify-center" aria-hidden>
-        <svg width="88" height="88" viewBox="0 0 88 88">
+      <div className="relative flex justify-center">
+        <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden>
           <circle
             cx="44"
             cy="44"
-            r="38"
-            fill="none"
-            stroke="var(--line)"
+            r={RING_R}
+            fill="var(--muted)"
+            fillOpacity="0.45"
+            stroke="var(--border)"
             strokeWidth="3"
           />
           <circle
             cx="44"
             cy="44"
-            r="38"
+            r={RING_R}
             fill="none"
-            stroke="var(--ink)"
-            strokeWidth="2"
+            stroke="var(--foreground)"
+            strokeWidth="3"
             strokeLinecap="round"
-            strokeDasharray={`${2 * Math.PI * 38}`}
-            strokeDashoffset={`${2 * Math.PI * 38 * (1 - progress)}`}
+            strokeDasharray={RING_C}
+            strokeDashoffset={RING_C * (1 - progress)}
             transform="rotate(-90 44 44)"
           />
         </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-display text-lg tabular-nums">
+          {Math.max(0, clock.remainingSec)}
+        </span>
+        <span className="sr-only">{Math.max(0, clock.remainingSec)} seconds left to accept</span>
       </div>
 
-      <div className="flex min-h-[120px] overflow-hidden rounded-[var(--radius-panel)] border-[1.5px] border-line">
+      <div className="flex min-h-[120px] overflow-hidden rounded-[var(--radius-panel)] border border-border">
         <div
           className={cn(
             "flex flex-1 flex-col items-center justify-end bg-you/0 p-3 transition-[background-color] duration-[240ms]",
@@ -77,7 +90,7 @@ function AcceptCardBody({
           )}
           aria-label="You"
         >
-          <span className="text-xs font-medium text-ink-soft">You</span>
+          <span className="text-xs font-medium text-muted-foreground">You</span>
         </div>
         <div className="seam-v" role="presentation" />
         <div
@@ -87,7 +100,7 @@ function AcceptCardBody({
           )}
           aria-label="Them"
         >
-          <span className="text-xs font-medium text-ink-soft">Them</span>
+          <span className="text-xs font-medium text-muted-foreground">Them</span>
         </div>
       </div>
 
@@ -128,6 +141,15 @@ export function AcceptCardOverlay({
 }) {
   const mobile = useIsMobile();
   const announced = useRef(false);
+  const [expiresAt, setExpiresAt] = useState(0);
+
+  useEffect(() => {
+    if (!card) {
+      setExpiresAt(0);
+      return;
+    }
+    setExpiresAt(Date.now() + Math.max(0, card.seconds_left) * 1000);
+  }, [card?.proposal_id]);
 
   useEffect(() => {
     if (open && card && !announced.current) {
@@ -161,6 +183,7 @@ export function AcceptCardOverlay({
   const body = (
     <AcceptCardBody
       card={card}
+      expiresAt={expiresAt}
       onAccept={onAccept}
       onDecline={onDecline}
       busy={busy}
@@ -171,7 +194,7 @@ export function AcceptCardOverlay({
   if (mobile) {
     return (
       <Drawer open={open} onOpenChange={() => {}}>
-        <DrawerContent className="rounded-t-[var(--radius-sheet)] border-[1.5px] border-line bg-card px-6 pb-8">
+        <DrawerContent className="rounded-t-[var(--radius-sheet)] border border-border bg-card px-6 pb-8">
           <DrawerHeader className="text-left">
             <DrawerTitle className="font-display text-[23px] font-semibold">{title}</DrawerTitle>
             <DrawerDescription className="sr-only">
@@ -190,7 +213,7 @@ export function AcceptCardOverlay({
   return (
     <Dialog open={open} onOpenChange={() => {}}>
       <DialogContent
-        className="max-w-md rounded-[var(--radius-panel)] border-[1.5px] border-line shadow-lift"
+        className="max-w-md rounded-[var(--radius-panel)] border border-border shadow-lift"
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >

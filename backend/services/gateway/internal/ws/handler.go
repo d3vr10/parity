@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	gatewayv1 "github.com/parity/parity/gen/go/parity/gateway/v1"
+	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	"github.com/parity/parity/services/gateway/internal/presence"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -19,11 +19,12 @@ import (
 var protoJSON = protojson.MarshalOptions{UseProtoNames: true}
 
 type Handler struct {
-	Calls    callsv1.CallsServiceClient
-	Identity identityv1.IdentityServiceClient
-	Presence *presence.Tracker
-	Log      *slog.Logger
-	limits   *userLimiter
+	Calls         callsv1.CallsServiceClient
+	Identity      identityv1.IdentityServiceClient
+	Presence      *presence.Tracker
+	Log           *slog.Logger
+	limits        *userLimiter
+	controlLimits *userLimiter
 }
 
 func (h *Handler) limiter() *userLimiter {
@@ -31,6 +32,14 @@ func (h *Handler) limiter() *userLimiter {
 		h.limits = newUserLimiter(120, time.Minute)
 	}
 	return h.limits
+}
+
+func (h *Handler) controlLimiter() *userLimiter {
+	if h.controlLimits == nil {
+		// Tighter than signaling: escalation/control is security-sensitive.
+		h.controlLimits = newUserLimiter(30, time.Minute)
+	}
+	return h.controlLimits
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -116,7 +125,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.Log.Error("turn credentials", "err", err)
 		return
 	}
-	if err := h.writeEnvelope(ctx, conn, &gatewayv1.SignalingPayload{
+	if err := h.writeSignalingEnvelope(ctx, conn, &gatewayv1.SignalingPayload{
 		Msg: &gatewayv1.SignalingPayload_TurnCredentials{
 			TurnCredentials: &gatewayv1.TurnCredentials{
 				Urls:       turn.GetUrls(),
@@ -164,6 +173,7 @@ func (h *Handler) readJoin(ctx context.Context, conn *websocket.Conn) (*gatewayv
 
 func (h *Handler) pumpWSToStream(ctx context.Context, conn *websocket.Conn, stream callsv1.CallsService_SignalStreamClient, roomID, peerID, userID string) error {
 	lim := h.limiter()
+	ctrlLim := h.controlLimiter()
 	for {
 		_, data, err := conn.Read(ctx)
 		if err != nil {
@@ -173,53 +183,110 @@ func (h *Handler) pumpWSToStream(ctx context.Context, conn *websocket.Conn, stre
 		if err := protojson.Unmarshal(data, env); err != nil {
 			continue
 		}
-		if env.GetType() != gatewayv1.Type_TYPE_SIGNALING {
+		switch env.GetType() {
+		case gatewayv1.Type_TYPE_SIGNALING:
+			payload := &gatewayv1.SignalingPayload{}
+			if err := proto.Unmarshal(env.GetPayload(), payload); err != nil {
+				continue
+			}
+			if payload.GetJoin() != nil {
+				continue
+			}
+			if !lim.allow(userID) {
+				h.Log.Warn("signaling rate limit", "user_id", userID)
+				continue
+			}
+			body, err := proto.Marshal(payload)
+			if err != nil {
+				return err
+			}
+			if err := stream.Send(&callsv1.SignalStreamRequest{RoomId: roomID, PeerId: peerID, Payload: body, UserId: userID}); err != nil {
+				return err
+			}
+		case gatewayv1.Type_TYPE_CALL_CONTROL:
+			cc := &callsv1.CallControlPayload{}
+			if err := proto.Unmarshal(env.GetPayload(), cc); err != nil {
+				continue
+			}
+			if userID == "" {
+				continue
+			}
+			if !ctrlLim.allow(userID) {
+				h.Log.Warn("call control rate limit", "user_id", userID)
+				continue
+			}
+			if err := stream.Send(&callsv1.SignalStreamRequest{
+				RoomId:        roomID,
+				PeerId:        peerID,
+				ClientControl: cc,
+				UserId:        userID,
+			}); err != nil {
+				return err
+			}
+		default:
 			continue
-		}
-		payload := &gatewayv1.SignalingPayload{}
-		if err := proto.Unmarshal(env.GetPayload(), payload); err != nil {
-			continue
-		}
-		if payload.GetJoin() != nil {
-			continue
-		}
-		if !lim.allow(userID) {
-			h.Log.Warn("signaling rate limit", "user_id", userID)
-			continue
-		}
-		body, err := proto.Marshal(payload)
-		if err != nil {
-			return err
-		}
-		if err := stream.Send(&callsv1.SignalStreamRequest{RoomId: roomID, PeerId: peerID, Payload: body}); err != nil {
-			return err
 		}
 	}
 }
 
-func (h *Handler) pumpStreamToWS(ctx context.Context, stream callsv1.CallsService_SignalStreamClient, conn *websocket.Conn) error {
+// wsOut supports writing server→client frames (signaling JSON + call_control); implemented by *websocket.Conn.
+type wsOut interface {
+	Write(ctx context.Context, typ websocket.MessageType, data []byte) error
+}
+
+// streamRecv is the subset of the gRPC stream used here (for tests).
+type streamRecv interface {
+	Recv() (*callsv1.SignalStreamResponse, error)
+}
+
+func (h *Handler) pumpStreamToWS(ctx context.Context, stream streamRecv, conn wsOut) error {
 	for {
 		frame, err := stream.Recv()
 		if err != nil {
 			return err
 		}
+		if ctrl := frame.GetControl(); ctrl != nil {
+			if err := h.writeCallControl(ctx, conn, ctrl); err != nil {
+				return err
+			}
+			continue
+		}
+		if len(frame.GetPayload()) == 0 {
+			continue
+		}
 		payload := &gatewayv1.SignalingPayload{}
 		if err := proto.Unmarshal(frame.GetPayload(), payload); err != nil {
 			continue
 		}
-		if err := h.writeEnvelope(ctx, conn, payload); err != nil {
+		if err := h.writeSignalingEnvelope(ctx, conn, payload); err != nil {
 			return err
 		}
 	}
 }
 
-func (h *Handler) writeEnvelope(ctx context.Context, conn *websocket.Conn, payload *gatewayv1.SignalingPayload) error {
+func (h *Handler) writeSignalingEnvelope(ctx context.Context, conn wsOut, payload *gatewayv1.SignalingPayload) error {
 	body, err := proto.Marshal(payload)
 	if err != nil {
 		return err
 	}
 	env := &gatewayv1.Envelope{
 		Type:    gatewayv1.Type_TYPE_SIGNALING,
+		Payload: body,
+	}
+	out, err := protoJSON.Marshal(env)
+	if err != nil {
+		return err
+	}
+	return conn.Write(ctx, websocket.MessageText, out)
+}
+
+func (h *Handler) writeCallControl(ctx context.Context, conn wsOut, ctrl *callsv1.CallControlPayload) error {
+	body, err := proto.Marshal(ctrl)
+	if err != nil {
+		return err
+	}
+	env := &gatewayv1.Envelope{
+		Type:    gatewayv1.Type_TYPE_CALL_CONTROL,
 		Payload: body,
 	}
 	out, err := protoJSON.Marshal(env)

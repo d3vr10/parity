@@ -116,7 +116,7 @@ func (s *Service) GetCard(ctx context.Context, userID uuid.UUID) (Card, error) {
 	}, nil
 }
 
-func (s *Service) ExpireDue(ctx context.Context) (int, error) {
+func (s *Service) ExpireDue(ctx context.Context) (int, []uuid.UUID, error) {
 	return s.Store.ExpireDueProposals(ctx, s.now())
 }
 

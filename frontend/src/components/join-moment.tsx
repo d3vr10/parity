@@ -46,7 +46,7 @@ export function JoinMoment({ onComplete }: { onComplete: () => void }) {
           initial={{ opacity: 0.35, scale: 0.85 }}
           animate={{ opacity: 0, scale: 1.45 }}
           transition={{ duration: 0.45, delay: 0.52 }}
-          className="pointer-events-none absolute inset-[-20%] rounded-full border-2 border-ink"
+          className="pointer-events-none absolute inset-[-20%] rounded-full border-2 border-primary"
         />
         <ParityMark matched className="h-20 w-20" />
       </motion.div>

@@ -17,3 +17,15 @@ func TestUserLimiter(t *testing.T) {
 		t.Fatal("other user independent")
 	}
 }
+
+func TestCallControlLimiterBudget(t *testing.T) {
+	lim := newUserLimiter(30, time.Minute)
+	for range 30 {
+		if !lim.allow("u") {
+			t.Fatal("expected 30 allowed")
+		}
+	}
+	if lim.allow("u") {
+		t.Fatal("expected 31st blocked")
+	}
+}

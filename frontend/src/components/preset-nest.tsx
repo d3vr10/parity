@@ -24,7 +24,7 @@ export function PresetNest({
             onChange(v as Preset);
           }
         }}
-        className="relative inline-flex rounded-[var(--radius-panel)] border-[1.5px] border-line p-1"
+        className="relative inline-flex rounded-[var(--radius-panel)] border border-border p-1"
         aria-label={label}
       >
         {ORDER.map((p, i) => {
@@ -33,7 +33,7 @@ export function PresetNest({
             <ToggleGroupItem
               key={p}
               value={p}
-              className={cn("relative border-transparent bg-transparent data-[state=on]:border-ink", pad)}
+              className={cn("relative border-transparent bg-transparent data-[state=on]:border-primary", pad)}
             >
               <span className="px-2 py-1">{presetLabel(p)}</span>
             </ToggleGroupItem>

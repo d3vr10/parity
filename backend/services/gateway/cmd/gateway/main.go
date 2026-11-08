@@ -19,6 +19,8 @@ import (
 	gwm "github.com/parity/parity/services/gateway/internal/matching"
 	gwp "github.com/parity/parity/services/gateway/internal/profiles"
 	"github.com/parity/parity/services/gateway/internal/chatrealtime"
+	"github.com/parity/parity/services/gateway/internal/queuerealtime"
+	"github.com/parity/parity/pkg/queuevalkey"
 	gws "github.com/parity/parity/services/gateway/internal/ws"
 )
 
@@ -52,36 +54,31 @@ func main() {
 	}
 	defer identityConn.Close()
 
-	matchingAddr := envOr("PARITY_MATCHING_GRPC_ADDR", "127.0.0.1:50051")
-	matchingClient, matchingConn, err := gwm.Dial(ctx, matchingAddr, cfg.PrivateKeyPath)
+	matchingClient, matchingConn, err := gwm.Dial(ctx, cfg.Peers.Matching, cfg.PrivateKeyPath)
 	if err != nil {
 		panic(err)
 	}
 	defer matchingConn.Close()
 
-	profilesAddr := envOr("PARITY_PROFILES_GRPC_ADDR", "127.0.0.1:50055")
-	profilesClient, profilesConn, err := gwp.Dial(ctx, profilesAddr, cfg.PrivateKeyPath)
+	profilesClient, profilesConn, err := gwp.Dial(ctx, cfg.Peers.Profiles, cfg.PrivateKeyPath)
 	if err != nil {
 		panic(err)
 	}
 	defer profilesConn.Close()
 
-	chatAddr := envOr("PARITY_CHAT_GRPC_ADDR", "127.0.0.1:50056")
-	chatClient, chatConn, err := gwchat.Dial(ctx, chatAddr, cfg.PrivateKeyPath)
+	chatClient, chatConn, err := gwchat.Dial(ctx, cfg.Peers.Chat, cfg.PrivateKeyPath)
 	if err != nil {
 		panic(err)
 	}
 	defer chatConn.Close()
 
-	modAddr := envOr("PARITY_MODERATION_GRPC_ADDR", "127.0.0.1:50054")
-	modClient, modConn, err := gwmod.Dial(ctx, modAddr, cfg.PrivateKeyPath)
+	modClient, modConn, err := gwmod.Dial(ctx, cfg.Peers.Moderation, cfg.PrivateKeyPath)
 	if err != nil {
 		panic(err)
 	}
 	defer modConn.Close()
 
-	presenceAddr := envOr("PARITY_PRESENCE_GRPC_ADDR", "127.0.0.1:50057")
-	presenceClient, presenceConn, err := gwpres.Dial(ctx, presenceAddr, cfg.PrivateKeyPath)
+	presenceClient, presenceConn, err := gwpres.Dial(ctx, cfg.Peers.Presence, cfg.PrivateKeyPath)
 	if err != nil {
 		panic(err)
 	}
@@ -89,6 +86,21 @@ func main() {
 	presenceTracker := gwpres.NewTracker(presenceClient, log, 15*time.Second)
 
 	chatHub := chatrealtime.NewHub()
+	queueHub := queuerealtime.NewHub()
+
+	var queueValkey *queuevalkey.Client
+	if vk, err := queuevalkey.LoadFromSettings(queuevalkey.ValkeySettings{
+		Addr:     cfg.Valkey.Addr,
+		Username: cfg.Valkey.Username,
+		Password: cfg.Valkey.Password,
+		Disabled: cfg.Valkey.Disabled,
+	}); err != nil {
+		log.Warn("queue valkey subscriber disabled", "err", err)
+	} else {
+		queueValkey = vk
+		defer func() { _ = queueValkey.Close() }()
+		go queuerealtime.RunSubscriber(ctx, queueValkey, queueHub, log)
+	}
 
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -109,6 +121,7 @@ func main() {
 	}))
 	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Presence: presenceTracker, Log: log})
 	mux.Handle("/ws/chat", &chatrealtime.WSHandler{Identity: identityClient, Chat: chatClient, Hub: chatHub, Presence: presenceTracker, Log: log})
+	mux.Handle("/ws/queue", &queuerealtime.WSHandler{Identity: identityClient, Hub: queueHub, Presence: presenceTracker, Log: log})
 	mux.Handle("/v1/", &api.Handler{
 		Identity: identityClient,
 		Matching: matchingClient,
@@ -132,9 +145,3 @@ func main() {
 	_ = srv.Shutdown(context.Background())
 }
 
-func envOr(key, def string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return def
-}

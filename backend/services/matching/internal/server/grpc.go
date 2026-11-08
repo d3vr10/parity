@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 
 	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
@@ -24,12 +25,24 @@ func (s *GRPC) Ping(_ context.Context, _ *commonv1.PingRequest) (*commonv1.PingR
 	return &commonv1.PingResponse{Service: "matching"}, nil
 }
 
+func (s *GRPC) UserInQueue(ctx context.Context, req *matchingv1.UserInQueueRequest) (*matchingv1.UserInQueueResponse, error) {
+	uid, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	ok, err := s.Queue.Store.UserInQueue(ctx, uid)
+	if err != nil {
+		return nil, status.Error(codes.Internal, "internal")
+	}
+	return &matchingv1.UserInQueueResponse{InQueue: ok}, nil
+}
+
 func (s *GRPC) JoinQueue(ctx context.Context, req *matchingv1.JoinQueueRequest) (*matchingv1.JoinQueueResponse, error) {
 	uid, err := uuid.Parse(req.GetUserId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
 	}
-	id, err := s.Queue.Join(ctx, uid, req.GetQueueSessionId())
+	id, err := s.Queue.Join(ctx, uid, req.GetQueueSessionId(), req.GetPreferSoftMatch())
 	if err != nil {
 		return nil, err
 	}
@@ -50,6 +63,20 @@ func (s *GRPC) LeaveQueue(ctx context.Context, req *matchingv1.LeaveQueueRequest
 	return &matchingv1.LeaveQueueResponse{}, nil
 }
 
+func (s *GRPC) QueueHeartbeat(ctx context.Context, req *matchingv1.QueueHeartbeatRequest) (*matchingv1.QueueHeartbeatResponse, error) {
+	uid, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	if err := s.Queue.Heartbeat(ctx, uid); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			return nil, status.Error(codes.NotFound, "not in queue")
+		}
+		return nil, status.Errorf(codes.Internal, "heartbeat: %v", err)
+	}
+	return &matchingv1.QueueHeartbeatResponse{}, nil
+}
+
 func (s *GRPC) GetQueueStatus(ctx context.Context, req *matchingv1.GetQueueStatusRequest) (*matchingv1.GetQueueStatusResponse, error) {
 	uid, err := uuid.Parse(req.GetUserId())
 	if err != nil {
@@ -63,6 +90,8 @@ func (s *GRPC) GetQueueStatus(ctx context.Context, req *matchingv1.GetQueueStatu
 		State:                         queueStateToProto(st.State),
 		WaitSeconds:                   st.WaitSeconds,
 		WideningSearch:                st.WideningSearch,
+		NoMatchSuggestWiden:           st.NoMatchSuggestWiden,
+		PreferSoftMatch:               st.PreferSoftMatch,
 		PartnerUserId:                 st.PartnerUserID,
 		ProposalId:                    st.ProposalID,
 		DeclineCooldownRetryAfterMs:   st.DeclineCooldownRetryAfterMs,
@@ -118,6 +147,7 @@ func (s *GRPC) AcceptProposal(ctx context.Context, req *matchingv1.AcceptProposa
 	if err == nil {
 		qState = queueStateToProto(entry.State)
 	}
+	go s.Queue.NotifyUsers(context.WithoutCancel(ctx), pr.UserA, pr.UserB)
 	return &matchingv1.AcceptProposalResponse{
 		State:      proposalStateToProto(pr.State),
 		QueueState: qState,
@@ -133,10 +163,11 @@ func (s *GRPC) DeclineProposal(ctx context.Context, req *matchingv1.DeclinePropo
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid proposal_id")
 	}
-	_, err = s.Proposal.Decline(ctx, uid, pid, req.GetIdempotencyKey())
+	pr, err := s.Proposal.Decline(ctx, uid, pid, req.GetIdempotencyKey())
 	if err != nil {
 		return nil, err
 	}
+	go s.Queue.NotifyUsers(context.WithoutCancel(ctx), pr.UserA, pr.UserB)
 	entry, err := s.Queue.Store.GetByUser(ctx, uid)
 	var cd *timestamppb.Timestamp
 	if err == nil && entry.DeclineCooldownUntil != nil {

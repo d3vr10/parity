@@ -4,12 +4,14 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { api, type Profile, type QueueStatus } from "./api/client";
+import { api, ApiError, type Profile, type QueueStatus } from "./api/client";
 import { useAuth } from "./AuthContext";
 import { useQueueTabPresence } from "./lib/queue-presence";
+import { mergeQueuePatch, queueRealtime } from "./lib/queue-realtime";
 
 type SessionState = {
   profile: Profile | null;
@@ -17,7 +19,7 @@ type SessionState = {
   needsProfile: boolean;
   needsUsername: boolean;
   queue: QueueStatus;
-  refreshProfile: () => Promise<void>;
+  refreshProfile: (opts?: { silent?: boolean }) => Promise<void>;
   refreshQueue: () => Promise<void>;
   likeWindowCallId: string | null;
   setLikeWindowCallId: (id: string | null) => void;
@@ -36,7 +38,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     sessionStorage.getItem("parity.like_call_id"),
   );
 
-  const refreshProfile = useCallback(async () => {
+  const refreshProfile = useCallback(async (opts?: { silent?: boolean }) => {
     if (!auth.accessToken) {
       setProfile(null);
       setNeedsProfile(false);
@@ -44,11 +46,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setProfileLoading(false);
       return;
     }
-    setProfileLoading(true);
+    if (!opts?.silent) {
+      setProfileLoading(true);
+    }
     try {
       const p = await api.getProfile(auth.accessToken);
       setProfile(p);
-      setNeedsProfile(!p.coarse_area || !p.want_preset || !p.offer_preset);
+      const prefsIncomplete =
+        p.preferences != null &&
+        (!p.preferences.primary_intent || p.preferences.needs_onboarding);
+      setNeedsProfile(
+        !p.coarse_area || !p.want_preset || !p.offer_preset || prefsIncomplete,
+      );
       setNeedsUsername(!p.username_set);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -64,13 +73,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [auth.accessToken]);
 
+  const queueRefreshGen = useRef(0);
+  const queueRefreshInflight = useRef<Promise<void> | null>(null);
+
   const refreshQueue = useCallback(async () => {
     if (!auth.accessToken) {
       setQueue({ state: "idle" });
       return;
     }
+    const gen = ++queueRefreshGen.current;
     const q = await api.queueStatus(auth.accessToken);
-    setQueue(q);
+    if (gen === queueRefreshGen.current) {
+      setQueue((prev) => mergeQueuePatch(prev, q));
+    }
   }, [auth.accessToken]);
 
   useEffect(() => {
@@ -80,36 +95,79 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     refreshQueue().catch(() => {});
   }, [auth.accessToken, refreshQueue]);
 
-  const queuePolling =
-    queue.state === "waiting" ||
-    queue.state === "proposed" ||
-    queue.state === "committed" ||
-    (queue.decline_cooldown_retry_after_ms ?? 0) > 0;
+  const inQueue =
+    queue.state === "waiting" || queue.state === "proposed" || queue.state === "committed";
+  const queuePolling = inQueue;
 
   useQueueTabPresence(auth.accessToken, queuePolling);
 
   useEffect(() => {
     if (!auth.accessToken || !queuePolling) {
+      queueRealtime.stop();
       return;
     }
-    const tick = () => refreshQueue().catch(() => {});
+    queueRealtime.start(
+      () => auth.wsTicket(),
+      () => api.queueHeartbeat(auth.accessToken!),
+      (patch) => {
+        setQueue((prev) => {
+          const next = mergeQueuePatch(prev, patch);
+          if (next.state === "proposed" && !next.accept_card) {
+            void refreshQueue();
+          }
+          return next;
+        });
+      },
+    );
+    return () => queueRealtime.stop();
+  }, [auth.accessToken, auth.wsTicket, queuePolling, refreshQueue]);
+
+  useEffect(() => {
+    if (!auth.accessToken || !queuePolling) {
+      return;
+    }
+    const tick = () => {
+      if (queueRefreshInflight.current) {
+        return;
+      }
+      queueRefreshInflight.current = refreshQueue()
+        .catch(() => {})
+        .finally(() => {
+          queueRefreshInflight.current = null;
+        });
+    };
     tick();
-    let ms = document.visibilityState === "visible" ? 1000 : 5000;
-    let id = window.setInterval(tick, ms);
-    const onVisibility = () => {
-      tick();
-      window.clearInterval(id);
-      ms = document.visibilityState === "visible" ? 1000 : 5000;
-      id = window.setInterval(tick, ms);
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("focus", tick);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("focus", tick);
-    };
+    const id = window.setInterval(tick, 2_000);
+    return () => window.clearInterval(id);
   }, [auth.accessToken, queuePolling, refreshQueue]);
+
+  // HTTP backup when queue WS heartbeats fail (Valkey presence TTL is 45s).
+  useEffect(() => {
+    if (!auth.accessToken || !queuePolling) {
+      return;
+    }
+    const beat = () => {
+      void api.queueHeartbeat(auth.accessToken!).catch((e) => {
+        if (e instanceof ApiError && e.status === 404) {
+          setQueue((prev) => {
+            const until = prev.decline_cooldown_until ? Date.parse(prev.decline_cooldown_until) : 0;
+            if (until > Date.now()) {
+              return {
+                state: "idle",
+                decline_cooldown_until: prev.decline_cooldown_until,
+                decline_cooldown_retry_after_ms: Math.max(0, until - Date.now()),
+                decline_cooldown_policy_ms: prev.decline_cooldown_policy_ms,
+              };
+            }
+            return { state: "idle" };
+          });
+        }
+      });
+    };
+    beat();
+    const id = window.setInterval(beat, 15_000);
+    return () => window.clearInterval(id);
+  }, [auth.accessToken, queuePolling]);
 
   useEffect(() => {
     refreshProfile().catch(() => {

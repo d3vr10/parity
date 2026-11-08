@@ -10,6 +10,7 @@ import (
 	"time"
 
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
+	"github.com/parity/parity/pkg/queuevalkey"
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
@@ -36,19 +37,16 @@ func main() {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	dbURL := os.Getenv("PARITY_DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://matching:matching@127.0.0.1:5432/matching_db?sslmode=disable"
-	}
+	dbURL := service.DatabaseURLOr(cfg, "postgres://matching:matching@127.0.0.1:5432/matching_db?sslmode=disable")
 	pg, err := store.NewPostgres(ctx, dbURL)
 	if err != nil {
 		panic(err)
 	}
 	defer pg.Close()
 
-	modAddr := envOr("PARITY_MODERATION_GRPC_ADDR", "127.0.0.1:50054")
-	profAddr := envOr("PARITY_PROFILES_GRPC_ADDR", "127.0.0.1:50055")
-	idAddr := cfg.IdentityGRPCAddr
+	modAddr := cfg.Peers.Moderation
+	profAddr := cfg.Peers.Profiles
+	idAddr := cfg.Peers.Identity
 
 	mod, modConn, err := client.DialModeration(ctx, modAddr, cfg.RegistryPath, cfg.AllowlistPath, cfg.ServiceName, cfg.PrivateKeyPath, "moderation")
 	if err != nil {
@@ -68,11 +66,25 @@ func main() {
 	}
 	defer idConn.Close()
 
+	var valkeyClient *queuevalkey.Client
+	if vk, err := queuevalkey.LoadFromSettings(queuevalkey.ValkeySettings{
+		Addr:     cfg.Valkey.Addr,
+		Username: cfg.Valkey.Username,
+		Password: cfg.Valkey.Password,
+		Disabled: cfg.Valkey.Disabled,
+	}); err != nil {
+		log.Warn("queue valkey unavailable; postgres presence fallback", "err", err)
+	} else {
+		valkeyClient = vk
+		defer func() { _ = valkeyClient.Close() }()
+	}
+
 	q := &queue.Service{
 		Store:      pg,
 		Profiles:   prof,
 		Moderation: mod,
 		Identity:   ident,
+		Valkey:     valkeyClient,
 	}
 	prop := &proposal.Service{
 		Store:      pg,
@@ -101,11 +113,15 @@ func main() {
 					log.Info("proposals created", "count", n)
 				}
 			case <-expireTicker.C:
-				n, err := prop.ExpireDue(ctx)
+				n, users, err := prop.ExpireDue(ctx)
 				if err != nil {
 					log.Error("expire proposals", "err", err)
 				} else if n > 0 {
 					log.Info("proposals expired", "count", n)
+					go q.NotifyUsers(context.WithoutCancel(ctx), users...)
+					go func() {
+						_, _ = q.RunMatchCycle(context.WithoutCancel(ctx))
+					}()
 				}
 			case <-presenceTicker.C:
 				n, err := q.EvictAbsent(ctx)
@@ -173,9 +189,3 @@ func main() {
 	}
 }
 
-func envOr(key, def string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return def
-}

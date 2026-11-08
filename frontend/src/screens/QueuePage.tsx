@@ -9,19 +9,12 @@ import { AcceptCardOverlay } from "../components/accept-card";
 import { JoinMoment } from "../components/join-moment";
 import { PresetNest } from "../components/preset-nest";
 import { SearchTrack } from "../components/search-track";
-import { APP_SHELL_NAV_PADDING, AppNav, AppPageHeader } from "../components/app-nav";
+import { SectionHeader } from "../components/parity";
 import { Shell } from "../components/shell";
 import { Button } from "../components/ui/button";
 import { LikeWindowDialog } from "./LikeWindowDialog";
 import type { Preset } from "../types/preset";
-import { cn } from "../lib/utils";
-
-function formatCooldownMs(retryAfterMs: number): string {
-  const sec = Math.max(0, Math.ceil(retryAfterMs / 1000));
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
+import { parseDeadlineMs, useDeadlineClock } from "../lib/use-deadline-clock";
 
 const MATCH_CLOSED = "That match did not go through. You are still in line.";
 const WINDOW_ENDED = "That window ended. Join again when you are ready.";
@@ -36,10 +29,21 @@ export function QueuePage() {
   const [joinDone, setJoinDone] = useState(false);
   const [want, setWant] = useState<Preset | "">("");
   const [offer, setOffer] = useState<Preset | "">("");
+  const [preferSoftMatch, setPreferSoftMatch] = useState(false);
+  const { queue } = session;
   const commitStarted = useRef(false);
+  const lastAcceptCard = useRef(queue.accept_card);
   const acceptRef = useRef<HTMLButtonElement>(null);
   const prevState = useRef(session.queue.state);
-  const { queue } = session;
+  const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
+  const cooldown = useDeadlineClock(cooldownUntil);
+
+  useEffect(() => {
+    const serverUntil = parseDeadlineMs(queue.decline_cooldown_until);
+    if (serverUntil && serverUntil > Date.now()) {
+      setCooldownUntil((prev) => Math.max(prev ?? 0, serverUntil));
+    }
+  }, [queue.decline_cooldown_until]);
 
   const completeJoin = useCallback(() => setJoinDone(true), []);
 
@@ -63,13 +67,19 @@ export function QueuePage() {
       setBanner(MATCH_CLOSED);
     }
     if (prevState.current === "proposed" && queue.state === "idle") {
-      const retry = queue.decline_cooldown_retry_after_ms ?? 0;
-      if (retry <= 0) {
+      const until = parseDeadlineMs(queue.decline_cooldown_until);
+      if (!until || until <= Date.now()) {
         setBanner(WINDOW_ENDED);
       }
     }
     prevState.current = queue.state;
-  }, [queue.state, queue.decline_cooldown_retry_after_ms]);
+  }, [queue.state, queue.decline_cooldown_until]);
+
+  useEffect(() => {
+    if (queue.accept_card) {
+      lastAcceptCard.current = queue.accept_card;
+    }
+  }, [queue.accept_card]);
 
   useEffect(() => {
     if (queue.state === "proposed" && queue.accept_card) {
@@ -87,10 +97,15 @@ export function QueuePage() {
     commitStarted.current = true;
     (async () => {
       try {
+        const card = queue.accept_card ?? lastAcceptCard.current;
         const call = await api.startCall(
           auth.accessToken!,
           queue.partner_user_id!,
           queue.proposal_id!,
+          offer || session.profile?.offer_preset || undefined,
+          card?.partner_offer_preset,
+          want || session.profile?.want_preset || undefined,
+          card?.partner_want_preset,
         );
         const st = await api.getCallState(auth.accessToken!, call.call_id);
         if (st.state === "ended" || st.state === "closed") {
@@ -100,6 +115,8 @@ export function QueuePage() {
           await session.refreshQueue();
           return;
         }
+        await api.leaveQueue(auth.accessToken!).catch(() => {});
+        await session.refreshQueue();
         navigate(`/call/${call.call_id}`, {
           replace: true,
           state: {
@@ -151,15 +168,28 @@ export function QueuePage() {
         coarse_area: session.profile.coarse_area,
         relaxation_enabled: session.profile.relaxation_enabled,
       });
-      await session.refreshProfile();
-      await api.joinQueue(auth.accessToken, getQueueSessionId(session.profile.user_id));
+      await session.refreshProfile({ silent: true });
+      await api.joinQueue(
+        auth.accessToken,
+        getQueueSessionId(session.profile.user_id),
+        preferSoftMatch || undefined,
+      );
       await session.refreshQueue();
       sfx.queueJoined();
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) {
+        const body = e.body as { retry_after_ms?: number } | undefined;
+        const retry = typeof body?.retry_after_ms === "number" ? body.retry_after_ms : 0;
+        if (retry > 0) {
+          setCooldownUntil((prev) => Math.max(prev ?? 0, Date.now() + retry));
+        }
         await session.refreshQueue();
       } else {
-        setError(e instanceof Error ? e.message : String(e));
+        if (e instanceof ApiError && e.status >= 500) {
+          setError("Could not join the queue. Try again in a moment.");
+        } else {
+          setError(e instanceof Error ? e.message : String(e));
+        }
       }
     } finally {
       setBusy(false);
@@ -171,9 +201,15 @@ export function QueuePage() {
       return;
     }
     setBusy(true);
-    await api.leaveQueue(auth.accessToken);
-    await session.refreshQueue();
-    setBusy(false);
+    setError(null);
+    try {
+      await api.leaveQueue(auth.accessToken);
+      await session.refreshQueue();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const accept = async () => {
@@ -199,7 +235,32 @@ export function QueuePage() {
     }
     setBusy(true);
     try {
-      await api.declineProposal(auth.accessToken, card.proposal_id, `decline:${card.proposal_id}`);
+      const resp = await api.declineProposal(auth.accessToken, card.proposal_id, `decline:${card.proposal_id}`);
+      const until = parseDeadlineMs(resp.decline_cooldown_until);
+      if (until) {
+        setCooldownUntil(until);
+      }
+      await session.refreshQueue();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const enableSofterMatches = async () => {
+    if (!auth.accessToken || !session.profile) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await api.leaveQueue(auth.accessToken);
+      await api.joinQueue(
+        auth.accessToken,
+        getQueueSessionId(session.profile.user_id),
+        true,
+      );
       await session.refreshQueue();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -221,39 +282,52 @@ export function QueuePage() {
     await session.refreshProfile();
   };
 
-  const cooldownRetryMs = queue.decline_cooldown_retry_after_ms ?? 0;
-  const inCooldown = cooldownRetryMs > 0;
+  const inCooldown = cooldown.active;
   const showJoin = queue.state === "committed" && !joinDone;
   const presetsReady = Boolean(want && offer);
 
   return (
-    <Shell grain className={cn("gap-10", APP_SHELL_NAV_PADDING)}>
-      <AppPageHeader />
+    <Shell grain className="gap-10">
 
       {banner ? (
-        <p className="min-h-[3rem] rounded-[var(--radius-panel)] border-[1.5px] border-line bg-card px-4 py-3 text-sm text-foreground">
+        <p className="min-h-[3rem] rounded-[var(--radius-panel)] border border-border bg-card px-4 py-3 text-sm text-foreground">
           {banner}
         </p>
       ) : null}
 
       {inCooldown ? (
-        <div className="min-h-[8rem] space-y-2 rounded-[var(--radius-panel)] border-[1.5px] border-line bg-card p-6 text-left">
+        <div className="min-h-[8rem] space-y-2 rounded-[var(--radius-panel)] border border-border bg-card p-6 text-left">
           <p className="font-display text-[23px] font-semibold">Paused</p>
           <p className="tabular-nums text-muted-foreground">
-            You can queue again in {formatCooldownMs(cooldownRetryMs)}
+            You can queue again in {cooldown.label}
           </p>
         </div>
       ) : queue.state === "idle" ? (
         <div className="flex flex-col items-start gap-10 pt-2">
-          <h2 className="max-w-[68ch] text-left font-display text-[28px] font-semibold tracking-tight">
-            Pick how you want to meet
-          </h2>
+          <SectionHeader
+            align="start"
+            size="page"
+            title="Meet"
+            description="Pick how you want to connect. You can change the level during the call — nothing is shared without a yes."
+          />
           <PresetNest label="What you want" value={want} onChange={setWant} />
           <PresetNest label="What you offer" value={offer} onChange={setOffer} />
+          <label className="flex max-w-sm cursor-pointer items-start gap-3 text-left text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              className="mt-1 rounded border border-border"
+              checked={preferSoftMatch}
+              onChange={(e) => setPreferSoftMatch(e.target.checked)}
+            />
+            <span>
+              Allow softer matches so we can pair you sooner if nobody fits your match preferences
+              exactly.
+            </span>
+          </label>
           <Button
             className="w-full max-w-sm"
             onClick={join}
-            disabled={busy || !presetsReady}
+            disabled={busy || !presetsReady || inCooldown}
           >
             Find someone
           </Button>
@@ -262,16 +336,20 @@ export function QueuePage() {
         <div className="flex flex-col items-start gap-8 pt-10">
           <SearchTrack
             waitSeconds={queue.wait_seconds ?? 0}
+            joinedAt={queue.joined_at}
             widening={Boolean(queue.widening_search)}
             relaxationEnabled={session.profile?.relaxation_enabled ?? true}
+            noMatchSuggestWiden={queue.no_match_suggest_widen}
+            preferSoftMatch={queue.prefer_soft_match}
             onWiden={session.profile?.relaxation_enabled ? undefined : widenSearch}
+            onEnableSoftMatch={queue.prefer_soft_match ? undefined : enableSofterMatches}
           />
           <Button variant="outline" className="w-full max-w-xs" onClick={leave} disabled={busy}>
             Leave queue
           </Button>
         </div>
       ) : queue.state === "committed" ? (
-        <div className="min-h-[8rem] rounded-[var(--radius-panel)] border-[1.5px] border-line bg-card p-6 text-left">
+        <div className="min-h-[8rem] rounded-[var(--radius-panel)] border border-border bg-card p-6 text-left">
           <p className="font-display text-[23px] font-semibold">Connecting</p>
         </div>
       ) : null}
@@ -291,7 +369,6 @@ export function QueuePage() {
 
       <LikeWindowDialog />
 
-      <AppNav />
     </Shell>
   );
 }

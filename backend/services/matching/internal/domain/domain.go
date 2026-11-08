@@ -10,7 +10,25 @@ const DefaultDeclineCooldownSeconds = 30
 
 const (
 	AcceptWindow = 20 * time.Second
+	// MissPenaltyBase is the first missed accept window (2.5 minutes). Doubles each miss, capped.
+	MissPenaltyBase = 150 * time.Second
+	MissPenaltyCap  = 20 * time.Minute
 )
+
+// MissPenalty returns the queue block after n missed accept windows (n >= 1).
+func MissPenalty(missCount int) time.Duration {
+	if missCount < 1 {
+		return 0
+	}
+	d := MissPenaltyBase
+	for i := 1; i < missCount; i++ {
+		d *= 2
+		if d >= MissPenaltyCap {
+			return MissPenaltyCap
+		}
+	}
+	return d
+}
 
 // DeclineCooldown is the default flat decline cooldown when no per-entry policy is stored.
 var DeclineCooldown = time.Duration(DefaultDeclineCooldownSeconds) * time.Second
