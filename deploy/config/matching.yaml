@@ -1,0 +1,22 @@
+# Copy and point PARITY_CONFIG at this file (or merge into /etc/parity/config.yaml).
+# Secrets (Valkey password, private keys) belong in env, not in git.
+
+service: matching
+log_level: info
+listen:
+  grpc: ":50051"
+  http: ":8080"
+auth:
+  private_key: /keys/matching.key.pem
+  registry: /keys/registry.yaml
+  allowlist: /keys/allowlist.yaml
+database:
+  url: postgres://matching:matching@postgres:5432/matching_db?sslmode=disable
+peers:
+  identity: identity:50052
+  profiles: profiles:50055
+  moderation: moderation:50054
+valkey:
+  addr: valkey:6379
+  username: presence
+  disabled: false

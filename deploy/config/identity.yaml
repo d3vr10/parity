@@ -1,0 +1,18 @@
+# Copy and set PARITY_CONFIG.
+
+service: identity
+log_level: info
+listen:
+  grpc: ":50052"
+  http: ":8080"
+auth:
+  private_key: /keys/identity.key.pem
+  registry: /keys/registry.yaml
+  allowlist: /keys/allowlist.yaml
+database:
+  url: postgres://identity:identity@postgres:5432/identity_db?sslmode=disable
+peers:
+  profiles: profiles:50055
+  chat: chat:50056
+webauthn_rp_id: localhost
+webauthn_origin: http://localhost:5173

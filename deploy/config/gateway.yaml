@@ -1,0 +1,20 @@
+# Copy and set PARITY_CONFIG. Keys and Valkey password via env.
+
+service: gateway
+log_level: info
+listen:
+  http: ":8080"
+auth:
+  private_key: /keys/gateway.key.pem
+peers:
+  identity: identity:50052
+  matching: matching:50051
+  profiles: profiles:50055
+  chat: chat:50056
+  moderation: moderation:50054
+  calls: calls:50053
+  presence: presence:50057
+valkey:
+  addr: valkey:6379
+  username: presence
+  disabled: false
