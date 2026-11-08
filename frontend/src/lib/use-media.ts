@@ -13,3 +13,17 @@ export function useIsMobile(breakpointPx = 640) {
   }, [breakpointPx]);
   return mobile;
 }
+
+export function useIsLgUp(breakpointPx = 1024) {
+  const [lg, setLg] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia(`(min-width: ${breakpointPx}px)`).matches : false,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${breakpointPx}px)`);
+    const fn = () => setLg(mq.matches);
+    fn();
+    mq.addEventListener("change", fn);
+    return () => mq.removeEventListener("change", fn);
+  }, [breakpointPx]);
+  return lg;
+}

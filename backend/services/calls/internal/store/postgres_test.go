@@ -25,7 +25,7 @@ func TestCallLifecycleMutualLikeOutbox(t *testing.T) {
 
 	now := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
 	userA, userB := uuid.New(), uuid.New()
-	c, _, err := pg.StartCall(ctx, userA, userB, nil, "idem-"+uuid.NewString(), now)
+	c, _, err := pg.StartCall(ctx, userA, userB, nil, "idem-"+uuid.NewString(), 2, now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,8 +36,8 @@ func TestCallLifecycleMutualLikeOutbox(t *testing.T) {
 		t.Fatal(err)
 	}
 	endAt := now.Add(5 * time.Minute)
-	if _, err := pg.EndCall(ctx, c.ID, userA, endAt); err != nil {
-		t.Fatal(err)
+	if _, applied, err := pg.EndCall(ctx, c.ID, userA, endAt); err != nil || !applied {
+		t.Fatalf("EndCall: applied=%v err=%v", applied, err)
 	}
 	_, mutual, err := pg.SubmitDecision(ctx, c.ID, userA, domain.DecisionLike, "like-a", endAt)
 	if err != nil || mutual {
@@ -63,6 +63,47 @@ func TestCallLifecycleMutualLikeOutbox(t *testing.T) {
 	}
 }
 
+func TestInCallMutualLikeKeepsCallActive(t *testing.T) {
+	dsn := os.Getenv("PARITY_CALLS_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set PARITY_CALLS_TEST_DATABASE_URL for integration test")
+	}
+	ctx := context.Background()
+	pg, err := store.NewPostgres(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pg.Close()
+
+	now := time.Date(2026, 1, 2, 15, 0, 0, 0, time.UTC)
+	userA, userB := uuid.New(), uuid.New()
+	c, _, err := pg.StartCall(ctx, userA, userB, nil, "idem-live-like-"+uuid.NewString(), 3, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.ReportConnected(ctx, c.ID, userA, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.ReportConnected(ctx, c.ID, userB, now); err != nil {
+		t.Fatal(err)
+	}
+	_, mutual, err := pg.SubmitDecision(ctx, c.ID, userA, domain.DecisionLike, "like-live-a", now)
+	if err != nil || mutual {
+		t.Fatalf("first like: mutual=%v err=%v", mutual, err)
+	}
+	_, mutual, err = pg.SubmitDecision(ctx, c.ID, userB, domain.DecisionLike, "like-live-b", now)
+	if err != nil || !mutual {
+		t.Fatalf("second like: mutual=%v err=%v", mutual, err)
+	}
+	final, err := pg.GetCall(ctx, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if final.State != domain.CallActive {
+		t.Fatalf("in-call mutual like should stay active, got %s", final.State)
+	}
+}
+
 func TestResumeTokenSurvivesReconnect(t *testing.T) {
 	dsn := os.Getenv("PARITY_CALLS_TEST_DATABASE_URL")
 	if dsn == "" {
@@ -75,7 +116,7 @@ func TestResumeTokenSurvivesReconnect(t *testing.T) {
 	}
 	now := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
 	userA, userB := uuid.New(), uuid.New()
-	c, peerA, err := pg1.StartCall(ctx, userA, userB, nil, "", now)
+	c, peerA, err := pg1.StartCall(ctx, userA, userB, nil, "", 3, now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,5 +139,76 @@ func TestResumeTokenSurvivesReconnect(t *testing.T) {
 	}
 	if callID != c.ID || userID != userA || room != c.RoomID || peer != peerA {
 		t.Fatalf("got call=%v user=%v room=%q peer=%q", callID, userID, room, peer)
+	}
+}
+
+func TestEndCallIfActiveSetsLikeWindow(t *testing.T) {
+	dsn := os.Getenv("PARITY_CALLS_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set PARITY_CALLS_TEST_DATABASE_URL for integration test")
+	}
+	ctx := context.Background()
+	pg, err := store.NewPostgres(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pg.Close()
+
+	now := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
+	userA, userB := uuid.New(), uuid.New()
+	c, _, err := pg.StartCall(ctx, userA, userB, nil, "idem-active-"+uuid.NewString(), 2, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.ReportConnected(ctx, c.ID, userA, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.ReportConnected(ctx, c.ID, userB, now); err != nil {
+		t.Fatal(err)
+	}
+
+	ended, applied, err := pg.EndCallIfActive(ctx, c.ID, now.Add(time.Minute))
+	if err != nil || !applied {
+		t.Fatalf("EndCallIfActive applied=%v err=%v", applied, err)
+	}
+	if ended.State != domain.CallEnded || ended.LikeWindowEndsAt == nil {
+		t.Fatalf("state=%s like=%v", ended.State, ended.LikeWindowEndsAt)
+	}
+}
+
+func TestPassCloseNoLikeWindow(t *testing.T) {
+	dsn := os.Getenv("PARITY_CALLS_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set PARITY_CALLS_TEST_DATABASE_URL for integration test")
+	}
+	ctx := context.Background()
+	pg, err := store.NewPostgres(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pg.Close()
+
+	now := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
+	userA, userB := uuid.New(), uuid.New()
+	c, _, err := pg.StartCall(ctx, userA, userB, nil, "idem-pass-"+uuid.NewString(), 2, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.ReportConnected(ctx, c.ID, userA, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.ReportConnected(ctx, c.ID, userB, now); err != nil {
+		t.Fatal(err)
+	}
+
+	final, _, err := pg.SubmitDecision(ctx, c.ID, userA, domain.DecisionPass, "pass-a", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if final.State != domain.CallClosed {
+		t.Fatalf("state=%s", final.State)
+	}
+	if final.LikeWindowEndsAt != nil {
+		t.Fatal("pass-close must not set like window")
 	}
 }

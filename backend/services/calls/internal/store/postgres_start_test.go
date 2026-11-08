@@ -43,7 +43,7 @@ func TestStartCallConcurrentIdempotency(t *testing.T) {
 			if idx == 1 {
 				caller, partner = userB, userA
 			}
-			c, peer, err := pg.StartCall(ctx, caller, partner, &prop, key, now)
+			c, peer, err := pg.StartCall(ctx, caller, partner, &prop, key, 2, now)
 			results[idx].callID = c.ID
 			results[idx].peer = peer
 			results[idx].err = err

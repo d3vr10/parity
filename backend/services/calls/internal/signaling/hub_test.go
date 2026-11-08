@@ -14,12 +14,12 @@ func TestHubRelaysBetweenPeers(t *testing.T) {
 	bIn, bLeave := hub.Register("room-1", "b")
 	defer bLeave()
 
-	hub.Relay("room-1", "a", []byte("offer"))
+	hub.RelaySignaling("room-1", "a", []byte("offer"))
 
 	select {
 	case got := <-bIn:
-		if string(got) != "offer" {
-			t.Fatalf("expected offer, got %q", got)
+		if string(got.Signaling) != "offer" {
+			t.Fatalf("expected offer, got %q", got.Signaling)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("timeout waiting for relay")

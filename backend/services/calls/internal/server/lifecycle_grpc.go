@@ -34,7 +34,7 @@ func (s *Server) StartCall(ctx context.Context, req *callsv1.StartCallRequest) (
 		}
 		prop = &id
 	}
-	c, peer, err := s.Lifecycle.StartCall(ctx, userA, userB, prop, req.GetIdempotencyKey())
+	c, peer, err := s.Lifecycle.StartCall(ctx, userA, userB, prop, req.GetIdempotencyKey(), req.GetCallerOffer(), req.GetPartnerOffer())
 	if errors.Is(err, store.ErrCallFinished) {
 		return nil, status.Error(codes.FailedPrecondition, "call already ended for this match")
 	}
@@ -97,6 +97,21 @@ func (s *Server) SubmitDecision(ctx context.Context, req *callsv1.SubmitDecision
 		return nil, err
 	}
 	return &callsv1.SubmitDecisionResponse{State: callStateToProto(c.State), MutualLike: mutual}, nil
+}
+
+func (s *Server) HasActiveCall(ctx context.Context, req *callsv1.HasActiveCallRequest) (*callsv1.HasActiveCallResponse, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	if s.Lifecycle == nil || s.Lifecycle.Store == nil {
+		return nil, status.Error(codes.Unimplemented, "unavailable")
+	}
+	active, err := s.Lifecycle.Store.HasActiveCall(ctx, userID)
+	if err != nil {
+		return nil, status.Error(codes.Internal, "internal")
+	}
+	return &callsv1.HasActiveCallResponse{Active: active}, nil
 }
 
 func (s *Server) GetCallState(ctx context.Context, req *callsv1.GetCallStateRequest) (*callsv1.GetCallStateResponse, error) {

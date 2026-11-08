@@ -2,18 +2,16 @@ package server
 
 import (
 	"context"
-	"io"
 	"os"
 	"strconv"
 	"time"
 
-	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	presencev1 "github.com/parity/parity/gen/go/parity/presence/v1"
 	"github.com/parity/parity/services/calls/internal/lifecycle"
 	"github.com/parity/parity/services/calls/internal/signaling"
 	"github.com/parity/parity/services/calls/internal/turn"
-	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -21,7 +19,7 @@ import (
 type Server struct {
 	callsv1.UnimplementedCallsServiceServer
 
-	hub        *signaling.Hub
+	hub        signaling.HubPort
 	Lifecycle  *lifecycle.Service
 	Presence   presencev1.PresenceServiceClient
 	turnSecret string
@@ -30,10 +28,13 @@ type Server struct {
 }
 
 func NewFromEnv() *Server {
-	return NewWithLifecycle(nil)
+	return NewWithLifecycle(nil, signaling.NewHub())
 }
 
-func NewWithLifecycle(lc *lifecycle.Service) *Server {
+func NewWithLifecycle(lc *lifecycle.Service, hub signaling.HubPort) *Server {
+	if hub == nil {
+		hub = signaling.NewHub()
+	}
 	secret := os.Getenv("PARITY_TURN_SECRET")
 	if secret == "" {
 		secret = "parity-dev-secret"
@@ -44,7 +45,7 @@ func NewWithLifecycle(lc *lifecycle.Service) *Server {
 	}
 	ttl := time.Duration(intEnv("PARITY_TURN_TTL_SECONDS", 3600)) * time.Second
 	return &Server{
-		hub:        signaling.NewHub(),
+		hub:        hub,
 		Lifecycle:  lc,
 		turnSecret: secret,
 		turnURLs:   urls,
@@ -79,61 +80,4 @@ func (s *Server) GetTurnCredentials(_ context.Context, req *callsv1.GetTurnCrede
 		Credential: cred,
 		TtlSeconds: int64(s.turnTTL.Seconds()),
 	}, nil
-}
-
-func (s *Server) SignalStream(stream callsv1.CallsService_SignalStreamServer) error {
-	first, err := stream.Recv()
-	if err != nil {
-		return err
-	}
-	roomID, peerID := first.GetRoomId(), first.GetPeerId()
-	if roomID == "" || peerID == "" {
-		return status.Error(codes.InvalidArgument, "room_id and peer_id required")
-	}
-
-	inbox, leave := s.hub.Register(roomID, peerID)
-	defer leave()
-	if len(first.GetPayload()) > 0 {
-		s.hub.Relay(roomID, peerID, first.GetPayload())
-	}
-
-	ctx := stream.Context()
-	g, ctx := errgroup.WithContext(ctx)
-
-	g.Go(func() error {
-		for {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case payload, ok := <-inbox:
-				if !ok {
-					return nil
-				}
-				if err := stream.Send(&callsv1.SignalStreamResponse{RoomId: roomID, PeerId: peerID, Payload: payload}); err != nil {
-					return err
-				}
-			}
-		}
-	})
-
-	g.Go(func() error {
-		for {
-			frame, err := stream.Recv()
-			if err != nil {
-				if err == io.EOF {
-					return nil
-				}
-				return err
-			}
-			if frame.GetRoomId() != "" && frame.GetRoomId() != roomID {
-				return status.Error(codes.InvalidArgument, "room_id mismatch")
-			}
-			if len(frame.GetPayload()) == 0 {
-				continue
-			}
-			s.hub.Relay(roomID, peerID, frame.GetPayload())
-		}
-	})
-
-	return g.Wait()
 }

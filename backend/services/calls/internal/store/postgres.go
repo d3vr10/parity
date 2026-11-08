@@ -47,6 +47,10 @@ func (p *Postgres) Close() { p.pool.Close() }
 
 func (p *Postgres) Ping(ctx context.Context) error { return p.pool.Ping(ctx) }
 
+func (p *Postgres) Begin(ctx context.Context) (pgx.Tx, error) {
+	return p.pool.Begin(ctx)
+}
+
 func canonicalPair(a, b uuid.UUID) (uuid.UUID, uuid.UUID) {
 	if a.String() > b.String() {
 		return b, a
@@ -65,10 +69,26 @@ func (p *Postgres) callForUser(ctx context.Context, callID, caller uuid.UUID) (C
 		return Call{}, "", err
 	}
 	peer, err := p.peerID(ctx, callID, caller)
-	return c, peer, err
+	if err != nil {
+		return Call{}, "", err
+	}
+	_ = p.EnsureMediaState(ctx, callID, domain.MediaLevelText)
+	return c, peer, nil
 }
 
-func (p *Postgres) StartCall(ctx context.Context, caller, partner uuid.UUID, proposalID *uuid.UUID, idempotencyKey string, now time.Time) (Call, string, error) {
+func clampMediaLevel(v int) int {
+	switch {
+	case v < domain.MediaLevelText:
+		return domain.MediaLevelText
+	case v > domain.MediaLevelFull:
+		return domain.MediaLevelFull
+	default:
+		return v
+	}
+}
+
+func (p *Postgres) StartCall(ctx context.Context, caller, partner uuid.UUID, proposalID *uuid.UUID, idempotencyKey string, startLevel int, now time.Time) (Call, string, error) {
+	startLevel = clampMediaLevel(startLevel)
 	if idempotencyKey != "" {
 		var callID uuid.UUID
 		err := p.pool.QueryRow(ctx, `SELECT call_id FROM call_idempotency WHERE idempotency_key = $1`, idempotencyKey).Scan(&callID)
@@ -183,6 +203,12 @@ func (p *Postgres) StartCall(ctx context.Context, caller, partner uuid.UUID, pro
 			return Call{}, "", err
 		}
 	}
+	_, err = tx.Exec(ctx, `
+		INSERT INTO call_media_state (call_id, a_send, a_recv, b_send, b_recv, version)
+		VALUES ($1, $2, $2, $2, $2, 0)`, callID, startLevel)
+	if err != nil {
+		return Call{}, "", err
+	}
 	if idempotencyKey != "" {
 		tag, err := tx.Exec(ctx, `
 			INSERT INTO call_idempotency (idempotency_key, call_id) VALUES ($1,$2)
@@ -211,6 +237,47 @@ func (p *Postgres) peerID(ctx context.Context, callID, userID uuid.UUID) (string
 	var peer string
 	err := p.pool.QueryRow(ctx, `SELECT peer_id FROM call_participants WHERE call_id = $1 AND user_id = $2`, callID, userID).Scan(&peer)
 	return peer, err
+}
+
+func (p *Postgres) UserIDForPeer(ctx context.Context, callID uuid.UUID, peerID string) (uuid.UUID, error) {
+	var uid uuid.UUID
+	err := p.pool.QueryRow(ctx, `SELECT user_id FROM call_participants WHERE call_id = $1 AND peer_id = $2`, callID, peerID).Scan(&uid)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, ErrNotFound
+	}
+	return uid, err
+}
+
+func (p *Postgres) PartnerUserID(ctx context.Context, callID, userID uuid.UUID) (uuid.UUID, error) {
+	c, err := p.GetCall(ctx, callID)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if userID == c.UserA {
+		return c.UserB, nil
+	}
+	if userID == c.UserB {
+		return c.UserA, nil
+	}
+	return uuid.Nil, ErrNotFound
+}
+
+// HasActiveCall reports whether the user is in a pending or active call.
+func (p *Postgres) HasActiveCall(ctx context.Context, userID uuid.UUID) (bool, error) {
+	var one int
+	err := p.pool.QueryRow(ctx, `
+		SELECT 1 FROM call_participants cp
+		INNER JOIN calls c ON c.id = cp.call_id
+		WHERE cp.user_id = $1 AND c.state IN ($2, $3) LIMIT 1`,
+		userID, domain.CallPending, domain.CallActive,
+	).Scan(&one)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 func (p *Postgres) GetCall(ctx context.Context, id uuid.UUID) (Call, error) {
@@ -247,6 +314,12 @@ func (p *Postgres) ReportConnected(ctx context.Context, callID, userID uuid.UUID
 	if err := p.participant(ctx, callID, userID); err != nil {
 		return Call{}, err
 	}
+	if _, err := p.pool.Exec(ctx, `
+		UPDATE call_participants SET connected_at = COALESCE(connected_at, $3)
+		WHERE call_id = $1 AND user_id = $2`,
+		callID, userID, now); err != nil {
+		return Call{}, err
+	}
 	_, err := p.pool.Exec(ctx, `
 		UPDATE calls SET state = $2, connected_at = COALESCE(connected_at, $3)
 		WHERE id = $1 AND state IN ($4, $5)`,
@@ -257,19 +330,58 @@ func (p *Postgres) ReportConnected(ctx context.Context, callID, userID uuid.UUID
 	return p.GetCall(ctx, callID)
 }
 
-func (p *Postgres) EndCall(ctx context.Context, callID, userID uuid.UUID, now time.Time) (Call, error) {
+// EndCall transitions pending|active → ended with a like window. Returns applied=false if already ended/closed.
+func (p *Postgres) EndCall(ctx context.Context, callID, userID uuid.UUID, now time.Time) (Call, bool, error) {
 	if err := p.participant(ctx, callID, userID); err != nil {
-		return Call{}, err
+		return Call{}, false, err
+	}
+	prev, err := p.GetCall(ctx, callID)
+	if err != nil {
+		return Call{}, false, err
+	}
+	if prev.State != domain.CallPending && prev.State != domain.CallActive {
+		return prev, false, nil
 	}
 	windowEnd := now.Add(domain.LikeWindow)
-	_, err := p.pool.Exec(ctx, `
+	tag, err := p.pool.Exec(ctx, `
 		UPDATE calls SET state = $2, ended_at = $3, like_window_ends_at = $4
 		WHERE id = $1 AND state IN ($5, $6)`,
 		callID, domain.CallEnded, now, windowEnd, domain.CallPending, domain.CallActive)
 	if err != nil {
-		return Call{}, err
+		return Call{}, false, err
 	}
-	return p.GetCall(ctx, callID)
+	if tag.RowsAffected() == 0 {
+		c, err := p.GetCall(ctx, callID)
+		return c, false, err
+	}
+	c, err := p.GetCall(ctx, callID)
+	return c, true, err
+}
+
+// EndCallIfActive ends the call from a system action (e.g. peer dropped) when still pending|active.
+// Sets the like window like a user End.
+func (p *Postgres) EndCallIfActive(ctx context.Context, callID uuid.UUID, now time.Time) (Call, bool, error) {
+	prev, err := p.GetCall(ctx, callID)
+	if err != nil {
+		return Call{}, false, err
+	}
+	if prev.State != domain.CallPending && prev.State != domain.CallActive {
+		return prev, false, nil
+	}
+	windowEnd := now.Add(domain.LikeWindow)
+	tag, err := p.pool.Exec(ctx, `
+		UPDATE calls SET state = $2, ended_at = $3, like_window_ends_at = $4
+		WHERE id = $1 AND state IN ($5, $6)`,
+		callID, domain.CallEnded, now, windowEnd, domain.CallPending, domain.CallActive)
+	if err != nil {
+		return Call{}, false, err
+	}
+	if tag.RowsAffected() == 0 {
+		c, err := p.GetCall(ctx, callID)
+		return c, false, err
+	}
+	c, err := p.GetCall(ctx, callID)
+	return c, true, err
 }
 
 func (p *Postgres) SubmitDecision(ctx context.Context, callID, userID uuid.UUID, decision string, idempotencyKey string, now time.Time) (Call, bool, error) {
@@ -304,31 +416,42 @@ func (p *Postgres) SubmitDecision(ctx context.Context, callID, userID uuid.UUID,
 		return Call{}, false, err
 	}
 	mutual := false
-	if len(decisions) == 2 {
-		if decisions[c.UserA] == domain.DecisionLike && decisions[c.UserB] == domain.DecisionLike {
-			mutual = true
-			if err := closeCallTx(ctx, tx, c, now); err != nil {
-				return Call{}, false, err
-			}
-			payload, _ := proto.Marshal(&eventsv1.MutualLikeConfirmed{
-				CallId: callID.String(),
-				UserA:  c.UserA.String(),
-				UserB:  c.UserB.String(),
-			})
-			if err := insertOutbox(ctx, tx, "MutualLikeConfirmed", payload, "mutual:"+callID.String()); err != nil {
-				return Call{}, false, err
-			}
-		} else {
+	bothLike := len(decisions) == 2 &&
+		decisions[c.UserA] == domain.DecisionLike &&
+		decisions[c.UserB] == domain.DecisionLike
+	if bothLike {
+		mutual = true
+		payload, _ := proto.Marshal(&eventsv1.MutualLikeConfirmed{
+			CallId: callID.String(),
+			UserA:  c.UserA.String(),
+			UserB:  c.UserB.String(),
+		})
+		if err := insertOutbox(ctx, tx, "MutualLikeConfirmed", payload, "mutual:"+callID.String()); err != nil {
+			return Call{}, false, err
+		}
+		// In-call mutual like only records the match. Close after the call has already ended
+		// (post-call like window), not while both people are still connected.
+		if c.State == domain.CallEnded {
 			if err := closeCallTx(ctx, tx, c, now); err != nil {
 				return Call{}, false, err
 			}
 		}
 	} else if decision == domain.DecisionPass {
+		if c.State == domain.CallActive {
+			if err := closeCallTx(ctx, tx, c, now); err != nil {
+				return Call{}, false, err
+			}
+			endPayload, _ := proto.Marshal(&eventsv1.CallEnded{CallId: callID.String()})
+			_ = insertOutbox(ctx, tx, "CallEnded", endPayload, "ended:"+callID.String())
+		} else if c.State == domain.CallEnded {
+			if err := closeCallTx(ctx, tx, c, now); err != nil {
+				return Call{}, false, err
+			}
+		}
+	} else if len(decisions) == 2 && c.State == domain.CallEnded {
 		if err := closeCallTx(ctx, tx, c, now); err != nil {
 			return Call{}, false, err
 		}
-		endPayload, _ := proto.Marshal(&eventsv1.CallEnded{CallId: callID.String()})
-		_ = insertOutbox(ctx, tx, "CallEnded", endPayload, "ended:"+callID.String())
 	}
 	c, err = loadCallTx(ctx, tx, callID)
 	if err != nil {

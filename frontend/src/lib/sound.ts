@@ -146,4 +146,9 @@ export const sfx = {
     [N.G5, N.B5, N.D6].forEach((f, i) =>
       glass(f, { at: at + i * 0.15, gain: 0.02, a: 0.003, d: 0.11, idx: 0.5 }),
     ),
+  /** Quiet two-tone drop, in the spirit of WhatsApp's disconnect cue. */
+  connectionDrop: () => {
+    wood(N.D5, { gain: 0.045, a: 0.004, d: 0.12, idx: 1.2 });
+    wood(N.G4, { gain: 0.05, a: 0.004, d: 0.22, at: 0.14, idx: 1.4 });
+  },
 };

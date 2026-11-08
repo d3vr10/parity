@@ -17,6 +17,7 @@ import (
 	"github.com/parity/parity/services/calls/internal/chatclient"
 	callpresence "github.com/parity/parity/services/calls/internal/presence"
 	"github.com/parity/parity/services/calls/internal/lifecycle"
+	"github.com/parity/parity/services/calls/internal/signaling"
 	"github.com/parity/parity/services/calls/internal/outbox"
 	srv "github.com/parity/parity/services/calls/internal/server"
 	"github.com/parity/parity/services/calls/internal/store"
@@ -38,22 +39,17 @@ func main() {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	dbURL := os.Getenv("PARITY_DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://calls:calls@127.0.0.1:5432/calls_db?sslmode=disable"
-	}
+	dbURL := service.DatabaseURLOr(cfg, "postgres://calls:calls@127.0.0.1:5432/calls_db?sslmode=disable")
 	pg, err := store.NewPostgres(ctx, dbURL)
 	if err != nil {
 		panic(err)
 	}
 	defer pg.Close()
 
-	lc := &lifecycle.Service{Store: pg}
+	hub := signaling.NewHub()
+	lc := &lifecycle.Service{Store: pg, Hub: hub}
 
-	presenceAddr := os.Getenv("PARITY_PRESENCE_GRPC_ADDR")
-	if presenceAddr == "" {
-		presenceAddr = "127.0.0.1:50057"
-	}
+	presenceAddr := cfg.Peers.Presence
 	var presenceClient presencev1.PresenceServiceClient
 	if cfg.PrivateKeyPath != "" {
 		pc, presConn, err := callpresence.Dial(ctx, presenceAddr, cfg.PrivateKeyPath)
@@ -65,10 +61,7 @@ func main() {
 		}
 	}
 
-	chatAddr := os.Getenv("PARITY_CHAT_GRPC_ADDR")
-	if chatAddr == "" {
-		chatAddr = "127.0.0.1:50056"
-	}
+	chatAddr := cfg.Peers.Chat
 	if cfg.PrivateKeyPath != "" {
 		chatClient, chatConn, err := chatclient.Dial(ctx, chatAddr, cfg.PrivateKeyPath)
 		if err != nil {
@@ -133,7 +126,7 @@ func main() {
 		panic(err)
 	}
 	s := grpc.NewServer(opts...)
-	srvInst := srv.NewWithLifecycle(lc)
+	srvInst := srv.NewWithLifecycle(lc, hub)
 	srvInst.Presence = presenceClient
 	callsv1.RegisterCallsServiceServer(s, srvInst)
 	health.RegisterGRPC(s)

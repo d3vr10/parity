@@ -6,18 +6,27 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/parity/parity/services/calls/internal/domain"
+	"github.com/parity/parity/services/calls/internal/metrics"
+	"github.com/parity/parity/services/calls/internal/signaling"
 	"github.com/parity/parity/services/calls/internal/store"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 type Service struct {
-	Store *store.Postgres
+	Store Store
+	Hub   signaling.HubPort
 	Now   func() time.Time
+	// PeerGraceDuration overrides domain.PeerGraceTTL when >0 (tests).
+	PeerGraceDuration time.Duration
+
+	peerGraceMu sync.Mutex
+	peerGrace   map[uuid.UUID]*time.Timer
 }
 
 func (s *Service) now() time.Time {
@@ -27,26 +36,70 @@ func (s *Service) now() time.Time {
 	return time.Now()
 }
 
-func (s *Service) StartCall(ctx context.Context, userA, userB uuid.UUID, proposalID *uuid.UUID, idempotencyKey string) (store.Call, string, error) {
+func (s *Service) StartCall(ctx context.Context, userA, userB uuid.UUID, proposalID *uuid.UUID, idempotencyKey string, callerOffer, partnerOffer int32) (store.Call, string, error) {
 	if userA == uuid.Nil || userB == uuid.Nil || userA == userB {
 		return store.Call{}, "", status.Error(codes.InvalidArgument, "invalid users")
 	}
-	return s.Store.StartCall(ctx, userA, userB, proposalID, idempotencyKey, s.now())
+	a := int(callerOffer)
+	b := int(partnerOffer)
+	if a == 0 {
+		a = domain.MediaLevelText
+	}
+	if b == 0 {
+		b = domain.MediaLevelText
+	}
+	start := a
+	if b < start {
+		start = b
+	}
+	return s.Store.StartCall(ctx, userA, userB, proposalID, idempotencyKey, start, s.now())
 }
 
 func (s *Service) ReportConnected(ctx context.Context, callID, userID uuid.UUID) (store.Call, error) {
-	return s.Store.ReportConnected(ctx, callID, userID, s.now())
+	c, err := s.Store.ReportConnected(ctx, callID, userID, s.now())
+	if err != nil {
+		return c, err
+	}
+	_ = s.broadcastMediaState(ctx, callID)
+	return c, nil
 }
 
 func (s *Service) EndCall(ctx context.Context, callID, userID uuid.UUID) (store.Call, error) {
-	return s.Store.EndCall(ctx, callID, userID, s.now())
+	c, applied, err := s.Store.EndCall(ctx, callID, userID, s.now())
+	if err != nil {
+		return c, err
+	}
+	if applied {
+		s.cancelPeerGrace(callID)
+		metrics.RecordPeerExit(ctx, peerExitKind("explicit"))
+		s.broadcastCallEnded(ctx, c.RoomID, &c)
+	}
+	return c, nil
 }
 
 func (s *Service) SubmitDecision(ctx context.Context, callID, userID uuid.UUID, decision, idempotencyKey string) (store.Call, bool, error) {
 	if decision != domain.DecisionLike && decision != domain.DecisionPass {
 		return store.Call{}, false, status.Error(codes.InvalidArgument, "decision required")
 	}
-	return s.Store.SubmitDecision(ctx, callID, userID, decision, idempotencyKey, s.now())
+	prev, err := s.Store.GetCall(ctx, callID)
+	if err != nil {
+		return store.Call{}, false, err
+	}
+	c, mutual, err := s.Store.SubmitDecision(ctx, callID, userID, decision, idempotencyKey, s.now())
+	if err != nil {
+		return c, mutual, err
+	}
+	if c.State == domain.CallClosed {
+		s.cancelPeerGrace(callID)
+	}
+	// Pass closes active/pending without a like window — notify partner. If the call was already
+	// ended (like window), EndCall already broadcast call_ended; do not send again. Mutual-like
+	// close does not use this path for call_ended (prior ended broadcast covered it).
+	if decision == domain.DecisionPass && c.State == domain.CallClosed && prev.State != domain.CallEnded {
+		metrics.RecordPeerExit(ctx, peerExitKind("explicit"))
+		s.broadcastCallEnded(ctx, c.RoomID, &c)
+	}
+	return c, mutual, nil
 }
 
 func (s *Service) GetCall(ctx context.Context, callID, userID uuid.UUID) (store.Call, map[uuid.UUID]string, error) {
