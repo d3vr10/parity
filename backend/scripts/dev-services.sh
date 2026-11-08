@@ -37,12 +37,13 @@ port_in_use() {
 
 wait_for_port() {
   local port=$1
+  local attempts=${2:-120}
   local i
-  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  for ((i = 1; i <= attempts; i++)); do
     if port_in_use "$port"; then
       return 0
     fi
-    sleep 0.2
+    sleep 0.25
   done
   return 1
 }
@@ -84,22 +85,27 @@ start_one() {
   rm -f "$pid_dir/$name.pid"
   : >"$log_dir/$name.log"
   (cd "$repo" && nohup "$@" >>"$log_dir/$name.log" 2>&1 & echo $! >"$pid_dir/$name.pid")
-  sleep 0.3
-  if ! is_running "$name"; then
-    echo "failed to start $name (see $log_dir/$name.log)" >&2
-    tail -20 "$log_dir/$name.log" >&2 || true
+  local pid
+  pid="$(cat "$pid_dir/$name.pid")"
+  sleep 0.5
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "failed to start $name (process exited; see $log_dir/$name.log)" >&2
+    tail -30 "$log_dir/$name.log" >&2 || true
     rm -f "$pid_dir/$name.pid"
     return 1
   fi
   if [[ -n "$port" ]]; then
-    if ! wait_for_port "$port"; then
-      echo "failed to start $name: nothing listening on :${port} (see $log_dir/$name.log)" >&2
-      tail -15 "$log_dir/$name.log" >&2 || true
+    if ! wait_for_port "$port" 180; then
+      echo "failed to start $name: nothing listening on :${port} after ~45s (see $log_dir/$name.log)" >&2
+      tail -30 "$log_dir/$name.log" >&2 || true
+      kill "$pid" 2>/dev/null || true
+      sleep 0.3
+      free_port "$port"
       rm -f "$pid_dir/$name.pid"
       return 1
     fi
   fi
-  echo "started $name pid $(cat "$pid_dir/$name.pid") → $log_dir/$name.log"
+  echo "started $name pid $pid → $log_dir/$name.log"
   if [[ "$name" == "gateway" ]]; then
     local code
     code="$(curl -s -o /dev/null -w "%{http_code}" -X PUT "http://127.0.0.1:${port}/v1/profile" \
@@ -136,13 +142,13 @@ stop_one() {
 }
 
 cmd_start() {
-  start_one identity bash "$backend/scripts/run-week3.sh" identity || true
-  start_one moderation bash "$backend/scripts/run-week4.sh" moderation || true
-  start_one profiles bash "$backend/scripts/run-week5.sh" profiles || true
-  start_one matching bash "$backend/scripts/run-week5.sh" matching || true
-  start_one chat bash "$backend/scripts/run-week8.sh" chat || true
-  start_one calls bash "$backend/scripts/run-week8.sh" calls || true
-  start_one gateway bash "$backend/scripts/run-week8.sh" gateway || true
+  start_one identity bash "$backend/scripts/run-week3.sh" identity
+  start_one moderation bash "$backend/scripts/run-week4.sh" moderation
+  start_one profiles bash "$backend/scripts/run-week5.sh" profiles
+  start_one matching bash "$backend/scripts/run-week5.sh" matching
+  start_one chat bash "$backend/scripts/run-week8.sh" chat
+  start_one calls bash "$backend/scripts/run-week8.sh" calls
+  start_one gateway bash "$backend/scripts/run-week8.sh" gateway
   echo
   echo "Backend up. Frontend: make frontend-dev"
   echo "Logs: tail -f $log_dir/*.log"

@@ -1,2 +1,2 @@
 user default off
-user presence on >${VALKEY_PRESENCE_PASSWORD} ~presence:* &* +get +set +del +expire +ttl +mget +exists +scan +ping +info -flushall -flushdb -config -keys -@all
+user presence on >__PARITY_VALKEY_PASS__ ~presence:* &* +get +set +del +expire +ttl +mget +exists +scan +ping +info +publish +subscribe -flushall -flushdb -config -keys

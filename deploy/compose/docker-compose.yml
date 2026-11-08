@@ -20,20 +20,28 @@ services:
       retries: 10
 
   valkey:
-    image: valkey/valkey:8.0.2
+    image: valkey/valkey:9.1-alpine
     env_file:
       - .env
     entrypoint: ["/bin/sh", "-c"]
+    ports:
+      - "6379:6379"
     command:
       - |
-        sed "s|$${VALKEY_PRESENCE_PASSWORD}|$$VALKEY_PRESENCE_PASSWORD|g" /etc/valkey/users.acl.template > /tmp/users.acl
+        set -eu
+        if [ -z "$$VALKEY_PRESENCE_PASSWORD" ]; then
+          echo "VALKEY_PRESENCE_PASSWORD must be set in deploy/compose/.env" >&2
+          exit 1
+        fi
+        esc=$$(printf '%s' "$$VALKEY_PRESENCE_PASSWORD" | sed -e 's/[\\&|]/\\&/g')
+        sed "s|__PARITY_VALKEY_PASS__|$$esc|g" /etc/valkey/users.acl.template > /tmp/users.acl
         exec valkey-server --protected-mode yes --save "" --appendonly no --maxmemory 64mb --maxmemory-policy volatile-ttl --aclfile /tmp/users.acl
     volumes:
       - ./valkey/users.acl.template:/etc/valkey/users.acl.template:ro
     environment:
       VALKEY_PRESENCE_PASSWORD: ${VALKEY_PRESENCE_PASSWORD}
     healthcheck:
-      test: ["CMD-SHELL", "valkey-cli -u presence -a \"$$VALKEY_PRESENCE_PASSWORD\" ping | grep -q PONG"]
+      test: ["CMD-SHELL", "valkey-cli --user presence -a \"$$VALKEY_PRESENCE_PASSWORD\" ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 10

@@ -34,10 +34,7 @@ func main() {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	dbURL := os.Getenv("PARITY_DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://moderation:moderation@127.0.0.1:5432/moderation_db?sslmode=disable"
-	}
+	dbURL := service.DatabaseURLOr(cfg, "postgres://moderation:moderation@127.0.0.1:5432/moderation_db?sslmode=disable")
 	pg, err := store.NewPostgres(ctx, dbURL)
 	if err != nil {
 		panic(err)

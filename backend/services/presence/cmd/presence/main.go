@@ -17,7 +17,6 @@ import (
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/services/presence/internal/clients"
-	"github.com/parity/parity/services/presence/internal/config"
 	"github.com/parity/parity/services/presence/internal/server"
 	"github.com/parity/parity/services/presence/internal/store"
 	"github.com/parity/parity/services/presence/internal/valkey"
@@ -29,11 +28,11 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	cfg, err := service.LoadConfig()
+	pcfg, err := service.Load[service.PresenceConfig](service.OSEnv{})
 	if err != nil {
 		panic(err)
 	}
-	pcfg := config.Load()
+	cfg := pcfg.FlatConfig()
 	log := service.NewLogger(cfg.LogLevel)
 	shutdown, err := service.InitTracing(ctx, cfg.ServiceName, cfg.OTelEndpoint)
 	if err != nil {
@@ -41,18 +40,18 @@ func main() {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	pg, err := store.NewPostgres(ctx, pcfg.DatabaseURL)
+	dbURL := service.DatabaseURLOr(cfg, "postgres://presence:presence@127.0.0.1:5432/presence_db?sslmode=disable")
+	pg, err := store.NewPostgres(ctx, dbURL)
 	if err != nil {
 		panic(err)
 	}
 	defer pg.Close()
 
-	valkeyPassword := os.Getenv("VALKEY_PRESENCE_PASSWORD")
-	vk := valkey.New(pcfg.ValkeyAddr, valkeyPassword, pcfg.GracePeriod)
+	vk := valkey.New(cfg.Valkey.Addr, cfg.Valkey.Password, time.Duration(pcfg.GraceSeconds)*time.Second)
 	defer vk.Close()
 
-	chatAddr := envOr("PARITY_CHAT_GRPC_ADDR", "127.0.0.1:50056")
-	modAddr := envOr("PARITY_MODERATION_GRPC_ADDR", "127.0.0.1:50054")
+	chatAddr := cfg.Peers.Chat
+	modAddr := cfg.Peers.Moderation
 
 	var chatContacts visibility.Contacts = failContacts{}
 	var mod visibility.Moderation = failModeration{}
@@ -164,13 +163,6 @@ func sampleValkey(ctx context.Context, vk *valkey.Store, log *slog.Logger) {
 			}
 		}
 	}
-}
-
-func envOr(key, def string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return def
 }
 
 type failContacts struct{}

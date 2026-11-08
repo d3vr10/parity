@@ -25,6 +25,9 @@ run_matching() {
   export PARITY_PROFILES_GRPC_ADDR=127.0.0.1:50055
   export PARITY_IDENTITY_GRPC_ADDR=127.0.0.1:50052
   export PARITY_DATABASE_URL="${PARITY_DATABASE_URL:-postgres://matching:matching@127.0.0.1:5432/matching_db?sslmode=disable}"
+  export VALKEY_ADDR="${VALKEY_ADDR:-127.0.0.1:6379}"
+  export VALKEY_USERNAME="${VALKEY_USERNAME:-presence}"
+  export VALKEY_PRESENCE_PASSWORD="${VALKEY_PRESENCE_PASSWORD:-}"
   cd "$backend/services/matching"
   exec go run ./cmd/matching
 }
