@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useSession } from "../SessionContext";
 import { PresetPicker } from "../components/preset-picker";
+import { SectionHeader } from "../components/parity";
 import { Shell, Wordmark } from "../components/shell";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -59,6 +60,12 @@ export function OnboardingPage() {
   return (
     <Shell className="justify-between gap-8">
       <Wordmark />
+      <SectionHeader
+        align="start"
+        size="page"
+        title="Set up how you meet"
+        description="Choose presets and area once — you can widen the match after 15 seconds in queue if you want."
+      />
       <div className="flex flex-1 flex-col gap-8">
         <PresetPicker label="What you want" value={want} onChange={setWant} />
         <PresetPicker label="What you offer" value={offer} onChange={setOffer} />

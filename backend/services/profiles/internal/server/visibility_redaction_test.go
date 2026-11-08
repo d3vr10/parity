@@ -14,7 +14,7 @@ func TestGetProfileRedactedShapeIndistinguishable(t *testing.T) {
 	viewer := uuid.New()
 	v := &Visibility{}
 
-	redacted := toProto(v.RedactedProfile(target), viewer, false, nil)
+	redacted := toProto(v.RedactedProfile(target), viewer, false, nil, nil)
 
 	user := "alice"
 	display := "Alice"
@@ -27,7 +27,7 @@ func TestGetProfileRedactedShapeIndistinguishable(t *testing.T) {
 		DisplayName:       &display,
 		Bio:               &bio,
 	}
-	deniedRich := toProto(rich, viewer, false, nil)
+	deniedRich := toProto(rich, viewer, false, nil, nil)
 
 	if !proto.Equal(redacted, deniedRich) {
 		t.Fatalf("redacted and denied rich profile should match")
@@ -50,7 +50,7 @@ func TestGetProfileSocialVisibleToContact(t *testing.T) {
 		RelaxationEnabled: true,
 		Username:          &user,
 	}
-	out := toProto(prof, viewer, true, nil)
+	out := toProto(prof, viewer, true, nil, nil)
 	if out.GetUsername() != user {
 		t.Fatalf("username=%q", out.GetUsername())
 	}
@@ -68,7 +68,7 @@ func TestGetProfileSelfShowsSocial(t *testing.T) {
 		RelaxationEnabled: true,
 		Username:          &user,
 	}
-	out := toProto(prof, userID, false, nil)
+	out := toProto(prof, userID, false, nil, nil)
 	if out.GetUsername() != user {
 		t.Fatalf("self view username=%q", out.GetUsername())
 	}

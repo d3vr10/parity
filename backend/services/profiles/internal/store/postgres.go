@@ -88,7 +88,14 @@ func (p *Postgres) UpsertProfile(ctx context.Context, prof Profile) error {
 			updated_at = now()`,
 		prof.UserID, prof.WantPreset, prof.OfferPreset, prof.CoarseArea, prof.RelaxationEnabled,
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	_, _ = p.pool.Exec(ctx, `
+		INSERT INTO user_preferences (user_id, needs_onboarding, updated_at)
+		VALUES ($1, true, now())
+		ON CONFLICT (user_id) DO NOTHING`, prof.UserID)
+	return nil
 }
 
 func (p *Postgres) Pool() *pgxpool.Pool { return p.pool }

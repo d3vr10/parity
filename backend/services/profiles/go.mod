@@ -7,8 +7,10 @@ require (
 	github.com/jackc/pgx/v5 v5.12.0
 	github.com/parity/parity/gen/go v0.0.0
 	github.com/parity/parity/pkg/expression v0.0.0
+	github.com/parity/parity/pkg/matchprefs v0.0.0
 	github.com/parity/parity/pkg/service v0.0.0
 	google.golang.org/grpc v1.76.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -42,5 +44,6 @@ require (
 replace (
 	github.com/parity/parity/gen/go => ../../gen/go
 	github.com/parity/parity/pkg/expression => ../../pkg/expression
+	github.com/parity/parity/pkg/matchprefs => ../../pkg/matchprefs
 	github.com/parity/parity/pkg/service => ../../pkg/service
 )

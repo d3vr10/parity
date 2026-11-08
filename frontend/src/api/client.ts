@@ -40,6 +40,27 @@ async function request<T>(
   return (await res.json()) as T;
 }
 
+/** Matchmaking prefs from profiles (catalog ids). See GET /v1/preferences/catalog. */
+export type UserMatchPreferences = {
+  catalog_version: number;
+  primary_intent: string;
+  secondary_intents: string[];
+  topics: string[];
+  match_with: string;
+  gender: string;
+  needs_onboarding: boolean;
+  intent_locked_until?: string;
+  match_with_locked_until?: string;
+};
+
+export type PreferencesCatalog = {
+  version: number;
+  intents: { id: string; label: string; dating_type: boolean }[];
+  topics: { id: string; label: string; group_name: string }[];
+  genders: { id: string; label: string }[];
+  match_with: { id: string; label: string }[];
+};
+
 export type Profile = {
   user_id: string;
   want_preset: Preset;
@@ -51,6 +72,7 @@ export type Profile = {
   bio?: string;
   username_set?: boolean;
   username_change_available_at?: string;
+  preferences?: UserMatchPreferences;
 };
 
 export type AcceptCard = {
@@ -66,6 +88,8 @@ export type QueueStatus = {
   state: "idle" | "waiting" | "proposed" | "committed";
   wait_seconds?: number;
   widening_search?: boolean;
+  no_match_suggest_widen?: boolean;
+  prefer_soft_match?: boolean;
   partner_user_id?: string;
   proposal_id?: string;
   joined_at?: string;
@@ -88,6 +112,18 @@ export type CallStateResponse = {
   like_window_ends_at?: string;
 };
 
+/** Server media snapshot (levels 1=text, 2=voice, 3=full). */
+export type CallMediaState = {
+  version: number;
+  my_send: number;
+  my_recv: number;
+  partner_send: number;
+  partner_recv: number;
+  effective_out: number;
+  effective_in: number;
+  can_propose?: Record<string, { allowed: boolean; reason_code?: string }>;
+};
+
 export type ChatThread = {
   thread_id: string;
   call_id: string;
@@ -105,6 +141,14 @@ export type ChatMessage = {
   body: string;
   created_at?: string;
 };
+
+async function publicGet<T>(path: string): Promise<T> {
+  const res = await fetch(`${apiBase()}${path}`);
+  if (!res.ok) {
+    throw new ApiError(res.statusText, res.status);
+  }
+  return (await res.json()) as T;
+}
 
 export const api = {
   getProfile: (token: string) => request<Profile>("/v1/profile", token),
@@ -143,14 +187,19 @@ export const api = {
     request<{ ok: boolean }>(`/v1/chat/threads/${threadId}/open`, token, { method: "POST", body: "{}" }),
   removeContact: (token: string, partnerUserId: string) =>
     request<{ ok: boolean }>(`/v1/contacts/${partnerUserId}`, token, { method: "DELETE" }),
-  joinQueue: (token: string, queueSessionId: string) =>
+  joinQueue: (token: string, queueSessionId: string, preferSoftMatch?: boolean) =>
     request<{ entry_id: string }>("/v1/queue/join", token, {
       method: "POST",
-      body: JSON.stringify({ queue_session_id: queueSessionId }),
+      body: JSON.stringify({
+        queue_session_id: queueSessionId,
+        ...(preferSoftMatch ? { prefer_soft_match: true } : {}),
+      }),
     }),
   leaveQueue: (token: string) =>
     request<{ ok: boolean }>("/v1/queue/leave", token, { method: "POST", body: "{}" }),
   queueStatus: (token: string) => request<QueueStatus>("/v1/queue/status", token),
+  queueHeartbeat: (token: string) =>
+    request<void>("/v1/queue/heartbeat", token, { method: "POST", body: "{}" }),
   acceptProposal: (token: string, proposalId: string, idempotencyKey: string) =>
     request<{ queue_state: string }>("/v1/queue/accept", token, {
       method: "POST",
@@ -161,17 +210,31 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ proposal_id: proposalId, idempotency_key: idempotencyKey }),
     }),
-  startCall: (token: string, partnerUserId: string, proposalId: string) =>
+  startCall: (
+    token: string,
+    partnerUserId: string,
+    proposalId: string,
+    callerOffer?: Preset,
+    partnerOffer?: Preset,
+    callerWant?: Preset,
+    partnerWant?: Preset,
+  ) =>
     request<StartCallResult>("/v1/calls/start", token, {
       method: "POST",
       body: JSON.stringify({
         partner_user_id: partnerUserId,
         proposal_id: proposalId,
         idempotency_key: `proposal:${proposalId}`,
+        caller_offer: callerOffer,
+        partner_offer: partnerOffer,
+        caller_want: callerWant,
+        partner_want: partnerWant,
       }),
     }),
   getCallState: (token: string, callId: string) =>
     request<CallStateResponse>(`/v1/calls/${callId}/state`, token),
+  getCallMediaState: (token: string, callId: string) =>
+    request<CallMediaState>(`/v1/calls/${callId}/media-state`, token),
   reportConnected: (token: string, callId: string) =>
     request<{ state: string }>(`/v1/calls/${callId}/connected`, token, {
       method: "POST",
@@ -210,5 +273,39 @@ export const api = {
     request<{ safety_state: string }>("/v1/safety/report", token, {
       method: "POST",
       body: JSON.stringify({ reported_user_id: reportedUserId, category }),
+    }),
+  previewInvite: (inviteToken: string) =>
+    publicGet<{ message: string; inviter_display_name?: string }>(
+      `/v1/invites/${encodeURIComponent(inviteToken)}`,
+    ),
+  createInviteLink: (token: string, displayNameOverride?: string) =>
+    request<{ token: string; share_url: string; share_path: string; expires_at?: string }>(
+      "/v1/invites",
+      token,
+      {
+        method: "POST",
+        body: JSON.stringify(
+          displayNameOverride ? { display_name_override: displayNameOverride } : {},
+        ),
+      },
+    ),
+  getPreferencesCatalog: (token: string) =>
+    request<{ catalog: PreferencesCatalog }>("/v1/preferences/catalog", token),
+  getMePreferences: (token: string) =>
+    request<{ preferences: UserMatchPreferences }>("/v1/me/preferences", token),
+  updateMePreferences: (token: string, body: Partial<UserMatchPreferences>) =>
+    request<{ preferences: UserMatchPreferences }>("/v1/me/preferences", token, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+  redeemInvite: (accessToken: string, inviteToken: string) =>
+    request<{
+      ok: boolean;
+      partner_username: string;
+      thread_id: string;
+      contact_id: string;
+    }>(`/v1/invites/${encodeURIComponent(inviteToken)}/redeem`, accessToken, {
+      method: "POST",
+      body: "{}",
     }),
 };

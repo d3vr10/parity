@@ -1,22 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api } from "../api/client";
+import { api, type PreferencesCatalog, type UserMatchPreferences, ApiError } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useSession } from "../SessionContext";
 import { PresetPicker } from "../components/preset-picker";
-import { AppNav, APP_SHELL_NAV_PADDING, AppPageHeader } from "../components/app-nav";
+import { SectionHeader } from "../components/parity";
 import { Shell } from "../components/shell";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Switch } from "../components/ui/switch";
 import { loadDesignPreferences, saveDesignPreferences } from "../lib/design-preferences";
-import { cn } from "../lib/utils";
+import { ShareInvitePanel } from "../components/share-invite-panel";
+import { notifyInviteReady, notifyInviteReset, openInviteShare } from "../lib/invite-share";
 import type { Preset } from "../types/preset";
+import { useTheme } from "../lib/theme";
 
 export function SettingsPage() {
   const auth = useAuth();
   const session = useSession();
+  const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const p = session.profile;
   const [want, setWant] = useState<Preset | "">("");
@@ -30,7 +33,18 @@ export function SettingsPage() {
   const [typingSoundEnabled, setTypingSoundEnabled] = useState(true);
   const [shareTypingStatus, setShareTypingStatus] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const darkMode = theme === "dark";
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareUrl, setShareUrl] = useState("");
+  const [prefCatalog, setPrefCatalog] = useState<PreferencesCatalog | null>(null);
+  const [primaryIntent, setPrimaryIntent] = useState("");
+  const [secondary1, setSecondary1] = useState("");
+  const [secondary2, setSecondary2] = useState("");
+  const [matchWith, setMatchWith] = useState("");
+  const [gender, setGender] = useState("");
+  const [topics, setTopics] = useState<string[]>([]);
+  const [prefSaving, setPrefSaving] = useState(false);
+  const [prefError, setPrefError] = useState<string | null>(null);
 
   useEffect(() => {
     if (p) {
@@ -42,6 +56,97 @@ export function SettingsPage() {
   }, [p]);
 
   useEffect(() => {
+    if (!auth.accessToken) {
+      return;
+    }
+    void api
+      .getPreferencesCatalog(auth.accessToken)
+      .then((r) => setPrefCatalog(r.catalog))
+      .catch(() => setPrefCatalog(null));
+  }, [auth.accessToken]);
+
+  useEffect(() => {
+    const prefs = p?.preferences;
+    if (!prefs) {
+      return;
+    }
+    setPrimaryIntent(prefs.primary_intent ?? "");
+    const sec = prefs.secondary_intents ?? [];
+    setSecondary1(sec[0] ?? "");
+    setSecondary2(sec[1] ?? "");
+    setMatchWith(prefs.match_with ?? "");
+    setGender(prefs.gender ?? "");
+    setTopics(prefs.topics ?? []);
+  }, [p?.preferences]);
+
+  const syncPrefsFromServer = async () => {
+    if (!auth.accessToken) {
+      return;
+    }
+    try {
+      const { preferences } = await api.getMePreferences(auth.accessToken);
+      applyPrefsToForm(preferences);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  function applyPrefsToForm(prefs: UserMatchPreferences) {
+    setPrimaryIntent(prefs.primary_intent ?? "");
+    const sec = prefs.secondary_intents ?? [];
+    setSecondary1(sec[0] ?? "");
+    setSecondary2(sec[1] ?? "");
+    setMatchWith(prefs.match_with ?? "");
+    setGender(prefs.gender ?? "");
+    setTopics(prefs.topics ?? []);
+  }
+
+  const toggleTopic = (id: string) => {
+    setTopics((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((x) => x !== id);
+      }
+      if (prev.length >= 8) {
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
+  const saveMatchPreferences = async () => {
+    if (!auth.accessToken || !prefCatalog) {
+      return;
+    }
+    setPrefSaving(true);
+    setPrefError(null);
+    const secondaryRaw = [secondary1, secondary2].filter((x) => x && x !== primaryIntent);
+    const secondary = [...new Set(secondaryRaw)];
+    const body: Partial<UserMatchPreferences> = {
+      catalog_version: prefCatalog.version,
+      primary_intent: primaryIntent,
+      secondary_intents: secondary,
+      topics,
+      match_with: matchWith,
+      gender,
+      needs_onboarding: false,
+    };
+    try {
+      await api.updateMePreferences(auth.accessToken, body);
+      await session.refreshProfile();
+      await syncPrefsFromServer();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        const data = e.body as { code?: string; message?: string } | undefined;
+        setPrefError(data?.message ?? e.message);
+      } else {
+        setPrefError(e instanceof Error ? e.message : String(e));
+      }
+    } finally {
+      setPrefSaving(false);
+    }
+  };
+
+  useEffect(() => {
     const prefs = loadDesignPreferences();
     setSoundEnabled(prefs.soundEnabled);
     setSoundVolume(prefs.soundVolume);
@@ -49,7 +154,6 @@ export function SettingsPage() {
     setTypingSoundEnabled(prefs.typingSoundEnabled);
     setShareTypingStatus(prefs.shareTypingStatus);
     setReducedMotion(prefs.reducedMotionOverride === true);
-    setDarkMode(document.documentElement.classList.contains("dark"));
   }, []);
 
   const persistPrefs = (patch: Parameters<typeof saveDesignPreferences>[0]) => {
@@ -57,9 +161,7 @@ export function SettingsPage() {
   };
 
   const toggleDark = (on: boolean) => {
-    setDarkMode(on);
-    document.documentElement.classList.toggle("dark", on);
-    localStorage.setItem("parity.theme", on ? "dark" : "light");
+    setTheme(on ? "dark" : "light");
   };
 
   const save = async () => {
@@ -78,11 +180,22 @@ export function SettingsPage() {
   };
 
   return (
-    <Shell className={cn("gap-8", APP_SHELL_NAV_PADDING)}>
-      <AppPageHeader />
+    <Shell className="gap-8">
       <div className="flex flex-col gap-8">
+        <SectionHeader
+          align="start"
+          size="page"
+          title="You"
+          description="Queue presets, who you match with, and how the app feels."
+        />
+
         <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl font-semibold text-ink">Queue</h2>
+          <SectionHeader
+            align="start"
+            size="section"
+            title="Queue"
+            description="Expression levels and area used when you join Meet."
+          />
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium">Widen the search if it takes a while</p>
@@ -113,8 +226,153 @@ export function SettingsPage() {
           ) : null}
         </section>
 
-        <section className="flex flex-col gap-4 border-t border-line pt-8">
-          <h2 className="font-display text-xl font-semibold text-ink">Profile</h2>
+        {prefCatalog ? (
+          <section className="flex flex-col gap-4 border-t border-border pt-8">
+            <SectionHeader
+              align="start"
+              size="section"
+              title="Match preferences"
+              description="Who you can be paired with. Changing intent or who you match with is limited to once per day, and not while you are in the queue or on a call."
+            />
+            {prefError ? <p className="text-sm text-destructive">{prefError}</p> : null}
+            <div className="space-y-2">
+              <Label htmlFor="primary-intent">Primary intent</Label>
+              <select
+                id="primary-intent"
+                className="flex h-10 w-full max-w-md rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={primaryIntent}
+                onChange={(e) => setPrimaryIntent(e.target.value)}
+              >
+                <option value="">Select…</option>
+                {prefCatalog.intents.map((it) => (
+                  <option key={it.id} value={it.id}>
+                    {it.label}
+                    {it.dating_type ? " (dating)" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid max-w-md gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="sec1">Secondary intent (optional)</Label>
+                <select
+                  id="sec1"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={secondary1}
+                  onChange={(e) => setSecondary1(e.target.value)}
+                >
+                  <option value="">None</option>
+                  {prefCatalog.intents
+                    .filter((it) => it.id !== primaryIntent)
+                    .map((it) => (
+                      <option key={it.id} value={it.id}>
+                        {it.label}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="sec2">Second secondary (optional)</Label>
+                <select
+                  id="sec2"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={secondary2}
+                  onChange={(e) => setSecondary2(e.target.value)}
+                >
+                  <option value="">None</option>
+                  {prefCatalog.intents
+                    .filter((it) => it.id !== primaryIntent && it.id !== secondary1)
+                    .map((it) => (
+                      <option key={it.id} value={it.id}>
+                        {it.label}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid max-w-md gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="match-with">Who to match with</Label>
+                <select
+                  id="match-with"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={matchWith}
+                  onChange={(e) => setMatchWith(e.target.value)}
+                >
+                  <option value="">Select…</option>
+                  {prefCatalog.match_with.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="gender">Your gender</Label>
+                <select
+                  id="gender"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                >
+                  <option value="">Select…</option>
+                  {prefCatalog.genders.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Topics (up to 8)</Label>
+              <div className="max-h-48 max-w-2xl space-y-3 overflow-y-auto rounded-md border border-border p-3 text-sm">
+                {Object.entries(
+                  prefCatalog.topics.reduce(
+                    (acc, t) => {
+                      const g = t.group_name || "other";
+                      if (!acc[g]) acc[g] = [];
+                      acc[g].push(t);
+                      return acc;
+                    },
+                    {} as Record<string, PreferencesCatalog["topics"]>,
+                  ),
+                ).map(([group, list]) => (
+                  <div key={group}>
+                    <p className="mb-2 font-medium capitalize text-foreground">{group}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {list.map((t) => (
+                        <label
+                          key={t.id}
+                          className="flex cursor-pointer items-center gap-2 rounded border border-border bg-card px-2 py-1"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={topics.includes(t.id)}
+                            onChange={() => toggleTopic(t.id)}
+                          />
+                          {t.label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">{topics.length} / 8 selected</p>
+            </div>
+            <Button onClick={() => void saveMatchPreferences()} disabled={prefSaving || !primaryIntent}>
+              Save match preferences
+            </Button>
+          </section>
+        ) : null}
+
+        <section className="flex flex-col gap-4 border-t border-border pt-8">
+          <SectionHeader
+            align="start"
+            size="section"
+            title="Profile"
+            description="How you appear to people you’ve matched with."
+          />
           <div className="space-y-2">
             <Label htmlFor="display-name">Display name</Label>
             <Input
@@ -151,10 +409,52 @@ export function SettingsPage() {
           <Link to="/contacts" className="text-sm text-primary">
             Contacts
           </Link>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <Button
+              type="button"
+              onClick={async () => {
+                if (!auth.accessToken) {
+                  return;
+                }
+                const url = await openInviteShare(auth.accessToken);
+                if (!url) {
+                  return;
+                }
+                setShareUrl(url);
+                notifyInviteReady();
+                setShareOpen(true);
+              }}
+            >
+              Share invite link
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={async () => {
+                if (!auth.accessToken) {
+                  return;
+                }
+                const url = await openInviteShare(auth.accessToken);
+                if (!url) {
+                  return;
+                }
+                setShareUrl(url);
+                notifyInviteReset();
+                setShareOpen(true);
+              }}
+            >
+              Reset invite link
+            </Button>
+          </div>
         </section>
 
-        <section className="flex flex-col gap-4 border-t border-line pt-8">
-          <h2 className="font-display text-xl font-semibold text-ink">Sound and motion</h2>
+        <section className="flex flex-col gap-4 border-t border-border pt-8">
+          <SectionHeader
+            align="start"
+            size="section"
+            title="Sound and motion"
+            description="Local only — does not change what your match hears."
+          />
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium">Match sounds</p>
@@ -178,7 +478,7 @@ export function SettingsPage() {
               step={0.05}
               value={soundVolume}
               disabled={!soundEnabled}
-              className="w-full accent-[var(--ink)]"
+              className="w-full accent-primary"
               onChange={(e) => {
                 const v = Number(e.target.value);
                 setSoundVolume(v);
@@ -242,7 +542,7 @@ export function SettingsPage() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium">Dark theme</p>
-              <p className="text-xs text-muted-foreground">Follows system unless you change it here.</p>
+              <p className="text-xs text-muted-foreground">Same as the toggle in the app shell.</p>
             </div>
             <Switch checked={darkMode} onCheckedChange={toggleDark} />
           </div>
@@ -261,7 +561,7 @@ export function SettingsPage() {
           Back to queue
         </Button>
       </div>
-      <AppNav />
+      <ShareInvitePanel open={shareOpen} onOpenChange={setShareOpen} shareUrl={shareUrl} />
     </Shell>
   );
 }

@@ -33,10 +33,7 @@ func main() {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	dbURL := os.Getenv("PARITY_DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://profiles:profiles@127.0.0.1:5432/profiles_db?sslmode=disable"
-	}
+	dbURL := service.DatabaseURLOr(cfg, "postgres://profiles:profiles@127.0.0.1:5432/profiles_db?sslmode=disable")
 	pg, err := store.NewPostgres(ctx, dbURL)
 	if err != nil {
 		panic(err)
@@ -44,15 +41,13 @@ func main() {
 	defer pg.Close()
 
 	vis := &server.Visibility{}
+	var matchC *clients.Matching
+	var callsC *clients.Calls
 	if cfg.PrivateKeyPath != "" {
-		chatAddr := os.Getenv("PARITY_CHAT_GRPC_ADDR")
-		if chatAddr == "" {
-			chatAddr = "127.0.0.1:50057"
-		}
-		modAddr := os.Getenv("PARITY_MODERATION_GRPC_ADDR")
-		if modAddr == "" {
-			modAddr = "127.0.0.1:50054"
-		}
+		chatAddr := cfg.Peers.Chat
+		modAddr := cfg.Peers.Moderation
+		matchingAddr := cfg.Peers.Matching
+		callsAddr := cfg.Peers.Calls
 		chatC, chatConn, err := clients.DialChat(ctx, chatAddr, cfg.PrivateKeyPath)
 		if err != nil {
 			log.Warn("chat client unavailable", "err", err)
@@ -66,6 +61,20 @@ func main() {
 		} else {
 			defer modConn.Close()
 			vis.Moderation = modC
+		}
+		mc, mConn, err := clients.DialMatching(ctx, matchingAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("matching client unavailable", "err", err)
+		} else {
+			defer mConn.Close()
+			matchC = mc
+		}
+		cc, cConn, err := clients.DialCalls(ctx, callsAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("calls client unavailable", "err", err)
+		} else {
+			defer cConn.Close()
+			callsC = cc
 		}
 	}
 
@@ -86,7 +95,7 @@ func main() {
 		panic(err)
 	}
 	s := grpc.NewServer(opts...)
-	profilesv1.RegisterProfilesServiceServer(s, &server.GRPC{Store: pg, Visibility: vis})
+	profilesv1.RegisterProfilesServiceServer(s, &server.GRPC{Store: pg, Visibility: vis, Matching: matchC, Calls: callsC})
 	health.RegisterGRPC(s)
 
 	mux := http.NewServeMux()
