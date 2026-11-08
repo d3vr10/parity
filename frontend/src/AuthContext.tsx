@@ -12,6 +12,7 @@ import {
   loginWithPasskey,
   logoutSession,
   registerWithInvite,
+  registerWithInviteToken,
   restoreSession,
 } from "./auth";
 import { api } from "./api/client";
@@ -21,6 +22,7 @@ type AuthState = {
   loading: boolean;
   identityUnavailable: boolean;
   register: (inviteCode: string, username: string) => Promise<void>;
+  registerWithLink: (inviteToken: string, username: string) => Promise<void>;
   login: () => Promise<void>;
   logout: () => Promise<void>;
   wsTicket: () => Promise<string>;
@@ -40,6 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIdentityUnavailable(unavailable);
       })
       .finally(() => setLoading(false));
+  }, []);
+
+  const registerWithLink = useCallback(async (inviteToken: string, username: string) => {
+    const token = await registerWithInviteToken(inviteToken, username);
+    setAccessToken(token);
+    setIdentityUnavailable(false);
   }, []);
 
   const register = useCallback(async (inviteCode: string, username: string) => {
@@ -79,11 +87,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       identityUnavailable,
       register,
+      registerWithLink,
       login,
       logout,
       wsTicket,
     }),
-    [accessToken, loading, identityUnavailable, register, login, logout, wsTicket],
+    [accessToken, loading, identityUnavailable, register, registerWithLink, login, logout, wsTicket],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

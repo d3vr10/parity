@@ -2,7 +2,9 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
+	"strings"
 
 	commonv1 "github.com/parity/parity/gen/go/parity/common/v1"
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
@@ -55,4 +57,35 @@ func (s *GRPC) RedeemWSTicket(ctx context.Context, req *identityv1.RedeemWSTicke
 		return nil, err
 	}
 	return &identityv1.RedeemWSTicketResponse{UserId: uid.String()}, nil
+}
+
+func (s *GRPC) AdminCreateInvite(ctx context.Context, req *identityv1.AdminCreateInviteRequest) (*identityv1.AdminCreateInviteResponse, error) {
+	if s.Store == nil {
+		return nil, status.Error(codes.Unavailable, "store unavailable")
+	}
+	code := req.GetCode()
+	if code == "" {
+		code = randomInviteCode(10)
+	}
+	if err := s.Store.InsertInvite(ctx, code); err != nil {
+		code := codes.Internal
+		if strings.Contains(err.Error(), "connect") || strings.Contains(err.Error(), "connection refused") {
+			code = codes.Unavailable
+		}
+		return nil, status.Errorf(code, "create invite: %v", err)
+	}
+	return &identityv1.AdminCreateInviteResponse{Code: code}, nil
+}
+
+func randomInviteCode(n int) string {
+	const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	b := make([]byte, n)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
+	}
+	out := make([]byte, n)
+	for i := range b {
+		out[i] = alphabet[int(b[i])%len(alphabet)]
+	}
+	return string(out)
 }

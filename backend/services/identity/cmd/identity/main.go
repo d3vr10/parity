@@ -14,6 +14,7 @@ import (
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/pkg/usertoken"
+	"github.com/parity/parity/services/identity/internal/chat"
 	"github.com/parity/parity/services/identity/internal/httpapi"
 	"github.com/parity/parity/services/identity/internal/profiles"
 	"github.com/parity/parity/services/identity/internal/refresh"
@@ -27,10 +28,11 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	cfg, err := service.LoadConfig()
+	idCfg, err := service.Load[service.IdentityConfig](service.OSEnv{})
 	if err != nil {
 		panic(err)
 	}
+	cfg := idCfg.FlatConfig()
 	log := service.NewLogger(cfg.LogLevel)
 	shutdown, err := service.InitTracing(ctx, cfg.ServiceName, cfg.OTelEndpoint)
 	if err != nil {
@@ -38,20 +40,14 @@ func main() {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	dbURL := os.Getenv("PARITY_DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://identity:identity@127.0.0.1:5432/identity_db?sslmode=disable"
-	}
+	dbURL := service.DatabaseURLOr(cfg, "postgres://identity:identity@127.0.0.1:5432/identity_db?sslmode=disable")
 	pg, err := store.NewPostgres(ctx, dbURL)
 	if err != nil {
 		panic(err)
 	}
 	defer pg.Close()
 
-	jwtPath := os.Getenv("PARITY_USER_JWT_PRIVATE_KEY")
-	if jwtPath == "" {
-		jwtPath = os.Getenv("PARITY_SERVICE_PRIVATE_KEY")
-	}
+	jwtPath := service.EffectiveJWTPrivateKey(idCfg)
 	signer, err := usertoken.LoadSigner(jwtPath, 5*time.Minute)
 	if err != nil {
 		panic(err)
@@ -61,16 +57,19 @@ func main() {
 		panic(err)
 	}
 
+	if idCfg.WebAuthnRPID != "" {
+		_ = os.Setenv("PARITY_WEBAUTHN_RP_ID", idCfg.WebAuthnRPID)
+	}
+	if idCfg.WebAuthnOrigin != "" {
+		_ = os.Setenv("PARITY_WEBAUTHN_ORIGIN", idCfg.WebAuthnOrigin)
+	}
 	wa, err := idwebauthn.NewProvider(pg)
 	if err != nil {
 		panic(err)
 	}
 	refreshSvc := &refresh.Service{Store: pg, TTL: 30 * 24 * time.Hour}
 	var profClient *profiles.Client
-	profAddr := os.Getenv("PARITY_PROFILES_GRPC_ADDR")
-	if profAddr == "" {
-		profAddr = "127.0.0.1:50055"
-	}
+	profAddr := cfg.Peers.Profiles
 	if cfg.PrivateKeyPath != "" {
 		pc, profConn, err := profiles.Dial(ctx, profAddr, cfg.PrivateKeyPath)
 		if err != nil {
@@ -80,7 +79,18 @@ func main() {
 			profClient = pc
 		}
 	}
-	api := &httpapi.API{Store: pg, Refresh: refreshSvc, Signer: signer, Verifier: verifier, WebAuthn: wa, Profiles: profClient}
+	var chatClient *chat.Client
+	chatAddr := cfg.Peers.Chat
+	if cfg.PrivateKeyPath != "" {
+		cc, chatConn, err := chat.Dial(ctx, chatAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("chat client unavailable", "err", err)
+		} else {
+			defer chatConn.Close()
+			chatClient = cc
+		}
+	}
+	api := &httpapi.API{Store: pg, Refresh: refreshSvc, Signer: signer, Verifier: verifier, WebAuthn: wa, Profiles: profClient, Chat: chatClient}
 	grpcSrv := &server.GRPC{Store: pg, Verifier: verifier}
 
 	registry, err := grpcauth.LoadRegistry(cfg.RegistryPath)
@@ -119,7 +129,7 @@ func main() {
 
 	httpSrv := &http.Server{
 		Addr:    cfg.HTTPAddr,
-		Handler: httpapi.CORSMiddleware(os.Getenv("PARITY_CORS_ORIGINS"), mux),
+		Handler: httpapi.CORSMiddleware(idCfg.CORSOrigins, mux),
 	}
 	errCh := make(chan error, 2)
 	go func() {

@@ -172,6 +172,11 @@ func (p *Provider) loadSession(ctx context.Context, id uuid.UUID) (*webauthn.Ses
 	return &session, nil
 }
 
+// NewUserForInviteSignup creates a user row for invite-link signup (no legacy invite code).
+func (p *Provider) NewUserForInviteSignup(ctx context.Context) (uuid.UUID, error) {
+	return p.store.CreateUser(ctx, true)
+}
+
 // NewUserForRegistration creates a user row before passkey enrollment.
 func (p *Provider) NewUserForRegistration(ctx context.Context, inviteCode string) (uuid.UUID, error) {
 	ok, err := p.store.InviteAvailable(ctx, inviteCode)

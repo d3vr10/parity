@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 	"github.com/parity/parity/pkg/usertoken"
+	"github.com/parity/parity/services/identity/internal/chat"
 	"github.com/parity/parity/services/identity/internal/profiles"
 	"github.com/parity/parity/services/identity/internal/refresh"
 	"github.com/parity/parity/services/identity/internal/store"
@@ -29,6 +30,7 @@ type API struct {
 	Verifier *usertoken.Verifier
 	WebAuthn *idwebauthn.Provider
 	Profiles *profiles.Client
+	Chat     *chat.Client
 }
 
 func (a *API) Router() http.Handler {
@@ -46,21 +48,47 @@ func (a *API) Router() http.Handler {
 
 func (a *API) registerBegin(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		InviteCode string `json:"invite_code"`
-		Username   string `json:"username"`
+		InviteCode  string `json:"invite_code"`
+		InviteToken string `json:"invite_token"`
+		Username    string `json:"username"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.InviteCode == "" || body.Username == "" {
-		http.Error(w, "invite_code and username required", http.StatusBadRequest)
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Username == "" {
+		http.Error(w, "username required", http.StatusBadRequest)
 		return
 	}
-	userID, err := a.WebAuthn.NewUserForRegistration(r.Context(), body.InviteCode)
-	if err != nil {
-		if errors.Is(err, store.ErrNotFound) {
-			http.Error(w, "invalid invite", http.StatusForbidden)
+	if body.InviteCode == "" && body.InviteToken == "" {
+		http.Error(w, "invite_code or invite_token required", http.StatusBadRequest)
+		return
+	}
+	if body.InviteCode != "" && body.InviteToken != "" {
+		http.Error(w, "provide only one invite method", http.StatusBadRequest)
+		return
+	}
+
+	var userID uuid.UUID
+	var err error
+	if body.InviteToken != "" {
+		userID, err = a.WebAuthn.NewUserForInviteSignup(r.Context())
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+		if a.Chat != nil {
+			if err := a.Chat.AuthorizeSignupFromInvite(r.Context(), body.InviteToken, userID.String()); err != nil {
+				http.Error(w, "invalid invite", http.StatusForbidden)
+				return
+			}
+		}
+	} else {
+		userID, err = a.WebAuthn.NewUserForRegistration(r.Context(), body.InviteCode)
+		if err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				http.Error(w, "invalid invite", http.StatusForbidden)
+				return
+			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 	}
 	if a.Profiles != nil {
 		if err := a.Profiles.ReserveUsername(r.Context(), userID.String(), body.Username); err != nil {

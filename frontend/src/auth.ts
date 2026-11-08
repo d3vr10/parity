@@ -41,6 +41,18 @@ export async function registerWithInvite(inviteCode: string, username: string): 
     invite_code: inviteCode,
     username: username.trim(),
   });
+  return finishRegistration(begin, username);
+}
+
+export async function registerWithInviteToken(inviteToken: string, username: string): Promise<string> {
+  const begin = await postJSON<BeginRegister & { username?: string }>("/v1/auth/register/begin", {
+    invite_token: inviteToken,
+    username: username.trim(),
+  });
+  return finishRegistration(begin, username);
+}
+
+async function finishRegistration(begin: BeginRegister, username: string): Promise<string> {
   const attResp = await startRegistration({
     optionsJSON: begin.options.publicKey,
   });
