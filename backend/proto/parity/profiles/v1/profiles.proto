@@ -9,6 +9,9 @@ option go_package = "github.com/parity/parity/gen/go/parity/profiles/v1;profiles
 
 service ProfilesService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+  rpc GetPreferences(GetPreferencesRequest) returns (GetPreferencesResponse);
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (UpdatePreferencesResponse);
+  rpc GetPreferencesCatalog(GetPreferencesCatalogRequest) returns (GetPreferencesCatalogResponse);
   rpc GetQueueProfile(GetQueueProfileRequest) returns (GetQueueProfileResponse);
   rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
   rpc UpsertProfile(UpsertProfileRequest) returns (UpsertProfileResponse);
@@ -33,12 +36,81 @@ enum UsernameError {
   USERNAME_ERROR_RESERVED = 3;
 }
 
+// UserPreferences stores matchmaking choices (owned by profiles). IDs come from GetPreferencesCatalog.
+message UserPreferences {
+  int32 catalog_version = 1;
+  string primary_intent = 2;
+  repeated string secondary_intents = 3;
+  repeated string topics = 4;
+  string match_with = 5;
+  // gender_woman | gender_man | gender_nonbinary | gender_unspecified (optional; unspecified => anyone-only for match_with filters)
+  string gender = 6;
+  bool needs_onboarding = 7;
+  google.protobuf.Timestamp intent_locked_until = 8;
+  google.protobuf.Timestamp match_with_locked_until = 9;
+}
+
+message GetPreferencesRequest {
+  string user_id = 1;
+}
+
+message GetPreferencesResponse {
+  UserPreferences preferences = 1;
+}
+
+message UpdatePreferencesRequest {
+  string user_id = 1;
+  UserPreferences preferences = 2;
+}
+
+message UpdatePreferencesResponse {
+  UserPreferences preferences = 1;
+}
+
+// gRPC error details (FailedPrecondition) for rate-limited preference changes.
+message PreferenceLockError {
+  string field = 1;
+  google.protobuf.Timestamp locked_until = 2;
+}
+
+message PreferencesCatalogIntent {
+  string id = 1;
+  string label = 2;
+  bool dating_type = 3;
+}
+
+message PreferencesCatalogTopic {
+  string id = 1;
+  string label = 2;
+  string group_name = 3;
+}
+
+message PreferencesCatalogOption {
+  string id = 1;
+  string label = 2;
+}
+
+message PreferencesCatalog {
+  int32 version = 1;
+  repeated PreferencesCatalogIntent intents = 2;
+  repeated PreferencesCatalogTopic topics = 3;
+  repeated PreferencesCatalogOption genders = 4;
+  repeated PreferencesCatalogOption match_with = 5;
+}
+
+message GetPreferencesCatalogRequest {}
+
+message GetPreferencesCatalogResponse {
+  PreferencesCatalog catalog = 1;
+}
+
 message QueueProfile {
   string user_id = 1;
   ExpressionPreset want = 2;
   ExpressionPreset offer = 3;
   string coarse_area = 4;
   bool relaxation_enabled = 5;
+  UserPreferences preferences = 6;
 }
 
 message GetQueueProfileRequest {
@@ -60,6 +132,8 @@ message Profile {
   string bio = 8;
   bool username_set = 9;
   google.protobuf.Timestamp username_change_available_at = 10;
+  // Set only when viewer_user_id == user_id (self).
+  UserPreferences preferences = 11;
 }
 
 message GetProfileRequest {

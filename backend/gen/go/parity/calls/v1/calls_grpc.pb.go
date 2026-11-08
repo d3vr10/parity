@@ -30,6 +30,12 @@ const (
 	CallsService_GetCallState_FullMethodName       = "/parity.calls.v1.CallsService/GetCallState"
 	CallsService_MintResumeToken_FullMethodName    = "/parity.calls.v1.CallsService/MintResumeToken"
 	CallsService_RedeemResumeToken_FullMethodName  = "/parity.calls.v1.CallsService/RedeemResumeToken"
+	CallsService_ProposeEscalation_FullMethodName  = "/parity.calls.v1.CallsService/ProposeEscalation"
+	CallsService_RespondEscalation_FullMethodName  = "/parity.calls.v1.CallsService/RespondEscalation"
+	CallsService_CancelEscalation_FullMethodName   = "/parity.calls.v1.CallsService/CancelEscalation"
+	CallsService_LowerMediaLevel_FullMethodName    = "/parity.calls.v1.CallsService/LowerMediaLevel"
+	CallsService_GetMediaState_FullMethodName      = "/parity.calls.v1.CallsService/GetMediaState"
+	CallsService_HasActiveCall_FullMethodName      = "/parity.calls.v1.CallsService/HasActiveCall"
 )
 
 // CallsServiceClient is the client API for CallsService service.
@@ -46,6 +52,12 @@ type CallsServiceClient interface {
 	GetCallState(ctx context.Context, in *GetCallStateRequest, opts ...grpc.CallOption) (*GetCallStateResponse, error)
 	MintResumeToken(ctx context.Context, in *MintResumeTokenRequest, opts ...grpc.CallOption) (*MintResumeTokenResponse, error)
 	RedeemResumeToken(ctx context.Context, in *RedeemResumeTokenRequest, opts ...grpc.CallOption) (*RedeemResumeTokenResponse, error)
+	ProposeEscalation(ctx context.Context, in *ProposeEscalationRequest, opts ...grpc.CallOption) (*ProposeEscalationResponse, error)
+	RespondEscalation(ctx context.Context, in *RespondEscalationRequest, opts ...grpc.CallOption) (*RespondEscalationResponse, error)
+	CancelEscalation(ctx context.Context, in *CancelEscalationRequest, opts ...grpc.CallOption) (*CancelEscalationResponse, error)
+	LowerMediaLevel(ctx context.Context, in *LowerMediaLevelRequest, opts ...grpc.CallOption) (*LowerMediaLevelResponse, error)
+	GetMediaState(ctx context.Context, in *GetMediaStateRequest, opts ...grpc.CallOption) (*GetMediaStateResponse, error)
+	HasActiveCall(ctx context.Context, in *HasActiveCallRequest, opts ...grpc.CallOption) (*HasActiveCallResponse, error)
 }
 
 type callsServiceClient struct {
@@ -159,6 +171,66 @@ func (c *callsServiceClient) RedeemResumeToken(ctx context.Context, in *RedeemRe
 	return out, nil
 }
 
+func (c *callsServiceClient) ProposeEscalation(ctx context.Context, in *ProposeEscalationRequest, opts ...grpc.CallOption) (*ProposeEscalationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ProposeEscalationResponse)
+	err := c.cc.Invoke(ctx, CallsService_ProposeEscalation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) RespondEscalation(ctx context.Context, in *RespondEscalationRequest, opts ...grpc.CallOption) (*RespondEscalationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RespondEscalationResponse)
+	err := c.cc.Invoke(ctx, CallsService_RespondEscalation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) CancelEscalation(ctx context.Context, in *CancelEscalationRequest, opts ...grpc.CallOption) (*CancelEscalationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelEscalationResponse)
+	err := c.cc.Invoke(ctx, CallsService_CancelEscalation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) LowerMediaLevel(ctx context.Context, in *LowerMediaLevelRequest, opts ...grpc.CallOption) (*LowerMediaLevelResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LowerMediaLevelResponse)
+	err := c.cc.Invoke(ctx, CallsService_LowerMediaLevel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) GetMediaState(ctx context.Context, in *GetMediaStateRequest, opts ...grpc.CallOption) (*GetMediaStateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMediaStateResponse)
+	err := c.cc.Invoke(ctx, CallsService_GetMediaState_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) HasActiveCall(ctx context.Context, in *HasActiveCallRequest, opts ...grpc.CallOption) (*HasActiveCallResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HasActiveCallResponse)
+	err := c.cc.Invoke(ctx, CallsService_HasActiveCall_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CallsServiceServer is the server API for CallsService service.
 // All implementations must embed UnimplementedCallsServiceServer
 // for forward compatibility.
@@ -173,6 +245,12 @@ type CallsServiceServer interface {
 	GetCallState(context.Context, *GetCallStateRequest) (*GetCallStateResponse, error)
 	MintResumeToken(context.Context, *MintResumeTokenRequest) (*MintResumeTokenResponse, error)
 	RedeemResumeToken(context.Context, *RedeemResumeTokenRequest) (*RedeemResumeTokenResponse, error)
+	ProposeEscalation(context.Context, *ProposeEscalationRequest) (*ProposeEscalationResponse, error)
+	RespondEscalation(context.Context, *RespondEscalationRequest) (*RespondEscalationResponse, error)
+	CancelEscalation(context.Context, *CancelEscalationRequest) (*CancelEscalationResponse, error)
+	LowerMediaLevel(context.Context, *LowerMediaLevelRequest) (*LowerMediaLevelResponse, error)
+	GetMediaState(context.Context, *GetMediaStateRequest) (*GetMediaStateResponse, error)
+	HasActiveCall(context.Context, *HasActiveCallRequest) (*HasActiveCallResponse, error)
 	mustEmbedUnimplementedCallsServiceServer()
 }
 
@@ -212,6 +290,24 @@ func (UnimplementedCallsServiceServer) MintResumeToken(context.Context, *MintRes
 }
 func (UnimplementedCallsServiceServer) RedeemResumeToken(context.Context, *RedeemResumeTokenRequest) (*RedeemResumeTokenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RedeemResumeToken not implemented")
+}
+func (UnimplementedCallsServiceServer) ProposeEscalation(context.Context, *ProposeEscalationRequest) (*ProposeEscalationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ProposeEscalation not implemented")
+}
+func (UnimplementedCallsServiceServer) RespondEscalation(context.Context, *RespondEscalationRequest) (*RespondEscalationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RespondEscalation not implemented")
+}
+func (UnimplementedCallsServiceServer) CancelEscalation(context.Context, *CancelEscalationRequest) (*CancelEscalationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelEscalation not implemented")
+}
+func (UnimplementedCallsServiceServer) LowerMediaLevel(context.Context, *LowerMediaLevelRequest) (*LowerMediaLevelResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LowerMediaLevel not implemented")
+}
+func (UnimplementedCallsServiceServer) GetMediaState(context.Context, *GetMediaStateRequest) (*GetMediaStateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMediaState not implemented")
+}
+func (UnimplementedCallsServiceServer) HasActiveCall(context.Context, *HasActiveCallRequest) (*HasActiveCallResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HasActiveCall not implemented")
 }
 func (UnimplementedCallsServiceServer) mustEmbedUnimplementedCallsServiceServer() {}
 func (UnimplementedCallsServiceServer) testEmbeddedByValue()                      {}
@@ -403,6 +499,114 @@ func _CallsService_RedeemResumeToken_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CallsService_ProposeEscalation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ProposeEscalationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).ProposeEscalation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_ProposeEscalation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).ProposeEscalation(ctx, req.(*ProposeEscalationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_RespondEscalation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RespondEscalationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).RespondEscalation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_RespondEscalation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).RespondEscalation(ctx, req.(*RespondEscalationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_CancelEscalation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelEscalationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).CancelEscalation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_CancelEscalation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).CancelEscalation(ctx, req.(*CancelEscalationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_LowerMediaLevel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LowerMediaLevelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).LowerMediaLevel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_LowerMediaLevel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).LowerMediaLevel(ctx, req.(*LowerMediaLevelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_GetMediaState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMediaStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).GetMediaState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_GetMediaState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).GetMediaState(ctx, req.(*GetMediaStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_HasActiveCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HasActiveCallRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).HasActiveCall(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_HasActiveCall_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).HasActiveCall(ctx, req.(*HasActiveCallRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CallsService_ServiceDesc is the grpc.ServiceDesc for CallsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -445,6 +649,30 @@ var CallsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RedeemResumeToken",
 			Handler:    _CallsService_RedeemResumeToken_Handler,
+		},
+		{
+			MethodName: "ProposeEscalation",
+			Handler:    _CallsService_ProposeEscalation_Handler,
+		},
+		{
+			MethodName: "RespondEscalation",
+			Handler:    _CallsService_RespondEscalation_Handler,
+		},
+		{
+			MethodName: "CancelEscalation",
+			Handler:    _CallsService_CancelEscalation_Handler,
+		},
+		{
+			MethodName: "LowerMediaLevel",
+			Handler:    _CallsService_LowerMediaLevel_Handler,
+		},
+		{
+			MethodName: "GetMediaState",
+			Handler:    _CallsService_GetMediaState_Handler,
+		},
+		{
+			MethodName: "HasActiveCall",
+			Handler:    _CallsService_HasActiveCall_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

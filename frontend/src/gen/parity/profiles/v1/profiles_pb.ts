@@ -14,7 +14,308 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/profiles/v1/profiles.proto.
  */
 export const file_parity_profiles_v1_profiles: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvcHJvZmlsZXMvdjEvcHJvZmlsZXMucHJvdG8SEnBhcml0eS5wcm9maWxlcy52MSK5AQoMUXVldWVQcm9maWxlEg8KB3VzZXJfaWQYASABKAkSMgoEd2FudBgCIAEoDjIkLnBhcml0eS5wcm9maWxlcy52MS5FeHByZXNzaW9uUHJlc2V0EjMKBW9mZmVyGAMgASgOMiQucGFyaXR5LnByb2ZpbGVzLnYxLkV4cHJlc3Npb25QcmVzZXQSEwoLY29hcnNlX2FyZWEYBCABKAkSGgoScmVsYXhhdGlvbl9lbmFibGVkGAUgASgIIikKFkdldFF1ZXVlUHJvZmlsZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSJMChdHZXRRdWV1ZVByb2ZpbGVSZXNwb25zZRIxCgdwcm9maWxlGAEgASgLMiAucGFyaXR5LnByb2ZpbGVzLnYxLlF1ZXVlUHJvZmlsZSLBAgoHUHJvZmlsZRIPCgd1c2VyX2lkGAEgASgJEjIKBHdhbnQYAiABKA4yJC5wYXJpdHkucHJvZmlsZXMudjEuRXhwcmVzc2lvblByZXNldBIzCgVvZmZlchgDIAEoDjIkLnBhcml0eS5wcm9maWxlcy52MS5FeHByZXNzaW9uUHJlc2V0EhMKC2NvYXJzZV9hcmVhGAQgASgJEhoKEnJlbGF4YXRpb25fZW5hYmxlZBgFIAEoCBIQCgh1c2VybmFtZRgGIAEoCRIUCgxkaXNwbGF5X25hbWUYByABKAkSCwoDYmlvGAggASgJEhQKDHVzZXJuYW1lX3NldBgJIAEoCBJAChx1c2VybmFtZV9jaGFuZ2VfYXZhaWxhYmxlX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJDChFHZXRQcm9maWxlUmVxdWVzdBIWCg50YXJnZXRfdXNlcl9pZBgBIAEoCRIWCg52aWV3ZXJfdXNlcl9pZBgCIAEoCSJCChJHZXRQcm9maWxlUmVzcG9uc2USLAoHcHJvZmlsZRgBIAEoCzIbLnBhcml0eS5wcm9maWxlcy52MS5Qcm9maWxlIkQKFFVwc2VydFByb2ZpbGVSZXF1ZXN0EiwKB3Byb2ZpbGUYASABKAsyGy5wYXJpdHkucHJvZmlsZXMudjEuUHJvZmlsZSJFChVVcHNlcnRQcm9maWxlUmVzcG9uc2USLAoHcHJvZmlsZRgBIAEoCzIbLnBhcml0eS5wcm9maWxlcy52MS5Qcm9maWxlIjsKFlJlc2VydmVVc2VybmFtZVJlcXVlc3QSEAoIdXNlcm5hbWUYASABKAkSDwoHdXNlcl9pZBgCIAEoCSIZChdSZXNlcnZlVXNlcm5hbWVSZXNwb25zZSI7ChZDb25maXJtVXNlcm5hbWVSZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEg8KB3VzZXJfaWQYAiABKAkiGQoXQ29uZmlybVVzZXJuYW1lUmVzcG9uc2UiNAogQ2hlY2tVc2VybmFtZUF2YWlsYWJpbGl0eVJlcXVlc3QSEAoIdXNlcm5hbWUYASABKAkiaAohQ2hlY2tVc2VybmFtZUF2YWlsYWJpbGl0eVJlc3BvbnNlEhEKCWF2YWlsYWJsZRgBIAEoCBIwCgVlcnJvchgCIAEoDjIhLnBhcml0eS5wcm9maWxlcy52MS5Vc2VybmFtZUVycm9yIpcBChpVcGRhdGVTb2NpYWxQcm9maWxlUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhUKCHVzZXJuYW1lGAIgASgJSACIAQESGQoMZGlzcGxheV9uYW1lGAMgASgJSAGIAQESEAoDYmlvGAQgASgJSAKIAQFCCwoJX3VzZXJuYW1lQg8KDV9kaXNwbGF5X25hbWVCBgoEX2JpbyKGAQobVXBkYXRlU29jaWFsUHJvZmlsZVJlc3BvbnNlEiwKB3Byb2ZpbGUYASABKAsyGy5wYXJpdHkucHJvZmlsZXMudjEuUHJvZmlsZRI5Cg51c2VybmFtZV9lcnJvchgCIAEoDjIhLnBhcml0eS5wcm9maWxlcy52MS5Vc2VybmFtZUVycm9yIlMKIEJhdGNoUmVzb2x2ZURpc3BsYXlMYWJlbHNSZXF1ZXN0EhYKDnZpZXdlcl91c2VyX2lkGAEgASgJEhcKD3RhcmdldF91c2VyX2lkcxgCIAMoCSIuCgxEaXNwbGF5TGFiZWwSDwoHdXNlcl9pZBgBIAEoCRINCgVsYWJlbBgCIAEoCSJVCiFCYXRjaFJlc29sdmVEaXNwbGF5TGFiZWxzUmVzcG9uc2USMAoGbGFiZWxzGAEgAygLMiAucGFyaXR5LnByb2ZpbGVzLnYxLkRpc3BsYXlMYWJlbCqKAQoQRXhwcmVzc2lvblByZXNldBIhCh1FWFBSRVNTSU9OX1BSRVNFVF9VTlNQRUNJRklFRBAAEhoKFkVYUFJFU1NJT05fUFJFU0VUX1RFWFQQARIbChdFWFBSRVNTSU9OX1BSRVNFVF9WT0lDRRACEhoKFkVYUFJFU1NJT05fUFJFU0VUX0ZVTEwQAyqCAQoNVXNlcm5hbWVFcnJvchIeChpVU0VSTkFNRV9FUlJPUl9VTlNQRUNJRklFRBAAEhoKFlVTRVJOQU1FX0VSUk9SX0lOVkFMSUQQARIYChRVU0VSTkFNRV9FUlJPUl9UQUtFThACEhsKF1VTRVJOQU1FX0VSUk9SX1JFU0VSVkVEEAMy7QcKD1Byb2ZpbGVzU2VydmljZRJFCgRQaW5nEh0ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVxdWVzdBoeLnBhcml0eS5jb21tb24udjEuUGluZ1Jlc3BvbnNlEmoKD0dldFF1ZXVlUHJvZmlsZRIqLnBhcml0eS5wcm9maWxlcy52MS5HZXRRdWV1ZVByb2ZpbGVSZXF1ZXN0GisucGFyaXR5LnByb2ZpbGVzLnYxLkdldFF1ZXVlUHJvZmlsZVJlc3BvbnNlElsKCkdldFByb2ZpbGUSJS5wYXJpdHkucHJvZmlsZXMudjEuR2V0UHJvZmlsZVJlcXVlc3QaJi5wYXJpdHkucHJvZmlsZXMudjEuR2V0UHJvZmlsZVJlc3BvbnNlEmQKDVVwc2VydFByb2ZpbGUSKC5wYXJpdHkucHJvZmlsZXMudjEuVXBzZXJ0UHJvZmlsZVJlcXVlc3QaKS5wYXJpdHkucHJvZmlsZXMudjEuVXBzZXJ0UHJvZmlsZVJlc3BvbnNlEmoKD1Jlc2VydmVVc2VybmFtZRIqLnBhcml0eS5wcm9maWxlcy52MS5SZXNlcnZlVXNlcm5hbWVSZXF1ZXN0GisucGFyaXR5LnByb2ZpbGVzLnYxLlJlc2VydmVVc2VybmFtZVJlc3BvbnNlEmoKD0NvbmZpcm1Vc2VybmFtZRIqLnBhcml0eS5wcm9maWxlcy52MS5Db25maXJtVXNlcm5hbWVSZXF1ZXN0GisucGFyaXR5LnByb2ZpbGVzLnYxLkNvbmZpcm1Vc2VybmFtZVJlc3BvbnNlEogBChlDaGVja1VzZXJuYW1lQXZhaWxhYmlsaXR5EjQucGFyaXR5LnByb2ZpbGVzLnYxLkNoZWNrVXNlcm5hbWVBdmFpbGFiaWxpdHlSZXF1ZXN0GjUucGFyaXR5LnByb2ZpbGVzLnYxLkNoZWNrVXNlcm5hbWVBdmFpbGFiaWxpdHlSZXNwb25zZRJ2ChNVcGRhdGVTb2NpYWxQcm9maWxlEi4ucGFyaXR5LnByb2ZpbGVzLnYxLlVwZGF0ZVNvY2lhbFByb2ZpbGVSZXF1ZXN0Gi8ucGFyaXR5LnByb2ZpbGVzLnYxLlVwZGF0ZVNvY2lhbFByb2ZpbGVSZXNwb25zZRKIAQoZQmF0Y2hSZXNvbHZlRGlzcGxheUxhYmVscxI0LnBhcml0eS5wcm9maWxlcy52MS5CYXRjaFJlc29sdmVEaXNwbGF5TGFiZWxzUmVxdWVzdBo1LnBhcml0eS5wcm9maWxlcy52MS5CYXRjaFJlc29sdmVEaXNwbGF5TGFiZWxzUmVzcG9uc2VC0AEKFmNvbS5wYXJpdHkucHJvZmlsZXMudjFCDVByb2ZpbGVzUHJvdG9QAVo9Z2l0aHViLmNvbS9wYXJpdHkvcGFyaXR5L2dlbi9nby9wYXJpdHkvcHJvZmlsZXMvdjE7cHJvZmlsZXN2MaICA1BQWKoCElBhcml0eS5Qcm9maWxlcy5WMcoCElBhcml0eVxQcm9maWxlc1xWMeICHlBhcml0eVxQcm9maWxlc1xWMVxHUEJNZXRhZGF0YeoCFFBhcml0eTo6UHJvZmlsZXM6OlYxYgZwcm90bzM", [file_parity_common_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("CiFwYXJpdHkvcHJvZmlsZXMvdjEvcHJvZmlsZXMucHJvdG8SEnBhcml0eS5wcm9maWxlcy52MSKhAgoPVXNlclByZWZlcmVuY2VzEhcKD2NhdGFsb2dfdmVyc2lvbhgBIAEoBRIWCg5wcmltYXJ5X2ludGVudBgCIAEoCRIZChFzZWNvbmRhcnlfaW50ZW50cxgDIAMoCRIOCgZ0b3BpY3MYBCADKAkSEgoKbWF0Y2hfd2l0aBgFIAEoCRIOCgZnZW5kZXIYBiABKAkSGAoQbmVlZHNfb25ib2FyZGluZxgHIAEoCBI3ChNpbnRlbnRfbG9ja2VkX3VudGlsGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI7ChdtYXRjaF93aXRoX2xvY2tlZF91bnRpbBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKAoVR2V0UHJlZmVyZW5jZXNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiUgoWR2V0UHJlZmVyZW5jZXNSZXNwb25zZRI4CgtwcmVmZXJlbmNlcxgBIAEoCzIjLnBhcml0eS5wcm9maWxlcy52MS5Vc2VyUHJlZmVyZW5jZXMiZQoYVXBkYXRlUHJlZmVyZW5jZXNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSOAoLcHJlZmVyZW5jZXMYAiABKAsyIy5wYXJpdHkucHJvZmlsZXMudjEuVXNlclByZWZlcmVuY2VzIlUKGVVwZGF0ZVByZWZlcmVuY2VzUmVzcG9uc2USOAoLcHJlZmVyZW5jZXMYASABKAsyIy5wYXJpdHkucHJvZmlsZXMudjEuVXNlclByZWZlcmVuY2VzIlYKE1ByZWZlcmVuY2VMb2NrRXJyb3ISDQoFZmllbGQYASABKAkSMAoMbG9ja2VkX3VudGlsGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJKChhQcmVmZXJlbmNlc0NhdGFsb2dJbnRlbnQSCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSEwoLZGF0aW5nX3R5cGUYAyABKAgiSAoXUHJlZmVyZW5jZXNDYXRhbG9nVG9waWMSCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSEgoKZ3JvdXBfbmFtZRgDIAEoCSI1ChhQcmVmZXJlbmNlc0NhdGFsb2dPcHRpb24SCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkiogIKElByZWZlcmVuY2VzQ2F0YWxvZxIPCgd2ZXJzaW9uGAEgASgFEj0KB2ludGVudHMYAiADKAsyLC5wYXJpdHkucHJvZmlsZXMudjEuUHJlZmVyZW5jZXNDYXRhbG9nSW50ZW50EjsKBnRvcGljcxgDIAMoCzIrLnBhcml0eS5wcm9maWxlcy52MS5QcmVmZXJlbmNlc0NhdGFsb2dUb3BpYxI9CgdnZW5kZXJzGAQgAygLMiwucGFyaXR5LnByb2ZpbGVzLnYxLlByZWZlcmVuY2VzQ2F0YWxvZ09wdGlvbhJACgptYXRjaF93aXRoGAUgAygLMiwucGFyaXR5LnByb2ZpbGVzLnYxLlByZWZlcmVuY2VzQ2F0YWxvZ09wdGlvbiIeChxHZXRQcmVmZXJlbmNlc0NhdGFsb2dSZXF1ZXN0IlgKHUdldFByZWZlcmVuY2VzQ2F0YWxvZ1Jlc3BvbnNlEjcKB2NhdGFsb2cYASABKAsyJi5wYXJpdHkucHJvZmlsZXMudjEuUHJlZmVyZW5jZXNDYXRhbG9nIvMBCgxRdWV1ZVByb2ZpbGUSDwoHdXNlcl9pZBgBIAEoCRIyCgR3YW50GAIgASgOMiQucGFyaXR5LnByb2ZpbGVzLnYxLkV4cHJlc3Npb25QcmVzZXQSMwoFb2ZmZXIYAyABKA4yJC5wYXJpdHkucHJvZmlsZXMudjEuRXhwcmVzc2lvblByZXNldBITCgtjb2Fyc2VfYXJlYRgEIAEoCRIaChJyZWxheGF0aW9uX2VuYWJsZWQYBSABKAgSOAoLcHJlZmVyZW5jZXMYBiABKAsyIy5wYXJpdHkucHJvZmlsZXMudjEuVXNlclByZWZlcmVuY2VzIikKFkdldFF1ZXVlUHJvZmlsZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSJMChdHZXRRdWV1ZVByb2ZpbGVSZXNwb25zZRIxCgdwcm9maWxlGAEgASgLMiAucGFyaXR5LnByb2ZpbGVzLnYxLlF1ZXVlUHJvZmlsZSL7AgoHUHJvZmlsZRIPCgd1c2VyX2lkGAEgASgJEjIKBHdhbnQYAiABKA4yJC5wYXJpdHkucHJvZmlsZXMudjEuRXhwcmVzc2lvblByZXNldBIzCgVvZmZlchgDIAEoDjIkLnBhcml0eS5wcm9maWxlcy52MS5FeHByZXNzaW9uUHJlc2V0EhMKC2NvYXJzZV9hcmVhGAQgASgJEhoKEnJlbGF4YXRpb25fZW5hYmxlZBgFIAEoCBIQCgh1c2VybmFtZRgGIAEoCRIUCgxkaXNwbGF5X25hbWUYByABKAkSCwoDYmlvGAggASgJEhQKDHVzZXJuYW1lX3NldBgJIAEoCBJAChx1c2VybmFtZV9jaGFuZ2VfYXZhaWxhYmxlX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI4CgtwcmVmZXJlbmNlcxgLIAEoCzIjLnBhcml0eS5wcm9maWxlcy52MS5Vc2VyUHJlZmVyZW5jZXMiQwoRR2V0UHJvZmlsZVJlcXVlc3QSFgoOdGFyZ2V0X3VzZXJfaWQYASABKAkSFgoOdmlld2VyX3VzZXJfaWQYAiABKAkiQgoSR2V0UHJvZmlsZVJlc3BvbnNlEiwKB3Byb2ZpbGUYASABKAsyGy5wYXJpdHkucHJvZmlsZXMudjEuUHJvZmlsZSJEChRVcHNlcnRQcm9maWxlUmVxdWVzdBIsCgdwcm9maWxlGAEgASgLMhsucGFyaXR5LnByb2ZpbGVzLnYxLlByb2ZpbGUiRQoVVXBzZXJ0UHJvZmlsZVJlc3BvbnNlEiwKB3Byb2ZpbGUYASABKAsyGy5wYXJpdHkucHJvZmlsZXMudjEuUHJvZmlsZSI7ChZSZXNlcnZlVXNlcm5hbWVSZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJEg8KB3VzZXJfaWQYAiABKAkiGQoXUmVzZXJ2ZVVzZXJuYW1lUmVzcG9uc2UiOwoWQ29uZmlybVVzZXJuYW1lUmVxdWVzdBIQCgh1c2VybmFtZRgBIAEoCRIPCgd1c2VyX2lkGAIgASgJIhkKF0NvbmZpcm1Vc2VybmFtZVJlc3BvbnNlIjQKIENoZWNrVXNlcm5hbWVBdmFpbGFiaWxpdHlSZXF1ZXN0EhAKCHVzZXJuYW1lGAEgASgJImgKIUNoZWNrVXNlcm5hbWVBdmFpbGFiaWxpdHlSZXNwb25zZRIRCglhdmFpbGFibGUYASABKAgSMAoFZXJyb3IYAiABKA4yIS5wYXJpdHkucHJvZmlsZXMudjEuVXNlcm5hbWVFcnJvciKXAQoaVXBkYXRlU29jaWFsUHJvZmlsZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIVCgh1c2VybmFtZRgCIAEoCUgAiAEBEhkKDGRpc3BsYXlfbmFtZRgDIAEoCUgBiAEBEhAKA2JpbxgEIAEoCUgCiAEBQgsKCV91c2VybmFtZUIPCg1fZGlzcGxheV9uYW1lQgYKBF9iaW8ihgEKG1VwZGF0ZVNvY2lhbFByb2ZpbGVSZXNwb25zZRIsCgdwcm9maWxlGAEgASgLMhsucGFyaXR5LnByb2ZpbGVzLnYxLlByb2ZpbGUSOQoOdXNlcm5hbWVfZXJyb3IYAiABKA4yIS5wYXJpdHkucHJvZmlsZXMudjEuVXNlcm5hbWVFcnJvciJTCiBCYXRjaFJlc29sdmVEaXNwbGF5TGFiZWxzUmVxdWVzdBIWCg52aWV3ZXJfdXNlcl9pZBgBIAEoCRIXCg90YXJnZXRfdXNlcl9pZHMYAiADKAkiLgoMRGlzcGxheUxhYmVsEg8KB3VzZXJfaWQYASABKAkSDQoFbGFiZWwYAiABKAkiVQohQmF0Y2hSZXNvbHZlRGlzcGxheUxhYmVsc1Jlc3BvbnNlEjAKBmxhYmVscxgBIAMoCzIgLnBhcml0eS5wcm9maWxlcy52MS5EaXNwbGF5TGFiZWwqigEKEEV4cHJlc3Npb25QcmVzZXQSIQodRVhQUkVTU0lPTl9QUkVTRVRfVU5TUEVDSUZJRUQQABIaChZFWFBSRVNTSU9OX1BSRVNFVF9URVhUEAESGwoXRVhQUkVTU0lPTl9QUkVTRVRfVk9JQ0UQAhIaChZFWFBSRVNTSU9OX1BSRVNFVF9GVUxMEAMqggEKDVVzZXJuYW1lRXJyb3ISHgoaVVNFUk5BTUVfRVJST1JfVU5TUEVDSUZJRUQQABIaChZVU0VSTkFNRV9FUlJPUl9JTlZBTElEEAESGAoUVVNFUk5BTUVfRVJST1JfVEFLRU4QAhIbChdVU0VSTkFNRV9FUlJPUl9SRVNFUlZFRBADMsYKCg9Qcm9maWxlc1NlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZRJnCg5HZXRQcmVmZXJlbmNlcxIpLnBhcml0eS5wcm9maWxlcy52MS5HZXRQcmVmZXJlbmNlc1JlcXVlc3QaKi5wYXJpdHkucHJvZmlsZXMudjEuR2V0UHJlZmVyZW5jZXNSZXNwb25zZRJwChFVcGRhdGVQcmVmZXJlbmNlcxIsLnBhcml0eS5wcm9maWxlcy52MS5VcGRhdGVQcmVmZXJlbmNlc1JlcXVlc3QaLS5wYXJpdHkucHJvZmlsZXMudjEuVXBkYXRlUHJlZmVyZW5jZXNSZXNwb25zZRJ8ChVHZXRQcmVmZXJlbmNlc0NhdGFsb2cSMC5wYXJpdHkucHJvZmlsZXMudjEuR2V0UHJlZmVyZW5jZXNDYXRhbG9nUmVxdWVzdBoxLnBhcml0eS5wcm9maWxlcy52MS5HZXRQcmVmZXJlbmNlc0NhdGFsb2dSZXNwb25zZRJqCg9HZXRRdWV1ZVByb2ZpbGUSKi5wYXJpdHkucHJvZmlsZXMudjEuR2V0UXVldWVQcm9maWxlUmVxdWVzdBorLnBhcml0eS5wcm9maWxlcy52MS5HZXRRdWV1ZVByb2ZpbGVSZXNwb25zZRJbCgpHZXRQcm9maWxlEiUucGFyaXR5LnByb2ZpbGVzLnYxLkdldFByb2ZpbGVSZXF1ZXN0GiYucGFyaXR5LnByb2ZpbGVzLnYxLkdldFByb2ZpbGVSZXNwb25zZRJkCg1VcHNlcnRQcm9maWxlEigucGFyaXR5LnByb2ZpbGVzLnYxLlVwc2VydFByb2ZpbGVSZXF1ZXN0GikucGFyaXR5LnByb2ZpbGVzLnYxLlVwc2VydFByb2ZpbGVSZXNwb25zZRJqCg9SZXNlcnZlVXNlcm5hbWUSKi5wYXJpdHkucHJvZmlsZXMudjEuUmVzZXJ2ZVVzZXJuYW1lUmVxdWVzdBorLnBhcml0eS5wcm9maWxlcy52MS5SZXNlcnZlVXNlcm5hbWVSZXNwb25zZRJqCg9Db25maXJtVXNlcm5hbWUSKi5wYXJpdHkucHJvZmlsZXMudjEuQ29uZmlybVVzZXJuYW1lUmVxdWVzdBorLnBhcml0eS5wcm9maWxlcy52MS5Db25maXJtVXNlcm5hbWVSZXNwb25zZRKIAQoZQ2hlY2tVc2VybmFtZUF2YWlsYWJpbGl0eRI0LnBhcml0eS5wcm9maWxlcy52MS5DaGVja1VzZXJuYW1lQXZhaWxhYmlsaXR5UmVxdWVzdBo1LnBhcml0eS5wcm9maWxlcy52MS5DaGVja1VzZXJuYW1lQXZhaWxhYmlsaXR5UmVzcG9uc2USdgoTVXBkYXRlU29jaWFsUHJvZmlsZRIuLnBhcml0eS5wcm9maWxlcy52MS5VcGRhdGVTb2NpYWxQcm9maWxlUmVxdWVzdBovLnBhcml0eS5wcm9maWxlcy52MS5VcGRhdGVTb2NpYWxQcm9maWxlUmVzcG9uc2USiAEKGUJhdGNoUmVzb2x2ZURpc3BsYXlMYWJlbHMSNC5wYXJpdHkucHJvZmlsZXMudjEuQmF0Y2hSZXNvbHZlRGlzcGxheUxhYmVsc1JlcXVlc3QaNS5wYXJpdHkucHJvZmlsZXMudjEuQmF0Y2hSZXNvbHZlRGlzcGxheUxhYmVsc1Jlc3BvbnNlQtABChZjb20ucGFyaXR5LnByb2ZpbGVzLnYxQg1Qcm9maWxlc1Byb3RvUAFaPWdpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L3Byb2ZpbGVzL3YxO3Byb2ZpbGVzdjGiAgNQUFiqAhJQYXJpdHkuUHJvZmlsZXMuVjHKAhJQYXJpdHlcUHJvZmlsZXNcVjHiAh5QYXJpdHlcUHJvZmlsZXNcVjFcR1BCTWV0YWRhdGHqAhRQYXJpdHk6OlByb2ZpbGVzOjpWMWIGcHJvdG8z", [file_parity_common_v1_common, file_google_protobuf_timestamp]);
+
+/**
+ * UserPreferences stores matchmaking choices (owned by profiles). IDs come from GetPreferencesCatalog.
+ *
+ * @generated from message parity.profiles.v1.UserPreferences
+ */
+export type UserPreferences = Message<"parity.profiles.v1.UserPreferences"> & {
+  /**
+   * @generated from field: int32 catalog_version = 1;
+   */
+  catalogVersion: number;
+
+  /**
+   * @generated from field: string primary_intent = 2;
+   */
+  primaryIntent: string;
+
+  /**
+   * @generated from field: repeated string secondary_intents = 3;
+   */
+  secondaryIntents: string[];
+
+  /**
+   * @generated from field: repeated string topics = 4;
+   */
+  topics: string[];
+
+  /**
+   * @generated from field: string match_with = 5;
+   */
+  matchWith: string;
+
+  /**
+   * gender_woman | gender_man | gender_nonbinary | gender_unspecified (optional; unspecified => anyone-only for match_with filters)
+   *
+   * @generated from field: string gender = 6;
+   */
+  gender: string;
+
+  /**
+   * @generated from field: bool needs_onboarding = 7;
+   */
+  needsOnboarding: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp intent_locked_until = 8;
+   */
+  intentLockedUntil?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp match_with_locked_until = 9;
+   */
+  matchWithLockedUntil?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.UserPreferences.
+ * Use `create(UserPreferencesSchema)` to create a new message.
+ */
+export const UserPreferencesSchema: GenMessage<UserPreferences> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 0);
+
+/**
+ * @generated from message parity.profiles.v1.GetPreferencesRequest
+ */
+export type GetPreferencesRequest = Message<"parity.profiles.v1.GetPreferencesRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.profiles.v1.GetPreferencesRequest.
+ * Use `create(GetPreferencesRequestSchema)` to create a new message.
+ */
+export const GetPreferencesRequestSchema: GenMessage<GetPreferencesRequest> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 1);
+
+/**
+ * @generated from message parity.profiles.v1.GetPreferencesResponse
+ */
+export type GetPreferencesResponse = Message<"parity.profiles.v1.GetPreferencesResponse"> & {
+  /**
+   * @generated from field: parity.profiles.v1.UserPreferences preferences = 1;
+   */
+  preferences?: UserPreferences | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.GetPreferencesResponse.
+ * Use `create(GetPreferencesResponseSchema)` to create a new message.
+ */
+export const GetPreferencesResponseSchema: GenMessage<GetPreferencesResponse> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 2);
+
+/**
+ * @generated from message parity.profiles.v1.UpdatePreferencesRequest
+ */
+export type UpdatePreferencesRequest = Message<"parity.profiles.v1.UpdatePreferencesRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: parity.profiles.v1.UserPreferences preferences = 2;
+   */
+  preferences?: UserPreferences | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.UpdatePreferencesRequest.
+ * Use `create(UpdatePreferencesRequestSchema)` to create a new message.
+ */
+export const UpdatePreferencesRequestSchema: GenMessage<UpdatePreferencesRequest> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 3);
+
+/**
+ * @generated from message parity.profiles.v1.UpdatePreferencesResponse
+ */
+export type UpdatePreferencesResponse = Message<"parity.profiles.v1.UpdatePreferencesResponse"> & {
+  /**
+   * @generated from field: parity.profiles.v1.UserPreferences preferences = 1;
+   */
+  preferences?: UserPreferences | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.UpdatePreferencesResponse.
+ * Use `create(UpdatePreferencesResponseSchema)` to create a new message.
+ */
+export const UpdatePreferencesResponseSchema: GenMessage<UpdatePreferencesResponse> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 4);
+
+/**
+ * gRPC error details (FailedPrecondition) for rate-limited preference changes.
+ *
+ * @generated from message parity.profiles.v1.PreferenceLockError
+ */
+export type PreferenceLockError = Message<"parity.profiles.v1.PreferenceLockError"> & {
+  /**
+   * @generated from field: string field = 1;
+   */
+  field: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp locked_until = 2;
+   */
+  lockedUntil?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.PreferenceLockError.
+ * Use `create(PreferenceLockErrorSchema)` to create a new message.
+ */
+export const PreferenceLockErrorSchema: GenMessage<PreferenceLockError> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 5);
+
+/**
+ * @generated from message parity.profiles.v1.PreferencesCatalogIntent
+ */
+export type PreferencesCatalogIntent = Message<"parity.profiles.v1.PreferencesCatalogIntent"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: bool dating_type = 3;
+   */
+  datingType: boolean;
+};
+
+/**
+ * Describes the message parity.profiles.v1.PreferencesCatalogIntent.
+ * Use `create(PreferencesCatalogIntentSchema)` to create a new message.
+ */
+export const PreferencesCatalogIntentSchema: GenMessage<PreferencesCatalogIntent> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 6);
+
+/**
+ * @generated from message parity.profiles.v1.PreferencesCatalogTopic
+ */
+export type PreferencesCatalogTopic = Message<"parity.profiles.v1.PreferencesCatalogTopic"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string group_name = 3;
+   */
+  groupName: string;
+};
+
+/**
+ * Describes the message parity.profiles.v1.PreferencesCatalogTopic.
+ * Use `create(PreferencesCatalogTopicSchema)` to create a new message.
+ */
+export const PreferencesCatalogTopicSchema: GenMessage<PreferencesCatalogTopic> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 7);
+
+/**
+ * @generated from message parity.profiles.v1.PreferencesCatalogOption
+ */
+export type PreferencesCatalogOption = Message<"parity.profiles.v1.PreferencesCatalogOption"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+};
+
+/**
+ * Describes the message parity.profiles.v1.PreferencesCatalogOption.
+ * Use `create(PreferencesCatalogOptionSchema)` to create a new message.
+ */
+export const PreferencesCatalogOptionSchema: GenMessage<PreferencesCatalogOption> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 8);
+
+/**
+ * @generated from message parity.profiles.v1.PreferencesCatalog
+ */
+export type PreferencesCatalog = Message<"parity.profiles.v1.PreferencesCatalog"> & {
+  /**
+   * @generated from field: int32 version = 1;
+   */
+  version: number;
+
+  /**
+   * @generated from field: repeated parity.profiles.v1.PreferencesCatalogIntent intents = 2;
+   */
+  intents: PreferencesCatalogIntent[];
+
+  /**
+   * @generated from field: repeated parity.profiles.v1.PreferencesCatalogTopic topics = 3;
+   */
+  topics: PreferencesCatalogTopic[];
+
+  /**
+   * @generated from field: repeated parity.profiles.v1.PreferencesCatalogOption genders = 4;
+   */
+  genders: PreferencesCatalogOption[];
+
+  /**
+   * @generated from field: repeated parity.profiles.v1.PreferencesCatalogOption match_with = 5;
+   */
+  matchWith: PreferencesCatalogOption[];
+};
+
+/**
+ * Describes the message parity.profiles.v1.PreferencesCatalog.
+ * Use `create(PreferencesCatalogSchema)` to create a new message.
+ */
+export const PreferencesCatalogSchema: GenMessage<PreferencesCatalog> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 9);
+
+/**
+ * @generated from message parity.profiles.v1.GetPreferencesCatalogRequest
+ */
+export type GetPreferencesCatalogRequest = Message<"parity.profiles.v1.GetPreferencesCatalogRequest"> & {
+};
+
+/**
+ * Describes the message parity.profiles.v1.GetPreferencesCatalogRequest.
+ * Use `create(GetPreferencesCatalogRequestSchema)` to create a new message.
+ */
+export const GetPreferencesCatalogRequestSchema: GenMessage<GetPreferencesCatalogRequest> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 10);
+
+/**
+ * @generated from message parity.profiles.v1.GetPreferencesCatalogResponse
+ */
+export type GetPreferencesCatalogResponse = Message<"parity.profiles.v1.GetPreferencesCatalogResponse"> & {
+  /**
+   * @generated from field: parity.profiles.v1.PreferencesCatalog catalog = 1;
+   */
+  catalog?: PreferencesCatalog | undefined;
+};
+
+/**
+ * Describes the message parity.profiles.v1.GetPreferencesCatalogResponse.
+ * Use `create(GetPreferencesCatalogResponseSchema)` to create a new message.
+ */
+export const GetPreferencesCatalogResponseSchema: GenMessage<GetPreferencesCatalogResponse> = /*@__PURE__*/
+  messageDesc(file_parity_profiles_v1_profiles, 11);
 
 /**
  * @generated from message parity.profiles.v1.QueueProfile
@@ -44,6 +345,11 @@ export type QueueProfile = Message<"parity.profiles.v1.QueueProfile"> & {
    * @generated from field: bool relaxation_enabled = 5;
    */
   relaxationEnabled: boolean;
+
+  /**
+   * @generated from field: parity.profiles.v1.UserPreferences preferences = 6;
+   */
+  preferences?: UserPreferences | undefined;
 };
 
 /**
@@ -51,7 +357,7 @@ export type QueueProfile = Message<"parity.profiles.v1.QueueProfile"> & {
  * Use `create(QueueProfileSchema)` to create a new message.
  */
 export const QueueProfileSchema: GenMessage<QueueProfile> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 0);
+  messageDesc(file_parity_profiles_v1_profiles, 12);
 
 /**
  * @generated from message parity.profiles.v1.GetQueueProfileRequest
@@ -68,7 +374,7 @@ export type GetQueueProfileRequest = Message<"parity.profiles.v1.GetQueueProfile
  * Use `create(GetQueueProfileRequestSchema)` to create a new message.
  */
 export const GetQueueProfileRequestSchema: GenMessage<GetQueueProfileRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 1);
+  messageDesc(file_parity_profiles_v1_profiles, 13);
 
 /**
  * @generated from message parity.profiles.v1.GetQueueProfileResponse
@@ -85,7 +391,7 @@ export type GetQueueProfileResponse = Message<"parity.profiles.v1.GetQueueProfil
  * Use `create(GetQueueProfileResponseSchema)` to create a new message.
  */
 export const GetQueueProfileResponseSchema: GenMessage<GetQueueProfileResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 2);
+  messageDesc(file_parity_profiles_v1_profiles, 14);
 
 /**
  * @generated from message parity.profiles.v1.Profile
@@ -140,6 +446,13 @@ export type Profile = Message<"parity.profiles.v1.Profile"> & {
    * @generated from field: google.protobuf.Timestamp username_change_available_at = 10;
    */
   usernameChangeAvailableAt?: Timestamp | undefined;
+
+  /**
+   * Set only when viewer_user_id == user_id (self).
+   *
+   * @generated from field: parity.profiles.v1.UserPreferences preferences = 11;
+   */
+  preferences?: UserPreferences | undefined;
 };
 
 /**
@@ -147,7 +460,7 @@ export type Profile = Message<"parity.profiles.v1.Profile"> & {
  * Use `create(ProfileSchema)` to create a new message.
  */
 export const ProfileSchema: GenMessage<Profile> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 3);
+  messageDesc(file_parity_profiles_v1_profiles, 15);
 
 /**
  * @generated from message parity.profiles.v1.GetProfileRequest
@@ -169,7 +482,7 @@ export type GetProfileRequest = Message<"parity.profiles.v1.GetProfileRequest"> 
  * Use `create(GetProfileRequestSchema)` to create a new message.
  */
 export const GetProfileRequestSchema: GenMessage<GetProfileRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 4);
+  messageDesc(file_parity_profiles_v1_profiles, 16);
 
 /**
  * @generated from message parity.profiles.v1.GetProfileResponse
@@ -186,7 +499,7 @@ export type GetProfileResponse = Message<"parity.profiles.v1.GetProfileResponse"
  * Use `create(GetProfileResponseSchema)` to create a new message.
  */
 export const GetProfileResponseSchema: GenMessage<GetProfileResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 5);
+  messageDesc(file_parity_profiles_v1_profiles, 17);
 
 /**
  * @generated from message parity.profiles.v1.UpsertProfileRequest
@@ -203,7 +516,7 @@ export type UpsertProfileRequest = Message<"parity.profiles.v1.UpsertProfileRequ
  * Use `create(UpsertProfileRequestSchema)` to create a new message.
  */
 export const UpsertProfileRequestSchema: GenMessage<UpsertProfileRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 6);
+  messageDesc(file_parity_profiles_v1_profiles, 18);
 
 /**
  * @generated from message parity.profiles.v1.UpsertProfileResponse
@@ -220,7 +533,7 @@ export type UpsertProfileResponse = Message<"parity.profiles.v1.UpsertProfileRes
  * Use `create(UpsertProfileResponseSchema)` to create a new message.
  */
 export const UpsertProfileResponseSchema: GenMessage<UpsertProfileResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 7);
+  messageDesc(file_parity_profiles_v1_profiles, 19);
 
 /**
  * @generated from message parity.profiles.v1.ReserveUsernameRequest
@@ -242,7 +555,7 @@ export type ReserveUsernameRequest = Message<"parity.profiles.v1.ReserveUsername
  * Use `create(ReserveUsernameRequestSchema)` to create a new message.
  */
 export const ReserveUsernameRequestSchema: GenMessage<ReserveUsernameRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 8);
+  messageDesc(file_parity_profiles_v1_profiles, 20);
 
 /**
  * @generated from message parity.profiles.v1.ReserveUsernameResponse
@@ -255,7 +568,7 @@ export type ReserveUsernameResponse = Message<"parity.profiles.v1.ReserveUsernam
  * Use `create(ReserveUsernameResponseSchema)` to create a new message.
  */
 export const ReserveUsernameResponseSchema: GenMessage<ReserveUsernameResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 9);
+  messageDesc(file_parity_profiles_v1_profiles, 21);
 
 /**
  * @generated from message parity.profiles.v1.ConfirmUsernameRequest
@@ -277,7 +590,7 @@ export type ConfirmUsernameRequest = Message<"parity.profiles.v1.ConfirmUsername
  * Use `create(ConfirmUsernameRequestSchema)` to create a new message.
  */
 export const ConfirmUsernameRequestSchema: GenMessage<ConfirmUsernameRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 10);
+  messageDesc(file_parity_profiles_v1_profiles, 22);
 
 /**
  * @generated from message parity.profiles.v1.ConfirmUsernameResponse
@@ -290,7 +603,7 @@ export type ConfirmUsernameResponse = Message<"parity.profiles.v1.ConfirmUsernam
  * Use `create(ConfirmUsernameResponseSchema)` to create a new message.
  */
 export const ConfirmUsernameResponseSchema: GenMessage<ConfirmUsernameResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 11);
+  messageDesc(file_parity_profiles_v1_profiles, 23);
 
 /**
  * @generated from message parity.profiles.v1.CheckUsernameAvailabilityRequest
@@ -307,7 +620,7 @@ export type CheckUsernameAvailabilityRequest = Message<"parity.profiles.v1.Check
  * Use `create(CheckUsernameAvailabilityRequestSchema)` to create a new message.
  */
 export const CheckUsernameAvailabilityRequestSchema: GenMessage<CheckUsernameAvailabilityRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 12);
+  messageDesc(file_parity_profiles_v1_profiles, 24);
 
 /**
  * @generated from message parity.profiles.v1.CheckUsernameAvailabilityResponse
@@ -329,7 +642,7 @@ export type CheckUsernameAvailabilityResponse = Message<"parity.profiles.v1.Chec
  * Use `create(CheckUsernameAvailabilityResponseSchema)` to create a new message.
  */
 export const CheckUsernameAvailabilityResponseSchema: GenMessage<CheckUsernameAvailabilityResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 13);
+  messageDesc(file_parity_profiles_v1_profiles, 25);
 
 /**
  * @generated from message parity.profiles.v1.UpdateSocialProfileRequest
@@ -361,7 +674,7 @@ export type UpdateSocialProfileRequest = Message<"parity.profiles.v1.UpdateSocia
  * Use `create(UpdateSocialProfileRequestSchema)` to create a new message.
  */
 export const UpdateSocialProfileRequestSchema: GenMessage<UpdateSocialProfileRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 14);
+  messageDesc(file_parity_profiles_v1_profiles, 26);
 
 /**
  * @generated from message parity.profiles.v1.UpdateSocialProfileResponse
@@ -383,7 +696,7 @@ export type UpdateSocialProfileResponse = Message<"parity.profiles.v1.UpdateSoci
  * Use `create(UpdateSocialProfileResponseSchema)` to create a new message.
  */
 export const UpdateSocialProfileResponseSchema: GenMessage<UpdateSocialProfileResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 15);
+  messageDesc(file_parity_profiles_v1_profiles, 27);
 
 /**
  * @generated from message parity.profiles.v1.BatchResolveDisplayLabelsRequest
@@ -405,7 +718,7 @@ export type BatchResolveDisplayLabelsRequest = Message<"parity.profiles.v1.Batch
  * Use `create(BatchResolveDisplayLabelsRequestSchema)` to create a new message.
  */
 export const BatchResolveDisplayLabelsRequestSchema: GenMessage<BatchResolveDisplayLabelsRequest> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 16);
+  messageDesc(file_parity_profiles_v1_profiles, 28);
 
 /**
  * @generated from message parity.profiles.v1.DisplayLabel
@@ -427,7 +740,7 @@ export type DisplayLabel = Message<"parity.profiles.v1.DisplayLabel"> & {
  * Use `create(DisplayLabelSchema)` to create a new message.
  */
 export const DisplayLabelSchema: GenMessage<DisplayLabel> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 17);
+  messageDesc(file_parity_profiles_v1_profiles, 29);
 
 /**
  * @generated from message parity.profiles.v1.BatchResolveDisplayLabelsResponse
@@ -444,7 +757,7 @@ export type BatchResolveDisplayLabelsResponse = Message<"parity.profiles.v1.Batc
  * Use `create(BatchResolveDisplayLabelsResponseSchema)` to create a new message.
  */
 export const BatchResolveDisplayLabelsResponseSchema: GenMessage<BatchResolveDisplayLabelsResponse> = /*@__PURE__*/
-  messageDesc(file_parity_profiles_v1_profiles, 18);
+  messageDesc(file_parity_profiles_v1_profiles, 30);
 
 /**
  * @generated from enum parity.profiles.v1.ExpressionPreset
@@ -519,6 +832,30 @@ export const ProfilesService: GenService<{
     methodKind: "unary";
     input: typeof PingRequestSchema;
     output: typeof PingResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.profiles.v1.ProfilesService.GetPreferences
+   */
+  getPreferences: {
+    methodKind: "unary";
+    input: typeof GetPreferencesRequestSchema;
+    output: typeof GetPreferencesResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.profiles.v1.ProfilesService.UpdatePreferences
+   */
+  updatePreferences: {
+    methodKind: "unary";
+    input: typeof UpdatePreferencesRequestSchema;
+    output: typeof UpdatePreferencesResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.profiles.v1.ProfilesService.GetPreferencesCatalog
+   */
+  getPreferencesCatalog: {
+    methodKind: "unary";
+    input: typeof GetPreferencesCatalogRequestSchema;
+    output: typeof GetPreferencesCatalogResponseSchema;
   },
   /**
    * @generated from rpc parity.profiles.v1.ProfilesService.GetQueueProfile

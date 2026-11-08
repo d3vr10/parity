@@ -10,12 +10,18 @@ option go_package = "github.com/parity/parity/gen/go/parity/matching/v1;matching
 
 service MatchingService {
   rpc Ping(parity.common.v1.PingRequest) returns (parity.common.v1.PingResponse);
+  rpc UserInQueue(UserInQueueRequest) returns (UserInQueueResponse);
   rpc JoinQueue(JoinQueueRequest) returns (JoinQueueResponse);
   rpc LeaveQueue(LeaveQueueRequest) returns (LeaveQueueResponse);
   rpc GetQueueStatus(GetQueueStatusRequest) returns (GetQueueStatusResponse);
+  // Lightweight queue tab presence; does not require full status (Valkey heartbeat).
+  rpc QueueHeartbeat(QueueHeartbeatRequest) returns (QueueHeartbeatResponse);
   rpc GetAcceptCard(GetAcceptCardRequest) returns (GetAcceptCardResponse);
   rpc AcceptProposal(AcceptProposalRequest) returns (AcceptProposalResponse);
   rpc DeclineProposal(DeclineProposalRequest) returns (DeclineProposalResponse);
+  rpc AdminClearPenalties(AdminClearPenaltiesRequest) returns (AdminClearPenaltiesResponse);
+  rpc AdminClearSuppressions(AdminClearSuppressionsRequest) returns (AdminClearSuppressionsResponse);
+  rpc AdminListQueue(AdminListQueueRequest) returns (AdminListQueueResponse);
 }
 
 enum QueueState {
@@ -23,6 +29,14 @@ enum QueueState {
   QUEUE_STATE_WAITING = 1;
   QUEUE_STATE_PROPOSED = 2;
   QUEUE_STATE_COMMITTED = 3;
+}
+
+message UserInQueueRequest {
+  string user_id = 1;
+}
+
+message UserInQueueResponse {
+  bool in_queue = 1;
 }
 
 enum ProposalState {
@@ -36,6 +50,8 @@ enum ProposalState {
 message JoinQueueRequest {
   string user_id = 1;
   string queue_session_id = 2;
+  // When true, matcher ignores soft score (topics/intents) and only enforces hard filters + expression compatibility.
+  bool prefer_soft_match = 3;
 }
 
 message JoinQueueResponse {
@@ -53,6 +69,12 @@ message GetQueueStatusRequest {
   string user_id = 1;
 }
 
+message QueueHeartbeatRequest {
+  string user_id = 1;
+}
+
+message QueueHeartbeatResponse {}
+
 message GetQueueStatusResponse {
   QueueState state = 1;
   google.protobuf.Timestamp joined_at = 2;
@@ -65,6 +87,9 @@ message GetQueueStatusResponse {
   int64 decline_cooldown_retry_after_ms = 8;
   // Per-account flat policy (default 30s); for display only via retry_after_ms polling.
   int64 decline_cooldown_policy_ms = 9;
+  // When true, client may offer "widen search" (soft constraints only). Neutral; no details.
+  bool no_match_suggest_widen = 10;
+  bool prefer_soft_match = 11;
 }
 
 // Attached to JoinQueue FAILED_PRECONDITION when still in decline cooldown.
@@ -111,4 +136,36 @@ message DeclineProposalRequest {
 message DeclineProposalResponse {
   ProposalState state = 1;
   google.protobuf.Timestamp decline_cooldown_until = 2;
+}
+
+message AdminClearPenaltiesRequest {
+  // Empty applies to all queue rows.
+  string user_id = 1;
+}
+
+message AdminClearPenaltiesResponse {
+  int32 rows_affected = 1;
+}
+
+message AdminClearSuppressionsRequest {}
+
+message AdminClearSuppressionsResponse {
+  int32 rows_affected = 1;
+}
+
+message AdminListQueueRequest {
+  int32 limit = 1;
+}
+
+message AdminQueueEntry {
+  string user_id = 1;
+  string state = 2;
+  string coarse_area = 3;
+  int32 accept_miss_streak = 4;
+  google.protobuf.Timestamp decline_cooldown_until = 5;
+  google.protobuf.Timestamp joined_at = 6;
+}
+
+message AdminListQueueResponse {
+  repeated AdminQueueEntry entries = 1;
 }

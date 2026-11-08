@@ -11,6 +11,7 @@ service IdentityService {
   rpc IsAgeVerified(IsAgeVerifiedRequest) returns (IsAgeVerifiedResponse);
   rpc ValidateAccessToken(ValidateAccessTokenRequest) returns (ValidateAccessTokenResponse);
   rpc RedeemWSTicket(RedeemWSTicketRequest) returns (RedeemWSTicketResponse);
+  rpc AdminCreateInvite(AdminCreateInviteRequest) returns (AdminCreateInviteResponse);
 }
 
 message IsAgeVerifiedRequest {
@@ -36,4 +37,13 @@ message RedeemWSTicketRequest {
 
 message RedeemWSTicketResponse {
   string user_id = 1;
+}
+
+message AdminCreateInviteRequest {
+  // Empty: identity generates a code.
+  string code = 1;
+}
+
+message AdminCreateInviteResponse {
+  string code = 1;
 }

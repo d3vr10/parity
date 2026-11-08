@@ -3,6 +3,7 @@ syntax = "proto3";
 package parity.calls.v1;
 
 import "parity/common/v1/common.proto";
+import "parity/calls/v1/call_control.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/parity/parity/gen/go/parity/calls/v1;callsv1";
@@ -18,6 +19,12 @@ service CallsService {
   rpc GetCallState(GetCallStateRequest) returns (GetCallStateResponse);
   rpc MintResumeToken(MintResumeTokenRequest) returns (MintResumeTokenResponse);
   rpc RedeemResumeToken(RedeemResumeTokenRequest) returns (RedeemResumeTokenResponse);
+  rpc ProposeEscalation(ProposeEscalationRequest) returns (ProposeEscalationResponse);
+  rpc RespondEscalation(RespondEscalationRequest) returns (RespondEscalationResponse);
+  rpc CancelEscalation(CancelEscalationRequest) returns (CancelEscalationResponse);
+  rpc LowerMediaLevel(LowerMediaLevelRequest) returns (LowerMediaLevelResponse);
+  rpc GetMediaState(GetMediaStateRequest) returns (GetMediaStateResponse);
+  rpc HasActiveCall(HasActiveCallRequest) returns (HasActiveCallResponse);
 }
 
 enum CallState {
@@ -50,12 +57,19 @@ message SignalStreamRequest {
   string room_id = 1;
   string peer_id = 2;
   bytes payload = 3;
+  // When set, gateway-originated call control (escalation); handled server-side, not relayed as opaque bytes.
+  CallControlPayload client_control = 4;
+  // Optional: end-user id (gateway sets from access token) for SDP guard and consent checks.
+  string user_id = 5;
 }
 
 message SignalStreamResponse {
   string room_id = 1;
   string peer_id = 2;
+  // Legacy opaque signaling (Join, SDP, ICE) from gateway SignalingPayload.
   bytes payload = 3;
+  // Control/broadcast fan-out; when set, clients should handle this instead of payload.
+  CallControlPayload control = 4;
 }
 
 message StartCallRequest {
@@ -63,6 +77,9 @@ message StartCallRequest {
   string partner_user_id = 2;
   string proposal_id = 3;
   string idempotency_key = 4;
+  // Expression levels 1=text, 2=voice, 3=full; start = min(caller_offer, partner_offer).
+  int32 caller_offer = 5;
+  int32 partner_offer = 6;
 }
 
 message StartCallResponse {
@@ -133,4 +150,12 @@ message RedeemResumeTokenResponse {
   string user_id = 2;
   string room_id = 3;
   string peer_id = 4;
+}
+
+message HasActiveCallRequest {
+  string user_id = 1;
+}
+
+message HasActiveCallResponse {
+  bool active = 1;
 }

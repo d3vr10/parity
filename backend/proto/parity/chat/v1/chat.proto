@@ -18,7 +18,49 @@ service ChatService {
   rpc OpenConversation(OpenConversationRequest) returns (OpenConversationResponse);
   rpc RemoveContact(RemoveContactRequest) returns (RemoveContactResponse);
   rpc AreContacts(AreContactsRequest) returns (AreContactsResponse);
+  rpc CreateOrResetInvite(CreateOrResetInviteRequest) returns (CreateOrResetInviteResponse);
+  rpc PreviewInvite(PreviewInviteRequest) returns (PreviewInviteResponse);
+  rpc RedeemInvite(RedeemInviteRequest) returns (RedeemInviteResponse);
+  rpc AuthorizeSignupFromInvite(AuthorizeSignupFromInviteRequest) returns (AuthorizeSignupFromInviteResponse);
+  rpc AdminBackfillContacts(AdminBackfillContactsRequest) returns (AdminBackfillContactsResponse);
 }
+
+message CreateOrResetInviteRequest {
+  string user_id = 1;
+  optional string display_name_override = 2;
+}
+
+message CreateOrResetInviteResponse {
+  string token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message PreviewInviteRequest {
+  string token = 1;
+}
+
+message PreviewInviteResponse {
+  string message = 1;
+  optional string inviter_display_name = 2;
+}
+
+message RedeemInviteRequest {
+  string token = 1;
+  string redeemer_user_id = 2;
+}
+
+message RedeemInviteResponse {
+  string inviter_user_id = 1;
+  string thread_id = 2;
+  string contact_id = 3;
+}
+
+message AuthorizeSignupFromInviteRequest {
+  string token = 1;
+  string pending_user_id = 2;
+}
+
+message AuthorizeSignupFromInviteResponse {}
 
 message AreContactsRequest {
   string user_a = 1;
@@ -134,3 +176,12 @@ message RemoveContactRequest {
 }
 
 message RemoveContactResponse {}
+
+message AdminBackfillContactsRequest {}
+
+message AdminBackfillContactsResponse {
+  int32 pairs_processed = 1;
+  int32 contacts_created = 2;
+  int32 threads_merged = 3;
+  int32 messages_moved = 4;
+}

@@ -1,0 +1,157 @@
+syntax = "proto3";
+
+package parity.calls.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/parity/parity/gen/go/parity/calls/v1;callsv1";
+
+// Bidirectional payloads for WebSocket (gateway) and gRPC stream broadcast.
+message CallControlPayload {
+  oneof msg {
+    ClientPropose propose = 1;
+    ClientRespond respond = 2;
+    ClientCancel cancel = 3;
+    ClientLower lower = 4;
+    ServerProposalReceived proposal_received = 10;
+    ServerProposalResolved proposal_resolved = 11;
+    ServerMediaState media_state = 12;
+    ServerPeerState peer_state = 13;
+    ServerCallEnded call_ended = 14;
+  }
+}
+
+enum EscalationKind {
+  ESCALATION_KIND_UNSPECIFIED = 0;
+  ESCALATION_KIND_OFFER = 1;
+  ESCALATION_KIND_REQUEST = 2;
+  ESCALATION_KIND_BOTH = 3;
+}
+
+enum LowerDirection {
+  LOWER_DIRECTION_UNSPECIFIED = 0;
+  LOWER_DIRECTION_SEND = 1;
+  LOWER_DIRECTION_RECV = 2;
+}
+
+enum ProposalOutcome {
+  PROPOSAL_OUTCOME_UNSPECIFIED = 0;
+  PROPOSAL_OUTCOME_ACCEPTED = 1;
+  PROPOSAL_OUTCOME_DECLINED = 2;
+  PROPOSAL_OUTCOME_EXPIRED = 3;
+  PROPOSAL_OUTCOME_CANCELLED = 4;
+}
+
+message ClientPropose {
+  EscalationKind kind = 1;
+  int32 level = 2;
+}
+
+message ClientRespond {
+  string proposal_id = 1;
+  bool accept = 2;
+}
+
+message ClientCancel {
+  string proposal_id = 1;
+}
+
+message ClientLower {
+  LowerDirection direction = 1;
+  int32 level = 2;
+}
+
+message ServerProposalReceived {
+  string proposal_id = 1;
+  EscalationKind kind = 2;
+  int32 level = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  /** Who raised the proposal (recipient is the other participant). */
+  string proposer_user_id = 5;
+}
+
+message ServerProposalResolved {
+  string proposal_id = 1;
+  ProposalOutcome outcome = 2;
+  google.protobuf.Timestamp blocked_until = 3;
+}
+
+message ServerMediaState {
+  int32 version = 1;
+  int32 my_send = 2;
+  int32 my_recv = 3;
+  int32 partner_send = 4;
+  int32 partner_recv = 5;
+  int32 effective_out = 6;
+  int32 effective_in = 7;
+  map<int32, ProposeAllowance> can_propose = 8;
+}
+
+/** Partner signaling/WebSocket presence (neutral; no reason codes). */
+enum PeerState {
+  PEER_STATE_UNSPECIFIED = 0;
+  PEER_STATE_CONNECTED = 1;
+  PEER_STATE_RECONNECTING = 2;
+}
+
+message ServerPeerState {
+  PeerState state = 1;
+  google.protobuf.Timestamp grace_ends_at = 2;
+}
+
+/** Call is over for both sides; like window only when applicable (e.g. after graceful end). */
+message ServerCallEnded {
+  google.protobuf.Timestamp like_window_ends_at = 1;
+}
+
+message ProposeAllowance {
+  bool allowed = 1;
+  string reason_code = 2;
+}
+
+// Unary RPC requests — gateway sets user_id from the validated access token.
+message ProposeEscalationRequest {
+  string user_id = 1;
+  string call_id = 2;
+  EscalationKind kind = 3;
+  int32 level = 4;
+}
+
+message ProposeEscalationResponse {
+  string proposal_id = 1;
+}
+
+message RespondEscalationRequest {
+  string user_id = 1;
+  string call_id = 2;
+  string proposal_id = 3;
+  bool accept = 4;
+}
+
+message RespondEscalationResponse {}
+
+message CancelEscalationRequest {
+  string user_id = 1;
+  string call_id = 2;
+  string proposal_id = 3;
+}
+
+message CancelEscalationResponse {}
+
+message LowerMediaLevelRequest {
+  string user_id = 1;
+  string call_id = 2;
+  LowerDirection direction = 3;
+  int32 level = 4;
+}
+
+message LowerMediaLevelResponse {}
+
+message GetMediaStateRequest {
+  string user_id = 1;
+  string call_id = 2;
+}
+
+message GetMediaStateResponse {
+  ServerMediaState state = 1;
+}

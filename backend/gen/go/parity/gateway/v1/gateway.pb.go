@@ -24,11 +24,12 @@ const (
 type Type int32
 
 const (
-	Type_TYPE_UNSPECIFIED Type = 0
-	Type_TYPE_SIGNALING   Type = 1
-	Type_TYPE_CHAT        Type = 2
-	Type_TYPE_PING        Type = 3
-	Type_TYPE_PONG        Type = 4
+	Type_TYPE_UNSPECIFIED  Type = 0
+	Type_TYPE_SIGNALING    Type = 1
+	Type_TYPE_CHAT         Type = 2
+	Type_TYPE_PING         Type = 3
+	Type_TYPE_PONG         Type = 4
+	Type_TYPE_CALL_CONTROL Type = 5
 )
 
 // Enum value maps for Type.
@@ -39,13 +40,15 @@ var (
 		2: "TYPE_CHAT",
 		3: "TYPE_PING",
 		4: "TYPE_PONG",
+		5: "TYPE_CALL_CONTROL",
 	}
 	Type_value = map[string]int32{
-		"TYPE_UNSPECIFIED": 0,
-		"TYPE_SIGNALING":   1,
-		"TYPE_CHAT":        2,
-		"TYPE_PING":        3,
-		"TYPE_PONG":        4,
+		"TYPE_UNSPECIFIED":  0,
+		"TYPE_SIGNALING":    1,
+		"TYPE_CHAT":         2,
+		"TYPE_PING":         3,
+		"TYPE_PONG":         4,
+		"TYPE_CALL_CONTROL": 5,
 	}
 )
 
@@ -145,13 +148,14 @@ const file_parity_gateway_v1_gateway_proto_rawDesc = "" +
 	"\bEnvelope\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12+\n" +
 	"\x04type\x18\x02 \x01(\x0e2\x17.parity.gateway.v1.TypeR\x04type\x12\x18\n" +
-	"\apayload\x18\x03 \x01(\fR\apayload*]\n" +
+	"\apayload\x18\x03 \x01(\fR\apayload*t\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eTYPE_SIGNALING\x10\x01\x12\r\n" +
 	"\tTYPE_CHAT\x10\x02\x12\r\n" +
 	"\tTYPE_PING\x10\x03\x12\r\n" +
-	"\tTYPE_PONG\x10\x04B\xc8\x01\n" +
+	"\tTYPE_PONG\x10\x04\x12\x15\n" +
+	"\x11TYPE_CALL_CONTROL\x10\x05B\xc8\x01\n" +
 	"\x15com.parity.gateway.v1B\fGatewayProtoP\x01Z;github.com/parity/parity/gen/go/parity/gateway/v1;gatewayv1\xa2\x02\x03PGX\xaa\x02\x11Parity.Gateway.V1\xca\x02\x11Parity\\Gateway\\V1\xe2\x02\x1dParity\\Gateway\\V1\\GPBMetadata\xea\x02\x13Parity::Gateway::V1b\x06proto3"
 
 var (

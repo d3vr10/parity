@@ -6,6 +6,8 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PingRequestSchema, PingResponseSchema } from "../../common/v1/common_pb";
 import { file_parity_common_v1_common } from "../../common/v1/common_pb";
+import type { CallControlPayload, CancelEscalationRequestSchema, CancelEscalationResponseSchema, GetMediaStateRequestSchema, GetMediaStateResponseSchema, LowerMediaLevelRequestSchema, LowerMediaLevelResponseSchema, ProposeEscalationRequestSchema, ProposeEscalationResponseSchema, RespondEscalationRequestSchema, RespondEscalationResponseSchema } from "./call_control_pb";
+import { file_parity_calls_v1_call_control } from "./call_control_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -14,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/calls/v1/calls.proto.
  */
 export const file_parity_calls_v1_calls: GenFile = /*@__PURE__*/
-  fileDesc("ChtwYXJpdHkvY2FsbHMvdjEvY2FsbHMucHJvdG8SD3Bhcml0eS5jYWxscy52MSI9ChlHZXRUdXJuQ3JlZGVudGlhbHNSZXF1ZXN0Eg8KB3Jvb21faWQYASABKAkSDwoHcGVlcl9pZBgCIAEoCSJlChpHZXRUdXJuQ3JlZGVudGlhbHNSZXNwb25zZRIMCgR1cmxzGAEgAygJEhAKCHVzZXJuYW1lGAIgASgJEhIKCmNyZWRlbnRpYWwYAyABKAkSEwoLdHRsX3NlY29uZHMYBCABKAMiSAoTU2lnbmFsU3RyZWFtUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJEg8KB3BlZXJfaWQYAiABKAkSDwoHcGF5bG9hZBgDIAEoDCJJChRTaWduYWxTdHJlYW1SZXNwb25zZRIPCgdyb29tX2lkGAEgASgJEg8KB3BlZXJfaWQYAiABKAkSDwoHcGF5bG9hZBgDIAEoDCJqChBTdGFydENhbGxSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSFwoPcGFydG5lcl91c2VyX2lkGAIgASgJEhMKC3Byb3Bvc2FsX2lkGAMgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgEIAEoCSJGChFTdGFydENhbGxSZXNwb25zZRIPCgdjYWxsX2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSDwoHcGVlcl9pZBgDIAEoCSI6ChZSZXBvcnRDb25uZWN0ZWRSZXF1ZXN0Eg8KB2NhbGxfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCSJEChdSZXBvcnRDb25uZWN0ZWRSZXNwb25zZRIpCgVzdGF0ZRgBIAEoDjIaLnBhcml0eS5jYWxscy52MS5DYWxsU3RhdGUiMgoORW5kQ2FsbFJlcXVlc3QSDwoHY2FsbF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJInUKD0VuZENhbGxSZXNwb25zZRIpCgVzdGF0ZRgBIAEoDjIaLnBhcml0eS5jYWxscy52MS5DYWxsU3RhdGUSNwoTbGlrZV93aW5kb3dfZW5kc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAifwoVU3VibWl0RGVjaXNpb25SZXF1ZXN0Eg8KB2NhbGxfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIrCghkZWNpc2lvbhgDIAEoDjIZLnBhcml0eS5jYWxscy52MS5EZWNpc2lvbhIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiWAoWU3VibWl0RGVjaXNpb25SZXNwb25zZRIpCgVzdGF0ZRgBIAEoDjIaLnBhcml0eS5jYWxscy52MS5DYWxsU3RhdGUSEwoLbXV0dWFsX2xpa2UYAiABKAgiNwoTR2V0Q2FsbFN0YXRlUmVxdWVzdBIPCgdjYWxsX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAki4QEKFEdldENhbGxTdGF0ZVJlc3BvbnNlEikKBXN0YXRlGAEgASgOMhoucGFyaXR5LmNhbGxzLnYxLkNhbGxTdGF0ZRI3ChNsaWtlX3dpbmRvd19lbmRzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCg15b3VyX2RlY2lzaW9uGAMgASgOMhkucGFyaXR5LmNhbGxzLnYxLkRlY2lzaW9uEjMKEHBhcnRuZXJfZGVjaXNpb24YBCABKA4yGS5wYXJpdHkuY2FsbHMudjEuRGVjaXNpb24iOgoWTWludFJlc3VtZVRva2VuUmVxdWVzdBIPCgdjYWxsX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkiWAoXTWludFJlc3VtZVRva2VuUmVzcG9uc2USDQoFdG9rZW4YASABKAkSLgoKZXhwaXJlc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiKQoYUmVkZWVtUmVzdW1lVG9rZW5SZXF1ZXN0Eg0KBXRva2VuGAEgASgJIl8KGVJlZGVlbVJlc3VtZVRva2VuUmVzcG9uc2USDwoHY2FsbF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg8KB3Jvb21faWQYAyABKAkSDwoHcGVlcl9pZBgEIAEoCSqDAQoJQ2FsbFN0YXRlEhoKFkNBTExfU1RBVEVfVU5TUEVDSUZJRUQQABIWChJDQUxMX1NUQVRFX1BFTkRJTkcQARIVChFDQUxMX1NUQVRFX0FDVElWRRACEhQKEENBTExfU1RBVEVfRU5ERUQQAxIVChFDQUxMX1NUQVRFX0NMT1NFRBAEKkoKCERlY2lzaW9uEhgKFERFQ0lTSU9OX1VOU1BFQ0lGSUVEEAASEQoNREVDSVNJT05fTElLRRABEhEKDURFQ0lTSU9OX1BBU1MQAjK/BwoMQ2FsbHNTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USbQoSR2V0VHVybkNyZWRlbnRpYWxzEioucGFyaXR5LmNhbGxzLnYxLkdldFR1cm5DcmVkZW50aWFsc1JlcXVlc3QaKy5wYXJpdHkuY2FsbHMudjEuR2V0VHVybkNyZWRlbnRpYWxzUmVzcG9uc2USXwoMU2lnbmFsU3RyZWFtEiQucGFyaXR5LmNhbGxzLnYxLlNpZ25hbFN0cmVhbVJlcXVlc3QaJS5wYXJpdHkuY2FsbHMudjEuU2lnbmFsU3RyZWFtUmVzcG9uc2UoATABElIKCVN0YXJ0Q2FsbBIhLnBhcml0eS5jYWxscy52MS5TdGFydENhbGxSZXF1ZXN0GiIucGFyaXR5LmNhbGxzLnYxLlN0YXJ0Q2FsbFJlc3BvbnNlEmQKD1JlcG9ydENvbm5lY3RlZBInLnBhcml0eS5jYWxscy52MS5SZXBvcnRDb25uZWN0ZWRSZXF1ZXN0GigucGFyaXR5LmNhbGxzLnYxLlJlcG9ydENvbm5lY3RlZFJlc3BvbnNlEkwKB0VuZENhbGwSHy5wYXJpdHkuY2FsbHMudjEuRW5kQ2FsbFJlcXVlc3QaIC5wYXJpdHkuY2FsbHMudjEuRW5kQ2FsbFJlc3BvbnNlEmEKDlN1Ym1pdERlY2lzaW9uEiYucGFyaXR5LmNhbGxzLnYxLlN1Ym1pdERlY2lzaW9uUmVxdWVzdBonLnBhcml0eS5jYWxscy52MS5TdWJtaXREZWNpc2lvblJlc3BvbnNlElsKDEdldENhbGxTdGF0ZRIkLnBhcml0eS5jYWxscy52MS5HZXRDYWxsU3RhdGVSZXF1ZXN0GiUucGFyaXR5LmNhbGxzLnYxLkdldENhbGxTdGF0ZVJlc3BvbnNlEmQKD01pbnRSZXN1bWVUb2tlbhInLnBhcml0eS5jYWxscy52MS5NaW50UmVzdW1lVG9rZW5SZXF1ZXN0GigucGFyaXR5LmNhbGxzLnYxLk1pbnRSZXN1bWVUb2tlblJlc3BvbnNlEmoKEVJlZGVlbVJlc3VtZVRva2VuEikucGFyaXR5LmNhbGxzLnYxLlJlZGVlbVJlc3VtZVRva2VuUmVxdWVzdBoqLnBhcml0eS5jYWxscy52MS5SZWRlZW1SZXN1bWVUb2tlblJlc3BvbnNlQrgBChNjb20ucGFyaXR5LmNhbGxzLnYxQgpDYWxsc1Byb3RvUAFaN2dpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L2NhbGxzL3YxO2NhbGxzdjGiAgNQQ1iqAg9QYXJpdHkuQ2FsbHMuVjHKAg9QYXJpdHlcQ2FsbHNcVjHiAhtQYXJpdHlcQ2FsbHNcVjFcR1BCTWV0YWRhdGHqAhFQYXJpdHk6OkNhbGxzOjpWMWIGcHJvdG8z", [file_parity_common_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("ChtwYXJpdHkvY2FsbHMvdjEvY2FsbHMucHJvdG8SD3Bhcml0eS5jYWxscy52MSI9ChlHZXRUdXJuQ3JlZGVudGlhbHNSZXF1ZXN0Eg8KB3Jvb21faWQYASABKAkSDwoHcGVlcl9pZBgCIAEoCSJlChpHZXRUdXJuQ3JlZGVudGlhbHNSZXNwb25zZRIMCgR1cmxzGAEgAygJEhAKCHVzZXJuYW1lGAIgASgJEhIKCmNyZWRlbnRpYWwYAyABKAkSEwoLdHRsX3NlY29uZHMYBCABKAMilgEKE1NpZ25hbFN0cmVhbVJlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCRIPCgdwZWVyX2lkGAIgASgJEg8KB3BheWxvYWQYAyABKAwSOwoOY2xpZW50X2NvbnRyb2wYBCABKAsyIy5wYXJpdHkuY2FsbHMudjEuQ2FsbENvbnRyb2xQYXlsb2FkEg8KB3VzZXJfaWQYBSABKAkifwoUU2lnbmFsU3RyZWFtUmVzcG9uc2USDwoHcm9vbV9pZBgBIAEoCRIPCgdwZWVyX2lkGAIgASgJEg8KB3BheWxvYWQYAyABKAwSNAoHY29udHJvbBgEIAEoCzIjLnBhcml0eS5jYWxscy52MS5DYWxsQ29udHJvbFBheWxvYWQilwEKEFN0YXJ0Q2FsbFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIXCg9wYXJ0bmVyX3VzZXJfaWQYAiABKAkSEwoLcHJvcG9zYWxfaWQYAyABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAQgASgJEhQKDGNhbGxlcl9vZmZlchgFIAEoBRIVCg1wYXJ0bmVyX29mZmVyGAYgASgFIkYKEVN0YXJ0Q2FsbFJlc3BvbnNlEg8KB2NhbGxfaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIPCgdwZWVyX2lkGAMgASgJIjoKFlJlcG9ydENvbm5lY3RlZFJlcXVlc3QSDwoHY2FsbF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJIkQKF1JlcG9ydENvbm5lY3RlZFJlc3BvbnNlEikKBXN0YXRlGAEgASgOMhoucGFyaXR5LmNhbGxzLnYxLkNhbGxTdGF0ZSIyCg5FbmRDYWxsUmVxdWVzdBIPCgdjYWxsX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkidQoPRW5kQ2FsbFJlc3BvbnNlEikKBXN0YXRlGAEgASgOMhoucGFyaXR5LmNhbGxzLnYxLkNhbGxTdGF0ZRI3ChNsaWtlX3dpbmRvd19lbmRzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJ/ChVTdWJtaXREZWNpc2lvblJlcXVlc3QSDwoHY2FsbF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEisKCGRlY2lzaW9uGAMgASgOMhkucGFyaXR5LmNhbGxzLnYxLkRlY2lzaW9uEhcKD2lkZW1wb3RlbmN5X2tleRgEIAEoCSJYChZTdWJtaXREZWNpc2lvblJlc3BvbnNlEikKBXN0YXRlGAEgASgOMhoucGFyaXR5LmNhbGxzLnYxLkNhbGxTdGF0ZRITCgttdXR1YWxfbGlrZRgCIAEoCCI3ChNHZXRDYWxsU3RhdGVSZXF1ZXN0Eg8KB2NhbGxfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCSLhAQoUR2V0Q2FsbFN0YXRlUmVzcG9uc2USKQoFc3RhdGUYASABKA4yGi5wYXJpdHkuY2FsbHMudjEuQ2FsbFN0YXRlEjcKE2xpa2Vfd2luZG93X2VuZHNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDXlvdXJfZGVjaXNpb24YAyABKA4yGS5wYXJpdHkuY2FsbHMudjEuRGVjaXNpb24SMwoQcGFydG5lcl9kZWNpc2lvbhgEIAEoDjIZLnBhcml0eS5jYWxscy52MS5EZWNpc2lvbiI6ChZNaW50UmVzdW1lVG9rZW5SZXF1ZXN0Eg8KB2NhbGxfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCSJYChdNaW50UmVzdW1lVG9rZW5SZXNwb25zZRINCgV0b2tlbhgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIpChhSZWRlZW1SZXN1bWVUb2tlblJlcXVlc3QSDQoFdG9rZW4YASABKAkiXwoZUmVkZWVtUmVzdW1lVG9rZW5SZXNwb25zZRIPCgdjYWxsX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSDwoHcm9vbV9pZBgDIAEoCRIPCgdwZWVyX2lkGAQgASgJIicKFEhhc0FjdGl2ZUNhbGxSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiJwoVSGFzQWN0aXZlQ2FsbFJlc3BvbnNlEg4KBmFjdGl2ZRgBIAEoCCqDAQoJQ2FsbFN0YXRlEhoKFkNBTExfU1RBVEVfVU5TUEVDSUZJRUQQABIWChJDQUxMX1NUQVRFX1BFTkRJTkcQARIVChFDQUxMX1NUQVRFX0FDVElWRRACEhQKEENBTExfU1RBVEVfRU5ERUQQAxIVChFDQUxMX1NUQVRFX0NMT1NFRBAEKkoKCERlY2lzaW9uEhgKFERFQ0lTSU9OX1VOU1BFQ0lGSUVEEAASEQoNREVDSVNJT05fTElLRRABEhEKDURFQ0lTSU9OX1BBU1MQAjKmDAoMQ2FsbHNTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USbQoSR2V0VHVybkNyZWRlbnRpYWxzEioucGFyaXR5LmNhbGxzLnYxLkdldFR1cm5DcmVkZW50aWFsc1JlcXVlc3QaKy5wYXJpdHkuY2FsbHMudjEuR2V0VHVybkNyZWRlbnRpYWxzUmVzcG9uc2USXwoMU2lnbmFsU3RyZWFtEiQucGFyaXR5LmNhbGxzLnYxLlNpZ25hbFN0cmVhbVJlcXVlc3QaJS5wYXJpdHkuY2FsbHMudjEuU2lnbmFsU3RyZWFtUmVzcG9uc2UoATABElIKCVN0YXJ0Q2FsbBIhLnBhcml0eS5jYWxscy52MS5TdGFydENhbGxSZXF1ZXN0GiIucGFyaXR5LmNhbGxzLnYxLlN0YXJ0Q2FsbFJlc3BvbnNlEmQKD1JlcG9ydENvbm5lY3RlZBInLnBhcml0eS5jYWxscy52MS5SZXBvcnRDb25uZWN0ZWRSZXF1ZXN0GigucGFyaXR5LmNhbGxzLnYxLlJlcG9ydENvbm5lY3RlZFJlc3BvbnNlEkwKB0VuZENhbGwSHy5wYXJpdHkuY2FsbHMudjEuRW5kQ2FsbFJlcXVlc3QaIC5wYXJpdHkuY2FsbHMudjEuRW5kQ2FsbFJlc3BvbnNlEmEKDlN1Ym1pdERlY2lzaW9uEiYucGFyaXR5LmNhbGxzLnYxLlN1Ym1pdERlY2lzaW9uUmVxdWVzdBonLnBhcml0eS5jYWxscy52MS5TdWJtaXREZWNpc2lvblJlc3BvbnNlElsKDEdldENhbGxTdGF0ZRIkLnBhcml0eS5jYWxscy52MS5HZXRDYWxsU3RhdGVSZXF1ZXN0GiUucGFyaXR5LmNhbGxzLnYxLkdldENhbGxTdGF0ZVJlc3BvbnNlEmQKD01pbnRSZXN1bWVUb2tlbhInLnBhcml0eS5jYWxscy52MS5NaW50UmVzdW1lVG9rZW5SZXF1ZXN0GigucGFyaXR5LmNhbGxzLnYxLk1pbnRSZXN1bWVUb2tlblJlc3BvbnNlEmoKEVJlZGVlbVJlc3VtZVRva2VuEikucGFyaXR5LmNhbGxzLnYxLlJlZGVlbVJlc3VtZVRva2VuUmVxdWVzdBoqLnBhcml0eS5jYWxscy52MS5SZWRlZW1SZXN1bWVUb2tlblJlc3BvbnNlEmoKEVByb3Bvc2VFc2NhbGF0aW9uEikucGFyaXR5LmNhbGxzLnYxLlByb3Bvc2VFc2NhbGF0aW9uUmVxdWVzdBoqLnBhcml0eS5jYWxscy52MS5Qcm9wb3NlRXNjYWxhdGlvblJlc3BvbnNlEmoKEVJlc3BvbmRFc2NhbGF0aW9uEikucGFyaXR5LmNhbGxzLnYxLlJlc3BvbmRFc2NhbGF0aW9uUmVxdWVzdBoqLnBhcml0eS5jYWxscy52MS5SZXNwb25kRXNjYWxhdGlvblJlc3BvbnNlEmcKEENhbmNlbEVzY2FsYXRpb24SKC5wYXJpdHkuY2FsbHMudjEuQ2FuY2VsRXNjYWxhdGlvblJlcXVlc3QaKS5wYXJpdHkuY2FsbHMudjEuQ2FuY2VsRXNjYWxhdGlvblJlc3BvbnNlEmQKD0xvd2VyTWVkaWFMZXZlbBInLnBhcml0eS5jYWxscy52MS5Mb3dlck1lZGlhTGV2ZWxSZXF1ZXN0GigucGFyaXR5LmNhbGxzLnYxLkxvd2VyTWVkaWFMZXZlbFJlc3BvbnNlEl4KDUdldE1lZGlhU3RhdGUSJS5wYXJpdHkuY2FsbHMudjEuR2V0TWVkaWFTdGF0ZVJlcXVlc3QaJi5wYXJpdHkuY2FsbHMudjEuR2V0TWVkaWFTdGF0ZVJlc3BvbnNlEl4KDUhhc0FjdGl2ZUNhbGwSJS5wYXJpdHkuY2FsbHMudjEuSGFzQWN0aXZlQ2FsbFJlcXVlc3QaJi5wYXJpdHkuY2FsbHMudjEuSGFzQWN0aXZlQ2FsbFJlc3BvbnNlQrgBChNjb20ucGFyaXR5LmNhbGxzLnYxQgpDYWxsc1Byb3RvUAFaN2dpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L2NhbGxzL3YxO2NhbGxzdjGiAgNQQ1iqAg9QYXJpdHkuQ2FsbHMuVjHKAg9QYXJpdHlcQ2FsbHNcVjHiAhtQYXJpdHlcQ2FsbHNcVjFcR1BCTWV0YWRhdGHqAhFQYXJpdHk6OkNhbGxzOjpWMWIGcHJvdG8z", [file_parity_common_v1_common, file_parity_calls_v1_call_control, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message parity.calls.v1.GetTurnCredentialsRequest
@@ -88,6 +90,20 @@ export type SignalStreamRequest = Message<"parity.calls.v1.SignalStreamRequest">
    * @generated from field: bytes payload = 3;
    */
   payload: Uint8Array;
+
+  /**
+   * When set, gateway-originated call control (escalation); handled server-side, not relayed as opaque bytes.
+   *
+   * @generated from field: parity.calls.v1.CallControlPayload client_control = 4;
+   */
+  clientControl?: CallControlPayload | undefined;
+
+  /**
+   * Optional: end-user id (gateway sets from access token) for SDP guard and consent checks.
+   *
+   * @generated from field: string user_id = 5;
+   */
+  userId: string;
 };
 
 /**
@@ -112,9 +128,18 @@ export type SignalStreamResponse = Message<"parity.calls.v1.SignalStreamResponse
   peerId: string;
 
   /**
+   * Legacy opaque signaling (Join, SDP, ICE) from gateway SignalingPayload.
+   *
    * @generated from field: bytes payload = 3;
    */
   payload: Uint8Array;
+
+  /**
+   * Control/broadcast fan-out; when set, clients should handle this instead of payload.
+   *
+   * @generated from field: parity.calls.v1.CallControlPayload control = 4;
+   */
+  control?: CallControlPayload | undefined;
 };
 
 /**
@@ -147,6 +172,18 @@ export type StartCallRequest = Message<"parity.calls.v1.StartCallRequest"> & {
    * @generated from field: string idempotency_key = 4;
    */
   idempotencyKey: string;
+
+  /**
+   * Expression levels 1=text, 2=voice, 3=full; start = min(caller_offer, partner_offer).
+   *
+   * @generated from field: int32 caller_offer = 5;
+   */
+  callerOffer: number;
+
+  /**
+   * @generated from field: int32 partner_offer = 6;
+   */
+  partnerOffer: number;
 };
 
 /**
@@ -468,6 +505,40 @@ export const RedeemResumeTokenResponseSchema: GenMessage<RedeemResumeTokenRespon
   messageDesc(file_parity_calls_v1_calls, 17);
 
 /**
+ * @generated from message parity.calls.v1.HasActiveCallRequest
+ */
+export type HasActiveCallRequest = Message<"parity.calls.v1.HasActiveCallRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.calls.v1.HasActiveCallRequest.
+ * Use `create(HasActiveCallRequestSchema)` to create a new message.
+ */
+export const HasActiveCallRequestSchema: GenMessage<HasActiveCallRequest> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 18);
+
+/**
+ * @generated from message parity.calls.v1.HasActiveCallResponse
+ */
+export type HasActiveCallResponse = Message<"parity.calls.v1.HasActiveCallResponse"> & {
+  /**
+   * @generated from field: bool active = 1;
+   */
+  active: boolean;
+};
+
+/**
+ * Describes the message parity.calls.v1.HasActiveCallResponse.
+ * Use `create(HasActiveCallResponseSchema)` to create a new message.
+ */
+export const HasActiveCallResponseSchema: GenMessage<HasActiveCallResponse> = /*@__PURE__*/
+  messageDesc(file_parity_calls_v1_calls, 19);
+
+/**
  * @generated from enum parity.calls.v1.CallState
  */
 export enum CallState {
@@ -612,6 +683,54 @@ export const CallsService: GenService<{
     methodKind: "unary";
     input: typeof RedeemResumeTokenRequestSchema;
     output: typeof RedeemResumeTokenResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.ProposeEscalation
+   */
+  proposeEscalation: {
+    methodKind: "unary";
+    input: typeof ProposeEscalationRequestSchema;
+    output: typeof ProposeEscalationResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.RespondEscalation
+   */
+  respondEscalation: {
+    methodKind: "unary";
+    input: typeof RespondEscalationRequestSchema;
+    output: typeof RespondEscalationResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.CancelEscalation
+   */
+  cancelEscalation: {
+    methodKind: "unary";
+    input: typeof CancelEscalationRequestSchema;
+    output: typeof CancelEscalationResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.LowerMediaLevel
+   */
+  lowerMediaLevel: {
+    methodKind: "unary";
+    input: typeof LowerMediaLevelRequestSchema;
+    output: typeof LowerMediaLevelResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.GetMediaState
+   */
+  getMediaState: {
+    methodKind: "unary";
+    input: typeof GetMediaStateRequestSchema;
+    output: typeof GetMediaStateResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.calls.v1.CallsService.HasActiveCall
+   */
+  hasActiveCall: {
+    methodKind: "unary";
+    input: typeof HasActiveCallRequestSchema;
+    output: typeof HasActiveCallResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_calls_v1_calls, 0);
