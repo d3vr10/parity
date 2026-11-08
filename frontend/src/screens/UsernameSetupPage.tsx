@@ -37,7 +37,7 @@ export function UsernameSetupPage() {
     <Shell className="justify-center gap-8">
       <Wordmark />
       <div className="space-y-2">
-        <h1 className="font-display text-xl font-semibold text-ink">Choose a username</h1>
+        <h1 className="font-display text-xl font-semibold text-foreground">Choose a username</h1>
         <p className="text-sm text-muted-foreground">Lowercase letters, numbers, dots, and underscores only.</p>
       </div>
       <div className="space-y-2">

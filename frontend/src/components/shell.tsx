@@ -1,57 +1,48 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { cn } from "../lib/utils";
-import { ParityMark } from "./parity-mark";
+import { ParityWordmark } from "./parity/parity-logo";
 
+/** Scrollable page content inside AppShell main (max width + safe padding). */
 export function Shell({
   children,
   className,
   grain,
   stage,
+  /** When true, drop horizontal padding for full-bleed (e.g. call stage). */
+  fullBleed,
 }: {
   children: ReactNode;
   className?: string;
+  /** Extra paper grain on this block (global grain is already on body). */
   grain?: boolean;
   stage?: boolean;
+  fullBleed?: boolean;
 }) {
   return (
     <div
       className={cn(
-        "min-h-dvh min-h-[100dvh] bg-background text-foreground",
-        grain && "shell-grain",
-        stage && "bg-[var(--mist)] dark:bg-[#0f1530]",
+        "flex min-h-0 flex-1 flex-col text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200",
+        grain && "paper-grain",
+        stage && "bg-background",
+        !fullBleed && "mx-auto w-full max-w-2xl px-4 py-6 md:px-8 md:py-10",
         className,
       )}
     >
-      <div
-        className={cn(
-          "mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]",
-          stage && "max-w-none px-0 py-0",
-          "lg:max-w-5xl",
-        )}
-      >
-        {children}
-      </div>
+      {children}
     </div>
   );
 }
 
 export function Wordmark({ className }: { className?: string }) {
-  return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <ParityMark />
-      <span className="font-display text-[28px] font-semibold tracking-tight text-foreground lowercase">
-        parity
-      </span>
-    </div>
-  );
+  return <ParityWordmark size="md" className={className} />;
 }
 
 export function SettingsLink() {
   return (
     <Link
       to="/settings"
-      className="inline-flex min-h-12 min-w-12 items-center justify-center text-sm text-muted-foreground hover:text-foreground"
+      className="press focus-ring inline-flex min-h-12 min-w-12 items-center justify-center text-sm text-muted-foreground hover:text-foreground"
       aria-label="Settings"
     >
       Settings

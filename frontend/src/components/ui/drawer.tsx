@@ -14,13 +14,13 @@ export const DrawerContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
   <DrawerPrimitive.Portal>
-    <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/20" />
+    <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/20" />
     <DrawerPrimitive.Content
       ref={ref}
       className={cn("fixed inset-x-0 bottom-0 z-50 mt-24 flex flex-col bg-card", className)}
       {...props}
     >
-      <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-line" />
+      <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-border" />
       {children}
     </DrawerPrimitive.Content>
   </DrawerPrimitive.Portal>
