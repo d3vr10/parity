@@ -39,3 +39,8 @@ services:
       -----BEGIN PUBLIC KEY-----
       MCowBQYDK2VwAyEAj5wKQblNpron/zgkClhs62S1mFlDJQAx0SdToBVc5m8=
       -----END PUBLIC KEY-----
+  parityctl:
+    public_key_pem: |
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAZb9DzSOnDPo+bPsQ9hUuU9gHqf+qYU3hGtAuBSLVGKg=
+      -----END PUBLIC KEY-----

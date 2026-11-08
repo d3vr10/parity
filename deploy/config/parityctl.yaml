@@ -1,0 +1,12 @@
+# Operator CLI. Copy and set PARITY_CONFIG. Private key via env in real deploys.
+# In-cluster: matching.parity.svc.cluster.local:50051 (not pod IPs).
+# Compose: matching:50051
+
+auth:
+  private_key: /keys/parityctl.key.pem
+  registry: /keys/registry.yaml
+  allowlist: /keys/allowlist.yaml
+peers:
+  matching: matching:50051
+  identity: identity:50052
+  chat: chat:50056

@@ -10,6 +10,8 @@ identity:
     - gateway
   /parity.identity.v1.IdentityService/RedeemWSTicket:
     - gateway
+  /parity.identity.v1.IdentityService/AdminCreateInvite:
+    - parityctl
 moderation:
   /parity.moderation.v1.ModerationService/PairAllowed:
     - matching
@@ -48,6 +50,18 @@ calls:
     - gateway
   /parity.calls.v1.CallsService/RedeemResumeToken:
     - gateway
+  /parity.calls.v1.CallsService/ProposeEscalation:
+    - gateway
+  /parity.calls.v1.CallsService/RespondEscalation:
+    - gateway
+  /parity.calls.v1.CallsService/CancelEscalation:
+    - gateway
+  /parity.calls.v1.CallsService/LowerMediaLevel:
+    - gateway
+  /parity.calls.v1.CallsService/GetMediaState:
+    - gateway
+  /parity.calls.v1.CallsService/HasActiveCall:
+    - profiles
 chat:
   /parity.chat.v1.ChatService/Ping:
     - gateway
@@ -71,6 +85,16 @@ chat:
   /parity.chat.v1.ChatService/AreContacts:
     - presence
     - profiles
+  /parity.chat.v1.ChatService/CreateOrResetInvite:
+    - gateway
+  /parity.chat.v1.ChatService/PreviewInvite:
+    - gateway
+  /parity.chat.v1.ChatService/RedeemInvite:
+    - gateway
+  /parity.chat.v1.ChatService/AuthorizeSignupFromInvite:
+    - identity
+  /parity.chat.v1.ChatService/AdminBackfillContacts:
+    - parityctl
 matching:
   /parity.matching.v1.MatchingService/Ping:
     - moderation
@@ -80,12 +104,22 @@ matching:
     - gateway
   /parity.matching.v1.MatchingService/GetQueueStatus:
     - gateway
+  /parity.matching.v1.MatchingService/QueueHeartbeat:
+    - gateway
   /parity.matching.v1.MatchingService/GetAcceptCard:
     - gateway
   /parity.matching.v1.MatchingService/AcceptProposal:
     - gateway
   /parity.matching.v1.MatchingService/DeclineProposal:
     - gateway
+  /parity.matching.v1.MatchingService/UserInQueue:
+    - profiles
+  /parity.matching.v1.MatchingService/AdminClearPenalties:
+    - parityctl
+  /parity.matching.v1.MatchingService/AdminClearSuppressions:
+    - parityctl
+  /parity.matching.v1.MatchingService/AdminListQueue:
+    - parityctl
 profiles:
   /parity.profiles.v1.ProfilesService/Ping:
     - matching
@@ -93,6 +127,7 @@ profiles:
     - matching
   /parity.profiles.v1.ProfilesService/GetProfile:
     - gateway
+    - chat
   /parity.profiles.v1.ProfilesService/UpsertProfile:
     - matching
     - gateway
@@ -106,6 +141,12 @@ profiles:
   /parity.profiles.v1.ProfilesService/UpdateSocialProfile:
     - gateway
   /parity.profiles.v1.ProfilesService/BatchResolveDisplayLabels:
+    - gateway
+  /parity.profiles.v1.ProfilesService/GetPreferences:
+    - gateway
+  /parity.profiles.v1.ProfilesService/UpdatePreferences:
+    - gateway
+  /parity.profiles.v1.ProfilesService/GetPreferencesCatalog:
     - gateway
 presence:
   /parity.presence.v1.PresenceService/Ping:
