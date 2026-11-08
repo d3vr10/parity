@@ -14,7 +14,7 @@ var ErrNotFound = errors.New("not found")
 
 type Thread struct {
 	ID        uuid.UUID
-	CallID    uuid.UUID
+	CallID    *uuid.UUID
 	ContactID uuid.UUID
 	UserA     uuid.UUID
 	UserB     uuid.UUID
@@ -154,8 +154,8 @@ func (p *Postgres) getOrCreateActiveContactTx(ctx context.Context, tx pgx.Tx, us
 	}
 	contactID = uuid.New()
 	_, err = tx.Exec(ctx, `
-		INSERT INTO contacts (id, user_low, user_high, status, created_at)
-		VALUES ($1, $2, $3, 'active', $4)`,
+		INSERT INTO contacts (id, user_low, user_high, status, source, created_at)
+		VALUES ($1, $2, $3, 'active', 'mutual_like', $4)`,
 		contactID, userLow, userHigh, p.now())
 	if err != nil {
 		return uuid.Nil, false, err
@@ -175,9 +175,11 @@ func (p *Postgres) ListThreads(ctx context.Context, userID uuid.UUID) ([]Thread,
 	for rows.Next() {
 		var t Thread
 		var contactID *uuid.UUID
-		if err := rows.Scan(&t.ID, &t.CallID, &contactID, &t.UserA, &t.UserB, &t.CreatedAt); err != nil {
+		var callID *uuid.UUID
+		if err := rows.Scan(&t.ID, &callID, &contactID, &t.UserA, &t.UserB, &t.CreatedAt); err != nil {
 			return nil, err
 		}
+		t.CallID = callID
 		if contactID != nil {
 			t.ContactID = *contactID
 		}

@@ -1,6 +1,8 @@
-h1:D0RRt53OF/QFpa10+/2GeTEQzoevk8VXyqSJMQce+wQ=
+h1:QZUG/Rcot7gOXeDRpFTTFmcXwoqQOn2njowA3ImzpC0=
 20251103160000_outbox.sql h1:4siir++S1uNbPE466NBHYblPxSb9lfOP/XAqohd15KM=
 20251104060000_chat_threads.sql h1:RI2WNPoMvsqtJShMRUz1/nG2l/hPKaorDCy4p7fwbrg=
 20251106120000_contacts_expand.sql h1:W66j035YSYH+AYLBbzu9+GzpZtbDJoVv+PVeC40qRR4=
 20251106120100_contacts_finalize.sql h1:vZwscaisHbdIRhFwhtLw8V/7LHYlBaDPTX55SMhgsCA=
 20251106130000_conversation_user_state.sql h1:2y5ty9YCwS1TIOwe8oaR/Q79xL+hIMTcQqVvluV2mVk=
+20251106210000_contact_invites.sql h1:erlIjxU1WnYI8ErCffPNUA6rDF9bRfSA1xsZzA9yiSE=
+20251108010000_pinned_at.sql h1:RAhowUNxT7lZUjoCSuIxJ2BWJA2sITWNMdm6QwCBg0o=

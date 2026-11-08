@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { ChevronLeft, MoreHorizontal } from "lucide-react";
 import { api, type ChatMessage } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useChatRealtime } from "../ChatRealtimeContext";
@@ -14,7 +14,8 @@ import {
   stopTypingDots,
   typingSoundAllowed,
 } from "../lib/typing-cue";
-import { AppNav, APP_SHELL_NAV_PADDING, AppHeaderNav } from "../components/app-nav";
+import { ContactMark, PageSkeleton } from "../components/parity";
+import { usePendingVisual } from "../lib/use-pending-visual";
 import { TypingIndicator } from "../components/typing-indicator";
 import { SafetyMenu } from "../components/safety-menu";
 import { Shell } from "../components/shell";
@@ -63,6 +64,8 @@ export function ChatThreadPage() {
   const session = useSession();
   const chatRt = useChatRealtime();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messagesLoading, setMessagesLoading] = useState(true);
+  const showMessageSkeleton = usePendingVisual(messagesLoading);
   const [pending, setPending] = useState<ChatMessage[]>([]);
   const [partnerUserId, setPartnerUserId] = useState(state?.partnerUserId ?? "");
   const [partnerLabel, setPartnerLabel] = useState("Someone");
@@ -176,6 +179,12 @@ export function ChatThreadPage() {
   }, [auth.accessToken, threadId]);
 
   useEffect(() => {
+    setMessagesLoading(true);
+    setMessages([]);
+    setPending([]);
+  }, [threadId]);
+
+  useEffect(() => {
     if (!auth.accessToken || !threadId) {
       return;
     }
@@ -241,7 +250,8 @@ export function ChatThreadPage() {
         if (String(e).includes("409") || /not allowed/i.test(String(e))) {
           setBlocked(true);
         }
-      });
+      })
+      .finally(() => setMessagesLoading(false));
   }, [auth.accessToken, threadId]);
 
   const pollVisible = wsLive ? POLL_LIVE_VISIBLE_MS : POLL_FALLBACK_VISIBLE_MS;
@@ -285,17 +295,26 @@ export function ChatThreadPage() {
   };
 
   return (
-    <Shell className={cn("flex min-h-dvh flex-col", APP_SHELL_NAV_PADDING)}>
+    <Shell className="flex min-h-0 flex-1 flex-col">
       <div aria-live="polite" className="sr-only">
         {liveMessage}
       </div>
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-        <Link to="/chat" className="text-sm text-muted-foreground hover:text-foreground">
-          Messages
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <Link
+          to="/chat"
+          className="press focus-ring inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="size-4" aria-hidden />
+          Chats
         </Link>
-        <div className="flex min-w-0 flex-1 flex-col items-center px-2 text-center">
-          <span className="truncate font-display text-base font-semibold">{partnerLabel}</span>
-          {archived ? <span className="text-xs text-muted-foreground">Archived</span> : null}
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 text-center">
+          {partnerUserId ? (
+            <ContactMark id={partnerUserId} name={partnerLabel} size="sm" decorative />
+          ) : null}
+          <div className="flex min-w-0 flex-col items-start text-left sm:items-center sm:text-center">
+            <span className="truncate font-display text-base font-semibold">{partnerLabel}</span>
+            {archived ? <span className="text-xs text-muted-foreground">Archived</span> : null}
+          </div>
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -313,36 +332,38 @@ export function ChatThreadPage() {
             <SafetyMenu partnerUserId={partnerUserId} onDone={() => setBlocked(true)} />
           ) : null}
         </div>
-        <AppHeaderNav className="hidden w-full md:flex" />
       </header>
       {blocked ? (
         <p className="text-sm text-muted-foreground">This conversation is no longer available.</p>
       ) : (
         <>
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-4">
-            {displayed.map((m) => {
-              const mine = m.sender_user_id === me;
-              return (
-                <div
-                  key={m.id}
-                  className={cn(
-                    "max-w-[85%] px-4 py-2.5 text-base text-ink",
-                    mine
-                      ? "ml-auto rounded-[18px] rounded-br-[6px] bg-you-tint"
-                      : "mr-auto rounded-[18px] rounded-bl-[6px] bg-them-tint",
-                    m.id.startsWith("pending:") && "opacity-80",
-                  )}
-                >
-                  {m.body}
-                </div>
-              );
-            })}
+            {showMessageSkeleton ? <PageSkeleton variant="detail" includeHeader={false} /> : null}
+            {!messagesLoading
+              ? displayed.map((m) => {
+                  const mine = m.sender_user_id === me;
+                  return (
+                    <div
+                      key={m.id}
+                      className={cn(
+                        "max-w-[85%] px-4 py-2.5 text-base text-foreground",
+                        mine
+                          ? "ml-auto rounded-[18px] rounded-br-[6px] bg-you-tint"
+                          : "mr-auto rounded-[18px] rounded-bl-[6px] bg-them-tint",
+                        m.id.startsWith("pending:") && "opacity-80",
+                      )}
+                    >
+                      {m.body}
+                    </div>
+                  );
+                })
+              : null}
             {partnerTyping ? <TypingIndicator bubbleRef={typingBubbleRef} /> : null}
             <div ref={bottomRef} />
           </div>
           <form
             onSubmit={onSend}
-            className="flex gap-2 border-t border-line pt-4 pb-[env(safe-area-inset-bottom)]"
+            className="flex gap-2 border-t border-border pt-4 pb-[env(safe-area-inset-bottom)]"
           >
             <Input
               value={body}
@@ -350,7 +371,7 @@ export function ChatThreadPage() {
               placeholder="Message"
               autoComplete="off"
               disabled={blocked}
-              className="rounded-[var(--radius-control)] border-[1.5px]"
+              className="rounded-[var(--radius-control)] border border-border"
             />
             <Button type="submit" disabled={sending || !body.trim() || blocked}>
               Send
@@ -359,7 +380,7 @@ export function ChatThreadPage() {
         </>
       )}
       <Drawer open={actionsOpen} onOpenChange={setActionsOpen}>
-        <DrawerContent className="rounded-t-[var(--radius-panel)] border-t border-line pb-[env(safe-area-inset-bottom)]">
+        <DrawerContent className="rounded-t-[var(--radius-panel)] border-t border-border pb-[env(safe-area-inset-bottom)]">
           <DrawerHeader>
             <DrawerTitle>{partnerLabel}</DrawerTitle>
             <DrawerDescription>Pin, mute, archive, or clear this conversation for you only.</DrawerDescription>
@@ -445,7 +466,6 @@ export function ChatThreadPage() {
           </div>
         </DialogContent>
       </Dialog>
-      <AppNav />
     </Shell>
   );
 }

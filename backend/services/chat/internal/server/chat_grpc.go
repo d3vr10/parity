@@ -11,10 +11,19 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+type InviterProfiles interface {
+	InviterEligible(ctx context.Context, userID string) (bool, error)
+}
+
 type Server struct {
 	chatv1.UnimplementedChatServiceServer
 	Store      *store.Postgres
 	Moderation PairModeration
+	Profiles   InviterProfiles
+
+	inviteCreateLimiter  *rateLimiter
+	invitePreviewLimiter *rateLimiter
+	inviteRedeemLimiter  *rateLimiter
 }
 
 // PairModeration checks whether two users may interact (blocks).
@@ -99,7 +108,7 @@ func (s *Server) ListThreads(ctx context.Context, req *chatv1.ListThreadsRequest
 		}
 		out = append(out, &chatv1.Thread{
 			ThreadId:      t.ID.String(),
-			CallId:        t.CallID.String(),
+			CallId:        callIDString(t.CallID),
 			PartnerUserId: t.PartnerID.String(),
 			CreatedAt:     timestamppb.New(t.CreatedAt),
 			State:         stateToProto(t.State),
@@ -264,6 +273,13 @@ func (s *Server) AreContacts(ctx context.Context, req *chatv1.AreContactsRequest
 		return nil, status.Error(codes.Internal, "internal")
 	}
 	return &chatv1.AreContactsResponse{Contacts: allowed}, nil
+}
+
+func callIDString(id *uuid.UUID) string {
+	if id == nil {
+		return ""
+	}
+	return id.String()
 }
 
 func stateToProto(st store.ConversationState) *chatv1.ConversationUserState {

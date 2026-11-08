@@ -13,7 +13,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/parity/parity/services/chat/internal/backfill"
+	"github.com/parity/parity/services/chat/backfill"
 	"github.com/parity/parity/services/chat/internal/store"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
@@ -522,5 +522,51 @@ func TestAreContactsRequiresActive(t *testing.T) {
 	ok, err = pg.AreContacts(ctx, a, b)
 	if err != nil || ok {
 		t.Fatalf("removed active=%v err=%v", ok, err)
+	}
+}
+
+func TestInviteLinkCreatesContactAndThread(t *testing.T) {
+	pg, _ := freshStore(t)
+	ctx := context.Background()
+	inviter := uuid.New()
+	redeemer := uuid.New()
+
+	raw, _, err := pg.CreateOrResetInvite(ctx, inviter, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prev, err := pg.PreviewInvite(ctx, raw)
+	if err != nil || !prev.Valid {
+		t.Fatalf("preview valid=%v err=%v", prev.Valid, err)
+	}
+	res, err := pg.RedeemInvite(ctx, raw, redeemer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.InviterID != inviter {
+		t.Fatalf("inviter=%s", res.InviterID)
+	}
+	if contactCount(ctx, t, pg) != 1 {
+		t.Fatalf("contacts=%d", contactCount(ctx, t, pg))
+	}
+	if n := threadCount(ctx, t, pg); n != 1 {
+		t.Fatalf("threads=%d", n)
+	}
+	ok, err := pg.AreContacts(ctx, inviter, redeemer)
+	if err != nil || !ok {
+		t.Fatalf("are contacts=%v err=%v", ok, err)
+	}
+}
+
+func TestInviteSelfRedeemRejected(t *testing.T) {
+	pg, _ := freshStore(t)
+	ctx := context.Background()
+	user := uuid.New()
+	raw, _, err := pg.CreateOrResetInvite(ctx, user, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pg.RedeemInvite(ctx, raw, user); err != store.ErrInviteUnavailable {
+		t.Fatalf("err=%v", err)
 	}
 }

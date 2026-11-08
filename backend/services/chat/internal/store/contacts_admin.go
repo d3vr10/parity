@@ -84,7 +84,9 @@ func (p *Postgres) ListThreadsForUser(ctx context.Context, userID uuid.UUID) ([]
 		LEFT JOIN conversation_user_state s ON s.thread_id = t.id AND s.user_id = $1
 		WHERE (t.user_a = $1 OR t.user_b = $1)
 		  AND NOT COALESCE(s.hidden, false)
-		ORDER BY t.created_at DESC`, userID)
+		ORDER BY COALESCE(s.pinned, false) DESC,
+		         s.pinned_at ASC NULLS LAST,
+		         t.created_at DESC`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -93,13 +95,15 @@ func (p *Postgres) ListThreadsForUser(ctx context.Context, userID uuid.UUID) ([]
 	for rows.Next() {
 		var v ThreadView
 		var contactID *uuid.UUID
+		var callID *uuid.UUID
 		var clearedAt *time.Time
 		if err := rows.Scan(
-			&v.ID, &v.CallID, &contactID, &v.UserA, &v.UserB, &v.CreatedAt,
+			&v.ID, &callID, &contactID, &v.UserA, &v.UserB, &v.CreatedAt,
 			&v.State.Pinned, &v.State.Muted, &v.State.Archived, &v.State.Hidden, &clearedAt,
 		); err != nil {
 			return nil, err
 		}
+		v.CallID = callID
 		if contactID != nil {
 			v.ContactID = *contactID
 		}
@@ -192,7 +196,13 @@ func (p *Postgres) UpsertConversationState(ctx context.Context, threadID, userID
 	}
 	if patch.Pinned != nil {
 		_, err = tx.Exec(ctx, `
-			UPDATE conversation_user_state SET pinned = $3, updated_at = $4
+			UPDATE conversation_user_state
+			SET pinned = $3,
+			    pinned_at = CASE
+			      WHEN $3 THEN COALESCE(pinned_at, $4)
+			      ELSE NULL
+			    END,
+			    updated_at = $4
 			WHERE thread_id = $1 AND user_id = $2`, threadID, userID, *patch.Pinned, p.now())
 		if err != nil {
 			return ConversationState{}, err

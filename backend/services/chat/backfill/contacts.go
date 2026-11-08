@@ -18,7 +18,7 @@ const JobName = "contacts_v1"
 
 type threadRow struct {
 	id        uuid.UUID
-	callID    uuid.UUID
+	callID    *uuid.UUID
 	userA     uuid.UUID
 	userB     uuid.UUID
 	contactID *uuid.UUID
@@ -26,10 +26,10 @@ type threadRow struct {
 }
 
 type Report struct {
-	PairsProcessed   int
-	ContactsCreated  int
-	ThreadsMerged    int
-	MessagesMoved    int
+	PairsProcessed     int
+	ContactsCreated    int
+	ThreadsMerged      int
+	MessagesMoved      int
 	MessageCountBefore int64
 	MessageCountAfter  int64
 }
@@ -103,7 +103,7 @@ func Run(ctx context.Context, pool *pgxpool.Pool, opt Options) (Report, error) {
 	if err != nil {
 		return rep, err
 	}
-	log.Info("backfill-contacts complete", "pairs", rep.PairsProcessed, "merged", rep.ThreadsMerged, "messages_moved", rep.MessagesMoved)
+	log.Info("contacts backfill complete", "pairs", rep.PairsProcessed, "merged", rep.ThreadsMerged, "messages_moved", rep.MessagesMoved)
 	return rep, nil
 }
 
@@ -164,8 +164,8 @@ func mergePair(ctx context.Context, pool *pgxpool.Pool, userLow, userHigh uuid.U
 	if errors.Is(err, pgx.ErrNoRows) {
 		contactID = uuid.New()
 		_, err = tx.Exec(ctx, `
-			INSERT INTO contacts (id, user_low, user_high, status, created_at)
-			VALUES ($1, $2, $3, 'active', $4)`,
+			INSERT INTO contacts (id, user_low, user_high, status, source, created_at)
+			VALUES ($1, $2, $3, 'active', 'mutual_like', $4)`,
 			contactID, userLow, userHigh, opt.now())
 		if err != nil {
 			return err
@@ -182,10 +182,13 @@ func mergePair(ctx context.Context, pool *pgxpool.Pool, userLow, userHigh uuid.U
 	}
 
 	for _, th := range threads {
+		if th.callID == nil {
+			continue
+		}
 		_, err = tx.Exec(ctx, `
 			INSERT INTO processed_events (call_id, processed_at)
 			VALUES ($1, $2)
-			ON CONFLICT (call_id) DO NOTHING`, th.callID, opt.now())
+			ON CONFLICT (call_id) DO NOTHING`, *th.callID, opt.now())
 		if err != nil {
 			return err
 		}
