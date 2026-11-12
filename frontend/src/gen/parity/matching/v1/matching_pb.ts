@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/matching/v1/matching.proto.
  */
 export const file_parity_matching_v1_matching: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MSIlChJVc2VySW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSInChNVc2VySW5RdWV1ZVJlc3BvbnNlEhAKCGluX3F1ZXVlGAEgASgIIlgKEEpvaW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIYChBxdWV1ZV9zZXNzaW9uX2lkGAIgASgJEhkKEXByZWZlcl9zb2Z0X21hdGNoGAMgASgIIlQKEUpvaW5RdWV1ZVJlc3BvbnNlEhAKCGVudHJ5X2lkGAEgASgJEi0KBXN0YXRlGAIgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUiJAoRTGVhdmVRdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSIUChJMZWF2ZVF1ZXVlUmVzcG9uc2UiKAoVR2V0UXVldWVTdGF0dXNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiKAoVUXVldWVIZWFydGJlYXRSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiGAoWUXVldWVIZWFydGJlYXRSZXNwb25zZSKXAwoWR2V0UXVldWVTdGF0dXNSZXNwb25zZRItCgVzdGF0ZRgBIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlEi0KCWpvaW5lZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMd2FpdF9zZWNvbmRzGAMgASgFEhcKD3dpZGVuaW5nX3NlYXJjaBgEIAEoCBIXCg9wYXJ0bmVyX3VzZXJfaWQYBSABKAkSEwoLcHJvcG9zYWxfaWQYBiABKAkSOgoWZGVjbGluZV9jb29sZG93bl91bnRpbBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwofZGVjbGluZV9jb29sZG93bl9yZXRyeV9hZnRlcl9tcxgIIAEoAxIiChpkZWNsaW5lX2Nvb2xkb3duX3BvbGljeV9tcxgJIAEoAxIeChZub19tYXRjaF9zdWdnZXN0X3dpZGVuGAogASgIEhkKEXByZWZlcl9zb2Z0X21hdGNoGAsgASgIIi0KE0Nvb2xkb3duQWN0aXZlRXJyb3ISFgoOcmV0cnlfYWZ0ZXJfbXMYASABKAMiwAIKCkFjY2VwdENhcmQSEwoLcHJvcG9zYWxfaWQYASABKAkSOQoOcHJvcG9zYWxfc3RhdGUYAiABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRIXCg9wYXJ0bmVyX3VzZXJfaWQYAyABKAkSOgoMcGFydG5lcl93YW50GAQgASgOMiQucGFyaXR5LnByb2ZpbGVzLnYxLkV4cHJlc3Npb25QcmVzZXQSOwoNcGFydG5lcl9vZmZlchgFIAEoDjIkLnBhcml0eS5wcm9maWxlcy52MS5FeHByZXNzaW9uUHJlc2V0EiAKGGFjY2VwdF9zZWNvbmRzX3JlbWFpbmluZxgGIAEoBRIUCgx5b3VfYWNjZXB0ZWQYByABKAgSGAoQcGFydG5lcl9hY2NlcHRlZBgIIAEoCCInChRHZXRBY2NlcHRDYXJkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIkUKFUdldEFjY2VwdENhcmRSZXNwb25zZRIsCgRjYXJkGAEgASgLMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLkFjY2VwdENhcmQiVgoVQWNjZXB0UHJvcG9zYWxSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSEwoLcHJvcG9zYWxfaWQYAiABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAMgASgJIn8KFkFjY2VwdFByb3Bvc2FsUmVzcG9uc2USMAoFc3RhdGUYASABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRIzCgtxdWV1ZV9zdGF0ZRgCIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlIlcKFkRlY2xpbmVQcm9wb3NhbFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRITCgtwcm9wb3NhbF9pZBgCIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAkihwEKF0RlY2xpbmVQcm9wb3NhbFJlc3BvbnNlEjAKBXN0YXRlGAEgASgOMiEucGFyaXR5Lm1hdGNoaW5nLnYxLlByb3Bvc2FsU3RhdGUSOgoWZGVjbGluZV9jb29sZG93bl91bnRpbBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqdwoKUXVldWVTdGF0ZRIbChdRVUVVRV9TVEFURV9VTlNQRUNJRklFRBAAEhcKE1FVRVVFX1NUQVRFX1dBSVRJTkcQARIYChRRVUVVRV9TVEFURV9QUk9QT1NFRBACEhkKFVFVRVVFX1NUQVRFX0NPTU1JVFRFRBADKqIBCg1Qcm9wb3NhbFN0YXRlEh4KGlBST1BPU0FMX1NUQVRFX1VOU1BFQ0lGSUVEEAASGgoWUFJPUE9TQUxfU1RBVEVfUEVORElORxABEhwKGFBST1BPU0FMX1NUQVRFX0NPTU1JVFRFRBACEhsKF1BST1BPU0FMX1NUQVRFX0RFQ0xJTkVEEAMSGgoWUFJPUE9TQUxfU1RBVEVfRVhQSVJFRBAEMvwGCg9NYXRjaGluZ1NlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZRJeCgtVc2VySW5RdWV1ZRImLnBhcml0eS5tYXRjaGluZy52MS5Vc2VySW5RdWV1ZVJlcXVlc3QaJy5wYXJpdHkubWF0Y2hpbmcudjEuVXNlckluUXVldWVSZXNwb25zZRJYCglKb2luUXVldWUSJC5wYXJpdHkubWF0Y2hpbmcudjEuSm9pblF1ZXVlUmVxdWVzdBolLnBhcml0eS5tYXRjaGluZy52MS5Kb2luUXVldWVSZXNwb25zZRJbCgpMZWF2ZVF1ZXVlEiUucGFyaXR5Lm1hdGNoaW5nLnYxLkxlYXZlUXVldWVSZXF1ZXN0GiYucGFyaXR5Lm1hdGNoaW5nLnYxLkxlYXZlUXVldWVSZXNwb25zZRJnCg5HZXRRdWV1ZVN0YXR1cxIpLnBhcml0eS5tYXRjaGluZy52MS5HZXRRdWV1ZVN0YXR1c1JlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuR2V0UXVldWVTdGF0dXNSZXNwb25zZRJnCg5RdWV1ZUhlYXJ0YmVhdBIpLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZUhlYXJ0YmVhdFJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuUXVldWVIZWFydGJlYXRSZXNwb25zZRJkCg1HZXRBY2NlcHRDYXJkEigucGFyaXR5Lm1hdGNoaW5nLnYxLkdldEFjY2VwdENhcmRSZXF1ZXN0GikucGFyaXR5Lm1hdGNoaW5nLnYxLkdldEFjY2VwdENhcmRSZXNwb25zZRJnCg5BY2NlcHRQcm9wb3NhbBIpLnBhcml0eS5tYXRjaGluZy52MS5BY2NlcHRQcm9wb3NhbFJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuQWNjZXB0UHJvcG9zYWxSZXNwb25zZRJqCg9EZWNsaW5lUHJvcG9zYWwSKi5wYXJpdHkubWF0Y2hpbmcudjEuRGVjbGluZVByb3Bvc2FsUmVxdWVzdBorLnBhcml0eS5tYXRjaGluZy52MS5EZWNsaW5lUHJvcG9zYWxSZXNwb25zZULQAQoWY29tLnBhcml0eS5tYXRjaGluZy52MUINTWF0Y2hpbmdQcm90b1ABWj1naXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9tYXRjaGluZy92MTttYXRjaGluZ3YxogIDUE1YqgISUGFyaXR5Lk1hdGNoaW5nLlYxygISUGFyaXR5XE1hdGNoaW5nXFYx4gIeUGFyaXR5XE1hdGNoaW5nXFYxXEdQQk1ldGFkYXRh6gIUUGFyaXR5OjpNYXRjaGluZzo6VjFiBnByb3RvMw", [file_parity_common_v1_common, file_parity_profiles_v1_profiles, file_google_protobuf_timestamp]);
+  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MSIlChJVc2VySW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSInChNVc2VySW5RdWV1ZVJlc3BvbnNlEhAKCGluX3F1ZXVlGAEgASgIIlgKEEpvaW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIYChBxdWV1ZV9zZXNzaW9uX2lkGAIgASgJEhkKEXByZWZlcl9zb2Z0X21hdGNoGAMgASgIIlQKEUpvaW5RdWV1ZVJlc3BvbnNlEhAKCGVudHJ5X2lkGAEgASgJEi0KBXN0YXRlGAIgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUiJAoRTGVhdmVRdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSIUChJMZWF2ZVF1ZXVlUmVzcG9uc2UiKAoVR2V0UXVldWVTdGF0dXNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiKAoVUXVldWVIZWFydGJlYXRSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiGAoWUXVldWVIZWFydGJlYXRSZXNwb25zZSKXAwoWR2V0UXVldWVTdGF0dXNSZXNwb25zZRItCgVzdGF0ZRgBIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlEi0KCWpvaW5lZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMd2FpdF9zZWNvbmRzGAMgASgFEhcKD3dpZGVuaW5nX3NlYXJjaBgEIAEoCBIXCg9wYXJ0bmVyX3VzZXJfaWQYBSABKAkSEwoLcHJvcG9zYWxfaWQYBiABKAkSOgoWZGVjbGluZV9jb29sZG93bl91bnRpbBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwofZGVjbGluZV9jb29sZG93bl9yZXRyeV9hZnRlcl9tcxgIIAEoAxIiChpkZWNsaW5lX2Nvb2xkb3duX3BvbGljeV9tcxgJIAEoAxIeChZub19tYXRjaF9zdWdnZXN0X3dpZGVuGAogASgIEhkKEXByZWZlcl9zb2Z0X21hdGNoGAsgASgIIi0KE0Nvb2xkb3duQWN0aXZlRXJyb3ISFgoOcmV0cnlfYWZ0ZXJfbXMYASABKAMiwAIKCkFjY2VwdENhcmQSEwoLcHJvcG9zYWxfaWQYASABKAkSOQoOcHJvcG9zYWxfc3RhdGUYAiABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRIXCg9wYXJ0bmVyX3VzZXJfaWQYAyABKAkSOgoMcGFydG5lcl93YW50GAQgASgOMiQucGFyaXR5LnByb2ZpbGVzLnYxLkV4cHJlc3Npb25QcmVzZXQSOwoNcGFydG5lcl9vZmZlchgFIAEoDjIkLnBhcml0eS5wcm9maWxlcy52MS5FeHByZXNzaW9uUHJlc2V0EiAKGGFjY2VwdF9zZWNvbmRzX3JlbWFpbmluZxgGIAEoBRIUCgx5b3VfYWNjZXB0ZWQYByABKAgSGAoQcGFydG5lcl9hY2NlcHRlZBgIIAEoCCInChRHZXRBY2NlcHRDYXJkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIkUKFUdldEFjY2VwdENhcmRSZXNwb25zZRIsCgRjYXJkGAEgASgLMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLkFjY2VwdENhcmQiVgoVQWNjZXB0UHJvcG9zYWxSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSEwoLcHJvcG9zYWxfaWQYAiABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAMgASgJIn8KFkFjY2VwdFByb3Bvc2FsUmVzcG9uc2USMAoFc3RhdGUYASABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRIzCgtxdWV1ZV9zdGF0ZRgCIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlIlcKFkRlY2xpbmVQcm9wb3NhbFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRITCgtwcm9wb3NhbF9pZBgCIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAkihwEKF0RlY2xpbmVQcm9wb3NhbFJlc3BvbnNlEjAKBXN0YXRlGAEgASgOMiEucGFyaXR5Lm1hdGNoaW5nLnYxLlByb3Bvc2FsU3RhdGUSOgoWZGVjbGluZV9jb29sZG93bl91bnRpbBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLQoaQWRtaW5DbGVhclBlbmFsdGllc1JlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSI0ChtBZG1pbkNsZWFyUGVuYWx0aWVzUmVzcG9uc2USFQoNcm93c19hZmZlY3RlZBgBIAEoBSIfCh1BZG1pbkNsZWFyU3VwcHJlc3Npb25zUmVxdWVzdCI3Ch5BZG1pbkNsZWFyU3VwcHJlc3Npb25zUmVzcG9uc2USFQoNcm93c19hZmZlY3RlZBgBIAEoBSImChVBZG1pbkxpc3RRdWV1ZVJlcXVlc3QSDQoFbGltaXQYASABKAUizQEKD0FkbWluUXVldWVFbnRyeRIPCgd1c2VyX2lkGAEgASgJEg0KBXN0YXRlGAIgASgJEhMKC2NvYXJzZV9hcmVhGAMgASgJEhoKEmFjY2VwdF9taXNzX3N0cmVhaxgEIAEoBRI6ChZkZWNsaW5lX2Nvb2xkb3duX3VudGlsGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCglqb2luZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk4KFkFkbWluTGlzdFF1ZXVlUmVzcG9uc2USNAoHZW50cmllcxgBIAMoCzIjLnBhcml0eS5tYXRjaGluZy52MS5BZG1pblF1ZXVlRW50cnkqdwoKUXVldWVTdGF0ZRIbChdRVUVVRV9TVEFURV9VTlNQRUNJRklFRBAAEhcKE1FVRVVFX1NUQVRFX1dBSVRJTkcQARIYChRRVUVVRV9TVEFURV9QUk9QT1NFRBACEhkKFVFVRVVFX1NUQVRFX0NPTU1JVFRFRBADKqIBCg1Qcm9wb3NhbFN0YXRlEh4KGlBST1BPU0FMX1NUQVRFX1VOU1BFQ0lGSUVEEAASGgoWUFJPUE9TQUxfU1RBVEVfUEVORElORxABEhwKGFBST1BPU0FMX1NUQVRFX0NPTU1JVFRFRBACEhsKF1BST1BPU0FMX1NUQVRFX0RFQ0xJTkVEEAMSGgoWUFJPUE9TQUxfU1RBVEVfRVhQSVJFRBAEMt4JCg9NYXRjaGluZ1NlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZRJeCgtVc2VySW5RdWV1ZRImLnBhcml0eS5tYXRjaGluZy52MS5Vc2VySW5RdWV1ZVJlcXVlc3QaJy5wYXJpdHkubWF0Y2hpbmcudjEuVXNlckluUXVldWVSZXNwb25zZRJYCglKb2luUXVldWUSJC5wYXJpdHkubWF0Y2hpbmcudjEuSm9pblF1ZXVlUmVxdWVzdBolLnBhcml0eS5tYXRjaGluZy52MS5Kb2luUXVldWVSZXNwb25zZRJbCgpMZWF2ZVF1ZXVlEiUucGFyaXR5Lm1hdGNoaW5nLnYxLkxlYXZlUXVldWVSZXF1ZXN0GiYucGFyaXR5Lm1hdGNoaW5nLnYxLkxlYXZlUXVldWVSZXNwb25zZRJnCg5HZXRRdWV1ZVN0YXR1cxIpLnBhcml0eS5tYXRjaGluZy52MS5HZXRRdWV1ZVN0YXR1c1JlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuR2V0UXVldWVTdGF0dXNSZXNwb25zZRJnCg5RdWV1ZUhlYXJ0YmVhdBIpLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZUhlYXJ0YmVhdFJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuUXVldWVIZWFydGJlYXRSZXNwb25zZRJkCg1HZXRBY2NlcHRDYXJkEigucGFyaXR5Lm1hdGNoaW5nLnYxLkdldEFjY2VwdENhcmRSZXF1ZXN0GikucGFyaXR5Lm1hdGNoaW5nLnYxLkdldEFjY2VwdENhcmRSZXNwb25zZRJnCg5BY2NlcHRQcm9wb3NhbBIpLnBhcml0eS5tYXRjaGluZy52MS5BY2NlcHRQcm9wb3NhbFJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuQWNjZXB0UHJvcG9zYWxSZXNwb25zZRJqCg9EZWNsaW5lUHJvcG9zYWwSKi5wYXJpdHkubWF0Y2hpbmcudjEuRGVjbGluZVByb3Bvc2FsUmVxdWVzdBorLnBhcml0eS5tYXRjaGluZy52MS5EZWNsaW5lUHJvcG9zYWxSZXNwb25zZRJ2ChNBZG1pbkNsZWFyUGVuYWx0aWVzEi4ucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJQZW5hbHRpZXNSZXF1ZXN0Gi8ucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJQZW5hbHRpZXNSZXNwb25zZRJ/ChZBZG1pbkNsZWFyU3VwcHJlc3Npb25zEjEucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJTdXBwcmVzc2lvbnNSZXF1ZXN0GjIucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJTdXBwcmVzc2lvbnNSZXNwb25zZRJnCg5BZG1pbkxpc3RRdWV1ZRIpLnBhcml0eS5tYXRjaGluZy52MS5BZG1pbkxpc3RRdWV1ZVJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuQWRtaW5MaXN0UXVldWVSZXNwb25zZULQAQoWY29tLnBhcml0eS5tYXRjaGluZy52MUINTWF0Y2hpbmdQcm90b1ABWj1naXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9tYXRjaGluZy92MTttYXRjaGluZ3YxogIDUE1YqgISUGFyaXR5Lk1hdGNoaW5nLlYxygISUGFyaXR5XE1hdGNoaW5nXFYx4gIeUGFyaXR5XE1hdGNoaW5nXFYxXEdQQk1ldGFkYXRh6gIUUGFyaXR5OjpNYXRjaGluZzo6VjFiBnByb3RvMw", [file_parity_common_v1_common, file_parity_profiles_v1_profiles, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message parity.matching.v1.UserInQueueRequest
@@ -457,6 +457,148 @@ export const DeclineProposalResponseSchema: GenMessage<DeclineProposalResponse> 
   messageDesc(file_parity_matching_v1_matching, 17);
 
 /**
+ * @generated from message parity.matching.v1.AdminClearPenaltiesRequest
+ */
+export type AdminClearPenaltiesRequest = Message<"parity.matching.v1.AdminClearPenaltiesRequest"> & {
+  /**
+   * Empty applies to all queue rows.
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.AdminClearPenaltiesRequest.
+ * Use `create(AdminClearPenaltiesRequestSchema)` to create a new message.
+ */
+export const AdminClearPenaltiesRequestSchema: GenMessage<AdminClearPenaltiesRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 18);
+
+/**
+ * @generated from message parity.matching.v1.AdminClearPenaltiesResponse
+ */
+export type AdminClearPenaltiesResponse = Message<"parity.matching.v1.AdminClearPenaltiesResponse"> & {
+  /**
+   * @generated from field: int32 rows_affected = 1;
+   */
+  rowsAffected: number;
+};
+
+/**
+ * Describes the message parity.matching.v1.AdminClearPenaltiesResponse.
+ * Use `create(AdminClearPenaltiesResponseSchema)` to create a new message.
+ */
+export const AdminClearPenaltiesResponseSchema: GenMessage<AdminClearPenaltiesResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 19);
+
+/**
+ * @generated from message parity.matching.v1.AdminClearSuppressionsRequest
+ */
+export type AdminClearSuppressionsRequest = Message<"parity.matching.v1.AdminClearSuppressionsRequest"> & {
+};
+
+/**
+ * Describes the message parity.matching.v1.AdminClearSuppressionsRequest.
+ * Use `create(AdminClearSuppressionsRequestSchema)` to create a new message.
+ */
+export const AdminClearSuppressionsRequestSchema: GenMessage<AdminClearSuppressionsRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 20);
+
+/**
+ * @generated from message parity.matching.v1.AdminClearSuppressionsResponse
+ */
+export type AdminClearSuppressionsResponse = Message<"parity.matching.v1.AdminClearSuppressionsResponse"> & {
+  /**
+   * @generated from field: int32 rows_affected = 1;
+   */
+  rowsAffected: number;
+};
+
+/**
+ * Describes the message parity.matching.v1.AdminClearSuppressionsResponse.
+ * Use `create(AdminClearSuppressionsResponseSchema)` to create a new message.
+ */
+export const AdminClearSuppressionsResponseSchema: GenMessage<AdminClearSuppressionsResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 21);
+
+/**
+ * @generated from message parity.matching.v1.AdminListQueueRequest
+ */
+export type AdminListQueueRequest = Message<"parity.matching.v1.AdminListQueueRequest"> & {
+  /**
+   * @generated from field: int32 limit = 1;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message parity.matching.v1.AdminListQueueRequest.
+ * Use `create(AdminListQueueRequestSchema)` to create a new message.
+ */
+export const AdminListQueueRequestSchema: GenMessage<AdminListQueueRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 22);
+
+/**
+ * @generated from message parity.matching.v1.AdminQueueEntry
+ */
+export type AdminQueueEntry = Message<"parity.matching.v1.AdminQueueEntry"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string state = 2;
+   */
+  state: string;
+
+  /**
+   * @generated from field: string coarse_area = 3;
+   */
+  coarseArea: string;
+
+  /**
+   * @generated from field: int32 accept_miss_streak = 4;
+   */
+  acceptMissStreak: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp decline_cooldown_until = 5;
+   */
+  declineCooldownUntil?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp joined_at = 6;
+   */
+  joinedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message parity.matching.v1.AdminQueueEntry.
+ * Use `create(AdminQueueEntrySchema)` to create a new message.
+ */
+export const AdminQueueEntrySchema: GenMessage<AdminQueueEntry> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 23);
+
+/**
+ * @generated from message parity.matching.v1.AdminListQueueResponse
+ */
+export type AdminListQueueResponse = Message<"parity.matching.v1.AdminListQueueResponse"> & {
+  /**
+   * @generated from field: repeated parity.matching.v1.AdminQueueEntry entries = 1;
+   */
+  entries: AdminQueueEntry[];
+};
+
+/**
+ * Describes the message parity.matching.v1.AdminListQueueResponse.
+ * Use `create(AdminListQueueResponseSchema)` to create a new message.
+ */
+export const AdminListQueueResponseSchema: GenMessage<AdminListQueueResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 24);
+
+/**
  * @generated from enum parity.matching.v1.QueueState
  */
 export enum QueueState {
@@ -600,6 +742,30 @@ export const MatchingService: GenService<{
     methodKind: "unary";
     input: typeof DeclineProposalRequestSchema;
     output: typeof DeclineProposalResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.AdminClearPenalties
+   */
+  adminClearPenalties: {
+    methodKind: "unary";
+    input: typeof AdminClearPenaltiesRequestSchema;
+    output: typeof AdminClearPenaltiesResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.AdminClearSuppressions
+   */
+  adminClearSuppressions: {
+    methodKind: "unary";
+    input: typeof AdminClearSuppressionsRequestSchema;
+    output: typeof AdminClearSuppressionsResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.matching.v1.MatchingService.AdminListQueue
+   */
+  adminListQueue: {
+    methodKind: "unary";
+    input: typeof AdminListQueueRequestSchema;
+    output: typeof AdminListQueueResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_matching_v1_matching, 0);

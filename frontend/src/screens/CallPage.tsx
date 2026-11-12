@@ -163,6 +163,7 @@ export function CallPage() {
     const lv = initialLevelsRef.current;
     const conn = new CallConnection({
       accessToken: auth.accessToken,
+      callId,
       wsTicket: () => connHandlers.current.wsTicket(),
       roomId: state.roomId,
       peerId: state.peerId,
@@ -418,6 +419,7 @@ export function CallPage() {
       connRef.current?.hangup();
       const conn = new CallConnection({
         accessToken: auth.accessToken,
+        callId,
         wsTicket: auth.wsTicket,
         roomId: state.roomId,
         peerId: state.peerId,

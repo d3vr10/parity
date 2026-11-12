@@ -20,22 +20,23 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CallsService_Ping_FullMethodName               = "/parity.calls.v1.CallsService/Ping"
-	CallsService_GetTurnCredentials_FullMethodName = "/parity.calls.v1.CallsService/GetTurnCredentials"
-	CallsService_SignalStream_FullMethodName       = "/parity.calls.v1.CallsService/SignalStream"
-	CallsService_StartCall_FullMethodName          = "/parity.calls.v1.CallsService/StartCall"
-	CallsService_ReportConnected_FullMethodName    = "/parity.calls.v1.CallsService/ReportConnected"
-	CallsService_EndCall_FullMethodName            = "/parity.calls.v1.CallsService/EndCall"
-	CallsService_SubmitDecision_FullMethodName     = "/parity.calls.v1.CallsService/SubmitDecision"
-	CallsService_GetCallState_FullMethodName       = "/parity.calls.v1.CallsService/GetCallState"
-	CallsService_MintResumeToken_FullMethodName    = "/parity.calls.v1.CallsService/MintResumeToken"
-	CallsService_RedeemResumeToken_FullMethodName  = "/parity.calls.v1.CallsService/RedeemResumeToken"
-	CallsService_ProposeEscalation_FullMethodName  = "/parity.calls.v1.CallsService/ProposeEscalation"
-	CallsService_RespondEscalation_FullMethodName  = "/parity.calls.v1.CallsService/RespondEscalation"
-	CallsService_CancelEscalation_FullMethodName   = "/parity.calls.v1.CallsService/CancelEscalation"
-	CallsService_LowerMediaLevel_FullMethodName    = "/parity.calls.v1.CallsService/LowerMediaLevel"
-	CallsService_GetMediaState_FullMethodName      = "/parity.calls.v1.CallsService/GetMediaState"
-	CallsService_HasActiveCall_FullMethodName      = "/parity.calls.v1.CallsService/HasActiveCall"
+	CallsService_Ping_FullMethodName                 = "/parity.calls.v1.CallsService/Ping"
+	CallsService_GetTurnCredentials_FullMethodName   = "/parity.calls.v1.CallsService/GetTurnCredentials"
+	CallsService_SignalStream_FullMethodName         = "/parity.calls.v1.CallsService/SignalStream"
+	CallsService_StartCall_FullMethodName            = "/parity.calls.v1.CallsService/StartCall"
+	CallsService_ReportConnected_FullMethodName      = "/parity.calls.v1.CallsService/ReportConnected"
+	CallsService_EndCall_FullMethodName              = "/parity.calls.v1.CallsService/EndCall"
+	CallsService_SubmitDecision_FullMethodName       = "/parity.calls.v1.CallsService/SubmitDecision"
+	CallsService_GetCallState_FullMethodName         = "/parity.calls.v1.CallsService/GetCallState"
+	CallsService_MintResumeToken_FullMethodName      = "/parity.calls.v1.CallsService/MintResumeToken"
+	CallsService_RedeemResumeToken_FullMethodName    = "/parity.calls.v1.CallsService/RedeemResumeToken"
+	CallsService_ProposeEscalation_FullMethodName    = "/parity.calls.v1.CallsService/ProposeEscalation"
+	CallsService_RespondEscalation_FullMethodName    = "/parity.calls.v1.CallsService/RespondEscalation"
+	CallsService_CancelEscalation_FullMethodName     = "/parity.calls.v1.CallsService/CancelEscalation"
+	CallsService_LowerMediaLevel_FullMethodName      = "/parity.calls.v1.CallsService/LowerMediaLevel"
+	CallsService_GetMediaState_FullMethodName        = "/parity.calls.v1.CallsService/GetMediaState"
+	CallsService_HasActiveCall_FullMethodName        = "/parity.calls.v1.CallsService/HasActiveCall"
+	CallsService_ReportQualitySummary_FullMethodName = "/parity.calls.v1.CallsService/ReportQualitySummary"
 )
 
 // CallsServiceClient is the client API for CallsService service.
@@ -58,6 +59,7 @@ type CallsServiceClient interface {
 	LowerMediaLevel(ctx context.Context, in *LowerMediaLevelRequest, opts ...grpc.CallOption) (*LowerMediaLevelResponse, error)
 	GetMediaState(ctx context.Context, in *GetMediaStateRequest, opts ...grpc.CallOption) (*GetMediaStateResponse, error)
 	HasActiveCall(ctx context.Context, in *HasActiveCallRequest, opts ...grpc.CallOption) (*HasActiveCallResponse, error)
+	ReportQualitySummary(ctx context.Context, in *ReportQualitySummaryRequest, opts ...grpc.CallOption) (*ReportQualitySummaryResponse, error)
 }
 
 type callsServiceClient struct {
@@ -231,6 +233,16 @@ func (c *callsServiceClient) HasActiveCall(ctx context.Context, in *HasActiveCal
 	return out, nil
 }
 
+func (c *callsServiceClient) ReportQualitySummary(ctx context.Context, in *ReportQualitySummaryRequest, opts ...grpc.CallOption) (*ReportQualitySummaryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReportQualitySummaryResponse)
+	err := c.cc.Invoke(ctx, CallsService_ReportQualitySummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CallsServiceServer is the server API for CallsService service.
 // All implementations must embed UnimplementedCallsServiceServer
 // for forward compatibility.
@@ -251,6 +263,7 @@ type CallsServiceServer interface {
 	LowerMediaLevel(context.Context, *LowerMediaLevelRequest) (*LowerMediaLevelResponse, error)
 	GetMediaState(context.Context, *GetMediaStateRequest) (*GetMediaStateResponse, error)
 	HasActiveCall(context.Context, *HasActiveCallRequest) (*HasActiveCallResponse, error)
+	ReportQualitySummary(context.Context, *ReportQualitySummaryRequest) (*ReportQualitySummaryResponse, error)
 	mustEmbedUnimplementedCallsServiceServer()
 }
 
@@ -308,6 +321,9 @@ func (UnimplementedCallsServiceServer) GetMediaState(context.Context, *GetMediaS
 }
 func (UnimplementedCallsServiceServer) HasActiveCall(context.Context, *HasActiveCallRequest) (*HasActiveCallResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method HasActiveCall not implemented")
+}
+func (UnimplementedCallsServiceServer) ReportQualitySummary(context.Context, *ReportQualitySummaryRequest) (*ReportQualitySummaryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportQualitySummary not implemented")
 }
 func (UnimplementedCallsServiceServer) mustEmbedUnimplementedCallsServiceServer() {}
 func (UnimplementedCallsServiceServer) testEmbeddedByValue()                      {}
@@ -607,6 +623,24 @@ func _CallsService_HasActiveCall_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CallsService_ReportQualitySummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReportQualitySummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).ReportQualitySummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_ReportQualitySummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).ReportQualitySummary(ctx, req.(*ReportQualitySummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CallsService_ServiceDesc is the grpc.ServiceDesc for CallsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -673,6 +707,10 @@ var CallsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "HasActiveCall",
 			Handler:    _CallsService_HasActiveCall_Handler,
+		},
+		{
+			MethodName: "ReportQualitySummary",
+			Handler:    _CallsService_ReportQualitySummary_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

@@ -7,6 +7,7 @@ export type DesignPreferences = {
   typingSoundEnabled: boolean;
   shareTypingStatus: boolean;
   reducedMotionOverride: boolean | null;
+  telemetryEnabled: boolean;
 };
 
 const defaults: DesignPreferences = {
@@ -16,6 +17,7 @@ const defaults: DesignPreferences = {
   typingSoundEnabled: true,
   shareTypingStatus: true,
   reducedMotionOverride: null,
+  telemetryEnabled: true,
 };
 
 export function loadDesignPreferences(): DesignPreferences {

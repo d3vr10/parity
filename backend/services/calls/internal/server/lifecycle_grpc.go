@@ -3,9 +3,10 @@ package server
 import (
 	"context"
 	"errors"
+	"log/slog"
 
-	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	"github.com/google/uuid"
+	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	"github.com/parity/parity/services/calls/internal/domain"
 	"github.com/parity/parity/services/calls/internal/presence"
 	"github.com/parity/parity/services/calls/internal/store"
@@ -99,6 +100,38 @@ func (s *Server) SubmitDecision(ctx context.Context, req *callsv1.SubmitDecision
 	return &callsv1.SubmitDecisionResponse{State: callStateToProto(c.State), MutualLike: mutual}, nil
 }
 
+func (s *Server) ReportQualitySummary(_ context.Context, req *callsv1.ReportQualitySummaryRequest) (*callsv1.ReportQualitySummaryResponse, error) {
+	if req.GetCallId() == "" || req.GetUserId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "call_id and user_id required")
+	}
+	loss := req.GetPacketLossBucket()
+	if loss != "none" && loss != "low" && loss != "high" {
+		return nil, status.Error(codes.InvalidArgument, "invalid packet_loss_bucket")
+	}
+	path := req.GetIcePath()
+	if path != "direct" && path != "relay" && path != "unknown" {
+		return nil, status.Error(codes.InvalidArgument, "invalid ice_path")
+	}
+	setup := req.GetSetupTimeBucket()
+	if setup != "fast" && setup != "ok" && setup != "slow" {
+		return nil, status.Error(codes.InvalidArgument, "invalid setup_time_bucket")
+	}
+	n := req.GetInterruptionCount()
+	if n < 0 {
+		n = 0
+	}
+	if n > 20 {
+		n = 20
+	}
+	slog.Info("call quality summary",
+		"interruptions", n,
+		"loss", loss,
+		"path", path,
+		"setup", setup,
+	)
+	return &callsv1.ReportQualitySummaryResponse{}, nil
+}
+
 func (s *Server) HasActiveCall(ctx context.Context, req *callsv1.HasActiveCallRequest) (*callsv1.HasActiveCallResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())
 	if err != nil {
@@ -132,8 +165,8 @@ func (s *Server) GetCallState(ctx context.Context, req *callsv1.GetCallStateRequ
 		partner = c.UserA
 	}
 	resp := &callsv1.GetCallStateResponse{
-		State:         callStateToProto(c.State),
-		YourDecision:  decisionToProto(decisions[userID]),
+		State:           callStateToProto(c.State),
+		YourDecision:    decisionToProto(decisions[userID]),
 		PartnerDecision: decisionToProto(decisions[partner]),
 	}
 	if c.LikeWindowEndsAt != nil {

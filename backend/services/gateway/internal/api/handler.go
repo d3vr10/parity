@@ -16,6 +16,7 @@ import (
 	moderationv1 "github.com/parity/parity/gen/go/parity/moderation/v1"
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 	"github.com/parity/parity/services/gateway/internal/chatrealtime"
+	"github.com/parity/parity/services/gateway/internal/telemetrytoken"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -28,15 +29,20 @@ type Handler struct {
 	Chat         chatv1.ChatServiceClient
 	Moderation   moderationv1.ModerationServiceClient
 	ChatRealtime *chatrealtime.Hub
+	Telemetry    *telemetrytoken.Service
 	Log          *slog.Logger
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	path := strings.TrimPrefix(r.URL.Path, "/v1")
+	if path == "/telemetry/verify" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+		h.verifyTelemetryToken(w, r)
+		return
+	}
 	if h.Identity == nil || h.Matching == nil || h.Profiles == nil || h.Calls == nil || h.Chat == nil || h.Moderation == nil {
 		http.Error(w, "api unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	path := strings.TrimPrefix(r.URL.Path, "/v1")
 	if strings.HasPrefix(path, "/invites") {
 		h.serveInvites(w, r, path)
 		return
@@ -63,6 +69,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.checkUsername(w, r)
 	case path == "/contacts" && r.Method == http.MethodGet:
 		h.listContacts(w, r, userID)
+	case path == "/telemetry/token" && r.Method == http.MethodPost:
+		h.mintTelemetryToken(w, r, userID)
+	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/quality") && r.Method == http.MethodPost:
+		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/quality")
+		h.reportQualitySummary(w, r, userID, callID)
 	case path == "/queue/join" && r.Method == http.MethodPost:
 		h.joinQueue(w, r, userID)
 	case path == "/queue/leave" && r.Method == http.MethodPost:

@@ -255,6 +255,25 @@ export const api = {
       method: "POST",
       body: "{}",
     }),
+  mintTelemetryToken: (token: string) =>
+    request<{ token: string; expires_at: string }>("/v1/telemetry/token", token, {
+      method: "POST",
+      body: "{}",
+    }),
+  reportCallQuality: (
+    token: string,
+    callId: string,
+    body: {
+      interruption_count: number;
+      packet_loss_bucket: string;
+      ice_path: string;
+      setup_time_bucket: string;
+    },
+  ) =>
+    request<void>(`/v1/calls/${callId}/quality`, token, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   listChatThreads: (token: string) =>
     request<{ threads: ChatThread[] }>("/v1/chat/threads", token),
   listChatMessages: (token: string, threadId: string) =>

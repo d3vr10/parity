@@ -1,0 +1,29 @@
+groups:
+  - name: webrtc
+    interval: 30s
+    rules:
+      - alert: WebRtcIceFailures
+        expr: sum(rate(webrtc_ice_failures_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: ICE failures are elevated
+          description: Diagnose from Grafana Parity WebRTC (path, error.type, user_agent).
+      - alert: WebRtcConnectionFailures
+        expr: |
+          sum(rate(webrtc_connection_attempts_total{webrtc_connection_outcome="failed"}[10m]))
+          /
+          clamp_min(sum(rate(webrtc_connection_attempts_total[10m])), 1e-9) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 20% of WebRTC connection attempts are failing
+      - alert: WebRtcHighInterruptions
+        expr: sum(rate(webrtc_connection_interruptions_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Call interruptions are elevated

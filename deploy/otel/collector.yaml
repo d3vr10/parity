@@ -1,0 +1,61 @@
+# Browsers are untrusted writers. Metrics drop identifiers including webrtc.call.id.
+# Traces keep webrtc.call.id only (opaque); still drop IPs and user ids.
+# Prometheus scrape of the exporter; SDK uses delta temporality (aggregationTemporality=1).
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 128
+    spike_limit_mib: 32
+  attributes/metrics:
+    actions:
+      - key: user_id
+        action: delete
+      - key: call_id
+        action: delete
+      - key: webrtc.call.id
+        action: delete
+      - key: net.peer.ip
+        action: delete
+      - key: client.address
+        action: delete
+  attributes/traces:
+    actions:
+      - key: user_id
+        action: delete
+      - key: net.peer.ip
+        action: delete
+      - key: client.address
+        action: delete
+      - key: net.peer.port
+        action: delete
+  batch:
+    timeout: 5s
+    send_batch_size: 256
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    enable_open_metrics: true
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/metrics, batch]
+      exporters: [prometheus, debug]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/traces, batch]
+      exporters: [otlp/jaeger, debug]

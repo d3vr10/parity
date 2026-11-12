@@ -37,7 +37,7 @@ dev-coturn:
 
 dev-infra:
 	@bash $(COMPOSE_DIR)/ensure-env.sh
-	$(COMPOSE) up -d postgres valkey
+	$(COMPOSE) up -d postgres valkey otel-collector otel-edge prometheus jaeger grafana
 
 dev-backend:
 	bash $(BACKEND)/scripts/dev-services.sh start

@@ -8,19 +8,20 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/parity/parity/pkg/queuevalkey"
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/services/gateway/internal/api"
 	"github.com/parity/parity/services/gateway/internal/calls"
 	gwchat "github.com/parity/parity/services/gateway/internal/chat"
+	"github.com/parity/parity/services/gateway/internal/chatrealtime"
 	gwid "github.com/parity/parity/services/gateway/internal/identity"
+	gwm "github.com/parity/parity/services/gateway/internal/matching"
 	gwmod "github.com/parity/parity/services/gateway/internal/moderation"
 	gwpres "github.com/parity/parity/services/gateway/internal/presence"
-	gwm "github.com/parity/parity/services/gateway/internal/matching"
 	gwp "github.com/parity/parity/services/gateway/internal/profiles"
-	"github.com/parity/parity/services/gateway/internal/chatrealtime"
 	"github.com/parity/parity/services/gateway/internal/queuerealtime"
-	"github.com/parity/parity/pkg/queuevalkey"
+	"github.com/parity/parity/services/gateway/internal/telemetrytoken"
 	gws "github.com/parity/parity/services/gateway/internal/ws"
 )
 
@@ -122,15 +123,20 @@ func main() {
 	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Presence: presenceTracker, Log: log})
 	mux.Handle("/ws/chat", &chatrealtime.WSHandler{Identity: identityClient, Chat: chatClient, Hub: chatHub, Presence: presenceTracker, Log: log})
 	mux.Handle("/ws/queue", &queuerealtime.WSHandler{Identity: identityClient, Hub: queueHub, Presence: presenceTracker, Log: log})
+	var tel *telemetrytoken.Service
+	if secret := os.Getenv("PARITY_TELEMETRY_JWT_SECRET"); secret != "" {
+		tel = telemetrytoken.New(secret, 5*time.Minute)
+	}
 	mux.Handle("/v1/", &api.Handler{
-		Identity: identityClient,
-		Matching: matchingClient,
-		Profiles: profilesClient,
-		Calls:    callsClient,
-		Chat:       chatClient,
-		Moderation: modClient,
+		Identity:     identityClient,
+		Matching:     matchingClient,
+		Profiles:     profilesClient,
+		Calls:        callsClient,
+		Chat:         chatClient,
+		Moderation:   modClient,
 		ChatRealtime: chatHub,
-		Log:        log,
+		Telemetry:    tel,
+		Log:          log,
 	})
 
 	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
@@ -144,4 +150,3 @@ func main() {
 	<-ctx.Done()
 	_ = srv.Shutdown(context.Background())
 }
-

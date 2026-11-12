@@ -25,6 +25,7 @@ service CallsService {
   rpc LowerMediaLevel(LowerMediaLevelRequest) returns (LowerMediaLevelResponse);
   rpc GetMediaState(GetMediaStateRequest) returns (GetMediaStateResponse);
   rpc HasActiveCall(HasActiveCallRequest) returns (HasActiveCallResponse);
+  rpc ReportQualitySummary(ReportQualitySummaryRequest) returns (ReportQualitySummaryResponse);
 }
 
 enum CallState {
@@ -159,3 +160,14 @@ message HasActiveCallRequest {
 message HasActiveCallResponse {
   bool active = 1;
 }
+
+message ReportQualitySummaryRequest {
+  string call_id = 1;
+  string user_id = 2;
+  int32 interruption_count = 3;
+  string packet_loss_bucket = 4;
+  string ice_path = 5;
+  string setup_time_bucket = 6;
+}
+
+message ReportQualitySummaryResponse {}

@@ -1,0 +1,117 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "Connection success",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 1 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "targets": [
+        {
+          "expr": "sum(rate(webrtc_connection_attempts_total{webrtc_connection_outcome=\"connected\"}[15m])) / clamp_min(sum(rate(webrtc_connection_attempts_total[15m])), 1e-9)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Relay share",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 1 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "sum(rate(webrtc_rtp_round_trip_time_count{webrtc_ice_path=\"relay\"}[15m])) / clamp_min(sum(rate(webrtc_rtp_round_trip_time_count[15m])), 1e-9)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Avg setup time",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "decimals": 2 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "sum(rate(webrtc_connection_setup_duration_sum[15m])) / clamp_min(sum(rate(webrtc_connection_setup_duration_count[15m])), 1e-9)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "ICE failures",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10 } }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum by (error_type, user_agent_name) (rate(webrtc_ice_failures_total[5m]))",
+          "legendFormat": "{{error_type}} {{user_agent_name}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Interruptions",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10 } }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum(rate(webrtc_connection_interruptions_total[5m]))",
+          "legendFormat": "interruptions/s",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Inbound jitter (avg)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line" } }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum(rate(webrtc_rtp_inbound_jitter_sum[5m])) / clamp_min(sum(rate(webrtc_rtp_inbound_jitter_count[5m])), 1e-9)",
+          "legendFormat": "jitter",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Packet loss",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "drawStyle": "line" } }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum(rate(webrtc_rtp_packet_lost_total[5m])) / clamp_min(sum(rate(webrtc_rtp_packet_lost_total[5m])) + sum(rate(webrtc_rtp_packet_received_total[5m])), 1e-9)",
+          "legendFormat": "loss",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["parity", "webrtc"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "Parity WebRTC",
+  "uid": "parity-webrtc",
+  "version": 1
+}

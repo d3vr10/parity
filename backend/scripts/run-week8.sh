@@ -37,6 +37,7 @@ run_gateway() {
   export PARITY_CHAT_GRPC_ADDR=127.0.0.1:50056
   export PARITY_MODERATION_GRPC_ADDR=127.0.0.1:50054
   export PARITY_SERVICE_PRIVATE_KEY="$keys/gateway.key.pem"
+  export PARITY_TELEMETRY_JWT_SECRET="${PARITY_TELEMETRY_JWT_SECRET:-parity-dev-telemetry-secret}"
   cd "$backend/services/gateway"
   exec go run ./cmd/gateway
 }

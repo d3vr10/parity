@@ -33,6 +33,7 @@ export function SettingsPage() {
   const [typingSoundEnabled, setTypingSoundEnabled] = useState(true);
   const [shareTypingStatus, setShareTypingStatus] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [telemetryEnabled, setTelemetryEnabled] = useState(true);
   const darkMode = theme === "dark";
   const [shareOpen, setShareOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
@@ -154,6 +155,7 @@ export function SettingsPage() {
     setTypingSoundEnabled(prefs.typingSoundEnabled);
     setShareTypingStatus(prefs.shareTypingStatus);
     setReducedMotion(prefs.reducedMotionOverride === true);
+    setTelemetryEnabled(prefs.telemetryEnabled);
   }, []);
 
   const persistPrefs = (patch: Parameters<typeof saveDesignPreferences>[0]) => {
@@ -445,6 +447,28 @@ export function SettingsPage() {
             >
               Reset invite link
             </Button>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-4 border-t border-border pt-8">
+          <SectionHeader
+            align="start"
+            size="section"
+            title="Diagnostics"
+            description="Anonymous connection metrics (jitter, loss, setup time). No names, IPs, or call IDs."
+          />
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium">Call telemetry</p>
+              <p className="text-xs text-muted-foreground">Off means nothing is exported from this browser.</p>
+            </div>
+            <Switch
+              checked={telemetryEnabled}
+              onCheckedChange={(v) => {
+                setTelemetryEnabled(v);
+                persistPrefs({ telemetryEnabled: v });
+              }}
+            />
           </div>
         </section>
 

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/identity/v1/identity.proto.
  */
 export const file_parity_identity_v1_identity: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvaWRlbnRpdHkvdjEvaWRlbnRpdHkucHJvdG8SEnBhcml0eS5pZGVudGl0eS52MSInChRJc0FnZVZlcmlmaWVkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIikKFUlzQWdlVmVyaWZpZWRSZXNwb25zZRIQCgh2ZXJpZmllZBgBIAEoCCIyChpWYWxpZGF0ZUFjY2Vzc1Rva2VuUmVxdWVzdBIUCgxhY2Nlc3NfdG9rZW4YASABKAkiRAobVmFsaWRhdGVBY2Nlc3NUb2tlblJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSFAoMYWdlX3ZlcmlmaWVkGAIgASgIIicKFVJlZGVlbVdTVGlja2V0UmVxdWVzdBIOCgZ0aWNrZXQYASABKAkiKQoWUmVkZWVtV1NUaWNrZXRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJMp8DCg9JZGVudGl0eVNlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZRJkCg1Jc0FnZVZlcmlmaWVkEigucGFyaXR5LmlkZW50aXR5LnYxLklzQWdlVmVyaWZpZWRSZXF1ZXN0GikucGFyaXR5LmlkZW50aXR5LnYxLklzQWdlVmVyaWZpZWRSZXNwb25zZRJ2ChNWYWxpZGF0ZUFjY2Vzc1Rva2VuEi4ucGFyaXR5LmlkZW50aXR5LnYxLlZhbGlkYXRlQWNjZXNzVG9rZW5SZXF1ZXN0Gi8ucGFyaXR5LmlkZW50aXR5LnYxLlZhbGlkYXRlQWNjZXNzVG9rZW5SZXNwb25zZRJnCg5SZWRlZW1XU1RpY2tldBIpLnBhcml0eS5pZGVudGl0eS52MS5SZWRlZW1XU1RpY2tldFJlcXVlc3QaKi5wYXJpdHkuaWRlbnRpdHkudjEuUmVkZWVtV1NUaWNrZXRSZXNwb25zZULQAQoWY29tLnBhcml0eS5pZGVudGl0eS52MUINSWRlbnRpdHlQcm90b1ABWj1naXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9pZGVudGl0eS92MTtpZGVudGl0eXYxogIDUElYqgISUGFyaXR5LklkZW50aXR5LlYxygISUGFyaXR5XElkZW50aXR5XFYx4gIeUGFyaXR5XElkZW50aXR5XFYxXEdQQk1ldGFkYXRh6gIUUGFyaXR5OjpJZGVudGl0eTo6VjFiBnByb3RvMw", [file_parity_common_v1_common]);
+  fileDesc("CiFwYXJpdHkvaWRlbnRpdHkvdjEvaWRlbnRpdHkucHJvdG8SEnBhcml0eS5pZGVudGl0eS52MSInChRJc0FnZVZlcmlmaWVkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIikKFUlzQWdlVmVyaWZpZWRSZXNwb25zZRIQCgh2ZXJpZmllZBgBIAEoCCIyChpWYWxpZGF0ZUFjY2Vzc1Rva2VuUmVxdWVzdBIUCgxhY2Nlc3NfdG9rZW4YASABKAkiRAobVmFsaWRhdGVBY2Nlc3NUb2tlblJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSFAoMYWdlX3ZlcmlmaWVkGAIgASgIIicKFVJlZGVlbVdTVGlja2V0UmVxdWVzdBIOCgZ0aWNrZXQYASABKAkiKQoWUmVkZWVtV1NUaWNrZXRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJIigKGEFkbWluQ3JlYXRlSW52aXRlUmVxdWVzdBIMCgRjb2RlGAEgASgJIikKGUFkbWluQ3JlYXRlSW52aXRlUmVzcG9uc2USDAoEY29kZRgBIAEoCTKRBAoPSWRlbnRpdHlTZXJ2aWNlEkUKBFBpbmcSHS5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXF1ZXN0Gh4ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVzcG9uc2USZAoNSXNBZ2VWZXJpZmllZBIoLnBhcml0eS5pZGVudGl0eS52MS5Jc0FnZVZlcmlmaWVkUmVxdWVzdBopLnBhcml0eS5pZGVudGl0eS52MS5Jc0FnZVZlcmlmaWVkUmVzcG9uc2USdgoTVmFsaWRhdGVBY2Nlc3NUb2tlbhIuLnBhcml0eS5pZGVudGl0eS52MS5WYWxpZGF0ZUFjY2Vzc1Rva2VuUmVxdWVzdBovLnBhcml0eS5pZGVudGl0eS52MS5WYWxpZGF0ZUFjY2Vzc1Rva2VuUmVzcG9uc2USZwoOUmVkZWVtV1NUaWNrZXQSKS5wYXJpdHkuaWRlbnRpdHkudjEuUmVkZWVtV1NUaWNrZXRSZXF1ZXN0GioucGFyaXR5LmlkZW50aXR5LnYxLlJlZGVlbVdTVGlja2V0UmVzcG9uc2UScAoRQWRtaW5DcmVhdGVJbnZpdGUSLC5wYXJpdHkuaWRlbnRpdHkudjEuQWRtaW5DcmVhdGVJbnZpdGVSZXF1ZXN0Gi0ucGFyaXR5LmlkZW50aXR5LnYxLkFkbWluQ3JlYXRlSW52aXRlUmVzcG9uc2VC0AEKFmNvbS5wYXJpdHkuaWRlbnRpdHkudjFCDUlkZW50aXR5UHJvdG9QAVo9Z2l0aHViLmNvbS9wYXJpdHkvcGFyaXR5L2dlbi9nby9wYXJpdHkvaWRlbnRpdHkvdjE7aWRlbnRpdHl2MaICA1BJWKoCElBhcml0eS5JZGVudGl0eS5WMcoCElBhcml0eVxJZGVudGl0eVxWMeICHlBhcml0eVxJZGVudGl0eVxWMVxHUEJNZXRhZGF0YeoCFFBhcml0eTo6SWRlbnRpdHk6OlYxYgZwcm90bzM", [file_parity_common_v1_common]);
 
 /**
  * @generated from message parity.identity.v1.IsAgeVerifiedRequest
@@ -122,6 +122,42 @@ export const RedeemWSTicketResponseSchema: GenMessage<RedeemWSTicketResponse> = 
   messageDesc(file_parity_identity_v1_identity, 5);
 
 /**
+ * @generated from message parity.identity.v1.AdminCreateInviteRequest
+ */
+export type AdminCreateInviteRequest = Message<"parity.identity.v1.AdminCreateInviteRequest"> & {
+  /**
+   * Empty: identity generates a code.
+   *
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
+
+/**
+ * Describes the message parity.identity.v1.AdminCreateInviteRequest.
+ * Use `create(AdminCreateInviteRequestSchema)` to create a new message.
+ */
+export const AdminCreateInviteRequestSchema: GenMessage<AdminCreateInviteRequest> = /*@__PURE__*/
+  messageDesc(file_parity_identity_v1_identity, 6);
+
+/**
+ * @generated from message parity.identity.v1.AdminCreateInviteResponse
+ */
+export type AdminCreateInviteResponse = Message<"parity.identity.v1.AdminCreateInviteResponse"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
+
+/**
+ * Describes the message parity.identity.v1.AdminCreateInviteResponse.
+ * Use `create(AdminCreateInviteResponseSchema)` to create a new message.
+ */
+export const AdminCreateInviteResponseSchema: GenMessage<AdminCreateInviteResponse> = /*@__PURE__*/
+  messageDesc(file_parity_identity_v1_identity, 7);
+
+/**
  * @generated from service parity.identity.v1.IdentityService
  */
 export const IdentityService: GenService<{
@@ -156,6 +192,14 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof RedeemWSTicketRequestSchema;
     output: typeof RedeemWSTicketResponseSchema;
+  },
+  /**
+   * @generated from rpc parity.identity.v1.IdentityService.AdminCreateInvite
+   */
+  adminCreateInvite: {
+    methodKind: "unary";
+    input: typeof AdminCreateInviteRequestSchema;
+    output: typeof AdminCreateInviteResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_parity_identity_v1_identity, 0);

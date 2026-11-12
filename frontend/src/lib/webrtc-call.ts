@@ -32,6 +32,9 @@ import {
   type VideoSendTier,
 } from "./call-quality";
 import type { ConnectionHealth } from "./call-quality";
+import { attach, type WebrtcTelemetry, type QualitySummary } from "otel-webrtc";
+import { loadDesignPreferences } from "./design-preferences";
+import { api } from "../api/client";
 
 export type CallConnectionOptions = {
   accessToken: string;
@@ -58,6 +61,7 @@ export type CallConnectionOptions = {
   onPartnerTyping?: (typing: boolean) => void;
   onLinkHealth?: (local: ConnectionHealth, remote: ConnectionHealth) => void;
   onRemoteStream?: (stream: MediaStream | null) => void;
+  callId?: string;
 };
 
 export class CallConnection {
@@ -84,6 +88,7 @@ export class CallConnection {
   private remoteHold = new HealthHold();
   private sendTier: VideoSendTier = "high";
   private iceRestartAt = 0;
+  private telemetry: WebrtcTelemetry | null = null;
 
   constructor(private opts: CallConnectionOptions) {
     this.effOut = opts.initialEffectiveOut;
@@ -308,6 +313,7 @@ export class CallConnection {
       iceServers: [{ urls: turn.urls, username: turn.username, credential: turn.credential }],
     });
     this.pc = pc;
+    this.attachTelemetry(pc);
 
     pc.ondatachannel = (ev) => {
       if (ev.channel.label === "parity-chat") {
@@ -350,7 +356,14 @@ export class CallConnection {
       });
     };
 
+    pc.oniceconnectionstatechange = () => {
+      this.telemetry?.observeIce(pc.iceConnectionState);
+    };
     pc.onconnectionstatechange = () => {
+      this.telemetry?.observeConnection(pc.connectionState);
+      if (pc.connectionState === "failed") {
+        this.telemetry?.observeIceFailure("failed");
+      }
       if (pc.connectionState === "connected") {
         this.startQualityLoop();
         if (!this.connectedOnce) {
@@ -530,6 +543,7 @@ export class CallConnection {
     } catch {
       return;
     }
+    this.telemetry?.observe(stats);
     const snap = snapshotFromStats(pc.connectionState, stats, this.qualityPrev);
     const local = this.localHold.update(classifyLocal(snap));
     const remote = this.remoteHold.update(classifyRemote(snap));
@@ -801,12 +815,47 @@ export class CallConnection {
 
   hangup() {
     this.callEnded = true;
+    const summary = this.telemetry?.summary();
+    this.telemetry?.detach();
+    this.telemetry = null;
     this.teardownPeerConnection();
     this.ws?.close();
     this.ws = null;
     this.clearRemoteVideo();
+    if (summary && this.opts.callId && this.opts.accessToken && loadDesignPreferences().telemetryEnabled) {
+      void api.reportCallQuality(this.opts.accessToken, this.opts.callId, summary).catch(() => undefined);
+    }
+  }
+
+  private attachTelemetry(pc: RTCPeerConnection) {
+    if (this.telemetry || !loadDesignPreferences().telemetryEnabled) {
+      return;
+    }
+    const endpoint = import.meta.env.VITE_OTEL_WEBRTC_ENDPOINT ?? "/otlp";
+    try {
+      let cached: { token: string; exp: number } | null = null;
+      this.telemetry = attach({
+        pc,
+        callId: this.opts.callId,
+        endpoint,
+        serviceName: "parity-web",
+        enabled: true,
+        headers: async () => {
+          if (!cached || cached.exp - Date.now() < 30_000) {
+            const t = await api.mintTelemetryToken(this.opts.accessToken);
+            cached = { token: t.token, exp: Date.parse(t.expires_at) };
+          }
+          return { Authorization: `Bearer ${cached.token}` };
+        },
+      });
+    } catch {
+      this.telemetry = null;
+    }
   }
 }
+
+export type { QualitySummary };
+
 
 export function clearRemoteVideoElement(el: HTMLVideoElement | null): void {
   if (!el) {
