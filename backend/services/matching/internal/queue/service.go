@@ -21,9 +21,17 @@ type Service struct {
 	Store      *store.Postgres
 	Profiles   *client.Profiles
 	Moderation *client.Moderation
-	Identity   *client.Identity
-	Valkey     *queuevalkey.Client
-	Now        func() time.Time
+	Identity *client.Identity
+	Valkey   *queuevalkey.Client
+	Now      func() time.Time
+}
+
+func (s *Service) contactBlocked(ctx context.Context, a, b uuid.UUID) bool {
+	if s == nil || s.Store == nil {
+		return false
+	}
+	ok, err := s.Store.ActiveContactBlocked(ctx, a, b)
+	return err == nil && ok
 }
 
 func (s *Service) now() time.Time {
@@ -214,6 +222,9 @@ func (s *Service) RunMatchCycle(ctx context.Context) (int, error) {
 				if err != nil || !allowed {
 					return false
 				}
+				if s.contactBlocked(ctx, a.UserID, b.UserID) {
+					return false
+				}
 				sa := prefSnap(a, aWait)
 				sb := prefSnap(b, bWait)
 				aWide := expression.WideningSearch(aWait, a.RelaxationEnabled)
@@ -318,6 +329,9 @@ func hasHardCandidate(ctx context.Context, viewer store.QueueEntry, s *Service, 
 		}
 		allowed, err := s.Moderation.PairAllowed(ctx, viewer.UserID.String(), o.UserID.String())
 		if err != nil || !allowed {
+			continue
+		}
+		if s.contactBlocked(ctx, viewer.UserID, o.UserID) {
 			continue
 		}
 		so := prefSnap(o, oWait)

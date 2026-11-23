@@ -30,6 +30,35 @@ func MissPenalty(missCount int) time.Duration {
 	return d
 }
 
+const (
+	// DeclineFreePasses is how many explicit passes in a streak use only the flat cooldown.
+	DeclineFreePasses = 3
+	// DeclineStreakWindow resets the streak when the last pass was longer ago than this.
+	DeclineStreakWindow = time.Hour
+	// DeclineBackoffBase is the first escalated cooldown (pass number DeclineFreePasses+1). Doubles each pass, capped.
+	DeclineBackoffBase = 2 * time.Minute
+	DeclineBackoffCap  = 30 * time.Minute
+)
+
+// DeclineCooldownFor returns the queue cooldown after the streak-th consecutive pass (streak >= 1).
+// Up to DeclineFreePasses it is flat; beyond that it backs off exponentially.
+func DeclineCooldownFor(streak int, flat time.Duration) time.Duration {
+	if streak <= DeclineFreePasses {
+		return flat
+	}
+	d := DeclineBackoffBase
+	for i := DeclineFreePasses + 1; i < streak; i++ {
+		d *= 2
+		if d >= DeclineBackoffCap {
+			return DeclineBackoffCap
+		}
+	}
+	if d < flat {
+		return flat
+	}
+	return d
+}
+
 // DeclineCooldown is the default flat decline cooldown when no per-entry policy is stored.
 var DeclineCooldown = time.Duration(DefaultDeclineCooldownSeconds) * time.Second
 

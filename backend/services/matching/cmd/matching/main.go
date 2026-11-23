@@ -83,8 +83,8 @@ func main() {
 		Store:      pg,
 		Profiles:   prof,
 		Moderation: mod,
-		Identity:   ident,
-		Valkey:     valkeyClient,
+		Identity: ident,
+		Valkey:   valkeyClient,
 	}
 	prop := &proposal.Service{
 		Store:      pg,

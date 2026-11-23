@@ -348,6 +348,10 @@ func (p *Postgres) TryProposeOnce(ctx context.Context, now time.Time, filterByLa
 			if err != nil || suppressed {
 				continue
 			}
+			blocked, err := p.ActiveContactBlocked(ctx, a.UserID, b.UserID)
+			if err != nil || blocked {
+				continue
+			}
 			s := pairScore(a, b)
 			if pair == nil || s > best {
 				best = s
@@ -395,6 +399,10 @@ func (p *Postgres) TryProposeOnce(ctx context.Context, now time.Time, filterByLa
 	}
 	suppressed, err := pairSuppressedTx(ctx, tx, a.UserID, b.UserID, now)
 	if err != nil || suppressed {
+		return ProposeResult{}, nil
+	}
+	blocked, err := activeContactBlockedTx(ctx, tx, a.UserID, b.UserID)
+	if err != nil || blocked {
 		return ProposeResult{}, nil
 	}
 	propID := uuid.New()
@@ -643,7 +651,7 @@ func commitProposalTx(ctx context.Context, tx pgx.Tx, pr Proposal, now time.Time
 	} {
 		_, err = tx.Exec(ctx, `
 			UPDATE queue_entries
-			SET state = $2, partner_user_id = $3, matched_at = $4, accept_miss_streak = 0
+			SET state = $2, partner_user_id = $3, matched_at = $4, accept_miss_streak = 0, decline_streak = 0
 			WHERE user_id = $1 AND proposal_id = $5 AND state = $6`,
 			pair.userID, StateCommitted, pair.partner, now, pr.ID, StateProposed,
 		)
@@ -691,23 +699,33 @@ func releaseProposalDeclineTx(ctx context.Context, tx pgx.Tx, pr Proposal, now t
 	if err != nil {
 		return err
 	}
-	var cooldownSec int
+	var (
+		cooldownSec int
+		streak      int
+		lastAt      *time.Time
+	)
 	err = tx.QueryRow(ctx, `
-		SELECT decline_cooldown_seconds FROM queue_entries WHERE user_id = $1`, decliner,
-	).Scan(&cooldownSec)
+		SELECT decline_cooldown_seconds, decline_streak, last_decline_at
+		FROM queue_entries WHERE user_id = $1`, decliner,
+	).Scan(&cooldownSec, &streak, &lastAt)
 	if err != nil {
 		return err
 	}
 	if cooldownSec <= 0 {
 		cooldownSec = domain.DefaultDeclineCooldownSeconds
 	}
-	cooldownUntil := now.Add(time.Duration(cooldownSec) * time.Second)
+	if lastAt == nil || now.Sub(*lastAt) > domain.DeclineStreakWindow {
+		streak = 0
+	}
+	streak++
+	flat := time.Duration(cooldownSec) * time.Second
+	cooldownUntil := now.Add(domain.DeclineCooldownFor(streak, flat))
 	_, err = tx.Exec(ctx, `
 		UPDATE queue_entries
 		SET state = $2, partner_user_id = NULL, proposal_id = NULL, matched_at = NULL,
-		    decline_cooldown_until = COALESCE(decline_cooldown_until, $3)
+		    decline_cooldown_until = $3, decline_streak = $6, last_decline_at = $7
 		WHERE user_id = $1 AND proposal_id = $4 AND state = $5`,
-		decliner, StateLeft, cooldownUntil, pr.ID, StateProposed,
+		decliner, StateLeft, cooldownUntil, pr.ID, StateProposed, streak, now,
 	)
 	if err != nil {
 		return err
@@ -934,7 +952,7 @@ func (p *Postgres) ClearPenalties(ctx context.Context, userID *uuid.UUID) (int64
 	if userID != nil {
 		tag, err := p.pool.Exec(ctx, `
 			UPDATE queue_entries
-			SET decline_cooldown_until = NULL, accept_miss_streak = 0
+			SET decline_cooldown_until = NULL, accept_miss_streak = 0, decline_streak = 0, last_decline_at = NULL
 			WHERE user_id = $1`, *userID)
 		if err != nil {
 			return 0, err
@@ -943,7 +961,7 @@ func (p *Postgres) ClearPenalties(ctx context.Context, userID *uuid.UUID) (int64
 	}
 	tag, err := p.pool.Exec(ctx, `
 		UPDATE queue_entries
-		SET decline_cooldown_until = NULL, accept_miss_streak = 0`)
+		SET decline_cooldown_until = NULL, accept_miss_streak = 0, decline_streak = 0, last_decline_at = NULL`)
 	if err != nil {
 		return 0, err
 	}
