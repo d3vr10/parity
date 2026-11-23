@@ -47,6 +47,23 @@ services:
       retries: 10
     mem_limit: 128m
 
+  rustfs:
+    image: rustfs/rustfs:latest
+    ports:
+      - "9000:9000"
+    environment:
+      RUSTFS_ACCESS_KEY: ${PARITY_PROFILES_S3_ACCESS_KEY:-parity-profiles}
+      RUSTFS_SECRET_KEY: ${PARITY_PROFILES_S3_SECRET_KEY:-parity-profiles-dev-secret}
+      RUSTFS_ADDRESS: ":9000"
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/minio/health/live || wget -q -O /dev/null http://127.0.0.1:9000/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+
   coturn:
     image: coturn/coturn:4.6.3
     network_mode: host
@@ -126,3 +143,4 @@ services:
 
 volumes:
   postgres_data:
+  rustfs_data:
