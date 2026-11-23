@@ -76,6 +76,8 @@ chat:
     - gateway
   /parity.chat.v1.ChatService/ListMessages:
     - gateway
+  /parity.chat.v1.ChatService/AckThreadReceipts:
+    - gateway
   /parity.chat.v1.ChatService/UpdateConversationUserState:
     - gateway
   /parity.chat.v1.ChatService/OpenConversation:
@@ -93,8 +95,6 @@ chat:
     - gateway
   /parity.chat.v1.ChatService/AuthorizeSignupFromInvite:
     - identity
-  /parity.chat.v1.ChatService/AdminBackfillContacts:
-    - parityctl
 matching:
   /parity.matching.v1.MatchingService/Ping:
     - moderation
@@ -119,6 +119,12 @@ matching:
   /parity.matching.v1.MatchingService/AdminClearSuppressions:
     - parityctl
   /parity.matching.v1.MatchingService/AdminListQueue:
+    - parityctl
+  /parity.matching.v1.MatchingService/NotifyActiveContact:
+    - chat
+  /parity.matching.v1.MatchingService/NotifyContactRemoved:
+    - chat
+  /parity.matching.v1.MatchingService/AdminReplaceActiveContactBlocks:
     - parityctl
 profiles:
   /parity.profiles.v1.ProfilesService/Ping:
@@ -148,6 +154,19 @@ profiles:
     - gateway
   /parity.profiles.v1.ProfilesService/GetPreferencesCatalog:
     - gateway
+  /parity.profiles.v1.ProfilesService/PutAvatar:
+    - gateway
+  /parity.profiles.v1.ProfilesService/DeleteAvatar:
+    - gateway
+  /parity.profiles.v1.ProfilesService/GetAvatar:
+    - gateway
+  /parity.profiles.v1.ProfilesService/GetPrivacySettings:
+    - gateway
+  /parity.profiles.v1.ProfilesService/UpdatePrivacySettings:
+    - gateway
+  /parity.profiles.v1.ProfilesService/EvaluatePrivacy:
+    - gateway
+    - presence
 presence:
   /parity.presence.v1.PresenceService/Ping:
     - gateway
