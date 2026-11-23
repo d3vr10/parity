@@ -20,6 +20,7 @@ type Server struct {
 	Store      *store.Postgres
 	Moderation PairModeration
 	Profiles   InviterProfiles
+	Matching   ContactMatching
 
 	inviteCreateLimiter  *rateLimiter
 	invitePreviewLimiter *rateLimiter
@@ -51,6 +52,7 @@ func (s *Server) EnsureThreadFromMutualLike(ctx context.Context, req *chatv1.Ens
 	if err != nil {
 		return nil, status.Error(codes.Internal, "internal")
 	}
+	s.syncActiveContact(ctx, userA, userB)
 	return &chatv1.EnsureThreadFromMutualLikeResponse{ThreadId: threadID.String()}, nil
 }
 
@@ -164,14 +166,34 @@ func (s *Server) ListMessages(ctx context.Context, req *chatv1.ListMessagesReque
 	}
 	out := make([]*chatv1.Message, 0, len(rows))
 	for _, m := range rows {
-		out = append(out, &chatv1.Message{
-			Id:           m.ID.String(),
-			SenderUserId: m.SenderUserID.String(),
-			Body:         m.Body,
-			CreatedAt:    timestamppb.New(m.CreatedAt),
-		})
+		out = append(out, messageToProto(m))
 	}
 	return &chatv1.ListMessagesResponse{Messages: out}, nil
+}
+
+func (s *Server) AckThreadReceipts(ctx context.Context, req *chatv1.AckThreadReceiptsRequest) (*chatv1.AckThreadReceiptsResponse, error) {
+	if s.Store == nil {
+		return nil, status.Error(codes.Unimplemented, "store unavailable")
+	}
+	threadID, err := uuid.Parse(req.GetThreadId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid thread_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	if err := s.assertCanMessage(ctx, threadID, userID); err != nil {
+		return nil, err
+	}
+	ack, err := s.Store.AckReceipts(ctx, threadID, userID, req.GetDelivered(), req.GetRead())
+	if err != nil {
+		return nil, mapStoreErr(err)
+	}
+	return &chatv1.AckThreadReceiptsResponse{
+		DeliveredIds: uuidsToStrings(ack.DeliveredIDs),
+		ReadIds:      uuidsToStrings(ack.ReadIDs),
+	}, nil
 }
 
 func (s *Server) UpdateConversationUserState(ctx context.Context, req *chatv1.UpdateConversationUserStateRequest) (*chatv1.UpdateConversationUserStateResponse, error) {
@@ -246,6 +268,7 @@ func (s *Server) RemoveContact(ctx context.Context, req *chatv1.RemoveContactReq
 	if err := s.Store.RemoveContact(ctx, userID, partnerID); err != nil {
 		return nil, mapStoreErr(err)
 	}
+	s.syncContactRemoved(ctx, userID, partnerID)
 	return &chatv1.RemoveContactResponse{}, nil
 }
 
@@ -273,6 +296,30 @@ func (s *Server) AreContacts(ctx context.Context, req *chatv1.AreContactsRequest
 		return nil, status.Error(codes.Internal, "internal")
 	}
 	return &chatv1.AreContactsResponse{Contacts: allowed}, nil
+}
+
+func messageToProto(m store.Message) *chatv1.Message {
+	out := &chatv1.Message{
+		Id:           m.ID.String(),
+		SenderUserId: m.SenderUserID.String(),
+		Body:         m.Body,
+		CreatedAt:    timestamppb.New(m.CreatedAt),
+	}
+	if m.DeliveredAt != nil {
+		out.DeliveredAt = timestamppb.New(*m.DeliveredAt)
+	}
+	if m.ReadAt != nil {
+		out.ReadAt = timestamppb.New(*m.ReadAt)
+	}
+	return out
+}
+
+func uuidsToStrings(ids []uuid.UUID) []string {
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		out = append(out, id.String())
+	}
+	return out
 }
 
 func callIDString(id *uuid.UUID) string {

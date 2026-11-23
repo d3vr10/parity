@@ -115,6 +115,7 @@ func (s *Server) RedeemInvite(ctx context.Context, req *chatv1.RedeemInviteReque
 		}
 		return nil, status.Error(codes.Internal, "internal")
 	}
+	s.syncActiveContact(ctx, inviterID, redeemerID)
 	return &chatv1.RedeemInviteResponse{
 		InviterUserId: result.InviterID.String(),
 		ThreadId:      result.ThreadID.String(),

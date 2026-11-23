@@ -1,9 +1,5 @@
 -- Invite-link contacts + nullable call_id for invite-originated threads.
 
-ALTER TABLE contacts
-    ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'mutual_like'
-        CHECK (source IN ('mutual_like', 'invite_link'));
-
 ALTER TABLE chat_threads
     ALTER COLUMN call_id DROP NOT NULL;
 

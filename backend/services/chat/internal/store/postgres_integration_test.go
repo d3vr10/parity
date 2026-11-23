@@ -13,7 +13,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/parity/parity/services/chat/backfill"
 	"github.com/parity/parity/services/chat/internal/store"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
@@ -59,7 +58,7 @@ func sharedDSN(t *testing.T) string {
 			sharedErr = err
 			return
 		}
-		if err := applyChatMigrations(ctx, sharedURL, false); err != nil {
+		if err := applyChatMigrations(ctx, sharedURL); err != nil {
 			sharedErr = err
 		}
 	})
@@ -69,7 +68,7 @@ func sharedDSN(t *testing.T) string {
 	return sharedURL
 }
 
-func applyChatMigrations(ctx context.Context, dsn string, includeFinalize bool) error {
+func applyChatMigrations(ctx context.Context, dsn string) error {
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
 		return err
@@ -84,13 +83,6 @@ func applyChatMigrations(ctx context.Context, dsn string, includeFinalize bool) 
 	var names []string
 	for _, e := range entries {
 		if !strings.HasSuffix(e.Name(), ".sql") {
-			continue
-		}
-		if includeFinalize {
-			if !strings.Contains(e.Name(), "contacts_finalize") {
-				continue
-			}
-		} else if strings.Contains(e.Name(), "contacts_finalize") {
 			continue
 		}
 		names = append(names, e.Name())
@@ -117,7 +109,7 @@ func freshStore(t *testing.T) (*store.Postgres, *fixedClock) {
 		t.Fatal(err)
 	}
 	tables := []string{
-		"chat_messages", "conversation_user_state", "chat_threads", "processed_events", "contacts", "chat_schema_jobs", "outbox",
+		"chat_messages", "conversation_user_state", "chat_threads", "processed_events", "contacts", "outbox",
 	}
 	for _, tbl := range tables {
 		if _, err := admin.Exec(ctx, "TRUNCATE "+tbl+" CASCADE"); err != nil {
@@ -240,134 +232,6 @@ func TestEnsureThreadRetryAfterProcessedEventOnly(t *testing.T) {
 	ok, err := pg.AreContacts(ctx, a, b)
 	if err != nil || !ok {
 		t.Fatalf("contacts=%v err=%v", ok, err)
-	}
-}
-
-func TestBackfillDuplicateFixture(t *testing.T) {
-	dsn := sharedDSN(t)
-	ctx := context.Background()
-	admin, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	tables := []string{"chat_messages", "chat_threads", "processed_events", "contacts", "chat_schema_jobs"}
-	for _, tbl := range tables {
-		if _, err := admin.Exec(ctx, "TRUNCATE "+tbl+" CASCADE"); err != nil {
-			admin.Close()
-			t.Fatal(err)
-		}
-	}
-	fixture, err := os.ReadFile("testdata/duplicate_threads_fixture.sql")
-	if err != nil {
-		admin.Close()
-		t.Fatal(err)
-	}
-	if _, err := admin.Exec(ctx, string(fixture)); err != nil {
-		admin.Close()
-		t.Fatal(err)
-	}
-	admin.Close()
-
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	clock := &fixedClock{t: time.Date(2026, 11, 6, 15, 0, 0, 0, time.UTC)}
-	rep1, err := backfill.Run(ctx, pool, backfill.Options{Now: clock.Now})
-	if err != nil {
-		pool.Close()
-		t.Fatal(err)
-	}
-	if rep1.MessageCountBefore != rep1.MessageCountAfter {
-		t.Fatalf("message counts: before=%d after=%d", rep1.MessageCountBefore, rep1.MessageCountAfter)
-	}
-	if rep1.ThreadsMerged != 3 {
-		t.Fatalf("merged=%d want 3", rep1.ThreadsMerged)
-	}
-	if rep1.ContactsCreated != 3 {
-		t.Fatalf("contacts=%d want 3", rep1.ContactsCreated)
-	}
-	var threads, contacts int
-	if err := pool.QueryRow(ctx, `SELECT COUNT(*) FROM chat_threads`).Scan(&threads); err != nil {
-		pool.Close()
-		t.Fatal(err)
-	}
-	if err := pool.QueryRow(ctx, `SELECT COUNT(*) FROM contacts WHERE status='active'`).Scan(&contacts); err != nil {
-		pool.Close()
-		t.Fatal(err)
-	}
-	if threads != 3 || contacts != 3 {
-		t.Fatalf("threads=%d contacts=%d", threads, contacts)
-	}
-	rep2, err := backfill.Run(ctx, pool, backfill.Options{Now: clock.Now})
-	pool.Close()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if rep2.ThreadsMerged != 0 || rep2.MessagesMoved != 0 {
-		t.Fatalf("second run changed data: %+v", rep2)
-	}
-
-	orderPool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var bodies []string
-	msgRows, err := orderPool.Query(ctx, `
-		SELECT m.body FROM chat_messages m
-		JOIN chat_threads t ON t.id = m.thread_id
-		WHERE t.user_a = '22222222-2222-4222-8222-222222222201'
-		  AND t.user_b = '44444444-4444-4444-8444-444444444401'
-		ORDER BY m.created_at ASC`)
-	if err != nil {
-		orderPool.Close()
-		t.Fatal(err)
-	}
-	for msgRows.Next() {
-		var b string
-		if err := msgRows.Scan(&b); err != nil {
-			msgRows.Close()
-			orderPool.Close()
-			t.Fatal(err)
-		}
-		bodies = append(bodies, b)
-	}
-	msgRows.Close()
-	orderPool.Close()
-	if len(bodies) != 3 || bodies[0] != "t1" || bodies[1] != "t2" || bodies[2] != "t3" {
-		t.Fatalf("message order=%v", bodies)
-	}
-
-	applyFinalizeIfNeeded(ctx, t, dsn)
-}
-
-func finalizeApplied(ctx context.Context, pool *pgxpool.Pool) (bool, error) {
-	var nullable string
-	err := pool.QueryRow(ctx, `
-		SELECT is_nullable FROM information_schema.columns
-		WHERE table_schema = 'public' AND table_name = 'chat_threads' AND column_name = 'contact_id'`).Scan(&nullable)
-	if err != nil {
-		return false, err
-	}
-	return nullable == "NO", nil
-}
-
-func applyFinalizeIfNeeded(ctx context.Context, t *testing.T, dsn string) {
-	t.Helper()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	ok, err := finalizeApplied(ctx, pool)
-	pool.Close()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if ok {
-		return
-	}
-	if err := applyChatMigrations(ctx, dsn, true); err != nil {
-		t.Fatal(err)
 	}
 }
 

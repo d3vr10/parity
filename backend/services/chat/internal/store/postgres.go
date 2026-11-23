@@ -27,6 +27,8 @@ type Message struct {
 	SenderUserID uuid.UUID
 	Body         string
 	CreatedAt    time.Time
+	DeliveredAt  *time.Time
+	ReadAt       *time.Time
 }
 
 type Postgres struct {
@@ -260,7 +262,7 @@ func (p *Postgres) ListMessages(ctx context.Context, threadID, userID uuid.UUID,
 		limit = 50
 	}
 	rows, err := p.pool.Query(ctx, `
-		SELECT id, thread_id, sender_user_id, body, created_at FROM chat_messages
+		SELECT id, thread_id, sender_user_id, body, created_at, delivered_at, read_at FROM chat_messages
 	 WHERE thread_id = $1 ORDER BY created_at ASC LIMIT $2`, threadID, limit)
 	if err != nil {
 		return nil, err
@@ -269,12 +271,71 @@ func (p *Postgres) ListMessages(ctx context.Context, threadID, userID uuid.UUID,
 	var out []Message
 	for rows.Next() {
 		var m Message
-		if err := rows.Scan(&m.ID, &m.ThreadID, &m.SenderUserID, &m.Body, &m.CreatedAt); err != nil {
+		if err := rows.Scan(&m.ID, &m.ThreadID, &m.SenderUserID, &m.Body, &m.CreatedAt, &m.DeliveredAt, &m.ReadAt); err != nil {
 			return nil, err
 		}
 		out = append(out, m)
 	}
 	return out, rows.Err()
+}
+
+type ReceiptAck struct {
+	DeliveredIDs []uuid.UUID
+	ReadIDs      []uuid.UUID
+}
+
+func (p *Postgres) AckReceipts(ctx context.Context, threadID, userID uuid.UUID, delivered, read bool) (ReceiptAck, error) {
+	var out ReceiptAck
+	if err := p.participant(ctx, threadID, userID); err != nil {
+		return out, err
+	}
+	if !delivered && !read {
+		return out, nil
+	}
+	now := p.now()
+	if delivered || read {
+		rows, err := p.pool.Query(ctx, `
+			UPDATE chat_messages
+			SET delivered_at = COALESCE(delivered_at, $3)
+			WHERE thread_id = $1 AND sender_user_id <> $2 AND delivered_at IS NULL
+			RETURNING id`, threadID, userID, now)
+		if err != nil {
+			return out, err
+		}
+		out.DeliveredIDs, err = scanIDs(rows)
+		if err != nil {
+			return out, err
+		}
+	}
+	if read {
+		rows, err := p.pool.Query(ctx, `
+			UPDATE chat_messages
+			SET read_at = COALESCE(read_at, $3),
+			    delivered_at = COALESCE(delivered_at, $3)
+			WHERE thread_id = $1 AND sender_user_id <> $2 AND read_at IS NULL
+			RETURNING id`, threadID, userID, now)
+		if err != nil {
+			return out, err
+		}
+		out.ReadIDs, err = scanIDs(rows)
+		if err != nil {
+			return out, err
+		}
+	}
+	return out, nil
+}
+
+func scanIDs(rows pgx.Rows) ([]uuid.UUID, error) {
+	defer rows.Close()
+	var ids []uuid.UUID
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
 }
 
 func (p *Postgres) AreContacts(ctx context.Context, userA, userB uuid.UUID) (bool, error) {

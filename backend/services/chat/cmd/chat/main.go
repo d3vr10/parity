@@ -13,6 +13,7 @@ import (
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
 	srv "github.com/parity/parity/services/chat/internal/server"
+	"github.com/parity/parity/services/chat/internal/matching"
 	"github.com/parity/parity/services/chat/internal/moderation"
 	"github.com/parity/parity/services/chat/internal/profiles"
 	"github.com/parity/parity/services/chat/internal/store"
@@ -65,6 +66,17 @@ func main() {
 		}
 	}
 
+	var matchClient *matching.Client
+	if cfg.PrivateKeyPath != "" {
+		mc, matchConn, err := matching.Dial(ctx, cfg.Peers.Matching, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("matching client unavailable; queue may re-match contacts", "err", err)
+		} else {
+			defer matchConn.Close()
+			matchClient = mc
+		}
+	}
+
 	registry, err := grpcauth.LoadRegistry(cfg.RegistryPath)
 	if err != nil {
 		panic(err)
@@ -83,7 +95,7 @@ func main() {
 		panic(err)
 	}
 	s := grpc.NewServer(opts...)
-	chatv1.RegisterChatServiceServer(s, srv.NewChatServer(pg, modClient, profClient))
+	chatv1.RegisterChatServiceServer(s, srv.NewChatServer(pg, modClient, profClient, matchClient))
 	health.RegisterGRPC(s)
 
 	mux := http.NewServeMux()

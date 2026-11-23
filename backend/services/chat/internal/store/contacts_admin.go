@@ -125,7 +125,7 @@ func (p *Postgres) ListMessagesFiltered(ctx context.Context, threadID, userID uu
 		limit = 50
 	}
 	rows, err := p.pool.Query(ctx, `
-		SELECT m.id, m.thread_id, m.sender_user_id, m.body, m.created_at
+		SELECT m.id, m.thread_id, m.sender_user_id, m.body, m.created_at, m.delivered_at, m.read_at
 		FROM chat_messages m
 		LEFT JOIN conversation_user_state s ON s.thread_id = m.thread_id AND s.user_id = $2
 		WHERE m.thread_id = $1
@@ -139,7 +139,7 @@ func (p *Postgres) ListMessagesFiltered(ctx context.Context, threadID, userID uu
 	var out []Message
 	for rows.Next() {
 		var m Message
-		if err := rows.Scan(&m.ID, &m.ThreadID, &m.SenderUserID, &m.Body, &m.CreatedAt); err != nil {
+		if err := rows.Scan(&m.ID, &m.ThreadID, &m.SenderUserID, &m.Body, &m.CreatedAt, &m.DeliveredAt, &m.ReadAt); err != nil {
 			return nil, err
 		}
 		out = append(out, m)
