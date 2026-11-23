@@ -106,6 +106,14 @@ type IdentityConfig struct {
 	CORSOrigins      string `yaml:"cors_origins" env:"PARITY_CORS_ORIGINS"`
 	WebAuthnRPID     string `yaml:"webauthn_rp_id" env:"PARITY_WEBAUTHN_RP_ID" envDefault:"localhost"`
 	WebAuthnOrigin   string `yaml:"webauthn_origin" env:"PARITY_WEBAUTHN_ORIGIN" envDefault:"http://localhost:5173"`
+	AppOrigin        string `yaml:"app_origin" env:"PARITY_APP_ORIGIN" envDefault:"http://localhost:5173"`
+	GoogleClientID     string `yaml:"google_client_id" env:"PARITY_GOOGLE_CLIENT_ID"`
+	GoogleClientSecret string `yaml:"google_client_secret" env:"PARITY_GOOGLE_CLIENT_SECRET"`
+	SMTPHost string `yaml:"smtp_host" env:"PARITY_SMTP_HOST"`
+	SMTPPort string `yaml:"smtp_port" env:"PARITY_SMTP_PORT" envDefault:"587"`
+	SMTPUser string `yaml:"smtp_user" env:"PARITY_SMTP_USER"`
+	SMTPPass string `yaml:"smtp_pass" env:"PARITY_SMTP_PASS"`
+	SMTPFrom string `yaml:"smtp_from" env:"PARITY_SMTP_FROM"`
 }
 
 func (c IdentityConfig) FlatConfig() Config { return c.Base.FlatConfig() }

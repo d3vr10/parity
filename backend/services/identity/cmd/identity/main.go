@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -16,11 +17,14 @@ import (
 	"github.com/parity/parity/pkg/usertoken"
 	"github.com/parity/parity/services/identity/internal/chat"
 	"github.com/parity/parity/services/identity/internal/httpapi"
+	"github.com/parity/parity/services/identity/internal/mailer"
 	"github.com/parity/parity/services/identity/internal/profiles"
 	"github.com/parity/parity/services/identity/internal/refresh"
 	"github.com/parity/parity/services/identity/internal/server"
 	"github.com/parity/parity/services/identity/internal/store"
 	idwebauthn "github.com/parity/parity/services/identity/internal/webauthn"
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
 	"google.golang.org/grpc"
 )
 
@@ -90,7 +94,23 @@ func main() {
 			chatClient = cc
 		}
 	}
-	api := &httpapi.API{Store: pg, Refresh: refreshSvc, Signer: signer, Verifier: verifier, WebAuthn: wa, Profiles: profClient, Chat: chatClient}
+	var googleCfg *oauth2.Config
+	if idCfg.GoogleClientID != "" && idCfg.GoogleClientSecret != "" {
+		redirect := strings.TrimRight(idCfg.AppOrigin, "/") + "/v1/auth/google/callback"
+		googleCfg = &oauth2.Config{
+			ClientID:     idCfg.GoogleClientID,
+			ClientSecret: idCfg.GoogleClientSecret,
+			RedirectURL:  redirect,
+			Scopes:       []string{"openid", "email", "profile"},
+			Endpoint:     google.Endpoint,
+		}
+	}
+	api := &httpapi.API{
+		Store: pg, Refresh: refreshSvc, Signer: signer, Verifier: verifier, WebAuthn: wa,
+		Profiles: profClient, Chat: chatClient, Google: googleCfg,
+		Mailer: mailer.New(idCfg.SMTPHost, idCfg.SMTPPort, idCfg.SMTPUser, idCfg.SMTPPass, idCfg.SMTPFrom, log),
+		AppOrigin: idCfg.AppOrigin, Log: log,
+	}
 	grpcSrv := &server.GRPC{Store: pg, Verifier: verifier}
 
 	registry, err := grpcauth.LoadRegistry(cfg.RegistryPath)

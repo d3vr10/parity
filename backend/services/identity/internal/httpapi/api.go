@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -15,22 +16,28 @@ import (
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 	"github.com/parity/parity/pkg/usertoken"
 	"github.com/parity/parity/services/identity/internal/chat"
+	"github.com/parity/parity/services/identity/internal/mailer"
 	"github.com/parity/parity/services/identity/internal/profiles"
 	"github.com/parity/parity/services/identity/internal/refresh"
 	"github.com/parity/parity/services/identity/internal/store"
 	idwebauthn "github.com/parity/parity/services/identity/internal/webauthn"
+	"golang.org/x/oauth2"
 )
 
 const refreshCookieName = "parity_refresh"
 
 type API struct {
-	Store    *store.Postgres
-	Refresh  *refresh.Service
-	Signer   *usertoken.Signer
-	Verifier *usertoken.Verifier
-	WebAuthn *idwebauthn.Provider
-	Profiles *profiles.Client
-	Chat     *chat.Client
+	Store      *store.Postgres
+	Refresh    *refresh.Service
+	Signer     *usertoken.Signer
+	Verifier   *usertoken.Verifier
+	WebAuthn   *idwebauthn.Provider
+	Profiles   *profiles.Client
+	Chat       *chat.Client
+	Google     *oauth2.Config
+	Mailer     mailer.Sender
+	AppOrigin  string
+	Log        *slog.Logger
 }
 
 func (a *API) Router() http.Handler {
@@ -40,9 +47,17 @@ func (a *API) Router() http.Handler {
 	r.Get("/v1/auth/username/check", a.checkUsername)
 	r.Post("/v1/auth/login/begin", a.loginBegin)
 	r.Post("/v1/auth/login/finish", a.loginFinish)
+	r.Post("/v1/auth/passkeys/begin", a.passkeyAddBegin)
+	r.Post("/v1/auth/passkeys/finish", a.passkeyAddFinish)
+	r.Post("/v1/auth/device-link/create", a.deviceLinkCreate)
+	r.Post("/v1/auth/device-link/redeem", a.deviceLinkRedeem)
 	r.Post("/v1/auth/refresh", a.refreshToken)
 	r.Post("/v1/auth/logout", a.logout)
 	r.Post("/v1/auth/ws-ticket", a.wsTicket)
+	r.Get("/v1/auth/google/start", a.googleStart)
+	r.Get("/v1/auth/google/callback", a.googleCallback)
+	r.Post("/v1/auth/email/start", a.emailStart)
+	r.Get("/v1/auth/email/finish", a.emailFinish)
 	return r
 }
 
@@ -178,6 +193,124 @@ func (a *API) checkUsername(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, out)
 }
 
+func (a *API) deviceLinkCreate(w http.ResponseWriter, r *http.Request) {
+	userID, err := a.userIDFromFullBearer(r)
+	if err != nil {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	code, expiresAt, err := a.Store.CreateDeviceLinkCode(r.Context(), userID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, map[string]any{
+		"code":       code,
+		"expires_at": expiresAt.Format(time.RFC3339),
+	})
+}
+
+func (a *API) deviceLinkRedeem(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Code string `json:"code"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Code == "" {
+		http.Error(w, "code required", http.StatusBadRequest)
+		return
+	}
+	code := strings.ToUpper(strings.TrimSpace(body.Code))
+	userID, err := a.Store.RedeemDeviceLinkCode(r.Context(), code)
+	if errors.Is(err, store.ErrNotFound) {
+		http.Error(w, "invalid or expired code", http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	verified, err := a.Store.IsAgeVerified(r.Context(), userID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	access, exp, err := a.Signer.MintPasskeyEnrollment(userID.String(), verified)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, map[string]any{
+		"access_token": access,
+		"expires_at":   exp.Format(time.RFC3339),
+		"scope":        usertoken.ScopePasskeyEnroll,
+	})
+}
+
+func (a *API) passkeyAddBegin(w http.ResponseWriter, r *http.Request) {
+	userID, _, err := a.userIDFromPasskeyBearer(r)
+	if err != nil {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	if _, err := a.Store.IsAgeVerified(r.Context(), userID); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	opts, sessionID, err := a.WebAuthn.BeginRegistration(r.Context(), userID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, map[string]any{
+		"session_id": sessionID.String(),
+		"options":    opts,
+	})
+}
+
+func (a *API) passkeyAddFinish(w http.ResponseWriter, r *http.Request) {
+	userID, scope, err := a.userIDFromPasskeyBearer(r)
+	if err != nil {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	var body struct {
+		SessionID string          `json:"session_id"`
+		Response  json.RawMessage `json:"response"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid body", http.StatusBadRequest)
+		return
+	}
+	sessionID, err := uuid.Parse(body.SessionID)
+	if err != nil {
+		http.Error(w, "invalid session_id", http.StatusBadRequest)
+		return
+	}
+	finishReq, err := http.NewRequest(http.MethodPost, "/", bytes.NewReader(body.Response))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	finishReq.Header.Set("Content-Type", "application/json")
+	if _, err := a.WebAuthn.FinishRegistration(r.Context(), userID, sessionID, finishReq); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if scope == usertoken.ScopePasskeyEnroll {
+		verified, err := a.Store.IsAgeVerified(r.Context(), userID)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		a.issueSession(w, r, userID, verified)
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true})
+}
+
 func (a *API) loginBegin(w http.ResponseWriter, r *http.Request) {
 	opts, sessionID, err := a.WebAuthn.BeginLogin(r.Context())
 	if err != nil {
@@ -258,12 +391,12 @@ func (a *API) wsTicket(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
-	userID, _, err := a.Verifier.Parse(token)
-	if err != nil {
+	claims, err := a.Verifier.ParseClaims(token)
+	if err != nil || claims.Scope != "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
-	uid, err := uuid.Parse(userID)
+	uid, err := uuid.Parse(claims.Subject)
 	if err != nil {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -281,13 +414,7 @@ func (a *API) wsTicket(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) issueSession(w http.ResponseWriter, r *http.Request, userID uuid.UUID, ageVerified bool) {
-	refreshRaw, err := a.Refresh.Issue(r.Context(), userID)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	setRefreshCookie(w, refreshRaw)
-	access, _, err := a.Signer.Mint(userID.String(), ageVerified)
+	access, err := a.issueSessionCookie(w, r, userID, ageVerified)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -295,12 +422,100 @@ func (a *API) issueSession(w http.ResponseWriter, r *http.Request, userID uuid.U
 	writeJSON(w, map[string]string{"access_token": access})
 }
 
+func (a *API) issueSessionCookie(w http.ResponseWriter, r *http.Request, userID uuid.UUID, ageVerified bool) (string, error) {
+	refreshRaw, err := a.Refresh.Issue(r.Context(), userID)
+	if err != nil {
+		return "", err
+	}
+	setRefreshCookie(w, refreshRaw)
+	access, _, err := a.Signer.Mint(userID.String(), ageVerified)
+	return access, err
+}
+
+func (a *API) appRedirect(w http.ResponseWriter, r *http.Request, path string) {
+	origin := strings.TrimRight(a.AppOrigin, "/")
+	if origin == "" {
+		origin = "http://localhost:5173"
+	}
+	http.Redirect(w, r, origin+path, http.StatusFound)
+}
+
+func (a *API) createInvitedUser(r *http.Request, inviteCode, inviteToken, username string) (uuid.UUID, error) {
+	if inviteCode == "" && inviteToken == "" {
+		return uuid.Nil, errInviteRequired
+	}
+	var userID uuid.UUID
+	var err error
+	if inviteToken != "" {
+		userID, err = a.WebAuthn.NewUserForInviteSignup(r.Context())
+		if err != nil {
+			return uuid.Nil, err
+		}
+		if a.Chat != nil {
+			if err := a.Chat.AuthorizeSignupFromInvite(r.Context(), inviteToken, userID.String()); err != nil {
+				return uuid.Nil, errInviteRequired
+			}
+		}
+	} else {
+		userID, err = a.WebAuthn.NewUserForRegistration(r.Context(), inviteCode)
+		if err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				return uuid.Nil, errInviteRequired
+			}
+			return uuid.Nil, err
+		}
+	}
+	if a.Profiles != nil && username != "" {
+		if err := a.Profiles.ReserveUsername(r.Context(), userID.String(), username); err != nil {
+			return uuid.Nil, err
+		}
+		_ = a.Profiles.ConfirmUsername(r.Context(), userID.String(), username)
+	}
+	return userID, nil
+}
+
+var errInviteRequired = errors.New("invite required")
+
 func bearerToken(r *http.Request) string {
 	h := r.Header.Get("Authorization")
 	if strings.HasPrefix(h, "Bearer ") {
 		return strings.TrimPrefix(h, "Bearer ")
 	}
 	return ""
+}
+
+func (a *API) userIDFromFullBearer(r *http.Request) (uuid.UUID, error) {
+	claims, err := a.bearerClaims(r)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if claims.Scope != "" {
+		return uuid.Nil, errors.New("limited token")
+	}
+	return uuid.Parse(claims.Subject)
+}
+
+func (a *API) userIDFromPasskeyBearer(r *http.Request) (uuid.UUID, string, error) {
+	claims, err := a.bearerClaims(r)
+	if err != nil {
+		return uuid.Nil, "", err
+	}
+	if claims.Scope != "" && claims.Scope != usertoken.ScopePasskeyEnroll {
+		return uuid.Nil, "", errors.New("invalid scope")
+	}
+	uid, err := uuid.Parse(claims.Subject)
+	if err != nil {
+		return uuid.Nil, "", err
+	}
+	return uid, claims.Scope, nil
+}
+
+func (a *API) bearerClaims(r *http.Request) (*usertoken.Claims, error) {
+	token := bearerToken(r)
+	if token == "" {
+		return nil, errors.New("missing token")
+	}
+	return a.Verifier.ParseClaims(token)
 }
 
 func setRefreshCookie(w http.ResponseWriter, raw string) {
