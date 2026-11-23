@@ -81,7 +81,7 @@ export function LikeWindowDialog() {
     setYourDecision("like");
     if (resp.mutual_like) {
       sfx.mutualLike();
-      toast("You both liked. Chat is open");
+      toast("You are now contacts.");
       for (let i = 0; i < 12; i++) {
         const { threads } = await api.listChatThreads(auth.accessToken);
         const t = threads.find((x) => x.call_id === callId);

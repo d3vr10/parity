@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { api, ApiError, type Profile, type QueueStatus } from "./api/client";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { useQueueTabPresence } from "./lib/queue-presence";
 import { mergeQueuePatch, queueRealtime } from "./lib/queue-realtime";
@@ -29,6 +30,8 @@ const SessionContext = createContext<SessionState | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
+  const location = useLocation();
+  const onCall = location.pathname.startsWith("/call/");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [needsProfile, setNeedsProfile] = useState(false);
@@ -97,7 +100,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const inQueue =
     queue.state === "waiting" || queue.state === "proposed" || queue.state === "committed";
-  const queuePolling = inQueue;
+  const queuePolling = inQueue && !onCall;
 
   useQueueTabPresence(auth.accessToken, queuePolling);
 

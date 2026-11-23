@@ -4,14 +4,21 @@ import { useAuth } from "../AuthContext";
 import { ShareInvitePanel } from "../components/share-invite-panel";
 import { notifyInviteReady, openInviteShare } from "../lib/invite-share";
 import { Shell } from "../components/shell";
-import { SectionHeader, ListRow, ContactMark, EmptyState, PageSkeleton } from "../components/parity";
+import { SectionHeader, ListRow, PartnerMark, EmptyState, PageSkeleton } from "../components/parity";
 import { Button } from "../components/ui/button";
 import { usePendingVisual } from "../lib/use-pending-visual";
 
 export function ContactsPage() {
   const auth = useAuth();
   const [contacts, setContacts] = useState<
-    { contact_id: string; partner_user_id: string; thread_id: string; partner_label?: string }[]
+    {
+      contact_id: string;
+      partner_user_id: string;
+      thread_id: string;
+      partner_label?: string;
+      has_avatar?: boolean;
+      avatar_version?: number;
+    }[]
   >([]);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
@@ -84,7 +91,15 @@ export function ContactsPage() {
                   }
                 }}
                 title={label}
-                leading={<ContactMark id={c.partner_user_id} name={label} size="md" decorative />}
+                leading={
+                  <PartnerMark
+                    id={c.partner_user_id}
+                    name={label}
+                    hasAvatar={c.has_avatar}
+                    avatarVersion={c.avatar_version}
+                    size="md"
+                  />
+                }
               />
             );
           })}

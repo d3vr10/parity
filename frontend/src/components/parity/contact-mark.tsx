@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { cn } from "../../lib/utils";
+import { useContactPhoto } from "../../hooks/use-contact-photo";
 
 export type ContactMarkSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type Presence = "online" | "away";
@@ -28,6 +29,7 @@ type ContactMarkContactProps = ContactMarkBaseProps & {
   variant?: "contact";
   id: string;
   name: string;
+  photoUrl?: string | null;
   presence?: Presence | null;
   decorative?: boolean;
 };
@@ -71,7 +73,7 @@ export function ContactMark(props: ContactMarkProps) {
     );
   }
 
-  const { id, name, presence, decorative } = props;
+  const { id, name, presence, decorative, photoUrl } = props;
   const hue = hueFromId(id);
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   const back = `oklch(var(--mark-back-l) var(--mark-back-c) ${hue})`;
@@ -86,22 +88,31 @@ export function ContactMark(props: ContactMarkProps) {
       className={cn("relative inline-flex shrink-0", props.className)}
       style={{ width: px, height: px }}
     >
-      <svg viewBox="0 0 48 48" width={px} height={px} aria-hidden>
-        <circle cx="18.5" cy="18.5" r="15" style={{ fill: back }} />
-        <circle cx="29.5" cy="29.5" r="15" style={{ fill: front }} />
-        {size !== "xs" && (
-          <text
-            x="29.5"
-            y="30"
-            textAnchor="middle"
-            dominantBaseline="central"
-            className="font-display"
-            style={{ fill: "var(--mark-ink)", fontSize: 15, fontWeight: 650 }}
-          >
-            {initial}
-          </text>
-        )}
-      </svg>
+      {photoUrl ? (
+        <img
+          src={photoUrl}
+          alt=""
+          className="size-full overflow-hidden rounded-full object-cover"
+          draggable={false}
+        />
+      ) : (
+        <svg viewBox="0 0 48 48" width={px} height={px} aria-hidden>
+          <circle cx="18.5" cy="18.5" r="15" style={{ fill: back }} />
+          <circle cx="29.5" cy="29.5" r="15" style={{ fill: front }} />
+          {size !== "xs" && (
+            <text
+              x="29.5"
+              y="30"
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="font-display"
+              style={{ fill: "var(--mark-ink)", fontSize: 15, fontWeight: 650 }}
+            >
+              {initial}
+            </text>
+          )}
+        </svg>
+      )}
       {presence && (
         <span
           aria-hidden
@@ -114,6 +125,25 @@ export function ContactMark(props: ContactMarkProps) {
       )}
     </span>
   );
+}
+
+export function PartnerMark({
+  id,
+  name,
+  hasAvatar,
+  avatarVersion,
+  size = "md",
+  decorative = true,
+}: {
+  id: string;
+  name: string;
+  hasAvatar?: boolean;
+  avatarVersion?: number;
+  size?: ContactMarkSize;
+  decorative?: boolean;
+}) {
+  const photoUrl = useContactPhoto(id, hasAvatar, avatarVersion);
+  return <ContactMark id={id} name={name} photoUrl={photoUrl} size={size} decorative={decorative} />;
 }
 
 export function ContactMarkPair({ children, className }: { children: React.ReactNode; className?: string }) {

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, type PreferencesCatalog, type UserMatchPreferences, ApiError } from "../api/client";
+import { api, type PreferencesCatalog, type PrivacySettings, type UserMatchPreferences, ApiError } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useSession } from "../SessionContext";
 import { PresetPicker } from "../components/preset-picker";
-import { SectionHeader } from "../components/parity";
+import { PartnerMark, SectionHeader } from "../components/parity";
 import { Shell } from "../components/shell";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -46,6 +46,14 @@ export function SettingsPage() {
   const [topics, setTopics] = useState<string[]>([]);
   const [prefSaving, setPrefSaving] = useState(false);
   const [prefError, setPrefError] = useState<string | null>(null);
+  const [privacy, setPrivacy] = useState<PrivacySettings | null>(null);
+  const [avatarVersion, setAvatarVersion] = useState<number | undefined>();
+  const [hasAvatar, setHasAvatar] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [hideContacts, setHideContacts] = useState<
+    { partner_user_id: string; partner_label?: string; has_avatar?: boolean; avatar_version?: number }[]
+  >([]);
 
   useEffect(() => {
     if (p) {
@@ -146,6 +154,27 @@ export function SettingsPage() {
       setPrefSaving(false);
     }
   };
+
+  useEffect(() => {
+    if (!auth.accessToken) {
+      return;
+    }
+    void api
+      .getPrivacy(auth.accessToken)
+      .then(setPrivacy)
+      .catch(() => setPrivacy(null));
+    void api
+      .listContacts(auth.accessToken)
+      .then((r) => setHideContacts(r.contacts ?? []))
+      .catch(() => setHideContacts([]));
+    if (p?.user_id) {
+      void api.fetchAvatarBlob(auth.accessToken, p.user_id).then((blob) => {
+        if (blob) {
+          setHasAvatar(true);
+        }
+      });
+    }
+  }, [auth.accessToken, p?.user_id]);
 
   useEffect(() => {
     const prefs = loadDesignPreferences();
@@ -375,11 +404,165 @@ export function SettingsPage() {
             title="Profile"
             description="How you appear to people you’ve matched with."
           />
+          {p?.user_id ? (
+            <div className="flex flex-wrap items-center gap-4">
+              <PartnerMark
+                id={p.user_id}
+                name={p.username || p.display_name || "You"}
+                hasAvatar={hasAvatar}
+                avatarVersion={avatarVersion}
+                size="lg"
+              />
+              <div className="flex flex-col gap-2">
+                <input
+                  id="avatar-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file || !auth.accessToken) {
+                      return;
+                    }
+                    setAvatarBusy(true);
+                    setAvatarError(null);
+                    try {
+                      const { avatar_version } = await api.putAvatar(auth.accessToken, file);
+                      setHasAvatar(true);
+                      setAvatarVersion(avatar_version);
+                    } catch (err) {
+                      setAvatarError(err instanceof Error ? err.message : "Could not update photo");
+                    } finally {
+                      setAvatarBusy(false);
+                    }
+                  }}
+                />
+                <Button type="button" variant="outline" disabled={avatarBusy} asChild>
+                  <label htmlFor="avatar-file">{hasAvatar ? "Change photo" : "Add photo"}</label>
+                </Button>
+                {hasAvatar ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={avatarBusy}
+                    onClick={async () => {
+                      if (!auth.accessToken) {
+                        return;
+                      }
+                      setAvatarBusy(true);
+                      setAvatarError(null);
+                      try {
+                        await api.deleteAvatar(auth.accessToken);
+                        setHasAvatar(false);
+                        setAvatarVersion(undefined);
+                      } catch (err) {
+                        setAvatarError(err instanceof Error ? err.message : "Could not remove photo");
+                      } finally {
+                        setAvatarBusy(false);
+                      }
+                    }}
+                  >
+                    Remove photo
+                  </Button>
+                ) : null}
+                <p className="text-xs text-muted-foreground">JPEG stored at 256–512px. 3 changes per day, 10 per week. Removing does not count.</p>
+                {avatarError ? <p className="text-xs text-destructive">{avatarError}</p> : null}
+              </div>
+            </div>
+          ) : null}
+          {privacy ? (
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium">Show profile photo</p>
+                  <p className="text-xs text-muted-foreground">Contacts see your photo unless you hide it from them.</p>
+                </div>
+                <Switch
+                  checked={privacy.show_avatar}
+                  onCheckedChange={(v) => {
+                    const next = { ...privacy, show_avatar: v };
+                    setPrivacy(next);
+                    if (auth.accessToken) {
+                      void api.putPrivacy(auth.accessToken, { show_avatar: v, hides: next.hides });
+                    }
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium">Last seen</p>
+                  <p className="text-xs text-muted-foreground">Both of you must allow this, like WhatsApp.</p>
+                </div>
+                <Switch
+                  checked={privacy.show_last_seen}
+                  onCheckedChange={(v) => {
+                    const next = { ...privacy, show_last_seen: v };
+                    setPrivacy(next);
+                    if (auth.accessToken) {
+                      void api.putPrivacy(auth.accessToken, { show_last_seen: v, hides: next.hides });
+                    }
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium">Online</p>
+                  <p className="text-xs text-muted-foreground">Both of you must allow this.</p>
+                </div>
+                <Switch
+                  checked={privacy.show_online}
+                  onCheckedChange={(v) => {
+                    const next = { ...privacy, show_online: v };
+                    setPrivacy(next);
+                    if (auth.accessToken) {
+                      void api.putPrivacy(auth.accessToken, { show_online: v, hides: next.hides });
+                    }
+                  }}
+                />
+              </div>
+              {hideContacts.length > 0 ? (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Hide photo from</p>
+                  <p className="text-xs text-muted-foreground">One-way. They can still show theirs to you.</p>
+                  <ul className="flex flex-col gap-2">
+                    {hideContacts.map((c) => {
+                      const hide = (privacy.hides ?? []).find((h) => h.user_id === c.partner_user_id);
+                      return (
+                        <li key={c.partner_user_id} className="flex items-center justify-between gap-3">
+                          <span className="truncate text-sm">{c.partner_label ?? "Someone"}</span>
+                          <Switch
+                            checked={Boolean(hide?.hide_avatar)}
+                            onCheckedChange={(v) => {
+                              const hides = (privacy.hides ?? []).filter((h) => h.user_id !== c.partner_user_id);
+                              if (v || hide?.hide_last_seen || hide?.hide_online) {
+                                hides.push({
+                                  user_id: c.partner_user_id,
+                                  hide_avatar: v,
+                                  hide_last_seen: Boolean(hide?.hide_last_seen),
+                                  hide_online: Boolean(hide?.hide_online),
+                                });
+                              }
+                              const next = { ...privacy, hides };
+                              setPrivacy(next);
+                              if (auth.accessToken) {
+                                void api.putPrivacy(auth.accessToken, next);
+                              }
+                            }}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           <div className="space-y-2">
             <Label htmlFor="display-name">Display name</Label>
             <Input
               id="display-name"
-              defaultValue={p?.display_name ?? ""}
+              defaultValue={p?.display_name?.trim() || p?.username || ""}
               onBlur={(e) => {
                 if (auth.accessToken) {
                   void api.putSocialProfile(auth.accessToken, { display_name: e.target.value });

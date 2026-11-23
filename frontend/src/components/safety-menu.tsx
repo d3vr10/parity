@@ -14,6 +14,7 @@ const REPORT_CATEGORIES = [
   { id: "harassment", label: "Harassment" },
   { id: "threats", label: "Threats" },
   { id: "spam", label: "Spam" },
+  { id: "profile_photo", label: "Profile photo" },
   { id: "other", label: "Other" },
 ] as const;
 

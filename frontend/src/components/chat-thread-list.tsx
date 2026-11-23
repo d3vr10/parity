@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ArchiveIcon, CheckIcon, PinIcon, Trash2Icon, VolumeXIcon, XIcon } from "lucide-react";
+import { ArchiveIcon, CheckIcon, EyeOffIcon, PinIcon, VolumeXIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { api, type ChatThread } from "../api/client";
 import { useAuth } from "../AuthContext";
-import { ListRow, ContactMark } from "./parity";
+import { ListRow, PartnerMark } from "./parity";
 import { Button } from "./ui/button";
 import { cn } from "../lib/utils";
 import { formatShortTime } from "../lib/format-time";
@@ -51,6 +51,7 @@ export function ChatThreadList({
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const pressTimer = useRef<number | null>(null);
   const skipClick = useRef(false);
   const pressOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -123,6 +124,7 @@ export function ChatThreadList({
     } finally {
       setBusy(false);
       setConfirmDelete(false);
+      setConfirmClear(false);
     }
   };
 
@@ -180,6 +182,15 @@ export function ChatThreadList({
     );
   };
 
+  const clearSelected = async () => {
+    await applyPatches(
+      selected,
+      { clear_history: true },
+      selected.length === 1 ? "Chat cleared for you" : "Chats cleared for you",
+      (t) => t,
+    );
+  };
+
   const deleteSelected = async () => {
     if (!auth.accessToken || busy || selected.length === 0) {
       return;
@@ -193,7 +204,7 @@ export function ChatThreadList({
       toast(selected.length === 1 ? "Conversation hidden" : "Conversations hidden");
       exitSelect();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not delete chats");
+      toast.error(e instanceof Error ? e.message : "Could not hide chats");
     } finally {
       setBusy(false);
       setConfirmDelete(false);
@@ -243,7 +254,13 @@ export function ChatThreadList({
                 selecting ? (
                   <SelectionMark selected={isOn} />
                 ) : (
-                  <ContactMark id={t.partner_user_id} name={label} size="md" decorative />
+                  <PartnerMark
+                    id={t.partner_user_id}
+                    name={label}
+                    hasAvatar={t.has_avatar}
+                    avatarVersion={t.avatar_version}
+                    size="md"
+                  />
                 )
               }
               trailing={
@@ -288,7 +305,7 @@ export function ChatThreadList({
                 <span className="sr-only">Cancel</span>
               </Button>
             </div>
-            <div className={cn("grid gap-2", variant === "inbox" ? "grid-cols-4" : "grid-cols-3")}>
+            <div className={cn("grid gap-2", variant === "inbox" ? "grid-cols-5" : "grid-cols-4")}>
               {variant === "inbox" ? (
                 <Button type="button" variant="outline" size="sm" disabled={busy || selected.length === 0} onClick={() => void pinSelected()}>
                   <PinIcon className="size-4" aria-hidden />
@@ -298,6 +315,15 @@ export function ChatThreadList({
               <Button type="button" variant="outline" size="sm" disabled={busy || selected.length === 0} onClick={() => void archiveSelected()}>
                 <ArchiveIcon className="size-4" aria-hidden />
                 {variant === "archives" ? "Restore" : "Archive"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy || selected.length === 0}
+                onClick={() => setConfirmClear(true)}
+              >
+                Clear
               </Button>
               <Button type="button" variant="outline" size="sm" disabled={busy || selected.length === 0} onClick={() => void muteSelected()}>
                 <VolumeXIcon className="size-4" aria-hidden />
@@ -311,8 +337,8 @@ export function ChatThreadList({
                 disabled={busy || selected.length === 0}
                 onClick={() => setConfirmDelete(true)}
               >
-                <Trash2Icon className="size-4" aria-hidden />
-                Delete
+                <EyeOffIcon className="size-4" aria-hidden />
+                Hide
               </Button>
             </div>
           </div>
@@ -321,22 +347,43 @@ export function ChatThreadList({
         <p className="pt-2 text-caption text-muted-foreground">Touch and hold a chat to select several.</p>
       )}
 
+      <Dialog open={confirmClear} onOpenChange={setConfirmClear}>
+        <DialogContent className="max-w-sm text-center shadow-lift">
+          <DialogHeader className="text-center sm:text-center">
+            <DialogTitle className="font-display text-display-md">
+              {selected.length === 1 ? "Clear this chat?" : `Clear ${selected.length} chats?`}
+            </DialogTitle>
+            <DialogDescription>
+              Messages disappear for you only. The conversation and contact stay. They keep their copy.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Button variant="outline" className="h-12" onClick={() => setConfirmClear(false)}>
+              Keep
+            </Button>
+            <Button variant="outline" className="h-12 text-alert" disabled={busy} onClick={() => void clearSelected()}>
+              Clear
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent className="max-w-sm text-center shadow-lift">
           <DialogHeader className="text-center sm:text-center">
             <DialogTitle className="font-display text-display-md">
-              {selected.length === 1 ? "Delete this chat?" : `Delete ${selected.length} chats?`}
+              {selected.length === 1 ? "Hide this conversation?" : `Hide ${selected.length} conversations?`}
             </DialogTitle>
             <DialogDescription>
-              They disappear from your list only. The other person keeps their copy.
+              Messages are kept. You can reopen it from New chat or Contacts. The other person keeps their copy.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Button variant="outline" className="h-12" onClick={() => setConfirmDelete(false)}>
               Keep
             </Button>
-            <Button variant="destructive" className="h-12" disabled={busy} onClick={() => void deleteSelected()}>
-              Delete
+            <Button variant="outline" className="h-12 text-alert" disabled={busy} onClick={() => void deleteSelected()}>
+              Hide
             </Button>
           </div>
         </DialogContent>
