@@ -1,4 +1,5 @@
 import type { Preset } from "../types/preset";
+import { tryRefreshAccessToken } from "./auth-bridge";
 
 const apiBase = () => import.meta.env.VITE_API_BASE ?? "";
 
@@ -18,12 +19,19 @@ async function request<T>(
   path: string,
   accessToken: string,
   init?: RequestInit,
+  retried = false,
 ): Promise<T> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${accessToken}`,
     ...(init?.body ? { "Content-Type": "application/json" } : {}),
   };
   const res = await fetch(`${apiBase()}${path}`, { ...init, headers });
+  if (res.status === 401 && !retried) {
+    const next = await tryRefreshAccessToken();
+    if (next) {
+      return request<T>(path, next, init, true);
+    }
+  }
   if (!res.ok) {
     const text = await res.text();
     let body: unknown = text;
@@ -129,10 +137,26 @@ export type ChatThread = {
   call_id: string;
   partner_user_id: string;
   partner_label?: string;
+  has_avatar?: boolean;
+  avatar_version?: number;
   created_at?: string;
   pinned?: boolean;
   muted?: boolean;
   archived?: boolean;
+};
+
+export type PrivacyHide = {
+  user_id: string;
+  hide_avatar: boolean;
+  hide_last_seen: boolean;
+  hide_online: boolean;
+};
+
+export type PrivacySettings = {
+  show_avatar: boolean;
+  show_last_seen: boolean;
+  show_online: boolean;
+  hides: PrivacyHide[];
 };
 
 export type ChatMessage = {
@@ -140,6 +164,8 @@ export type ChatMessage = {
   sender_user_id: string;
   body: string;
   created_at?: string;
+  delivered_at?: string;
+  read_at?: string;
 };
 
 async function publicGet<T>(path: string): Promise<T> {
@@ -169,10 +195,41 @@ export const api = {
       token,
     ),
   listContacts: (token: string) =>
-    request<{ contacts: { contact_id: string; partner_user_id: string; thread_id: string; partner_label?: string }[] }>(
-      "/v1/contacts",
-      token,
-    ),
+    request<{
+      contacts: {
+        contact_id: string;
+        partner_user_id: string;
+        thread_id: string;
+        partner_label?: string;
+        has_avatar?: boolean;
+        avatar_version?: number;
+      }[];
+    }>("/v1/contacts", token),
+  putAvatar: async (token: string, file: Blob) => {
+    const res = await fetch(`${apiBase()}/v1/profile/avatar`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: file,
+    });
+    if (!res.ok) {
+      throw new ApiError(await res.text(), res.status);
+    }
+    return (await res.json()) as { avatar_version: number };
+  },
+  deleteAvatar: (token: string) => request<{ ok: boolean }>("/v1/profile/avatar", token, { method: "DELETE" }),
+  getPrivacy: (token: string) => request<PrivacySettings>("/v1/privacy", token),
+  putPrivacy: (token: string, body: Partial<PrivacySettings> & { hides?: PrivacyHide[] }) =>
+    request<PrivacySettings>("/v1/privacy", token, { method: "PUT", body: JSON.stringify(body) }),
+  fetchAvatarBlob: async (token: string, userId: string, version?: number) => {
+    const q = version != null ? `?v=${version}` : "";
+    const res = await fetch(`${apiBase()}/v1/users/${userId}/avatar${q}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      return null;
+    }
+    return res.blob();
+  },
   patchChatState: (
     token: string,
     threadId: string,
@@ -282,6 +339,11 @@ export const api = {
     request<{ message_id: string }>(`/v1/chat/threads/${threadId}/messages`, token, {
       method: "POST",
       body: JSON.stringify({ body, idempotency_key: idempotencyKey }),
+    }),
+  ackChatReceipts: (token: string, threadId: string, body: { delivered?: boolean; read?: boolean }) =>
+    request<{ delivered_ids: string[]; read_ids: string[] }>(`/v1/chat/threads/${threadId}/receipts`, token, {
+      method: "POST",
+      body: JSON.stringify(body),
     }),
   blockUser: (token: string, blockedUserId: string) =>
     request<{ ok: boolean }>("/v1/safety/block", token, {
