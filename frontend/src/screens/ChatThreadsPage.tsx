@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ChevronRight } from "lucide-react";
+import { Archive, ChevronRight, SquarePen } from "lucide-react";
 import { api, type ChatThread } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { ShareInvitePanel } from "../components/share-invite-panel";
 import { ChatThreadList } from "../components/chat-thread-list";
+import { NewChatPicker } from "../components/new-chat-picker";
 import { Shell } from "../components/shell";
 import { SectionHeader, ListRow, EmptyState, PageSkeleton } from "../components/parity";
 import { Button } from "../components/ui/button";
@@ -18,6 +19,7 @@ export function ChatThreadsPage() {
   const [error, setError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const showSkeleton = usePendingVisual(loading);
 
   const { active, archivedCount } = useMemo(() => {
@@ -53,7 +55,7 @@ export function ChatThreadsPage() {
   };
 
   return (
-    <Shell className="gap-6">
+    <Shell className="gap-6 pb-24">
       <SectionHeader
         size="page"
         title="Chats"
@@ -76,7 +78,7 @@ export function ChatThreadsPage() {
         <EmptyState
           className="max-w-lg py-8"
           title="No conversations yet"
-          body="Finish a call and tap like on each other to open a thread here."
+          body="Finish a call and like each other, or start a chat with a contact."
           illustration="waiting"
           action={
             <div className="flex flex-col items-center gap-2 sm:flex-row">
@@ -113,6 +115,17 @@ export function ChatThreadsPage() {
         </div>
       ) : null}
       <ShareInvitePanel open={shareOpen} onOpenChange={setShareOpen} shareUrl={shareUrl} />
+      <NewChatPicker open={pickerOpen} onOpenChange={setPickerOpen} threads={threads} />
+      <Button
+        type="button"
+        size="icon"
+        className="fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-lift md:right-8 md:bottom-8"
+        onClick={() => setPickerOpen(true)}
+        aria-label="New chat"
+        title="New chat"
+      >
+        <SquarePen className="size-6" aria-hidden />
+      </Button>
     </Shell>
   );
 }
