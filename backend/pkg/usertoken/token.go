@@ -13,9 +13,15 @@ import (
 
 const issuer = "parity-identity"
 
+// ScopePasskeyEnroll limits the token to identity passkey enrollment routes only.
+const ScopePasskeyEnroll = "passkey_enroll"
+
+const enrollmentTokenTTL = 15 * time.Minute
+
 type Claims struct {
 	jwt.RegisteredClaims
-	AgeVerified bool `json:"age_verified"`
+	AgeVerified bool   `json:"age_verified"`
+	Scope       string `json:"scope,omitempty"`
 }
 
 type Signer struct {
@@ -55,9 +61,21 @@ func LoadVerifierFromPrivate(path string) (*Verifier, error) {
 }
 
 func (s *Signer) Mint(userID string, ageVerified bool) (string, time.Time, error) {
-	exp := time.Now().Add(s.ttl)
+	return s.MintScoped(userID, ageVerified, "", s.ttl)
+}
+
+func (s *Signer) MintPasskeyEnrollment(userID string, ageVerified bool) (string, time.Time, error) {
+	return s.MintScoped(userID, ageVerified, ScopePasskeyEnroll, enrollmentTokenTTL)
+}
+
+func (s *Signer) MintScoped(userID string, ageVerified bool, scope string, ttl time.Duration) (string, time.Time, error) {
+	if ttl <= 0 {
+		ttl = s.ttl
+	}
+	exp := time.Now().Add(ttl)
 	claims := Claims{
 		AgeVerified: ageVerified,
+		Scope:       scope,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    issuer,
 			Subject:   userID,
@@ -70,7 +88,7 @@ func (s *Signer) Mint(userID string, ageVerified bool) (string, time.Time, error
 	return raw, exp, err
 }
 
-func (v *Verifier) Parse(accessToken string) (userID string, ageVerified bool, err error) {
+func (v *Verifier) ParseClaims(accessToken string) (*Claims, error) {
 	parsed, err := jwt.ParseWithClaims(accessToken, &Claims{}, func(t *jwt.Token) (any, error) {
 		if t.Method != jwt.SigningMethodEdDSA {
 			return nil, fmt.Errorf("unexpected signing method")
@@ -78,14 +96,22 @@ func (v *Verifier) Parse(accessToken string) (userID string, ageVerified bool, e
 		return v.pub, nil
 	})
 	if err != nil {
-		return "", false, err
+		return nil, err
 	}
 	claims, ok := parsed.Claims.(*Claims)
 	if !ok || !parsed.Valid {
-		return "", false, fmt.Errorf("invalid token")
+		return nil, fmt.Errorf("invalid token")
 	}
 	if claims.Issuer != issuer {
-		return "", false, fmt.Errorf("invalid issuer")
+		return nil, fmt.Errorf("invalid issuer")
+	}
+	return claims, nil
+}
+
+func (v *Verifier) Parse(accessToken string) (userID string, ageVerified bool, err error) {
+	claims, err := v.ParseClaims(accessToken)
+	if err != nil {
+		return "", false, err
 	}
 	return claims.Subject, claims.AgeVerified, nil
 }

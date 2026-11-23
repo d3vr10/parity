@@ -41,11 +41,14 @@ func (s *GRPC) IsAgeVerified(ctx context.Context, req *identityv1.IsAgeVerifiedR
 }
 
 func (s *GRPC) ValidateAccessToken(_ context.Context, req *identityv1.ValidateAccessTokenRequest) (*identityv1.ValidateAccessTokenResponse, error) {
-	userID, age, err := s.Verifier.Parse(req.GetAccessToken())
+	claims, err := s.Verifier.ParseClaims(req.GetAccessToken())
 	if err != nil {
 		return nil, err
 	}
-	return &identityv1.ValidateAccessTokenResponse{UserId: userID, AgeVerified: age}, nil
+	if claims.Scope != "" {
+		return nil, status.Error(codes.Unauthenticated, "limited token")
+	}
+	return &identityv1.ValidateAccessTokenResponse{UserId: claims.Subject, AgeVerified: claims.AgeVerified}, nil
 }
 
 func (s *GRPC) RedeemWSTicket(ctx context.Context, req *identityv1.RedeemWSTicketRequest) (*identityv1.RedeemWSTicketResponse, error) {
