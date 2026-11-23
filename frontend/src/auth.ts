@@ -4,10 +4,16 @@ import {
   type PublicKeyCredentialCreationOptionsJSON,
   type PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/browser";
+import { tryRefreshAccessToken } from "./api/auth-bridge";
 
 const authBase = () => import.meta.env.VITE_IDENTITY_HTTP ?? "";
 
-async function postJSON<T>(path: string, body?: unknown, accessToken?: string): Promise<T> {
+async function postJSON<T>(
+  path: string,
+  body?: unknown,
+  accessToken?: string,
+  retried = false,
+): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
@@ -18,6 +24,12 @@ async function postJSON<T>(path: string, body?: unknown, accessToken?: string): 
     credentials: "include",
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (res.status === 401 && accessToken && !retried && path !== "/v1/auth/refresh") {
+    const next = await tryRefreshAccessToken();
+    if (next) {
+      return postJSON(path, body, next, true);
+    }
+  }
   if (!res.ok) {
     const text = await res.text();
     throw new Error(text || res.statusText);
@@ -92,9 +104,32 @@ export async function loginWithPasskey(): Promise<string> {
   return finish.access_token;
 }
 
+let refreshInFlight: Promise<string> | null = null;
+
+/** Serialize refresh so Strict Mode / concurrent callers cannot rotate-reuse-revoke the family. */
 export async function refreshAccessToken(): Promise<string> {
-  const res = await postJSON<TokenResponse>("/v1/auth/refresh");
-  return res.access_token;
+  if (refreshInFlight) {
+    return refreshInFlight;
+  }
+  refreshInFlight = postJSON<TokenResponse>("/v1/auth/refresh")
+    .then((res) => res.access_token)
+    .finally(() => {
+      refreshInFlight = null;
+    });
+  return refreshInFlight;
+}
+
+export function accessTokenExpiresAtMs(token: string): number | null {
+  try {
+    const part = token.split(".")[1];
+    if (!part) {
+      return null;
+    }
+    const json = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: number };
+    return typeof json.exp === "number" ? json.exp * 1000 : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function restoreSession(): Promise<{

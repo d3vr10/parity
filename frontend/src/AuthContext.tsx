@@ -8,13 +8,16 @@ import {
   type ReactNode,
 } from "react";
 import {
+  accessTokenExpiresAtMs,
   fetchWsTicket,
   loginWithPasskey,
   logoutSession,
+  refreshAccessToken,
   registerWithInvite,
   registerWithInviteToken,
   restoreSession,
 } from "./auth";
+import { setAuthBridge } from "./api/auth-bridge";
 import { api } from "./api/client";
 
 type AuthState = {
@@ -36,6 +39,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [identityUnavailable, setIdentityUnavailable] = useState(false);
 
   useEffect(() => {
+    setAuthBridge({
+      refresh: refreshAccessToken,
+      onRefreshed: (token) => setAccessToken(token),
+      onRefreshFailed: () => setAccessToken(null),
+    });
     restoreSession()
       .then(({ accessToken: token, identityUnavailable: unavailable }) => {
         setAccessToken(token);
@@ -43,6 +51,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!accessToken) {
+      return;
+    }
+    const exp = accessTokenExpiresAtMs(accessToken);
+    if (!exp) {
+      return;
+    }
+    const refreshAt = exp - 60_000;
+    const delay = Math.max(5_000, refreshAt - Date.now());
+    const id = window.setTimeout(() => {
+      refreshAccessToken()
+        .then((token) => setAccessToken(token))
+        .catch(() => setAccessToken(null));
+    }, delay);
+    return () => window.clearTimeout(id);
+  }, [accessToken]);
 
   const registerWithLink = useCallback(async (inviteToken: string, username: string) => {
     const token = await registerWithInviteToken(inviteToken, username);
