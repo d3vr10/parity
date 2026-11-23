@@ -92,6 +92,74 @@ type BeginLogin = {
   options: { publicKey: PublicKeyCredentialRequestOptionsJSON };
 };
 
+export async function addPasskeyOnDevice(accessToken: string): Promise<string | null> {
+  return enrollPasskeyWithAccessToken(accessToken);
+}
+
+async function enrollPasskeyWithAccessToken(accessToken: string): Promise<string | null> {
+  const begin = await postJSON<Omit<BeginRegister, "user_id"> & { session_id: string }>(
+    "/v1/auth/passkeys/begin",
+    undefined,
+    accessToken,
+  );
+  const attResp = await startRegistration({
+    optionsJSON: begin.options.publicKey,
+  });
+  const finish = await postJSON<TokenResponse & { ok?: boolean }>(
+    "/v1/auth/passkeys/finish",
+    {
+      session_id: begin.session_id,
+      response: attResp,
+    },
+    accessToken,
+  );
+  return finish.access_token ?? null;
+}
+
+export async function createDeviceLink(accessToken: string) {
+  return postJSON<{ code: string; expires_at: string }>("/v1/auth/device-link/create", undefined, accessToken);
+}
+
+export async function redeemDeviceLink(code: string) {
+  return postJSON<{ access_token: string; expires_at: string; scope: string }>("/v1/auth/device-link/redeem", {
+    code: code.trim().toUpperCase(),
+  });
+}
+
+/** Redeem a one-time link code, enroll a passkey, and return a full session access token. */
+export async function completeDeviceLink(code: string): Promise<string> {
+  const { access_token: enroll } = await redeemDeviceLink(code);
+  const session = await enrollPasskeyWithAccessToken(enroll);
+  if (!session) {
+    throw new Error("Passkey added but sign-in failed. Try signing in with your passkey.");
+  }
+  return session;
+}
+
+export function googleAuthURL(opts?: { inviteCode?: string; inviteToken?: string; username?: string }): string {
+  const q = new URLSearchParams();
+  if (opts?.inviteCode) {
+    q.set("invite_code", opts.inviteCode);
+  }
+  if (opts?.inviteToken) {
+    q.set("invite_token", opts.inviteToken);
+  }
+  if (opts?.username) {
+    q.set("username", opts.username);
+  }
+  const qs = q.toString();
+  return `${authBase()}/v1/auth/google/start${qs ? `?${qs}` : ""}`;
+}
+
+export async function startEmailSignIn(body: {
+  email: string;
+  invite_code?: string;
+  invite_token?: string;
+  username?: string;
+}): Promise<{ ok: boolean; dev_link?: string }> {
+  return postJSON("/v1/auth/email/start", body);
+}
+
 export async function loginWithPasskey(): Promise<string> {
   const begin = await postJSON<BeginLogin>("/v1/auth/login/begin");
   const authResp = await startAuthentication({

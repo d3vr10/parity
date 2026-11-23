@@ -16,6 +16,7 @@ import { ChatThreadPage } from "./screens/ChatThreadPage";
 import { UsernameSetupPage } from "./screens/UsernameSetupPage";
 import { ContactsPage } from "./screens/ContactsPage";
 import { InviteLinkPage } from "./screens/InviteLinkPage";
+import { DeviceLinkPage } from "./screens/DeviceLinkPage";
 import { QueueLayoutPreview } from "./dev/queue-layout-preview";
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -66,6 +67,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<InvitePage />} />
         <Route path="/i/:token" element={<InviteLinkPage />} />
+        <Route path="/link" element={<DeviceLinkPage />} />
         <Route
           path="/username"
           element={

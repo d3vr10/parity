@@ -29,6 +29,7 @@ type AuthState = {
   login: () => Promise<void>;
   logout: () => Promise<void>;
   wsTicket: () => Promise<string>;
+  adoptSession: (accessToken: string) => void;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -107,6 +108,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return fetchWsTicket(accessToken);
   }, [accessToken]);
 
+  const adoptSession = useCallback((token: string) => {
+    setAccessToken(token);
+    setIdentityUnavailable(false);
+  }, []);
+
   const value = useMemo(
     () => ({
       accessToken,
@@ -117,8 +123,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       wsTicket,
+      adoptSession,
     }),
-    [accessToken, loading, identityUnavailable, register, registerWithLink, login, logout, wsTicket],
+    [accessToken, loading, identityUnavailable, register, registerWithLink, login, logout, wsTicket, adoptSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

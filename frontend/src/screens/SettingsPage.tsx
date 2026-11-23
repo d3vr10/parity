@@ -11,6 +11,7 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Switch } from "../components/ui/switch";
 import { loadDesignPreferences, saveDesignPreferences } from "../lib/design-preferences";
+import { addPasskeyOnDevice, createDeviceLink } from "../auth";
 import { ShareInvitePanel } from "../components/share-invite-panel";
 import { notifyInviteReady, notifyInviteReset, openInviteShare } from "../lib/invite-share";
 import type { Preset } from "../types/preset";
@@ -51,6 +52,11 @@ export function SettingsPage() {
   const [hasAvatar, setHasAvatar] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyMessage, setPasskeyMessage] = useState<string | null>(null);
+  const [linkCode, setLinkCode] = useState<string | null>(null);
+  const [linkExpires, setLinkExpires] = useState<string | null>(null);
+  const [linkBusy, setLinkBusy] = useState(false);
   const [hideContacts, setHideContacts] = useState<
     { partner_user_id: string; partner_label?: string; has_avatar?: boolean; avatar_version?: number }[]
   >([]);
@@ -630,6 +636,84 @@ export function SettingsPage() {
             >
               Reset invite link
             </Button>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-4 border-t border-border pt-8">
+          <SectionHeader
+            align="start"
+            size="section"
+            title="Passkeys"
+            description="Sign in on this device or link a new device without iCloud or Google passkey sync."
+          />
+          <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
+            <p className="text-sm font-medium">Link another device</p>
+            <p className="text-xs text-muted-foreground">
+              Generate a one-time code, then on the other device open{" "}
+              <span className="font-mono text-foreground">{typeof window !== "undefined" ? `${window.location.origin}/link` : "/link"}</span>
+              .
+            </p>
+            {linkCode ? (
+              <div className="flex flex-col gap-1">
+                <p className="font-mono text-2xl font-semibold tracking-widest">{linkCode}</p>
+                {linkExpires ? (
+                  <p className="text-xs text-muted-foreground">
+                    Expires {new Date(linkExpires).toLocaleTimeString()} · single use
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={linkBusy || !auth.accessToken}
+              onClick={async () => {
+                if (!auth.accessToken) {
+                  return;
+                }
+                setLinkBusy(true);
+                setPasskeyMessage(null);
+                try {
+                  const { code, expires_at } = await createDeviceLink(auth.accessToken);
+                  setLinkCode(code);
+                  setLinkExpires(expires_at);
+                } catch (err) {
+                  setPasskeyMessage(err instanceof Error ? err.message : "Could not create link code");
+                } finally {
+                  setLinkBusy(false);
+                }
+              }}
+            >
+              {linkBusy ? "Generating…" : linkCode ? "Generate new code" : "Generate link code"}
+            </Button>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={passkeyBusy || !auth.accessToken}
+              onClick={async () => {
+                if (!auth.accessToken) {
+                  return;
+                }
+                setPasskeyBusy(true);
+                setPasskeyMessage(null);
+                try {
+                  await addPasskeyOnDevice(auth.accessToken);
+                  setPasskeyMessage("Passkey added on this device.");
+                } catch (err) {
+                  setPasskeyMessage(err instanceof Error ? err.message : "Could not add passkey.");
+                } finally {
+                  setPasskeyBusy(false);
+                }
+              }}
+            >
+              {passkeyBusy ? "Waiting for device…" : "Add passkey on this device"}
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Your existing passkeys keep working, including those synced from iCloud or Google Password Manager.
+            </p>
+            {passkeyMessage ? <p className="text-xs text-muted-foreground">{passkeyMessage}</p> : null}
           </div>
         </section>
 
