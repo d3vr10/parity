@@ -32,6 +32,12 @@ const (
 	ProfilesService_CheckUsernameAvailability_FullMethodName = "/parity.profiles.v1.ProfilesService/CheckUsernameAvailability"
 	ProfilesService_UpdateSocialProfile_FullMethodName       = "/parity.profiles.v1.ProfilesService/UpdateSocialProfile"
 	ProfilesService_BatchResolveDisplayLabels_FullMethodName = "/parity.profiles.v1.ProfilesService/BatchResolveDisplayLabels"
+	ProfilesService_PutAvatar_FullMethodName                 = "/parity.profiles.v1.ProfilesService/PutAvatar"
+	ProfilesService_DeleteAvatar_FullMethodName              = "/parity.profiles.v1.ProfilesService/DeleteAvatar"
+	ProfilesService_GetAvatar_FullMethodName                 = "/parity.profiles.v1.ProfilesService/GetAvatar"
+	ProfilesService_GetPrivacySettings_FullMethodName        = "/parity.profiles.v1.ProfilesService/GetPrivacySettings"
+	ProfilesService_UpdatePrivacySettings_FullMethodName     = "/parity.profiles.v1.ProfilesService/UpdatePrivacySettings"
+	ProfilesService_EvaluatePrivacy_FullMethodName           = "/parity.profiles.v1.ProfilesService/EvaluatePrivacy"
 )
 
 // ProfilesServiceClient is the client API for ProfilesService service.
@@ -50,6 +56,12 @@ type ProfilesServiceClient interface {
 	CheckUsernameAvailability(ctx context.Context, in *CheckUsernameAvailabilityRequest, opts ...grpc.CallOption) (*CheckUsernameAvailabilityResponse, error)
 	UpdateSocialProfile(ctx context.Context, in *UpdateSocialProfileRequest, opts ...grpc.CallOption) (*UpdateSocialProfileResponse, error)
 	BatchResolveDisplayLabels(ctx context.Context, in *BatchResolveDisplayLabelsRequest, opts ...grpc.CallOption) (*BatchResolveDisplayLabelsResponse, error)
+	PutAvatar(ctx context.Context, in *PutAvatarRequest, opts ...grpc.CallOption) (*PutAvatarResponse, error)
+	DeleteAvatar(ctx context.Context, in *DeleteAvatarRequest, opts ...grpc.CallOption) (*DeleteAvatarResponse, error)
+	GetAvatar(ctx context.Context, in *GetAvatarRequest, opts ...grpc.CallOption) (*GetAvatarResponse, error)
+	GetPrivacySettings(ctx context.Context, in *GetPrivacySettingsRequest, opts ...grpc.CallOption) (*GetPrivacySettingsResponse, error)
+	UpdatePrivacySettings(ctx context.Context, in *UpdatePrivacySettingsRequest, opts ...grpc.CallOption) (*UpdatePrivacySettingsResponse, error)
+	EvaluatePrivacy(ctx context.Context, in *EvaluatePrivacyRequest, opts ...grpc.CallOption) (*EvaluatePrivacyResponse, error)
 }
 
 type profilesServiceClient struct {
@@ -180,6 +192,66 @@ func (c *profilesServiceClient) BatchResolveDisplayLabels(ctx context.Context, i
 	return out, nil
 }
 
+func (c *profilesServiceClient) PutAvatar(ctx context.Context, in *PutAvatarRequest, opts ...grpc.CallOption) (*PutAvatarResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PutAvatarResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_PutAvatar_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) DeleteAvatar(ctx context.Context, in *DeleteAvatarRequest, opts ...grpc.CallOption) (*DeleteAvatarResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteAvatarResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_DeleteAvatar_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) GetAvatar(ctx context.Context, in *GetAvatarRequest, opts ...grpc.CallOption) (*GetAvatarResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAvatarResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_GetAvatar_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) GetPrivacySettings(ctx context.Context, in *GetPrivacySettingsRequest, opts ...grpc.CallOption) (*GetPrivacySettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPrivacySettingsResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_GetPrivacySettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) UpdatePrivacySettings(ctx context.Context, in *UpdatePrivacySettingsRequest, opts ...grpc.CallOption) (*UpdatePrivacySettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdatePrivacySettingsResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_UpdatePrivacySettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *profilesServiceClient) EvaluatePrivacy(ctx context.Context, in *EvaluatePrivacyRequest, opts ...grpc.CallOption) (*EvaluatePrivacyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EvaluatePrivacyResponse)
+	err := c.cc.Invoke(ctx, ProfilesService_EvaluatePrivacy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProfilesServiceServer is the server API for ProfilesService service.
 // All implementations must embed UnimplementedProfilesServiceServer
 // for forward compatibility.
@@ -196,6 +268,12 @@ type ProfilesServiceServer interface {
 	CheckUsernameAvailability(context.Context, *CheckUsernameAvailabilityRequest) (*CheckUsernameAvailabilityResponse, error)
 	UpdateSocialProfile(context.Context, *UpdateSocialProfileRequest) (*UpdateSocialProfileResponse, error)
 	BatchResolveDisplayLabels(context.Context, *BatchResolveDisplayLabelsRequest) (*BatchResolveDisplayLabelsResponse, error)
+	PutAvatar(context.Context, *PutAvatarRequest) (*PutAvatarResponse, error)
+	DeleteAvatar(context.Context, *DeleteAvatarRequest) (*DeleteAvatarResponse, error)
+	GetAvatar(context.Context, *GetAvatarRequest) (*GetAvatarResponse, error)
+	GetPrivacySettings(context.Context, *GetPrivacySettingsRequest) (*GetPrivacySettingsResponse, error)
+	UpdatePrivacySettings(context.Context, *UpdatePrivacySettingsRequest) (*UpdatePrivacySettingsResponse, error)
+	EvaluatePrivacy(context.Context, *EvaluatePrivacyRequest) (*EvaluatePrivacyResponse, error)
 	mustEmbedUnimplementedProfilesServiceServer()
 }
 
@@ -241,6 +319,24 @@ func (UnimplementedProfilesServiceServer) UpdateSocialProfile(context.Context, *
 }
 func (UnimplementedProfilesServiceServer) BatchResolveDisplayLabels(context.Context, *BatchResolveDisplayLabelsRequest) (*BatchResolveDisplayLabelsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchResolveDisplayLabels not implemented")
+}
+func (UnimplementedProfilesServiceServer) PutAvatar(context.Context, *PutAvatarRequest) (*PutAvatarResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PutAvatar not implemented")
+}
+func (UnimplementedProfilesServiceServer) DeleteAvatar(context.Context, *DeleteAvatarRequest) (*DeleteAvatarResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAvatar not implemented")
+}
+func (UnimplementedProfilesServiceServer) GetAvatar(context.Context, *GetAvatarRequest) (*GetAvatarResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAvatar not implemented")
+}
+func (UnimplementedProfilesServiceServer) GetPrivacySettings(context.Context, *GetPrivacySettingsRequest) (*GetPrivacySettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPrivacySettings not implemented")
+}
+func (UnimplementedProfilesServiceServer) UpdatePrivacySettings(context.Context, *UpdatePrivacySettingsRequest) (*UpdatePrivacySettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePrivacySettings not implemented")
+}
+func (UnimplementedProfilesServiceServer) EvaluatePrivacy(context.Context, *EvaluatePrivacyRequest) (*EvaluatePrivacyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EvaluatePrivacy not implemented")
 }
 func (UnimplementedProfilesServiceServer) mustEmbedUnimplementedProfilesServiceServer() {}
 func (UnimplementedProfilesServiceServer) testEmbeddedByValue()                         {}
@@ -479,6 +575,114 @@ func _ProfilesService_BatchResolveDisplayLabels_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProfilesService_PutAvatar_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PutAvatarRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).PutAvatar(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_PutAvatar_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).PutAvatar(ctx, req.(*PutAvatarRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_DeleteAvatar_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteAvatarRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).DeleteAvatar(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_DeleteAvatar_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).DeleteAvatar(ctx, req.(*DeleteAvatarRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_GetAvatar_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAvatarRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).GetAvatar(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_GetAvatar_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).GetAvatar(ctx, req.(*GetAvatarRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_GetPrivacySettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPrivacySettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).GetPrivacySettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_GetPrivacySettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).GetPrivacySettings(ctx, req.(*GetPrivacySettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_UpdatePrivacySettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePrivacySettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).UpdatePrivacySettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_UpdatePrivacySettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).UpdatePrivacySettings(ctx, req.(*UpdatePrivacySettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProfilesService_EvaluatePrivacy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EvaluatePrivacyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProfilesServiceServer).EvaluatePrivacy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProfilesService_EvaluatePrivacy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProfilesServiceServer).EvaluatePrivacy(ctx, req.(*EvaluatePrivacyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ProfilesService_ServiceDesc is the grpc.ServiceDesc for ProfilesService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -533,6 +737,30 @@ var ProfilesService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BatchResolveDisplayLabels",
 			Handler:    _ProfilesService_BatchResolveDisplayLabels_Handler,
+		},
+		{
+			MethodName: "PutAvatar",
+			Handler:    _ProfilesService_PutAvatar_Handler,
+		},
+		{
+			MethodName: "DeleteAvatar",
+			Handler:    _ProfilesService_DeleteAvatar_Handler,
+		},
+		{
+			MethodName: "GetAvatar",
+			Handler:    _ProfilesService_GetAvatar_Handler,
+		},
+		{
+			MethodName: "GetPrivacySettings",
+			Handler:    _ProfilesService_GetPrivacySettings_Handler,
+		},
+		{
+			MethodName: "UpdatePrivacySettings",
+			Handler:    _ProfilesService_UpdatePrivacySettings_Handler,
+		},
+		{
+			MethodName: "EvaluatePrivacy",
+			Handler:    _ProfilesService_EvaluatePrivacy_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

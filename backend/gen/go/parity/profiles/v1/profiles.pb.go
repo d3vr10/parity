@@ -1679,6 +1679,8 @@ type BatchResolveDisplayLabelsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ViewerUserId  string                 `protobuf:"bytes,1,opt,name=viewer_user_id,json=viewerUserId,proto3" json:"viewer_user_id,omitempty"`
 	TargetUserIds []string               `protobuf:"bytes,2,rep,name=target_user_ids,json=targetUserIds,proto3" json:"target_user_ids,omitempty"`
+	// When true, targets are already verified contacts (e.g. chat threads); skip visibility RPCs.
+	ContactsOnly  bool `protobuf:"varint,3,opt,name=contacts_only,json=contactsOnly,proto3" json:"contacts_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1727,10 +1729,19 @@ func (x *BatchResolveDisplayLabelsRequest) GetTargetUserIds() []string {
 	return nil
 }
 
+func (x *BatchResolveDisplayLabelsRequest) GetContactsOnly() bool {
+	if x != nil {
+		return x.ContactsOnly
+	}
+	return false
+}
+
 type DisplayLabel struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Label         string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	HasAvatar     bool                   `protobuf:"varint,3,opt,name=has_avatar,json=hasAvatar,proto3" json:"has_avatar,omitempty"`
+	AvatarVersion int64                  `protobuf:"varint,4,opt,name=avatar_version,json=avatarVersion,proto3" json:"avatar_version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1779,6 +1790,792 @@ func (x *DisplayLabel) GetLabel() string {
 	return ""
 }
 
+func (x *DisplayLabel) GetHasAvatar() bool {
+	if x != nil {
+		return x.HasAvatar
+	}
+	return false
+}
+
+func (x *DisplayLabel) GetAvatarVersion() int64 {
+	if x != nil {
+		return x.AvatarVersion
+	}
+	return 0
+}
+
+type PutAvatarRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Jpeg          []byte                 `protobuf:"bytes,2,opt,name=jpeg,proto3" json:"jpeg,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutAvatarRequest) Reset() {
+	*x = PutAvatarRequest{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutAvatarRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutAvatarRequest) ProtoMessage() {}
+
+func (x *PutAvatarRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutAvatarRequest.ProtoReflect.Descriptor instead.
+func (*PutAvatarRequest) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *PutAvatarRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *PutAvatarRequest) GetJpeg() []byte {
+	if x != nil {
+		return x.Jpeg
+	}
+	return nil
+}
+
+type PutAvatarResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AvatarVersion int64                  `protobuf:"varint,1,opt,name=avatar_version,json=avatarVersion,proto3" json:"avatar_version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutAvatarResponse) Reset() {
+	*x = PutAvatarResponse{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutAvatarResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutAvatarResponse) ProtoMessage() {}
+
+func (x *PutAvatarResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutAvatarResponse.ProtoReflect.Descriptor instead.
+func (*PutAvatarResponse) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *PutAvatarResponse) GetAvatarVersion() int64 {
+	if x != nil {
+		return x.AvatarVersion
+	}
+	return 0
+}
+
+type DeleteAvatarRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAvatarRequest) Reset() {
+	*x = DeleteAvatarRequest{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAvatarRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAvatarRequest) ProtoMessage() {}
+
+func (x *DeleteAvatarRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAvatarRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAvatarRequest) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *DeleteAvatarRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type DeleteAvatarResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAvatarResponse) Reset() {
+	*x = DeleteAvatarResponse{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAvatarResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAvatarResponse) ProtoMessage() {}
+
+func (x *DeleteAvatarResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAvatarResponse.ProtoReflect.Descriptor instead.
+func (*DeleteAvatarResponse) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{33}
+}
+
+type GetAvatarRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ViewerUserId  string                 `protobuf:"bytes,1,opt,name=viewer_user_id,json=viewerUserId,proto3" json:"viewer_user_id,omitempty"`
+	TargetUserId  string                 `protobuf:"bytes,2,opt,name=target_user_id,json=targetUserId,proto3" json:"target_user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAvatarRequest) Reset() {
+	*x = GetAvatarRequest{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAvatarRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAvatarRequest) ProtoMessage() {}
+
+func (x *GetAvatarRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAvatarRequest.ProtoReflect.Descriptor instead.
+func (*GetAvatarRequest) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *GetAvatarRequest) GetViewerUserId() string {
+	if x != nil {
+		return x.ViewerUserId
+	}
+	return ""
+}
+
+func (x *GetAvatarRequest) GetTargetUserId() string {
+	if x != nil {
+		return x.TargetUserId
+	}
+	return ""
+}
+
+type GetAvatarResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Jpeg          []byte                 `protobuf:"bytes,1,opt,name=jpeg,proto3" json:"jpeg,omitempty"`
+	AvatarVersion int64                  `protobuf:"varint,2,opt,name=avatar_version,json=avatarVersion,proto3" json:"avatar_version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAvatarResponse) Reset() {
+	*x = GetAvatarResponse{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAvatarResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAvatarResponse) ProtoMessage() {}
+
+func (x *GetAvatarResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAvatarResponse.ProtoReflect.Descriptor instead.
+func (*GetAvatarResponse) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *GetAvatarResponse) GetJpeg() []byte {
+	if x != nil {
+		return x.Jpeg
+	}
+	return nil
+}
+
+func (x *GetAvatarResponse) GetAvatarVersion() int64 {
+	if x != nil {
+		return x.AvatarVersion
+	}
+	return 0
+}
+
+type PrivacyHide struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	HideAvatar    bool                   `protobuf:"varint,2,opt,name=hide_avatar,json=hideAvatar,proto3" json:"hide_avatar,omitempty"`
+	HideLastSeen  bool                   `protobuf:"varint,3,opt,name=hide_last_seen,json=hideLastSeen,proto3" json:"hide_last_seen,omitempty"`
+	HideOnline    bool                   `protobuf:"varint,4,opt,name=hide_online,json=hideOnline,proto3" json:"hide_online,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrivacyHide) Reset() {
+	*x = PrivacyHide{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrivacyHide) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrivacyHide) ProtoMessage() {}
+
+func (x *PrivacyHide) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrivacyHide.ProtoReflect.Descriptor instead.
+func (*PrivacyHide) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *PrivacyHide) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *PrivacyHide) GetHideAvatar() bool {
+	if x != nil {
+		return x.HideAvatar
+	}
+	return false
+}
+
+func (x *PrivacyHide) GetHideLastSeen() bool {
+	if x != nil {
+		return x.HideLastSeen
+	}
+	return false
+}
+
+func (x *PrivacyHide) GetHideOnline() bool {
+	if x != nil {
+		return x.HideOnline
+	}
+	return false
+}
+
+type PrivacySettings struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ShowAvatar    bool                   `protobuf:"varint,1,opt,name=show_avatar,json=showAvatar,proto3" json:"show_avatar,omitempty"`
+	ShowLastSeen  bool                   `protobuf:"varint,2,opt,name=show_last_seen,json=showLastSeen,proto3" json:"show_last_seen,omitempty"`
+	ShowOnline    bool                   `protobuf:"varint,3,opt,name=show_online,json=showOnline,proto3" json:"show_online,omitempty"`
+	Hides         []*PrivacyHide         `protobuf:"bytes,4,rep,name=hides,proto3" json:"hides,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrivacySettings) Reset() {
+	*x = PrivacySettings{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrivacySettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrivacySettings) ProtoMessage() {}
+
+func (x *PrivacySettings) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrivacySettings.ProtoReflect.Descriptor instead.
+func (*PrivacySettings) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *PrivacySettings) GetShowAvatar() bool {
+	if x != nil {
+		return x.ShowAvatar
+	}
+	return false
+}
+
+func (x *PrivacySettings) GetShowLastSeen() bool {
+	if x != nil {
+		return x.ShowLastSeen
+	}
+	return false
+}
+
+func (x *PrivacySettings) GetShowOnline() bool {
+	if x != nil {
+		return x.ShowOnline
+	}
+	return false
+}
+
+func (x *PrivacySettings) GetHides() []*PrivacyHide {
+	if x != nil {
+		return x.Hides
+	}
+	return nil
+}
+
+type GetPrivacySettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPrivacySettingsRequest) Reset() {
+	*x = GetPrivacySettingsRequest{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPrivacySettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPrivacySettingsRequest) ProtoMessage() {}
+
+func (x *GetPrivacySettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPrivacySettingsRequest.ProtoReflect.Descriptor instead.
+func (*GetPrivacySettingsRequest) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *GetPrivacySettingsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetPrivacySettingsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Settings      *PrivacySettings       `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPrivacySettingsResponse) Reset() {
+	*x = GetPrivacySettingsResponse{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPrivacySettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPrivacySettingsResponse) ProtoMessage() {}
+
+func (x *GetPrivacySettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPrivacySettingsResponse.ProtoReflect.Descriptor instead.
+func (*GetPrivacySettingsResponse) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *GetPrivacySettingsResponse) GetSettings() *PrivacySettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type UpdatePrivacySettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Settings      *PrivacySettings       `protobuf:"bytes,2,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePrivacySettingsRequest) Reset() {
+	*x = UpdatePrivacySettingsRequest{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePrivacySettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePrivacySettingsRequest) ProtoMessage() {}
+
+func (x *UpdatePrivacySettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePrivacySettingsRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePrivacySettingsRequest) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *UpdatePrivacySettingsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *UpdatePrivacySettingsRequest) GetSettings() *PrivacySettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type UpdatePrivacySettingsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Settings      *PrivacySettings       `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePrivacySettingsResponse) Reset() {
+	*x = UpdatePrivacySettingsResponse{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePrivacySettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePrivacySettingsResponse) ProtoMessage() {}
+
+func (x *UpdatePrivacySettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePrivacySettingsResponse.ProtoReflect.Descriptor instead.
+func (*UpdatePrivacySettingsResponse) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *UpdatePrivacySettingsResponse) GetSettings() *PrivacySettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type EvaluatePrivacyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ViewerUserId  string                 `protobuf:"bytes,1,opt,name=viewer_user_id,json=viewerUserId,proto3" json:"viewer_user_id,omitempty"`
+	TargetUserIds []string               `protobuf:"bytes,2,rep,name=target_user_ids,json=targetUserIds,proto3" json:"target_user_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluatePrivacyRequest) Reset() {
+	*x = EvaluatePrivacyRequest{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluatePrivacyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluatePrivacyRequest) ProtoMessage() {}
+
+func (x *EvaluatePrivacyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluatePrivacyRequest.ProtoReflect.Descriptor instead.
+func (*EvaluatePrivacyRequest) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *EvaluatePrivacyRequest) GetViewerUserId() string {
+	if x != nil {
+		return x.ViewerUserId
+	}
+	return ""
+}
+
+func (x *EvaluatePrivacyRequest) GetTargetUserIds() []string {
+	if x != nil {
+		return x.TargetUserIds
+	}
+	return nil
+}
+
+type PrivacyView struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ShowAvatar    bool                   `protobuf:"varint,2,opt,name=show_avatar,json=showAvatar,proto3" json:"show_avatar,omitempty"`
+	AvatarVersion int64                  `protobuf:"varint,3,opt,name=avatar_version,json=avatarVersion,proto3" json:"avatar_version,omitempty"`
+	ShowLastSeen  bool                   `protobuf:"varint,4,opt,name=show_last_seen,json=showLastSeen,proto3" json:"show_last_seen,omitempty"`
+	ShowOnline    bool                   `protobuf:"varint,5,opt,name=show_online,json=showOnline,proto3" json:"show_online,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrivacyView) Reset() {
+	*x = PrivacyView{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrivacyView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrivacyView) ProtoMessage() {}
+
+func (x *PrivacyView) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrivacyView.ProtoReflect.Descriptor instead.
+func (*PrivacyView) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *PrivacyView) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *PrivacyView) GetShowAvatar() bool {
+	if x != nil {
+		return x.ShowAvatar
+	}
+	return false
+}
+
+func (x *PrivacyView) GetAvatarVersion() int64 {
+	if x != nil {
+		return x.AvatarVersion
+	}
+	return 0
+}
+
+func (x *PrivacyView) GetShowLastSeen() bool {
+	if x != nil {
+		return x.ShowLastSeen
+	}
+	return false
+}
+
+func (x *PrivacyView) GetShowOnline() bool {
+	if x != nil {
+		return x.ShowOnline
+	}
+	return false
+}
+
+type EvaluatePrivacyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Views         []*PrivacyView         `protobuf:"bytes,1,rep,name=views,proto3" json:"views,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluatePrivacyResponse) Reset() {
+	*x = EvaluatePrivacyResponse{}
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluatePrivacyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluatePrivacyResponse) ProtoMessage() {}
+
+func (x *EvaluatePrivacyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluatePrivacyResponse.ProtoReflect.Descriptor instead.
+func (*EvaluatePrivacyResponse) Descriptor() ([]byte, []int) {
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *EvaluatePrivacyResponse) GetViews() []*PrivacyView {
+	if x != nil {
+		return x.Views
+	}
+	return nil
+}
+
 type BatchResolveDisplayLabelsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Labels        []*DisplayLabel        `protobuf:"bytes,1,rep,name=labels,proto3" json:"labels,omitempty"`
@@ -1788,7 +2585,7 @@ type BatchResolveDisplayLabelsResponse struct {
 
 func (x *BatchResolveDisplayLabelsResponse) Reset() {
 	*x = BatchResolveDisplayLabelsResponse{}
-	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[30]
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1800,7 +2597,7 @@ func (x *BatchResolveDisplayLabelsResponse) String() string {
 func (*BatchResolveDisplayLabelsResponse) ProtoMessage() {}
 
 func (x *BatchResolveDisplayLabelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[30]
+	mi := &file_parity_profiles_v1_profiles_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1813,7 +2610,7 @@ func (x *BatchResolveDisplayLabelsResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use BatchResolveDisplayLabelsResponse.ProtoReflect.Descriptor instead.
 func (*BatchResolveDisplayLabelsResponse) Descriptor() ([]byte, []int) {
-	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{30}
+	return file_parity_profiles_v1_profiles_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *BatchResolveDisplayLabelsResponse) GetLabels() []*DisplayLabel {
@@ -1932,13 +2729,67 @@ const file_parity_profiles_v1_profiles_proto_rawDesc = "" +
 	"\x04_bio\"\x9e\x01\n" +
 	"\x1bUpdateSocialProfileResponse\x125\n" +
 	"\aprofile\x18\x01 \x01(\v2\x1b.parity.profiles.v1.ProfileR\aprofile\x12H\n" +
-	"\x0eusername_error\x18\x02 \x01(\x0e2!.parity.profiles.v1.UsernameErrorR\rusernameError\"p\n" +
+	"\x0eusername_error\x18\x02 \x01(\x0e2!.parity.profiles.v1.UsernameErrorR\rusernameError\"\x95\x01\n" +
 	" BatchResolveDisplayLabelsRequest\x12$\n" +
 	"\x0eviewer_user_id\x18\x01 \x01(\tR\fviewerUserId\x12&\n" +
-	"\x0ftarget_user_ids\x18\x02 \x03(\tR\rtargetUserIds\"=\n" +
+	"\x0ftarget_user_ids\x18\x02 \x03(\tR\rtargetUserIds\x12#\n" +
+	"\rcontacts_only\x18\x03 \x01(\bR\fcontactsOnly\"\x83\x01\n" +
 	"\fDisplayLabel\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
-	"\x05label\x18\x02 \x01(\tR\x05label\"]\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12\x1d\n" +
+	"\n" +
+	"has_avatar\x18\x03 \x01(\bR\thasAvatar\x12%\n" +
+	"\x0eavatar_version\x18\x04 \x01(\x03R\ravatarVersion\"?\n" +
+	"\x10PutAvatarRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
+	"\x04jpeg\x18\x02 \x01(\fR\x04jpeg\":\n" +
+	"\x11PutAvatarResponse\x12%\n" +
+	"\x0eavatar_version\x18\x01 \x01(\x03R\ravatarVersion\".\n" +
+	"\x13DeleteAvatarRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x16\n" +
+	"\x14DeleteAvatarResponse\"^\n" +
+	"\x10GetAvatarRequest\x12$\n" +
+	"\x0eviewer_user_id\x18\x01 \x01(\tR\fviewerUserId\x12$\n" +
+	"\x0etarget_user_id\x18\x02 \x01(\tR\ftargetUserId\"N\n" +
+	"\x11GetAvatarResponse\x12\x12\n" +
+	"\x04jpeg\x18\x01 \x01(\fR\x04jpeg\x12%\n" +
+	"\x0eavatar_version\x18\x02 \x01(\x03R\ravatarVersion\"\x8e\x01\n" +
+	"\vPrivacyHide\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
+	"\vhide_avatar\x18\x02 \x01(\bR\n" +
+	"hideAvatar\x12$\n" +
+	"\x0ehide_last_seen\x18\x03 \x01(\bR\fhideLastSeen\x12\x1f\n" +
+	"\vhide_online\x18\x04 \x01(\bR\n" +
+	"hideOnline\"\xb0\x01\n" +
+	"\x0fPrivacySettings\x12\x1f\n" +
+	"\vshow_avatar\x18\x01 \x01(\bR\n" +
+	"showAvatar\x12$\n" +
+	"\x0eshow_last_seen\x18\x02 \x01(\bR\fshowLastSeen\x12\x1f\n" +
+	"\vshow_online\x18\x03 \x01(\bR\n" +
+	"showOnline\x125\n" +
+	"\x05hides\x18\x04 \x03(\v2\x1f.parity.profiles.v1.PrivacyHideR\x05hides\"4\n" +
+	"\x19GetPrivacySettingsRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"]\n" +
+	"\x1aGetPrivacySettingsResponse\x12?\n" +
+	"\bsettings\x18\x01 \x01(\v2#.parity.profiles.v1.PrivacySettingsR\bsettings\"x\n" +
+	"\x1cUpdatePrivacySettingsRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12?\n" +
+	"\bsettings\x18\x02 \x01(\v2#.parity.profiles.v1.PrivacySettingsR\bsettings\"`\n" +
+	"\x1dUpdatePrivacySettingsResponse\x12?\n" +
+	"\bsettings\x18\x01 \x01(\v2#.parity.profiles.v1.PrivacySettingsR\bsettings\"f\n" +
+	"\x16EvaluatePrivacyRequest\x12$\n" +
+	"\x0eviewer_user_id\x18\x01 \x01(\tR\fviewerUserId\x12&\n" +
+	"\x0ftarget_user_ids\x18\x02 \x03(\tR\rtargetUserIds\"\xb5\x01\n" +
+	"\vPrivacyView\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
+	"\vshow_avatar\x18\x02 \x01(\bR\n" +
+	"showAvatar\x12%\n" +
+	"\x0eavatar_version\x18\x03 \x01(\x03R\ravatarVersion\x12$\n" +
+	"\x0eshow_last_seen\x18\x04 \x01(\bR\fshowLastSeen\x12\x1f\n" +
+	"\vshow_online\x18\x05 \x01(\bR\n" +
+	"showOnline\"P\n" +
+	"\x17EvaluatePrivacyResponse\x125\n" +
+	"\x05views\x18\x01 \x03(\v2\x1f.parity.profiles.v1.PrivacyViewR\x05views\"]\n" +
 	"!BatchResolveDisplayLabelsResponse\x128\n" +
 	"\x06labels\x18\x01 \x03(\v2 .parity.profiles.v1.DisplayLabelR\x06labels*\x8a\x01\n" +
 	"\x10ExpressionPreset\x12!\n" +
@@ -1950,8 +2801,7 @@ const file_parity_profiles_v1_profiles_proto_rawDesc = "" +
 	"\x1aUSERNAME_ERROR_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16USERNAME_ERROR_INVALID\x10\x01\x12\x18\n" +
 	"\x14USERNAME_ERROR_TAKEN\x10\x02\x12\x1b\n" +
-	"\x17USERNAME_ERROR_RESERVED\x10\x032\xc6\n" +
-	"\n" +
+	"\x17USERNAME_ERROR_RESERVED\x10\x032\xbc\x0f\n" +
 	"\x0fProfilesService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12g\n" +
 	"\x0eGetPreferences\x12).parity.profiles.v1.GetPreferencesRequest\x1a*.parity.profiles.v1.GetPreferencesResponse\x12p\n" +
@@ -1965,7 +2815,13 @@ const file_parity_profiles_v1_profiles_proto_rawDesc = "" +
 	"\x0fConfirmUsername\x12*.parity.profiles.v1.ConfirmUsernameRequest\x1a+.parity.profiles.v1.ConfirmUsernameResponse\x12\x88\x01\n" +
 	"\x19CheckUsernameAvailability\x124.parity.profiles.v1.CheckUsernameAvailabilityRequest\x1a5.parity.profiles.v1.CheckUsernameAvailabilityResponse\x12v\n" +
 	"\x13UpdateSocialProfile\x12..parity.profiles.v1.UpdateSocialProfileRequest\x1a/.parity.profiles.v1.UpdateSocialProfileResponse\x12\x88\x01\n" +
-	"\x19BatchResolveDisplayLabels\x124.parity.profiles.v1.BatchResolveDisplayLabelsRequest\x1a5.parity.profiles.v1.BatchResolveDisplayLabelsResponseB\xd0\x01\n" +
+	"\x19BatchResolveDisplayLabels\x124.parity.profiles.v1.BatchResolveDisplayLabelsRequest\x1a5.parity.profiles.v1.BatchResolveDisplayLabelsResponse\x12X\n" +
+	"\tPutAvatar\x12$.parity.profiles.v1.PutAvatarRequest\x1a%.parity.profiles.v1.PutAvatarResponse\x12a\n" +
+	"\fDeleteAvatar\x12'.parity.profiles.v1.DeleteAvatarRequest\x1a(.parity.profiles.v1.DeleteAvatarResponse\x12X\n" +
+	"\tGetAvatar\x12$.parity.profiles.v1.GetAvatarRequest\x1a%.parity.profiles.v1.GetAvatarResponse\x12s\n" +
+	"\x12GetPrivacySettings\x12-.parity.profiles.v1.GetPrivacySettingsRequest\x1a..parity.profiles.v1.GetPrivacySettingsResponse\x12|\n" +
+	"\x15UpdatePrivacySettings\x120.parity.profiles.v1.UpdatePrivacySettingsRequest\x1a1.parity.profiles.v1.UpdatePrivacySettingsResponse\x12j\n" +
+	"\x0fEvaluatePrivacy\x12*.parity.profiles.v1.EvaluatePrivacyRequest\x1a+.parity.profiles.v1.EvaluatePrivacyResponseB\xd0\x01\n" +
 	"\x16com.parity.profiles.v1B\rProfilesProtoP\x01Z=github.com/parity/parity/gen/go/parity/profiles/v1;profilesv1\xa2\x02\x03PPX\xaa\x02\x12Parity.Profiles.V1\xca\x02\x12Parity\\Profiles\\V1\xe2\x02\x1eParity\\Profiles\\V1\\GPBMetadata\xea\x02\x14Parity::Profiles::V1b\x06proto3"
 
 var (
@@ -1981,7 +2837,7 @@ func file_parity_profiles_v1_profiles_proto_rawDescGZIP() []byte {
 }
 
 var file_parity_profiles_v1_profiles_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_parity_profiles_v1_profiles_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_parity_profiles_v1_profiles_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_parity_profiles_v1_profiles_proto_goTypes = []any{
 	(ExpressionPreset)(0),                     // 0: parity.profiles.v1.ExpressionPreset
 	(UsernameError)(0),                        // 1: parity.profiles.v1.UsernameError
@@ -2015,18 +2871,33 @@ var file_parity_profiles_v1_profiles_proto_goTypes = []any{
 	(*UpdateSocialProfileResponse)(nil),       // 29: parity.profiles.v1.UpdateSocialProfileResponse
 	(*BatchResolveDisplayLabelsRequest)(nil),  // 30: parity.profiles.v1.BatchResolveDisplayLabelsRequest
 	(*DisplayLabel)(nil),                      // 31: parity.profiles.v1.DisplayLabel
-	(*BatchResolveDisplayLabelsResponse)(nil), // 32: parity.profiles.v1.BatchResolveDisplayLabelsResponse
-	(*timestamppb.Timestamp)(nil),             // 33: google.protobuf.Timestamp
-	(*v1.PingRequest)(nil),                    // 34: parity.common.v1.PingRequest
-	(*v1.PingResponse)(nil),                   // 35: parity.common.v1.PingResponse
+	(*PutAvatarRequest)(nil),                  // 32: parity.profiles.v1.PutAvatarRequest
+	(*PutAvatarResponse)(nil),                 // 33: parity.profiles.v1.PutAvatarResponse
+	(*DeleteAvatarRequest)(nil),               // 34: parity.profiles.v1.DeleteAvatarRequest
+	(*DeleteAvatarResponse)(nil),              // 35: parity.profiles.v1.DeleteAvatarResponse
+	(*GetAvatarRequest)(nil),                  // 36: parity.profiles.v1.GetAvatarRequest
+	(*GetAvatarResponse)(nil),                 // 37: parity.profiles.v1.GetAvatarResponse
+	(*PrivacyHide)(nil),                       // 38: parity.profiles.v1.PrivacyHide
+	(*PrivacySettings)(nil),                   // 39: parity.profiles.v1.PrivacySettings
+	(*GetPrivacySettingsRequest)(nil),         // 40: parity.profiles.v1.GetPrivacySettingsRequest
+	(*GetPrivacySettingsResponse)(nil),        // 41: parity.profiles.v1.GetPrivacySettingsResponse
+	(*UpdatePrivacySettingsRequest)(nil),      // 42: parity.profiles.v1.UpdatePrivacySettingsRequest
+	(*UpdatePrivacySettingsResponse)(nil),     // 43: parity.profiles.v1.UpdatePrivacySettingsResponse
+	(*EvaluatePrivacyRequest)(nil),            // 44: parity.profiles.v1.EvaluatePrivacyRequest
+	(*PrivacyView)(nil),                       // 45: parity.profiles.v1.PrivacyView
+	(*EvaluatePrivacyResponse)(nil),           // 46: parity.profiles.v1.EvaluatePrivacyResponse
+	(*BatchResolveDisplayLabelsResponse)(nil), // 47: parity.profiles.v1.BatchResolveDisplayLabelsResponse
+	(*timestamppb.Timestamp)(nil),             // 48: google.protobuf.Timestamp
+	(*v1.PingRequest)(nil),                    // 49: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),                   // 50: parity.common.v1.PingResponse
 }
 var file_parity_profiles_v1_profiles_proto_depIdxs = []int32{
-	33, // 0: parity.profiles.v1.UserPreferences.intent_locked_until:type_name -> google.protobuf.Timestamp
-	33, // 1: parity.profiles.v1.UserPreferences.match_with_locked_until:type_name -> google.protobuf.Timestamp
+	48, // 0: parity.profiles.v1.UserPreferences.intent_locked_until:type_name -> google.protobuf.Timestamp
+	48, // 1: parity.profiles.v1.UserPreferences.match_with_locked_until:type_name -> google.protobuf.Timestamp
 	2,  // 2: parity.profiles.v1.GetPreferencesResponse.preferences:type_name -> parity.profiles.v1.UserPreferences
 	2,  // 3: parity.profiles.v1.UpdatePreferencesRequest.preferences:type_name -> parity.profiles.v1.UserPreferences
 	2,  // 4: parity.profiles.v1.UpdatePreferencesResponse.preferences:type_name -> parity.profiles.v1.UserPreferences
-	33, // 5: parity.profiles.v1.PreferenceLockError.locked_until:type_name -> google.protobuf.Timestamp
+	48, // 5: parity.profiles.v1.PreferenceLockError.locked_until:type_name -> google.protobuf.Timestamp
 	8,  // 6: parity.profiles.v1.PreferencesCatalog.intents:type_name -> parity.profiles.v1.PreferencesCatalogIntent
 	9,  // 7: parity.profiles.v1.PreferencesCatalog.topics:type_name -> parity.profiles.v1.PreferencesCatalogTopic
 	10, // 8: parity.profiles.v1.PreferencesCatalog.genders:type_name -> parity.profiles.v1.PreferencesCatalogOption
@@ -2038,7 +2909,7 @@ var file_parity_profiles_v1_profiles_proto_depIdxs = []int32{
 	14, // 14: parity.profiles.v1.GetQueueProfileResponse.profile:type_name -> parity.profiles.v1.QueueProfile
 	0,  // 15: parity.profiles.v1.Profile.want:type_name -> parity.profiles.v1.ExpressionPreset
 	0,  // 16: parity.profiles.v1.Profile.offer:type_name -> parity.profiles.v1.ExpressionPreset
-	33, // 17: parity.profiles.v1.Profile.username_change_available_at:type_name -> google.protobuf.Timestamp
+	48, // 17: parity.profiles.v1.Profile.username_change_available_at:type_name -> google.protobuf.Timestamp
 	2,  // 18: parity.profiles.v1.Profile.preferences:type_name -> parity.profiles.v1.UserPreferences
 	17, // 19: parity.profiles.v1.GetProfileResponse.profile:type_name -> parity.profiles.v1.Profile
 	17, // 20: parity.profiles.v1.UpsertProfileRequest.profile:type_name -> parity.profiles.v1.Profile
@@ -2046,36 +2917,53 @@ var file_parity_profiles_v1_profiles_proto_depIdxs = []int32{
 	1,  // 22: parity.profiles.v1.CheckUsernameAvailabilityResponse.error:type_name -> parity.profiles.v1.UsernameError
 	17, // 23: parity.profiles.v1.UpdateSocialProfileResponse.profile:type_name -> parity.profiles.v1.Profile
 	1,  // 24: parity.profiles.v1.UpdateSocialProfileResponse.username_error:type_name -> parity.profiles.v1.UsernameError
-	31, // 25: parity.profiles.v1.BatchResolveDisplayLabelsResponse.labels:type_name -> parity.profiles.v1.DisplayLabel
-	34, // 26: parity.profiles.v1.ProfilesService.Ping:input_type -> parity.common.v1.PingRequest
-	3,  // 27: parity.profiles.v1.ProfilesService.GetPreferences:input_type -> parity.profiles.v1.GetPreferencesRequest
-	5,  // 28: parity.profiles.v1.ProfilesService.UpdatePreferences:input_type -> parity.profiles.v1.UpdatePreferencesRequest
-	12, // 29: parity.profiles.v1.ProfilesService.GetPreferencesCatalog:input_type -> parity.profiles.v1.GetPreferencesCatalogRequest
-	15, // 30: parity.profiles.v1.ProfilesService.GetQueueProfile:input_type -> parity.profiles.v1.GetQueueProfileRequest
-	18, // 31: parity.profiles.v1.ProfilesService.GetProfile:input_type -> parity.profiles.v1.GetProfileRequest
-	20, // 32: parity.profiles.v1.ProfilesService.UpsertProfile:input_type -> parity.profiles.v1.UpsertProfileRequest
-	22, // 33: parity.profiles.v1.ProfilesService.ReserveUsername:input_type -> parity.profiles.v1.ReserveUsernameRequest
-	24, // 34: parity.profiles.v1.ProfilesService.ConfirmUsername:input_type -> parity.profiles.v1.ConfirmUsernameRequest
-	26, // 35: parity.profiles.v1.ProfilesService.CheckUsernameAvailability:input_type -> parity.profiles.v1.CheckUsernameAvailabilityRequest
-	28, // 36: parity.profiles.v1.ProfilesService.UpdateSocialProfile:input_type -> parity.profiles.v1.UpdateSocialProfileRequest
-	30, // 37: parity.profiles.v1.ProfilesService.BatchResolveDisplayLabels:input_type -> parity.profiles.v1.BatchResolveDisplayLabelsRequest
-	35, // 38: parity.profiles.v1.ProfilesService.Ping:output_type -> parity.common.v1.PingResponse
-	4,  // 39: parity.profiles.v1.ProfilesService.GetPreferences:output_type -> parity.profiles.v1.GetPreferencesResponse
-	6,  // 40: parity.profiles.v1.ProfilesService.UpdatePreferences:output_type -> parity.profiles.v1.UpdatePreferencesResponse
-	13, // 41: parity.profiles.v1.ProfilesService.GetPreferencesCatalog:output_type -> parity.profiles.v1.GetPreferencesCatalogResponse
-	16, // 42: parity.profiles.v1.ProfilesService.GetQueueProfile:output_type -> parity.profiles.v1.GetQueueProfileResponse
-	19, // 43: parity.profiles.v1.ProfilesService.GetProfile:output_type -> parity.profiles.v1.GetProfileResponse
-	21, // 44: parity.profiles.v1.ProfilesService.UpsertProfile:output_type -> parity.profiles.v1.UpsertProfileResponse
-	23, // 45: parity.profiles.v1.ProfilesService.ReserveUsername:output_type -> parity.profiles.v1.ReserveUsernameResponse
-	25, // 46: parity.profiles.v1.ProfilesService.ConfirmUsername:output_type -> parity.profiles.v1.ConfirmUsernameResponse
-	27, // 47: parity.profiles.v1.ProfilesService.CheckUsernameAvailability:output_type -> parity.profiles.v1.CheckUsernameAvailabilityResponse
-	29, // 48: parity.profiles.v1.ProfilesService.UpdateSocialProfile:output_type -> parity.profiles.v1.UpdateSocialProfileResponse
-	32, // 49: parity.profiles.v1.ProfilesService.BatchResolveDisplayLabels:output_type -> parity.profiles.v1.BatchResolveDisplayLabelsResponse
-	38, // [38:50] is the sub-list for method output_type
-	26, // [26:38] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	38, // 25: parity.profiles.v1.PrivacySettings.hides:type_name -> parity.profiles.v1.PrivacyHide
+	39, // 26: parity.profiles.v1.GetPrivacySettingsResponse.settings:type_name -> parity.profiles.v1.PrivacySettings
+	39, // 27: parity.profiles.v1.UpdatePrivacySettingsRequest.settings:type_name -> parity.profiles.v1.PrivacySettings
+	39, // 28: parity.profiles.v1.UpdatePrivacySettingsResponse.settings:type_name -> parity.profiles.v1.PrivacySettings
+	45, // 29: parity.profiles.v1.EvaluatePrivacyResponse.views:type_name -> parity.profiles.v1.PrivacyView
+	31, // 30: parity.profiles.v1.BatchResolveDisplayLabelsResponse.labels:type_name -> parity.profiles.v1.DisplayLabel
+	49, // 31: parity.profiles.v1.ProfilesService.Ping:input_type -> parity.common.v1.PingRequest
+	3,  // 32: parity.profiles.v1.ProfilesService.GetPreferences:input_type -> parity.profiles.v1.GetPreferencesRequest
+	5,  // 33: parity.profiles.v1.ProfilesService.UpdatePreferences:input_type -> parity.profiles.v1.UpdatePreferencesRequest
+	12, // 34: parity.profiles.v1.ProfilesService.GetPreferencesCatalog:input_type -> parity.profiles.v1.GetPreferencesCatalogRequest
+	15, // 35: parity.profiles.v1.ProfilesService.GetQueueProfile:input_type -> parity.profiles.v1.GetQueueProfileRequest
+	18, // 36: parity.profiles.v1.ProfilesService.GetProfile:input_type -> parity.profiles.v1.GetProfileRequest
+	20, // 37: parity.profiles.v1.ProfilesService.UpsertProfile:input_type -> parity.profiles.v1.UpsertProfileRequest
+	22, // 38: parity.profiles.v1.ProfilesService.ReserveUsername:input_type -> parity.profiles.v1.ReserveUsernameRequest
+	24, // 39: parity.profiles.v1.ProfilesService.ConfirmUsername:input_type -> parity.profiles.v1.ConfirmUsernameRequest
+	26, // 40: parity.profiles.v1.ProfilesService.CheckUsernameAvailability:input_type -> parity.profiles.v1.CheckUsernameAvailabilityRequest
+	28, // 41: parity.profiles.v1.ProfilesService.UpdateSocialProfile:input_type -> parity.profiles.v1.UpdateSocialProfileRequest
+	30, // 42: parity.profiles.v1.ProfilesService.BatchResolveDisplayLabels:input_type -> parity.profiles.v1.BatchResolveDisplayLabelsRequest
+	32, // 43: parity.profiles.v1.ProfilesService.PutAvatar:input_type -> parity.profiles.v1.PutAvatarRequest
+	34, // 44: parity.profiles.v1.ProfilesService.DeleteAvatar:input_type -> parity.profiles.v1.DeleteAvatarRequest
+	36, // 45: parity.profiles.v1.ProfilesService.GetAvatar:input_type -> parity.profiles.v1.GetAvatarRequest
+	40, // 46: parity.profiles.v1.ProfilesService.GetPrivacySettings:input_type -> parity.profiles.v1.GetPrivacySettingsRequest
+	42, // 47: parity.profiles.v1.ProfilesService.UpdatePrivacySettings:input_type -> parity.profiles.v1.UpdatePrivacySettingsRequest
+	44, // 48: parity.profiles.v1.ProfilesService.EvaluatePrivacy:input_type -> parity.profiles.v1.EvaluatePrivacyRequest
+	50, // 49: parity.profiles.v1.ProfilesService.Ping:output_type -> parity.common.v1.PingResponse
+	4,  // 50: parity.profiles.v1.ProfilesService.GetPreferences:output_type -> parity.profiles.v1.GetPreferencesResponse
+	6,  // 51: parity.profiles.v1.ProfilesService.UpdatePreferences:output_type -> parity.profiles.v1.UpdatePreferencesResponse
+	13, // 52: parity.profiles.v1.ProfilesService.GetPreferencesCatalog:output_type -> parity.profiles.v1.GetPreferencesCatalogResponse
+	16, // 53: parity.profiles.v1.ProfilesService.GetQueueProfile:output_type -> parity.profiles.v1.GetQueueProfileResponse
+	19, // 54: parity.profiles.v1.ProfilesService.GetProfile:output_type -> parity.profiles.v1.GetProfileResponse
+	21, // 55: parity.profiles.v1.ProfilesService.UpsertProfile:output_type -> parity.profiles.v1.UpsertProfileResponse
+	23, // 56: parity.profiles.v1.ProfilesService.ReserveUsername:output_type -> parity.profiles.v1.ReserveUsernameResponse
+	25, // 57: parity.profiles.v1.ProfilesService.ConfirmUsername:output_type -> parity.profiles.v1.ConfirmUsernameResponse
+	27, // 58: parity.profiles.v1.ProfilesService.CheckUsernameAvailability:output_type -> parity.profiles.v1.CheckUsernameAvailabilityResponse
+	29, // 59: parity.profiles.v1.ProfilesService.UpdateSocialProfile:output_type -> parity.profiles.v1.UpdateSocialProfileResponse
+	47, // 60: parity.profiles.v1.ProfilesService.BatchResolveDisplayLabels:output_type -> parity.profiles.v1.BatchResolveDisplayLabelsResponse
+	33, // 61: parity.profiles.v1.ProfilesService.PutAvatar:output_type -> parity.profiles.v1.PutAvatarResponse
+	35, // 62: parity.profiles.v1.ProfilesService.DeleteAvatar:output_type -> parity.profiles.v1.DeleteAvatarResponse
+	37, // 63: parity.profiles.v1.ProfilesService.GetAvatar:output_type -> parity.profiles.v1.GetAvatarResponse
+	41, // 64: parity.profiles.v1.ProfilesService.GetPrivacySettings:output_type -> parity.profiles.v1.GetPrivacySettingsResponse
+	43, // 65: parity.profiles.v1.ProfilesService.UpdatePrivacySettings:output_type -> parity.profiles.v1.UpdatePrivacySettingsResponse
+	46, // 66: parity.profiles.v1.ProfilesService.EvaluatePrivacy:output_type -> parity.profiles.v1.EvaluatePrivacyResponse
+	49, // [49:67] is the sub-list for method output_type
+	31, // [31:49] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_parity_profiles_v1_profiles_proto_init() }
@@ -2090,7 +2978,7 @@ func file_parity_profiles_v1_profiles_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_profiles_v1_profiles_proto_rawDesc), len(file_parity_profiles_v1_profiles_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   31,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

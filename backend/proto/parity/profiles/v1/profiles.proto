@@ -20,6 +20,12 @@ service ProfilesService {
   rpc CheckUsernameAvailability(CheckUsernameAvailabilityRequest) returns (CheckUsernameAvailabilityResponse);
   rpc UpdateSocialProfile(UpdateSocialProfileRequest) returns (UpdateSocialProfileResponse);
   rpc BatchResolveDisplayLabels(BatchResolveDisplayLabelsRequest) returns (BatchResolveDisplayLabelsResponse);
+  rpc PutAvatar(PutAvatarRequest) returns (PutAvatarResponse);
+  rpc DeleteAvatar(DeleteAvatarRequest) returns (DeleteAvatarResponse);
+  rpc GetAvatar(GetAvatarRequest) returns (GetAvatarResponse);
+  rpc GetPrivacySettings(GetPrivacySettingsRequest) returns (GetPrivacySettingsResponse);
+  rpc UpdatePrivacySettings(UpdatePrivacySettingsRequest) returns (UpdatePrivacySettingsResponse);
+  rpc EvaluatePrivacy(EvaluatePrivacyRequest) returns (EvaluatePrivacyResponse);
 }
 
 enum ExpressionPreset {
@@ -191,11 +197,88 @@ message UpdateSocialProfileResponse {
 message BatchResolveDisplayLabelsRequest {
   string viewer_user_id = 1;
   repeated string target_user_ids = 2;
+  // When true, targets are already verified contacts (e.g. chat threads); skip visibility RPCs.
+  bool contacts_only = 3;
 }
 
 message DisplayLabel {
   string user_id = 1;
   string label = 2;
+  bool has_avatar = 3;
+  int64 avatar_version = 4;
+}
+
+message PutAvatarRequest {
+  string user_id = 1;
+  bytes jpeg = 2;
+}
+
+message PutAvatarResponse {
+  int64 avatar_version = 1;
+}
+
+message DeleteAvatarRequest {
+  string user_id = 1;
+}
+
+message DeleteAvatarResponse {}
+
+message GetAvatarRequest {
+  string viewer_user_id = 1;
+  string target_user_id = 2;
+}
+
+message GetAvatarResponse {
+  bytes jpeg = 1;
+  int64 avatar_version = 2;
+}
+
+message PrivacyHide {
+  string user_id = 1;
+  bool hide_avatar = 2;
+  bool hide_last_seen = 3;
+  bool hide_online = 4;
+}
+
+message PrivacySettings {
+  bool show_avatar = 1;
+  bool show_last_seen = 2;
+  bool show_online = 3;
+  repeated PrivacyHide hides = 4;
+}
+
+message GetPrivacySettingsRequest {
+  string user_id = 1;
+}
+
+message GetPrivacySettingsResponse {
+  PrivacySettings settings = 1;
+}
+
+message UpdatePrivacySettingsRequest {
+  string user_id = 1;
+  PrivacySettings settings = 2;
+}
+
+message UpdatePrivacySettingsResponse {
+  PrivacySettings settings = 1;
+}
+
+message EvaluatePrivacyRequest {
+  string viewer_user_id = 1;
+  repeated string target_user_ids = 2;
+}
+
+message PrivacyView {
+  string user_id = 1;
+  bool show_avatar = 2;
+  int64 avatar_version = 3;
+  bool show_last_seen = 4;
+  bool show_online = 5;
+}
+
+message EvaluatePrivacyResponse {
+  repeated PrivacyView views = 1;
 }
 
 message BatchResolveDisplayLabelsResponse {
