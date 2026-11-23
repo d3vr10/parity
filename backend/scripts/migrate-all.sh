@@ -25,31 +25,7 @@ apply_one profiles "postgres://profiles:profiles@${PG}/profiles_db?sslmode=disab
 apply_one matching "postgres://matching:matching@${PG}/matching_db?sslmode=disable"
 apply_one calls "postgres://calls:calls@${PG}/calls_db?sslmode=disable"
 
-CHAT_DSN="postgres://chat:chat@${PG}/chat_db?sslmode=disable"
-
-run_chat_backfill() {
-  (cd "$backend/cmd/parityctl" && PARITY_CHAT_DATABASE_URL="$CHAT_DSN" go run . contacts backfill --sql --dsn "$CHAT_DSN")
-}
-
-# Expand (contacts columns) must be applied before backfill; finalize requires every thread has contact_id.
-echo "==> chat (through contacts expand)"
-set +e
-(cd "$backend/services/chat/db" && atlas migrate apply --env local --var "database_url=$CHAT_DSN" --to-version 20251106120000)
-expand_apply=$?
-set -e
-if [[ $expand_apply -ne 0 ]]; then
-  echo "chat expand migration failed (see above)" >&2
-  exit 1
-fi
-
-if run_chat_backfill; then
-  :
-else
-  echo "parityctl contacts backfill failed" >&2
-  exit 1
-fi
-
-apply_one chat "$CHAT_DSN"
+apply_one chat "postgres://chat:chat@${PG}/chat_db?sslmode=disable"
 
 apply_one presence "postgres://presence:presence@${PG}/presence_db?sslmode=disable"
 

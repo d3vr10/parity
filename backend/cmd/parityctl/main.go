@@ -5,19 +5,15 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"fmt"
-	"log/slog"
 	"os"
 	"time"
 
-	chatv1 "github.com/parity/parity/gen/go/parity/chat/v1"
 	identityv1 "github.com/parity/parity/gen/go/parity/identity/v1"
 	matchingv1 "github.com/parity/parity/gen/go/parity/matching/v1"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/grpcauth"
-	"github.com/parity/parity/services/chat/backfill"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -41,8 +37,8 @@ func main() {
 		runInvite(ctx, os.Args[2:])
 	case "queue":
 		runQueue(ctx, os.Args[2:])
-	case "contacts":
-		runContacts(ctx, os.Args[2:])
+	case "matching":
+		runMatching(ctx, os.Args[2:])
 	default:
 		fmt.Fprintf(os.Stderr, "unknown command %q\n", os.Args[1])
 		usage()
@@ -61,7 +57,7 @@ Usage:
   parityctl suppressions clear [--sql]
   parityctl invite create [--code CODE] [--sql]
   parityctl queue ls [--sql]
-  parityctl contacts backfill [--dsn URL] [--sql]
+  parityctl matching sync-contacts [--sql]
 
 --sql talks to Postgres directly (break-glass / migrations). Prefer gRPC.
 
@@ -223,6 +219,45 @@ func runInvite(ctx context.Context, args []string) {
 	fmt.Printf("invite code: %s\n", resp.GetCode())
 }
 
+func runMatching(ctx context.Context, args []string) {
+	if len(args) < 1 || args[0] != "sync-contacts" {
+		fatal("usage: parityctl matching sync-contacts [--sql]")
+	}
+	cfg := ctlConfig()
+	env := service.OSEnv{}
+	var pairs []*matchingv1.ContactPair
+	if hasFlag(args[1:], "--sql") {
+		chatConn := mustConn(ctx, cfg.ChatURL(env))
+		defer chatConn.Close(ctx)
+		rows, err := chatConn.Query(ctx, `
+			SELECT user_low, user_high FROM contacts WHERE status = 'active'`)
+		if err != nil {
+			fatal("read contacts: %v", err)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var low, high uuid.UUID
+			if err := rows.Scan(&low, &high); err != nil {
+				fatal("%v", err)
+			}
+			pairs = append(pairs, &matchingv1.ContactPair{UserA: low.String(), UserB: high.String()})
+		}
+		if err := rows.Err(); err != nil {
+			fatal("%v", err)
+		}
+	} else {
+		fatal("matching sync-contacts requires --sql (reads chat_db.contacts)")
+	}
+	mConn := dial(cfg.Peers.Matching, "matching")
+	defer mConn.Close()
+	cli := matchingv1.NewMatchingServiceClient(mConn)
+	resp, err := cli.AdminReplaceActiveContactBlocks(ctx, &matchingv1.AdminReplaceActiveContactBlocksRequest{Pairs: pairs})
+	if err != nil {
+		fatal("sync contact blocks: %v", err)
+	}
+	fmt.Printf("wrote %d active contact block(s) to matching\n", resp.GetRowsWritten())
+}
+
 func runQueue(ctx context.Context, args []string) {
 	if len(args) < 1 || args[0] != "ls" {
 		fatal("usage: parityctl queue ls [--sql]")
@@ -282,40 +317,6 @@ func printQueueSQL(ctx context.Context) {
 	if err := rows.Err(); err != nil {
 		fatal("%v", err)
 	}
-}
-
-func runContacts(ctx context.Context, args []string) {
-	if len(args) < 1 || args[0] != "backfill" {
-		fatal("usage: parityctl contacts backfill [--dsn URL] [--sql]")
-	}
-	if hasFlag(args[1:], "--sql") {
-		dsn := flagValue(args[1:], "--dsn")
-		if dsn == "" {
-			dsn = ctlConfig().ChatURL(service.OSEnv{})
-		}
-		pool, err := pgxpool.New(ctx, dsn)
-		if err != nil {
-			fatal("chat db: %v", err)
-		}
-		defer pool.Close()
-		rep, err := backfill.Run(ctx, pool, backfill.Options{Log: slog.Default()})
-		if err != nil {
-			fatal("contacts backfill: %v", err)
-		}
-		fmt.Printf("pairs=%d contacts_created=%d threads_merged=%d messages_moved=%d (--sql)\n",
-			rep.PairsProcessed, rep.ContactsCreated, rep.ThreadsMerged, rep.MessagesMoved)
-		return
-	}
-	cfg := ctlConfig()
-	conn := dial(cfg.Peers.Chat, "chat")
-	defer conn.Close()
-	cli := chatv1.NewChatServiceClient(conn)
-	resp, err := cli.AdminBackfillContacts(ctx, &chatv1.AdminBackfillContactsRequest{})
-	if err != nil {
-		fatal("contacts backfill: %v", err)
-	}
-	fmt.Printf("pairs=%d contacts_created=%d threads_merged=%d messages_moved=%d\n",
-		resp.GetPairsProcessed(), resp.GetContactsCreated(), resp.GetThreadsMerged(), resp.GetMessagesMoved())
 }
 
 func mustConn(ctx context.Context, url string) *pgx.Conn {
