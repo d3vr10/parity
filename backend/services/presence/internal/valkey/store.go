@@ -20,10 +20,11 @@ type Store struct {
 	grace  time.Duration
 }
 
-func New(addr, password string, grace time.Duration) *Store {
+func New(addr, username, password string, grace time.Duration) *Store {
 	return &Store{
 		client: redis.NewClient(&redis.Options{
 			Addr:         addr,
+			Username:     username,
 			Password:     password,
 			DB:           0,
 			DialTimeout:  200 * time.Millisecond,

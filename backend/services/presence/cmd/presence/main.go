@@ -47,7 +47,7 @@ func main() {
 	}
 	defer pg.Close()
 
-	vk := valkey.New(cfg.Valkey.Addr, cfg.Valkey.Password, time.Duration(pcfg.GraceSeconds)*time.Second)
+	vk := valkey.New(cfg.Valkey.Addr, cfg.Valkey.Username, cfg.Valkey.Password, time.Duration(pcfg.GraceSeconds)*time.Second)
 	defer vk.Close()
 
 	chatAddr := cfg.Peers.Chat

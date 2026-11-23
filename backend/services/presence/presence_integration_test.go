@@ -132,7 +132,7 @@ func initShared(t *testing.T) {
 			sharedErr = err
 			return
 		}
-		sharedVK = valkey.New(sharedAddr, "", 45*time.Second)
+		sharedVK = valkey.New(sharedAddr, "", "", 45*time.Second)
 	})
 	if sharedErr != nil {
 		t.Fatalf("shared test infra: %v", sharedErr)
@@ -165,7 +165,7 @@ func newEnv(t *testing.T) *env {
 	var logBuf bytes.Buffer
 	slog.SetDefault(slog.New(slog.NewTextHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelDebug})))
 
-	vk := valkey.New(sharedAddr, "", 45*time.Second)
+	vk := valkey.New(sharedAddr, "", "", 45*time.Second)
 	engine := &visibility.Engine{
 		PG:          sharedPG,
 		VK:          vk,
@@ -504,7 +504,7 @@ func TestDisconnectedWritesHourTruncated(t *testing.T) {
 
 func TestValkeyDownFailClosed(t *testing.T) {
 	e := newEnv(t)
-	broken := valkey.New("127.0.0.1:1", "", 45*time.Second)
+	broken := valkey.New("127.0.0.1:1", "", "", 45*time.Second)
 	t.Cleanup(func() { _ = broken.Close() })
 	e.engine.VK = broken
 	viewer := uuid.New()

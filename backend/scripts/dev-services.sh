@@ -28,6 +28,7 @@ declare -A SERVICE_PORT=(
   [profiles]=8085
   [matching]=8086
   [chat]=8087
+  [presence]=8088
 )
 
 port_in_use() {
@@ -148,6 +149,7 @@ cmd_start() {
   start_one matching bash "$backend/scripts/run-week5.sh" matching
   start_one chat bash "$backend/scripts/run-week8.sh" chat
   start_one calls bash "$backend/scripts/run-week8.sh" calls
+  start_one presence bash "$backend/scripts/run-week8.sh" presence
   start_one gateway bash "$backend/scripts/run-week8.sh" gateway
   echo
   echo "Backend up. Frontend: make frontend-dev"
@@ -157,6 +159,7 @@ cmd_start() {
 
 cmd_stop() {
   stop_one gateway
+  stop_one presence
   stop_one calls
   stop_one chat
   stop_one matching
@@ -166,7 +169,7 @@ cmd_stop() {
 }
 
 cmd_status() {
-  for name in identity moderation profiles matching chat calls gateway; do
+  for name in identity moderation profiles matching chat calls presence gateway; do
     local port="${SERVICE_PORT[$name]:-}"
     if is_running "$name"; then
       echo "$name running pid $(cat "$pid_dir/$name.pid")"
@@ -183,7 +186,7 @@ usage() {
 usage: $(basename "$0") {start|stop|status|logs}
 
   start   — full pilot stack for the product UI (see ports in run-week*.sh)
-  stop    — SIGTERM background processes and free service ports (8081–8087)
+  stop    — SIGTERM background processes and free service ports (8081–8088)
   status  — print running/stopped
   logs    — tail all service logs
 
