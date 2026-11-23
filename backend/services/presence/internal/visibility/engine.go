@@ -21,6 +21,15 @@ type Moderation interface {
 	PairAllowed(ctx context.Context, userA, userB uuid.UUID) (bool, error)
 }
 
+type PrivacyFlags struct {
+	ShowLastSeen bool
+	ShowOnline   bool
+}
+
+type Privacy interface {
+	Evaluate(ctx context.Context, viewer uuid.UUID, targets []uuid.UUID) (map[uuid.UUID]PrivacyFlags, error)
+}
+
 type Clock func() time.Time
 
 type Metrics struct {
@@ -74,6 +83,7 @@ type Engine struct {
 	VK          *valkey.Store
 	Contacts    Contacts
 	Moderation  Moderation
+	Privacy     Privacy
 	Clock       Clock
 	RateLimiter *RateLimiter
 	Metrics     *Metrics
@@ -156,6 +166,14 @@ func (e *Engine) GetStatuses(ctx context.Context, viewer uuid.UUID, targetIDs []
 		return e.failClosed(targetIDs)
 	}
 
+	var priv map[uuid.UUID]PrivacyFlags
+	if e.Privacy != nil {
+		priv, err = e.Privacy.Evaluate(ctx, viewer, targetIDs)
+		if err != nil {
+			return e.failClosed(targetIDs)
+		}
+	}
+
 	out := make([]*presencev1.TargetStatus, len(targetIDs))
 	for i, target := range targetIDs {
 		out[i] = e.hidden(target)
@@ -183,6 +201,14 @@ func (e *Engine) GetStatuses(ctx context.Context, viewer uuid.UUID, targetIDs []
 		ts := targetSettings[target]
 		showOnline := viewerSettings.ShowOnline && ts.ShowOnline
 		showLastSeen := viewerSettings.ShowLastSeen && ts.ShowLastSeen
+		if priv != nil {
+			if f, ok := priv[target]; ok {
+				showOnline = f.ShowOnline
+				showLastSeen = f.ShowLastSeen
+			} else {
+				showOnline, showLastSeen = false, false
+			}
+		}
 
 		state := states[target]
 		if showOnline && state == valkey.StateOnline {

@@ -52,9 +52,11 @@ func main() {
 
 	chatAddr := cfg.Peers.Chat
 	modAddr := cfg.Peers.Moderation
+	profAddr := cfg.Peers.Profiles
 
 	var chatContacts visibility.Contacts = failContacts{}
 	var mod visibility.Moderation = failModeration{}
+	var priv visibility.Privacy
 	if cfg.PrivateKeyPath != "" {
 		chatClient, chatConn, err := clients.DialChat(ctx, chatAddr, cfg.PrivateKeyPath)
 		if err != nil {
@@ -70,6 +72,13 @@ func main() {
 			defer modConn.Close()
 			mod = modClient
 		}
+		profClient, profConn, err := clients.DialProfiles(ctx, profAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("profiles client unavailable", "err", err)
+		} else {
+			defer profConn.Close()
+			priv = profClient
+		}
 	}
 
 	metrics := &visibility.Metrics{}
@@ -78,6 +87,7 @@ func main() {
 		VK:          vk,
 		Contacts:    chatContacts,
 		Moderation:  mod,
+		Privacy:     priv,
 		RateLimiter: visibility.NewRateLimiter(pcfg.GetStatusesPerMin),
 		Metrics:     metrics,
 	}
