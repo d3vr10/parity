@@ -25,6 +25,16 @@ type GRPC struct {
 	Visibility *Visibility
 	Matching   *clients.Matching
 	Calls      *clients.Calls
+	Blobs      AvatarBlobs
+	DayLimit   int
+	WeekLimit  int
+}
+
+type AvatarBlobs interface {
+	EnsureBucket(ctx context.Context) error
+	PutJPEG(ctx context.Context, key string, data []byte) error
+	GetJPEG(ctx context.Context, key string) ([]byte, error)
+	Delete(ctx context.Context, key string) error
 }
 
 func (s *GRPC) Ping(_ context.Context, _ *commonv1.PingRequest) (*commonv1.PingResponse, error) {
@@ -194,7 +204,7 @@ func (s *GRPC) BatchResolveDisplayLabels(ctx context.Context, req *profilesv1.Ba
 		}
 		targets = append(targets, id)
 	}
-	labels, err := s.Store.BatchLabels(ctx, viewer, targets, func(v, t uuid.UUID) (bool, error) {
+	labels, err := s.Store.BatchLabels(ctx, viewer, targets, req.GetContactsOnly(), func(v, t uuid.UUID) (bool, error) {
 		return s.Visibility.CanSeeSocial(ctx, v, t)
 	})
 	if errors.Is(err, store.ErrTooManyTargets) {
@@ -203,9 +213,23 @@ func (s *GRPC) BatchResolveDisplayLabels(ctx context.Context, req *profilesv1.Ba
 	if err != nil {
 		return nil, status.Error(codes.Internal, "internal")
 	}
+	ids := make([]uuid.UUID, 0, len(labels))
+	for _, l := range labels {
+		ids = append(ids, l.UserID)
+	}
+	views, _ := s.Store.EvaluatePrivacy(ctx, viewer, ids)
+	byID := map[uuid.UUID]store.PrivacyView{}
+	for _, v := range views {
+		byID[v.UserID] = v
+	}
 	out := make([]*profilesv1.DisplayLabel, 0, len(labels))
 	for _, l := range labels {
-		out = append(out, &profilesv1.DisplayLabel{UserId: l.UserID.String(), Label: l.Label})
+		item := &profilesv1.DisplayLabel{UserId: l.UserID.String(), Label: l.Label}
+		if v, ok := byID[l.UserID]; ok && v.ShowAvatar {
+			item.HasAvatar = true
+			item.AvatarVersion = v.AvatarVersion
+		}
+		out = append(out, item)
 	}
 	return &profilesv1.BatchResolveDisplayLabelsResponse{Labels: out}, nil
 }

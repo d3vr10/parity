@@ -120,6 +120,21 @@ type PresenceConfig struct {
 
 func (c PresenceConfig) FlatConfig() Config { return c.Base.FlatConfig() }
 
+// ProfilesConfig adds object-store settings used only by the profiles service.
+type ProfilesConfig struct {
+	Base `yaml:",inline"`
+	S3Endpoint  string `yaml:"s3_endpoint" env:"PARITY_PROFILES_S3_ENDPOINT" envDefault:"127.0.0.1:9000"`
+	S3Bucket    string `yaml:"s3_bucket" env:"PARITY_PROFILES_S3_BUCKET" envDefault:"parity-avatars"`
+	S3AccessKey string `yaml:"s3_access_key" env:"PARITY_PROFILES_S3_ACCESS_KEY"`
+	S3SecretKey string `yaml:"s3_secret_key" env:"PARITY_PROFILES_S3_SECRET_KEY"`
+	S3UseSSL    bool   `yaml:"s3_use_ssl" env:"PARITY_PROFILES_S3_USE_SSL" envTruthy:"1"`
+	S3Region    string `yaml:"s3_region" env:"PARITY_PROFILES_S3_REGION" envDefault:"us-east-1"`
+	AvatarDayLimit  int `yaml:"avatar_day_limit" env:"PARITY_AVATAR_DAY_LIMIT" envDefault:"3"`
+	AvatarWeekLimit int `yaml:"avatar_week_limit" env:"PARITY_AVATAR_WEEK_LIMIT" envDefault:"10"`
+}
+
+func (c ProfilesConfig) FlatConfig() Config { return c.Base.FlatConfig() }
+
 // ParityctlConfig is the operator CLI: gRPC peers by default, SQL URLs for break-glass.
 type ParityctlConfig struct {
 	Auth  Auth  `yaml:"auth"`

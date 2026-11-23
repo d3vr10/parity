@@ -12,6 +12,7 @@ import (
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
+	"github.com/parity/parity/services/profiles/internal/blob"
 	"github.com/parity/parity/services/profiles/internal/clients"
 	"github.com/parity/parity/services/profiles/internal/server"
 	"github.com/parity/parity/services/profiles/internal/store"
@@ -22,10 +23,11 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	cfg, err := service.LoadConfig()
+	pcfg, err := service.Load[service.ProfilesConfig](service.OSEnv{})
 	if err != nil {
 		panic(err)
 	}
+	cfg := pcfg.FlatConfig()
 	log := service.NewLogger(cfg.LogLevel)
 	shutdown, err := service.InitTracing(ctx, cfg.ServiceName, cfg.OTelEndpoint)
 	if err != nil {
@@ -94,8 +96,26 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	var blobs *blob.Store
+	if pcfg.S3AccessKey != "" && pcfg.S3SecretKey != "" {
+		st, err := blob.New(pcfg.S3Endpoint, pcfg.S3AccessKey, pcfg.S3SecretKey, pcfg.S3Bucket, pcfg.S3Region, pcfg.S3UseSSL)
+		if err != nil {
+			log.Warn("object store client", "err", err)
+		} else {
+			blobs = st
+			if err := blobs.EnsureBucket(ctx); err != nil {
+				log.Warn("ensure avatar bucket", "err", err)
+			}
+		}
+	} else {
+		log.Warn("object store credentials missing; avatars disabled")
+	}
+
 	s := grpc.NewServer(opts...)
-	profilesv1.RegisterProfilesServiceServer(s, &server.GRPC{Store: pg, Visibility: vis, Matching: matchC, Calls: callsC})
+	profilesv1.RegisterProfilesServiceServer(s, &server.GRPC{
+		Store: pg, Visibility: vis, Matching: matchC, Calls: callsC,
+		Blobs: blobs, DayLimit: pcfg.AvatarDayLimit, WeekLimit: pcfg.AvatarWeekLimit,
+	})
 	health.RegisterGRPC(s)
 
 	mux := http.NewServeMux()
