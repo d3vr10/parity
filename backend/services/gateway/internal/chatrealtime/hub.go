@@ -22,6 +22,13 @@ type Event struct {
 	Message  Message `json:"message,omitempty"`
 }
 
+type ReceiptEvent struct {
+	Type         string   `json:"type"`
+	ThreadID     string   `json:"thread_id"`
+	DeliveredIDs []string `json:"delivered_ids,omitempty"`
+	ReadIDs      []string `json:"read_ids,omitempty"`
+}
+
 type TypingEvent struct {
 	Type     string `json:"type"`
 	ThreadID string `json:"thread_id"`
@@ -100,6 +107,14 @@ func (h *Hub) notifyBytes(userID string, payload []byte) {
 			continue
 		}
 	}
+}
+
+func (h *Hub) NotifyReceipt(userID string, evt ReceiptEvent) {
+	payload, err := json.Marshal(evt)
+	if err != nil {
+		return
+	}
+	h.notifyBytes(userID, payload)
 }
 
 func (h *Hub) NotifyPair(userA, userB string, evt Event) {

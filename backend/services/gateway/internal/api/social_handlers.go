@@ -92,61 +92,6 @@ func (h *Handler) checkUsername(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-func (h *Handler) listContacts(w http.ResponseWriter, r *http.Request, userID string) {
-	resp, err := h.Chat.ListContacts(r.Context(), &chatv1.ListContactsRequest{UserId: userID})
-	if err != nil {
-		grpcToHTTP(w, err)
-		return
-	}
-	ids := make([]string, 0, len(resp.GetContacts()))
-	items := make([]map[string]any, 0, len(resp.GetContacts()))
-	for _, c := range resp.GetContacts() {
-		ids = append(ids, c.GetPartnerUserId())
-		items = append(items, map[string]any{
-			"contact_id":      c.GetContactId(),
-			"partner_user_id": c.GetPartnerUserId(),
-			"thread_id":       c.GetThreadId(),
-		})
-	}
-	labels := h.resolveLabels(r, userID, ids)
-	for i, lbl := range labels {
-		if i < len(items) {
-			items[i]["partner_label"] = lbl
-		}
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"contacts": items})
-}
-
-func (h *Handler) resolveLabels(r *http.Request, viewer string, targetIDs []string) []string {
-	if len(targetIDs) == 0 {
-		return nil
-	}
-	resp, err := h.Profiles.BatchResolveDisplayLabels(r.Context(), &profilesv1.BatchResolveDisplayLabelsRequest{
-		ViewerUserId:  viewer,
-		TargetUserIds: targetIDs,
-	})
-	if err != nil {
-		out := make([]string, len(targetIDs))
-		for i := range out {
-			out[i] = "Someone"
-		}
-		return out
-	}
-	byID := map[string]string{}
-	for _, l := range resp.GetLabels() {
-		byID[l.GetUserId()] = l.GetLabel()
-	}
-	out := make([]string, len(targetIDs))
-	for i, id := range targetIDs {
-		if lbl, ok := byID[id]; ok && lbl != "" {
-			out[i] = lbl
-		} else {
-			out[i] = "Someone"
-		}
-	}
-	return out
-}
-
 func (h *Handler) patchChatState(w http.ResponseWriter, r *http.Request, userID, threadID string) {
 	var body struct {
 		Pinned       *bool `json:"pinned"`

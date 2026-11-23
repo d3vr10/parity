@@ -115,10 +115,10 @@ func (h *Handler) redeemInvite(w http.ResponseWriter, r *http.Request, token str
 		return
 	}
 	inviterID := resp.GetInviterUserId()
-	labels := h.resolveLabels(r, userID, []string{inviterID})
+	labels := h.resolveLabels(r, userID, []string{inviterID}, true)
 	label := "Someone"
-	if len(labels) > 0 && labels[0] != "" {
-		label = labels[0]
+	if len(labels) > 0 && labels[0].Label != "" {
+		label = labels[0].Label
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":               true,

@@ -69,6 +69,17 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.checkUsername(w, r)
 	case path == "/contacts" && r.Method == http.MethodGet:
 		h.listContacts(w, r, userID)
+	case path == "/profile/avatar" && r.Method == http.MethodPut:
+		h.putAvatar(w, r, userID)
+	case path == "/profile/avatar" && r.Method == http.MethodDelete:
+		h.deleteAvatar(w, r, userID)
+	case path == "/privacy" && r.Method == http.MethodGet:
+		h.getPrivacy(w, r, userID)
+	case path == "/privacy" && r.Method == http.MethodPut:
+		h.putPrivacy(w, r, userID)
+	case strings.HasPrefix(path, "/users/") && strings.HasSuffix(path, "/avatar") && r.Method == http.MethodGet:
+		target := strings.TrimSuffix(strings.TrimPrefix(path, "/users/"), "/avatar")
+		h.getUserAvatar(w, r, userID, target)
 	case path == "/telemetry/token" && r.Method == http.MethodPost:
 		h.mintTelemetryToken(w, r, userID)
 	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/quality") && r.Method == http.MethodPost:
@@ -127,6 +138,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(path, "/chat/threads/") && strings.HasSuffix(path, "/messages") && r.Method == http.MethodPost:
 		threadID := strings.TrimSuffix(strings.TrimPrefix(path, "/chat/threads/"), "/messages")
 		h.sendChatMessage(w, r, userID, threadID)
+	case strings.HasPrefix(path, "/chat/threads/") && strings.HasSuffix(path, "/receipts") && r.Method == http.MethodPost:
+		threadID := strings.TrimSuffix(strings.TrimPrefix(path, "/chat/threads/"), "/receipts")
+		h.ackChatReceipts(w, r, userID, threadID)
 	default:
 		http.NotFound(w, r)
 	}
@@ -169,6 +183,8 @@ func grpcToHTTP(w http.ResponseWriter, err error) {
 		http.Error(w, st.Message(), http.StatusNotFound)
 	case codes.InvalidArgument:
 		http.Error(w, st.Message(), http.StatusBadRequest)
+	case codes.ResourceExhausted:
+		http.Error(w, st.Message(), http.StatusTooManyRequests)
 	case codes.FailedPrecondition, codes.Aborted:
 		if st.Code() == codes.FailedPrecondition && st.Message() == "preference change locked" {
 			var field string
@@ -722,17 +738,18 @@ func (h *Handler) listChatThreads(w http.ResponseWriter, r *http.Request, userID
 	for _, t := range resp.GetThreads() {
 		partnerIDs = append(partnerIDs, t.GetPartnerUserId())
 	}
-	labels := h.resolveLabels(r, userID, partnerIDs)
+	labels := h.resolveLabels(r, userID, partnerIDs, true)
 	threads := make([]map[string]any, 0, len(resp.GetThreads()))
 	for i, t := range resp.GetThreads() {
 		item := map[string]any{
 			"thread_id":       t.GetThreadId(),
 			"call_id":         t.GetCallId(),
 			"partner_user_id": t.GetPartnerUserId(),
-			"partner_label":   "Someone",
 		}
 		if i < len(labels) {
-			item["partner_label"] = labels[i]
+			applyPartnerMeta(item, labels[i])
+		} else {
+			item["partner_label"] = "Someone"
 		}
 		if ts := t.GetCreatedAt(); ts != nil {
 			item["created_at"] = ts.AsTime().Format(time.RFC3339)
@@ -768,9 +785,16 @@ func (h *Handler) listChatMessages(w http.ResponseWriter, r *http.Request, userI
 		if ts := m.GetCreatedAt(); ts != nil {
 			item["created_at"] = ts.AsTime().Format(time.RFC3339)
 		}
+		if ts := m.GetDeliveredAt(); ts != nil {
+			item["delivered_at"] = ts.AsTime().Format(time.RFC3339)
+		}
+		if ts := m.GetReadAt(); ts != nil {
+			item["read_at"] = ts.AsTime().Format(time.RFC3339)
+		}
 		msgs = append(msgs, item)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"messages": msgs})
+	h.ackAndNotify(r.Context(), userID, threadID, true, false)
 }
 
 func (h *Handler) sendChatMessage(w http.ResponseWriter, r *http.Request, userID, threadID string) {
@@ -819,6 +843,53 @@ func (h *Handler) sendChatMessage(w http.ResponseWriter, r *http.Request, userID
 		"message_id": resp.GetMessageId(),
 		"created_at": createdAt,
 	})
+}
+
+func (h *Handler) ackChatReceipts(w http.ResponseWriter, r *http.Request, userID, threadID string) {
+	var body struct {
+		Delivered bool `json:"delivered"`
+		Read      bool `json:"read"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return
+	}
+	if !body.Delivered && !body.Read {
+		http.Error(w, "delivered or read required", http.StatusBadRequest)
+		return
+	}
+	resp, err := h.ackAndNotify(r.Context(), userID, threadID, body.Delivered, body.Read)
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"delivered_ids": resp.GetDeliveredIds(),
+		"read_ids":      resp.GetReadIds(),
+	})
+}
+
+func (h *Handler) ackAndNotify(ctx context.Context, userID, threadID string, delivered, read bool) (*chatv1.AckThreadReceiptsResponse, error) {
+	resp, err := h.Chat.AckThreadReceipts(ctx, &chatv1.AckThreadReceiptsRequest{
+		ThreadId:  threadID,
+		UserId:    userID,
+		Delivered: delivered,
+		Read:      read,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if h.ChatRealtime != nil && (len(resp.GetDeliveredIds()) > 0 || len(resp.GetReadIds()) > 0) {
+		if partner, perr := h.chatPartnerID(ctx, userID, threadID); perr == nil {
+			h.ChatRealtime.NotifyReceipt(partner, chatrealtime.ReceiptEvent{
+				Type:         "chat_receipt",
+				ThreadID:     threadID,
+				DeliveredIDs: resp.GetDeliveredIds(),
+				ReadIDs:      resp.GetReadIds(),
+			})
+		}
+	}
+	return resp, nil
 }
 
 func (h *Handler) chatPartnerID(ctx context.Context, userID, threadID string) (string, error) {
