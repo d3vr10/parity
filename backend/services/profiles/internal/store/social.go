@@ -70,6 +70,21 @@ func (p *Postgres) ReserveUsername(ctx context.Context, userID uuid.UUID, raw st
 	return err
 }
 
+// SocialDisplayLabel is the name shown to contacts: custom display name, else username.
+func SocialDisplayLabel(prof Profile) string {
+	if prof.DisplayName != nil {
+		if dn := strings.TrimSpace(*prof.DisplayName); dn != "" {
+			return dn
+		}
+	}
+	if prof.Username != nil {
+		if u := strings.TrimSpace(*prof.Username); u != "" {
+			return u
+		}
+	}
+	return "Someone"
+}
+
 func (p *Postgres) ConfirmUsername(ctx context.Context, userID uuid.UUID, raw string) error {
 	name, err := username.Normalize(raw)
 	if err != nil {
@@ -116,10 +131,16 @@ func (p *Postgres) ConfirmUsername(ctx context.Context, userID uuid.UUID, raw st
 	if err != nil {
 		return err
 	}
+	if tag.RowsAffected() > 0 {
+		_, _ = tx.Exec(ctx, `
+			UPDATE profiles SET display_name = $2
+			WHERE user_id = $1 AND (display_name IS NULL OR trim(display_name) = '')`,
+			userID, name)
+	}
 	if tag.RowsAffected() == 0 {
 		_, err = tx.Exec(ctx, `
-			INSERT INTO profiles (user_id, want_preset, offer_preset, coarse_area, relaxation_enabled, username, username_changed_at, updated_at)
-			VALUES ($1, 1, 1, 'default', true, $2, $3, $3)`, userID, name, p.now())
+			INSERT INTO profiles (user_id, want_preset, offer_preset, coarse_area, relaxation_enabled, username, display_name, username_changed_at, updated_at)
+			VALUES ($1, 1, 1, 'default', true, $2, $2, $3, $3)`, userID, name, p.now())
 		if err != nil {
 			if strings.Contains(err.Error(), "profiles_username_uidx") {
 				incUsernameConflicts()
@@ -204,6 +225,10 @@ func (p *Postgres) UpdateSocial(ctx context.Context, userID uuid.UUID, patch Soc
 			if tag.RowsAffected() == 0 {
 				return Profile{}, ErrNotFound
 			}
+			_, _ = p.pool.Exec(ctx, `
+				UPDATE profiles SET display_name = $2
+				WHERE user_id = $1 AND (display_name IS NULL OR trim(display_name) = '')`,
+				userID, name)
 		}
 	}
 	if patch.DisplayName != nil {
@@ -235,29 +260,25 @@ func (p *Postgres) UpdateSocial(ctx context.Context, userID uuid.UUID, patch Soc
 	return p.GetProfileRow(ctx, userID)
 }
 
-func (p *Postgres) BatchLabels(ctx context.Context, viewer uuid.UUID, targets []uuid.UUID, canSee func(viewer, target uuid.UUID) (bool, error)) ([]DisplayLabel, error) {
+func (p *Postgres) BatchLabels(ctx context.Context, viewer uuid.UUID, targets []uuid.UUID, contactsOnly bool, canSee func(viewer, target uuid.UUID) (bool, error)) ([]DisplayLabel, error) {
 	if len(targets) > 50 {
 		return nil, ErrTooManyTargets
 	}
 	out := make([]DisplayLabel, 0, len(targets))
 	for _, tid := range targets {
 		label := "Someone"
-		if tid == viewer {
-			prof, err := p.GetProfileRow(ctx, tid)
-			if err == nil && prof.Username != nil && *prof.Username != "" {
-				label = *prof.Username
+		visible := tid == viewer || contactsOnly
+		if !visible {
+			ok, err := canSee(viewer, tid)
+			if err != nil {
+				return nil, err
 			}
-			out = append(out, DisplayLabel{UserID: tid, Label: label})
-			continue
+			visible = ok
 		}
-		ok, err := canSee(viewer, tid)
-		if err != nil {
-			return nil, err
-		}
-		if ok {
+		if visible {
 			prof, err := p.GetProfileRow(ctx, tid)
-			if err == nil && prof.Username != nil && *prof.Username != "" {
-				label = *prof.Username
+			if err == nil {
+				label = SocialDisplayLabel(prof)
 			}
 		}
 		out = append(out, DisplayLabel{UserID: tid, Label: label})
