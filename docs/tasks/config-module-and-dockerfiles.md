@@ -188,7 +188,7 @@ Replace remaining `os.Getenv` / local `envOr` in:
 - `services/bff/cmd/bff` (stub; still load Base)
 - `cmd/parityctl`
 
-Admin helpers live in `cmd/parityctl` (`invite create`, `contacts backfill`).
+Admin helpers live in `cmd/parityctl` (`invite create`, `queue ls`, `penalties clear`, `suppressions clear`).
 
 ### Sample files
 
