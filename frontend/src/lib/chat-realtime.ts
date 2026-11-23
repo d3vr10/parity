@@ -13,8 +13,17 @@ export type ChatTypingEvent = {
   typing: boolean;
 };
 
+export type ChatReceiptEvent = {
+  type: "chat_receipt";
+  thread_id: string;
+  delivered_ids?: string[];
+  read_ids?: string[];
+};
+
 type MessageListener = (evt: ChatMessageEvent) => void;
 type TypingListener = (evt: ChatTypingEvent) => void;
+type ReceiptListener = (evt: ChatReceiptEvent) => void;
+type AnyMessageListener = (evt: ChatMessageEvent) => void;
 
 const RECONNECT_MS = 1500;
 
@@ -23,6 +32,8 @@ class ChatRealtimeClient {
   private ticketFn: (() => Promise<string>) | null = null;
   private messageListeners = new Map<string, Set<MessageListener>>();
   private typingListeners = new Map<string, Set<TypingListener>>();
+  private receiptListeners = new Map<string, Set<ReceiptListener>>();
+  private globalMessageListeners = new Set<AnyMessageListener>();
   private connected = false;
   private stopped = true;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -54,6 +65,17 @@ class ChatRealtimeClient {
 
   subscribeTyping(threadId: string, listener: TypingListener) {
     return this.addListener(this.typingListeners, threadId, listener);
+  }
+
+  subscribeReceipts(threadId: string, listener: ReceiptListener) {
+    return this.addListener(this.receiptListeners, threadId, listener);
+  }
+
+  subscribeAllMessages(listener: AnyMessageListener) {
+    this.globalMessageListeners.add(listener);
+    return () => {
+      this.globalMessageListeners.delete(listener);
+    };
   }
 
   sendTyping(threadId: string, typing: boolean) {
@@ -114,9 +136,13 @@ class ChatRealtimeClient {
           if (data.type === "chat_message") {
             const evt = data as ChatMessageEvent;
             this.messageListeners.get(evt.thread_id)?.forEach((fn) => fn(evt));
+            this.globalMessageListeners.forEach((fn) => fn(evt));
           } else if (data.type === "typing" && data.thread_id) {
             const evt = data as ChatTypingEvent;
             this.typingListeners.get(evt.thread_id)?.forEach((fn) => fn(evt));
+          } else if (data.type === "chat_receipt" && data.thread_id) {
+            const evt = data as ChatReceiptEvent;
+            this.receiptListeners.get(evt.thread_id)?.forEach((fn) => fn(evt));
           }
         } catch {
           // ignore malformed frames

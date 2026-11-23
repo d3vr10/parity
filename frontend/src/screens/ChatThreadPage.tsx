@@ -14,7 +14,9 @@ import {
   stopTypingDots,
   typingSoundAllowed,
 } from "../lib/typing-cue";
-import { ContactMark, PageSkeleton } from "../components/parity";
+import { PartnerMark, PageSkeleton } from "../components/parity";
+import { ChatReceiptTicks } from "../components/chat-receipt-ticks";
+import { setVisibleChatThread } from "../lib/chat-visible-thread";
 import { usePendingVisual } from "../lib/use-pending-visual";
 import { TypingIndicator } from "../components/typing-indicator";
 import { SafetyMenu } from "../components/safety-menu";
@@ -69,6 +71,8 @@ export function ChatThreadPage() {
   const [pending, setPending] = useState<ChatMessage[]>([]);
   const [partnerUserId, setPartnerUserId] = useState(state?.partnerUserId ?? "");
   const [partnerLabel, setPartnerLabel] = useState("Someone");
+  const [partnerHasAvatar, setPartnerHasAvatar] = useState(false);
+  const [partnerAvatarVersion, setPartnerAvatarVersion] = useState<number | undefined>();
   const [pinned, setPinned] = useState(false);
   const [muted, setMuted] = useState(false);
   const [archived, setArchived] = useState(false);
@@ -95,6 +99,14 @@ export function ChatThreadPage() {
     if (!threadId) {
       return;
     }
+    setVisibleChatThread(threadId);
+    return () => setVisibleChatThread(null);
+  }, [threadId]);
+
+  useEffect(() => {
+    if (!threadId) {
+      return;
+    }
     return chatRt.subscribe(threadId, (evt) => {
       const msg = evt.message;
       setMessages((prev) => upsertMessage(prev, msg));
@@ -106,6 +118,46 @@ export function ChatThreadPage() {
       }
     });
   }, [threadId, chatRt]);
+
+  useEffect(() => {
+    if (!threadId) {
+      return;
+    }
+    return chatRt.subscribeReceipts(threadId, (evt) => {
+      const delivered = new Set(evt.delivered_ids ?? []);
+      const read = new Set(evt.read_ids ?? []);
+      if (delivered.size === 0 && read.size === 0) {
+        return;
+      }
+      const now = new Date().toISOString();
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (read.has(m.id)) {
+            return { ...m, delivered_at: m.delivered_at ?? now, read_at: m.read_at ?? now };
+          }
+          if (delivered.has(m.id)) {
+            return { ...m, delivered_at: m.delivered_at ?? now };
+          }
+          return m;
+        }),
+      );
+    });
+  }, [threadId, chatRt]);
+
+  useEffect(() => {
+    if (!auth.accessToken || !threadId) {
+      return;
+    }
+    const ackRead = () => {
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+      void api.ackChatReceipts(auth.accessToken!, threadId, { delivered: true, read: true }).catch(() => {});
+    };
+    ackRead();
+    document.addEventListener("visibilitychange", ackRead);
+    return () => document.removeEventListener("visibilitychange", ackRead);
+  }, [auth.accessToken, threadId, messages.length]);
 
   useEffect(() => {
     if (!threadId) {
@@ -172,6 +224,8 @@ export function ChatThreadPage() {
       }
       setPartnerUserId(t.partner_user_id);
       setPartnerLabel(t.partner_label ?? "Someone");
+      setPartnerHasAvatar(Boolean(t.has_avatar));
+      setPartnerAvatarVersion(t.avatar_version);
       setPinned(Boolean(t.pinned));
       setMuted(Boolean(t.muted));
       setArchived(Boolean(t.archived));
@@ -309,7 +363,13 @@ export function ChatThreadPage() {
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 text-center">
           {partnerUserId ? (
-            <ContactMark id={partnerUserId} name={partnerLabel} size="sm" decorative />
+            <PartnerMark
+              id={partnerUserId}
+              name={partnerLabel}
+              hasAvatar={partnerHasAvatar}
+              avatarVersion={partnerAvatarVersion}
+              size="sm"
+            />
           ) : null}
           <div className="flex min-w-0 flex-col items-start text-left sm:items-center sm:text-center">
             <span className="truncate font-display text-base font-semibold">{partnerLabel}</span>
@@ -346,14 +406,21 @@ export function ChatThreadPage() {
                     <div
                       key={m.id}
                       className={cn(
-                        "max-w-[85%] px-4 py-2.5 text-base text-foreground",
+                        "flex max-w-[85%] items-end gap-1 px-4 py-2.5 text-base text-foreground",
                         mine
                           ? "ml-auto rounded-[18px] rounded-br-[6px] bg-you-tint"
                           : "mr-auto rounded-[18px] rounded-bl-[6px] bg-them-tint",
                         m.id.startsWith("pending:") && "opacity-80",
                       )}
                     >
-                      {m.body}
+                      <span>{m.body}</span>
+                      {mine ? (
+                        <ChatReceiptTicks
+                          pending={m.id.startsWith("pending:")}
+                          deliveredAt={m.delivered_at}
+                          readAt={m.read_at}
+                        />
+                      ) : null}
                     </div>
                   );
                 })
@@ -383,7 +450,7 @@ export function ChatThreadPage() {
         <DrawerContent className="rounded-t-[var(--radius-panel)] border-t border-border pb-[env(safe-area-inset-bottom)]">
           <DrawerHeader>
             <DrawerTitle>{partnerLabel}</DrawerTitle>
-            <DrawerDescription>Pin, mute, archive, or clear this conversation for you only.</DrawerDescription>
+            <DrawerDescription>Pin, mute, archive, hide, or clear this conversation for you only.</DrawerDescription>
           </DrawerHeader>
           <div className="flex flex-col gap-2 px-4 pb-6">
             <Button
@@ -428,10 +495,14 @@ export function ChatThreadPage() {
               variant="outline"
               disabled={actionBusy}
               onClick={() =>
-                void runPatch({ hidden: true }, "Conversation hidden", () => navigate("/chat", { replace: true }))
+                void runPatch(
+                  { hidden: true },
+                  "Conversation hidden. Reopen it from New chat or Contacts.",
+                  () => navigate("/chat", { replace: true }),
+                )
               }
             >
-              Delete chat
+              Hide conversation
             </Button>
             <Button
               type="button"
