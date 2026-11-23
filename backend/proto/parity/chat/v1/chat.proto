@@ -18,11 +18,11 @@ service ChatService {
   rpc OpenConversation(OpenConversationRequest) returns (OpenConversationResponse);
   rpc RemoveContact(RemoveContactRequest) returns (RemoveContactResponse);
   rpc AreContacts(AreContactsRequest) returns (AreContactsResponse);
+  rpc AckThreadReceipts(AckThreadReceiptsRequest) returns (AckThreadReceiptsResponse);
   rpc CreateOrResetInvite(CreateOrResetInviteRequest) returns (CreateOrResetInviteResponse);
   rpc PreviewInvite(PreviewInviteRequest) returns (PreviewInviteResponse);
   rpc RedeemInvite(RedeemInviteRequest) returns (RedeemInviteResponse);
   rpc AuthorizeSignupFromInvite(AuthorizeSignupFromInviteRequest) returns (AuthorizeSignupFromInviteResponse);
-  rpc AdminBackfillContacts(AdminBackfillContactsRequest) returns (AdminBackfillContactsResponse);
 }
 
 message CreateOrResetInviteRequest {
@@ -137,6 +137,8 @@ message Message {
   string sender_user_id = 2;
   string body = 3;
   google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp delivered_at = 5;
+  google.protobuf.Timestamp read_at = 6;
 }
 
 message ListMessagesRequest {
@@ -177,11 +179,14 @@ message RemoveContactRequest {
 
 message RemoveContactResponse {}
 
-message AdminBackfillContactsRequest {}
+message AckThreadReceiptsRequest {
+  string thread_id = 1;
+  string user_id = 2;
+  bool delivered = 3;
+  bool read = 4;
+}
 
-message AdminBackfillContactsResponse {
-  int32 pairs_processed = 1;
-  int32 contacts_created = 2;
-  int32 threads_merged = 3;
-  int32 messages_moved = 4;
+message AckThreadReceiptsResponse {
+  repeated string delivered_ids = 1;
+  repeated string read_ids = 2;
 }

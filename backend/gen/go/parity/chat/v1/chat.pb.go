@@ -1145,6 +1145,8 @@ type Message struct {
 	SenderUserId  string                 `protobuf:"bytes,2,opt,name=sender_user_id,json=senderUserId,proto3" json:"sender_user_id,omitempty"`
 	Body          string                 `protobuf:"bytes,3,opt,name=body,proto3" json:"body,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	DeliveredAt   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=delivered_at,json=deliveredAt,proto3" json:"delivered_at,omitempty"`
+	ReadAt        *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=read_at,json=readAt,proto3" json:"read_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1203,6 +1205,20 @@ func (x *Message) GetBody() string {
 func (x *Message) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Message) GetDeliveredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeliveredAt
+	}
+	return nil
+}
+
+func (x *Message) GetReadAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ReadAt
 	}
 	return nil
 }
@@ -1623,26 +1639,30 @@ func (*RemoveContactResponse) Descriptor() ([]byte, []int) {
 	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{29}
 }
 
-type AdminBackfillContactsRequest struct {
+type AckThreadReceiptsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	ThreadId      string                 `protobuf:"bytes,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Delivered     bool                   `protobuf:"varint,3,opt,name=delivered,proto3" json:"delivered,omitempty"`
+	Read          bool                   `protobuf:"varint,4,opt,name=read,proto3" json:"read,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AdminBackfillContactsRequest) Reset() {
-	*x = AdminBackfillContactsRequest{}
+func (x *AckThreadReceiptsRequest) Reset() {
+	*x = AckThreadReceiptsRequest{}
 	mi := &file_parity_chat_v1_chat_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AdminBackfillContactsRequest) String() string {
+func (x *AckThreadReceiptsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AdminBackfillContactsRequest) ProtoMessage() {}
+func (*AckThreadReceiptsRequest) ProtoMessage() {}
 
-func (x *AdminBackfillContactsRequest) ProtoReflect() protoreflect.Message {
+func (x *AckThreadReceiptsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_parity_chat_v1_chat_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1654,35 +1674,61 @@ func (x *AdminBackfillContactsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AdminBackfillContactsRequest.ProtoReflect.Descriptor instead.
-func (*AdminBackfillContactsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use AckThreadReceiptsRequest.ProtoReflect.Descriptor instead.
+func (*AckThreadReceiptsRequest) Descriptor() ([]byte, []int) {
 	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{30}
 }
 
-type AdminBackfillContactsResponse struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	PairsProcessed  int32                  `protobuf:"varint,1,opt,name=pairs_processed,json=pairsProcessed,proto3" json:"pairs_processed,omitempty"`
-	ContactsCreated int32                  `protobuf:"varint,2,opt,name=contacts_created,json=contactsCreated,proto3" json:"contacts_created,omitempty"`
-	ThreadsMerged   int32                  `protobuf:"varint,3,opt,name=threads_merged,json=threadsMerged,proto3" json:"threads_merged,omitempty"`
-	MessagesMoved   int32                  `protobuf:"varint,4,opt,name=messages_moved,json=messagesMoved,proto3" json:"messages_moved,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+func (x *AckThreadReceiptsRequest) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
 }
 
-func (x *AdminBackfillContactsResponse) Reset() {
-	*x = AdminBackfillContactsResponse{}
+func (x *AckThreadReceiptsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AckThreadReceiptsRequest) GetDelivered() bool {
+	if x != nil {
+		return x.Delivered
+	}
+	return false
+}
+
+func (x *AckThreadReceiptsRequest) GetRead() bool {
+	if x != nil {
+		return x.Read
+	}
+	return false
+}
+
+type AckThreadReceiptsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeliveredIds  []string               `protobuf:"bytes,1,rep,name=delivered_ids,json=deliveredIds,proto3" json:"delivered_ids,omitempty"`
+	ReadIds       []string               `protobuf:"bytes,2,rep,name=read_ids,json=readIds,proto3" json:"read_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AckThreadReceiptsResponse) Reset() {
+	*x = AckThreadReceiptsResponse{}
 	mi := &file_parity_chat_v1_chat_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AdminBackfillContactsResponse) String() string {
+func (x *AckThreadReceiptsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AdminBackfillContactsResponse) ProtoMessage() {}
+func (*AckThreadReceiptsResponse) ProtoMessage() {}
 
-func (x *AdminBackfillContactsResponse) ProtoReflect() protoreflect.Message {
+func (x *AckThreadReceiptsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_parity_chat_v1_chat_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1694,37 +1740,23 @@ func (x *AdminBackfillContactsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AdminBackfillContactsResponse.ProtoReflect.Descriptor instead.
-func (*AdminBackfillContactsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use AckThreadReceiptsResponse.ProtoReflect.Descriptor instead.
+func (*AckThreadReceiptsResponse) Descriptor() ([]byte, []int) {
 	return file_parity_chat_v1_chat_proto_rawDescGZIP(), []int{31}
 }
 
-func (x *AdminBackfillContactsResponse) GetPairsProcessed() int32 {
+func (x *AckThreadReceiptsResponse) GetDeliveredIds() []string {
 	if x != nil {
-		return x.PairsProcessed
+		return x.DeliveredIds
 	}
-	return 0
+	return nil
 }
 
-func (x *AdminBackfillContactsResponse) GetContactsCreated() int32 {
+func (x *AckThreadReceiptsResponse) GetReadIds() []string {
 	if x != nil {
-		return x.ContactsCreated
+		return x.ReadIds
 	}
-	return 0
-}
-
-func (x *AdminBackfillContactsResponse) GetThreadsMerged() int32 {
-	if x != nil {
-		return x.ThreadsMerged
-	}
-	return 0
-}
-
-func (x *AdminBackfillContactsResponse) GetMessagesMoved() int32 {
-	if x != nil {
-		return x.MessagesMoved
-	}
-	return 0
+	return nil
 }
 
 var File_parity_chat_v1_chat_proto protoreflect.FileDescriptor
@@ -1806,13 +1838,15 @@ const file_parity_chat_v1_chat_proto_rawDesc = "" +
 	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"4\n" +
 	"\x13SendMessageResponse\x12\x1d\n" +
 	"\n" +
-	"message_id\x18\x01 \x01(\tR\tmessageId\"\x8e\x01\n" +
+	"message_id\x18\x01 \x01(\tR\tmessageId\"\x82\x02\n" +
 	"\aMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12$\n" +
 	"\x0esender_user_id\x18\x02 \x01(\tR\fsenderUserId\x12\x12\n" +
 	"\x04body\x18\x03 \x01(\tR\x04body\x129\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"a\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12=\n" +
+	"\fdelivered_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vdeliveredAt\x123\n" +
+	"\aread_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06readAt\"a\n" +
 	"\x13ListMessagesRequest\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x14\n" +
@@ -1840,13 +1874,15 @@ const file_parity_chat_v1_chat_proto_rawDesc = "" +
 	"\x14RemoveContactRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12&\n" +
 	"\x0fpartner_user_id\x18\x02 \x01(\tR\rpartnerUserId\"\x17\n" +
-	"\x15RemoveContactResponse\"\x1e\n" +
-	"\x1cAdminBackfillContactsRequest\"\xc1\x01\n" +
-	"\x1dAdminBackfillContactsResponse\x12'\n" +
-	"\x0fpairs_processed\x18\x01 \x01(\x05R\x0epairsProcessed\x12)\n" +
-	"\x10contacts_created\x18\x02 \x01(\x05R\x0fcontactsCreated\x12%\n" +
-	"\x0ethreads_merged\x18\x03 \x01(\x05R\rthreadsMerged\x12%\n" +
-	"\x0emessages_moved\x18\x04 \x01(\x05R\rmessagesMoved2\x88\f\n" +
+	"\x15RemoveContactResponse\"\x82\x01\n" +
+	"\x18AckThreadReceiptsRequest\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1c\n" +
+	"\tdelivered\x18\x03 \x01(\bR\tdelivered\x12\x12\n" +
+	"\x04read\x18\x04 \x01(\bR\x04read\"[\n" +
+	"\x19AckThreadReceiptsResponse\x12#\n" +
+	"\rdelivered_ids\x18\x01 \x03(\tR\fdeliveredIds\x12\x19\n" +
+	"\bread_ids\x18\x02 \x03(\tR\areadIds2\xfc\v\n" +
 	"\vChatService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12\x83\x01\n" +
 	"\x1aEnsureThreadFromMutualLike\x121.parity.chat.v1.EnsureThreadFromMutualLikeRequest\x1a2.parity.chat.v1.EnsureThreadFromMutualLikeResponse\x12Y\n" +
@@ -1857,12 +1893,12 @@ const file_parity_chat_v1_chat_proto_rawDesc = "" +
 	"\x1bUpdateConversationUserState\x122.parity.chat.v1.UpdateConversationUserStateRequest\x1a3.parity.chat.v1.UpdateConversationUserStateResponse\x12e\n" +
 	"\x10OpenConversation\x12'.parity.chat.v1.OpenConversationRequest\x1a(.parity.chat.v1.OpenConversationResponse\x12\\\n" +
 	"\rRemoveContact\x12$.parity.chat.v1.RemoveContactRequest\x1a%.parity.chat.v1.RemoveContactResponse\x12V\n" +
-	"\vAreContacts\x12\".parity.chat.v1.AreContactsRequest\x1a#.parity.chat.v1.AreContactsResponse\x12n\n" +
+	"\vAreContacts\x12\".parity.chat.v1.AreContactsRequest\x1a#.parity.chat.v1.AreContactsResponse\x12h\n" +
+	"\x11AckThreadReceipts\x12(.parity.chat.v1.AckThreadReceiptsRequest\x1a).parity.chat.v1.AckThreadReceiptsResponse\x12n\n" +
 	"\x13CreateOrResetInvite\x12*.parity.chat.v1.CreateOrResetInviteRequest\x1a+.parity.chat.v1.CreateOrResetInviteResponse\x12\\\n" +
 	"\rPreviewInvite\x12$.parity.chat.v1.PreviewInviteRequest\x1a%.parity.chat.v1.PreviewInviteResponse\x12Y\n" +
 	"\fRedeemInvite\x12#.parity.chat.v1.RedeemInviteRequest\x1a$.parity.chat.v1.RedeemInviteResponse\x12\x80\x01\n" +
-	"\x19AuthorizeSignupFromInvite\x120.parity.chat.v1.AuthorizeSignupFromInviteRequest\x1a1.parity.chat.v1.AuthorizeSignupFromInviteResponse\x12t\n" +
-	"\x15AdminBackfillContacts\x12,.parity.chat.v1.AdminBackfillContactsRequest\x1a-.parity.chat.v1.AdminBackfillContactsResponseB\xb0\x01\n" +
+	"\x19AuthorizeSignupFromInvite\x120.parity.chat.v1.AuthorizeSignupFromInviteRequest\x1a1.parity.chat.v1.AuthorizeSignupFromInviteResponseB\xb0\x01\n" +
 	"\x12com.parity.chat.v1B\tChatProtoP\x01Z5github.com/parity/parity/gen/go/parity/chat/v1;chatv1\xa2\x02\x03PCX\xaa\x02\x0eParity.Chat.V1\xca\x02\x0eParity\\Chat\\V1\xe2\x02\x1aParity\\Chat\\V1\\GPBMetadata\xea\x02\x10Parity::Chat::V1b\x06proto3"
 
 var (
@@ -1909,8 +1945,8 @@ var file_parity_chat_v1_chat_proto_goTypes = []any{
 	(*OpenConversationResponse)(nil),            // 27: parity.chat.v1.OpenConversationResponse
 	(*RemoveContactRequest)(nil),                // 28: parity.chat.v1.RemoveContactRequest
 	(*RemoveContactResponse)(nil),               // 29: parity.chat.v1.RemoveContactResponse
-	(*AdminBackfillContactsRequest)(nil),        // 30: parity.chat.v1.AdminBackfillContactsRequest
-	(*AdminBackfillContactsResponse)(nil),       // 31: parity.chat.v1.AdminBackfillContactsResponse
+	(*AckThreadReceiptsRequest)(nil),            // 30: parity.chat.v1.AckThreadReceiptsRequest
+	(*AckThreadReceiptsResponse)(nil),           // 31: parity.chat.v1.AckThreadReceiptsResponse
 	(*timestamppb.Timestamp)(nil),               // 32: google.protobuf.Timestamp
 	(*v1.PingRequest)(nil),                      // 33: parity.common.v1.PingRequest
 	(*v1.PingResponse)(nil),                     // 34: parity.common.v1.PingResponse
@@ -1924,43 +1960,45 @@ var file_parity_chat_v1_chat_proto_depIdxs = []int32{
 	15, // 5: parity.chat.v1.Thread.state:type_name -> parity.chat.v1.ConversationUserState
 	16, // 6: parity.chat.v1.ListThreadsResponse.threads:type_name -> parity.chat.v1.Thread
 	32, // 7: parity.chat.v1.Message.created_at:type_name -> google.protobuf.Timestamp
-	21, // 8: parity.chat.v1.ListMessagesResponse.messages:type_name -> parity.chat.v1.Message
-	15, // 9: parity.chat.v1.UpdateConversationUserStateResponse.state:type_name -> parity.chat.v1.ConversationUserState
-	33, // 10: parity.chat.v1.ChatService.Ping:input_type -> parity.common.v1.PingRequest
-	10, // 11: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:input_type -> parity.chat.v1.EnsureThreadFromMutualLikeRequest
-	13, // 12: parity.chat.v1.ChatService.ListContacts:input_type -> parity.chat.v1.ListContactsRequest
-	17, // 13: parity.chat.v1.ChatService.ListThreads:input_type -> parity.chat.v1.ListThreadsRequest
-	19, // 14: parity.chat.v1.ChatService.SendMessage:input_type -> parity.chat.v1.SendMessageRequest
-	22, // 15: parity.chat.v1.ChatService.ListMessages:input_type -> parity.chat.v1.ListMessagesRequest
-	24, // 16: parity.chat.v1.ChatService.UpdateConversationUserState:input_type -> parity.chat.v1.UpdateConversationUserStateRequest
-	26, // 17: parity.chat.v1.ChatService.OpenConversation:input_type -> parity.chat.v1.OpenConversationRequest
-	28, // 18: parity.chat.v1.ChatService.RemoveContact:input_type -> parity.chat.v1.RemoveContactRequest
-	8,  // 19: parity.chat.v1.ChatService.AreContacts:input_type -> parity.chat.v1.AreContactsRequest
-	0,  // 20: parity.chat.v1.ChatService.CreateOrResetInvite:input_type -> parity.chat.v1.CreateOrResetInviteRequest
-	2,  // 21: parity.chat.v1.ChatService.PreviewInvite:input_type -> parity.chat.v1.PreviewInviteRequest
-	4,  // 22: parity.chat.v1.ChatService.RedeemInvite:input_type -> parity.chat.v1.RedeemInviteRequest
-	6,  // 23: parity.chat.v1.ChatService.AuthorizeSignupFromInvite:input_type -> parity.chat.v1.AuthorizeSignupFromInviteRequest
-	30, // 24: parity.chat.v1.ChatService.AdminBackfillContacts:input_type -> parity.chat.v1.AdminBackfillContactsRequest
-	34, // 25: parity.chat.v1.ChatService.Ping:output_type -> parity.common.v1.PingResponse
-	11, // 26: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:output_type -> parity.chat.v1.EnsureThreadFromMutualLikeResponse
-	14, // 27: parity.chat.v1.ChatService.ListContacts:output_type -> parity.chat.v1.ListContactsResponse
-	18, // 28: parity.chat.v1.ChatService.ListThreads:output_type -> parity.chat.v1.ListThreadsResponse
-	20, // 29: parity.chat.v1.ChatService.SendMessage:output_type -> parity.chat.v1.SendMessageResponse
-	23, // 30: parity.chat.v1.ChatService.ListMessages:output_type -> parity.chat.v1.ListMessagesResponse
-	25, // 31: parity.chat.v1.ChatService.UpdateConversationUserState:output_type -> parity.chat.v1.UpdateConversationUserStateResponse
-	27, // 32: parity.chat.v1.ChatService.OpenConversation:output_type -> parity.chat.v1.OpenConversationResponse
-	29, // 33: parity.chat.v1.ChatService.RemoveContact:output_type -> parity.chat.v1.RemoveContactResponse
-	9,  // 34: parity.chat.v1.ChatService.AreContacts:output_type -> parity.chat.v1.AreContactsResponse
-	1,  // 35: parity.chat.v1.ChatService.CreateOrResetInvite:output_type -> parity.chat.v1.CreateOrResetInviteResponse
-	3,  // 36: parity.chat.v1.ChatService.PreviewInvite:output_type -> parity.chat.v1.PreviewInviteResponse
-	5,  // 37: parity.chat.v1.ChatService.RedeemInvite:output_type -> parity.chat.v1.RedeemInviteResponse
-	7,  // 38: parity.chat.v1.ChatService.AuthorizeSignupFromInvite:output_type -> parity.chat.v1.AuthorizeSignupFromInviteResponse
-	31, // 39: parity.chat.v1.ChatService.AdminBackfillContacts:output_type -> parity.chat.v1.AdminBackfillContactsResponse
-	25, // [25:40] is the sub-list for method output_type
-	10, // [10:25] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	32, // 8: parity.chat.v1.Message.delivered_at:type_name -> google.protobuf.Timestamp
+	32, // 9: parity.chat.v1.Message.read_at:type_name -> google.protobuf.Timestamp
+	21, // 10: parity.chat.v1.ListMessagesResponse.messages:type_name -> parity.chat.v1.Message
+	15, // 11: parity.chat.v1.UpdateConversationUserStateResponse.state:type_name -> parity.chat.v1.ConversationUserState
+	33, // 12: parity.chat.v1.ChatService.Ping:input_type -> parity.common.v1.PingRequest
+	10, // 13: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:input_type -> parity.chat.v1.EnsureThreadFromMutualLikeRequest
+	13, // 14: parity.chat.v1.ChatService.ListContacts:input_type -> parity.chat.v1.ListContactsRequest
+	17, // 15: parity.chat.v1.ChatService.ListThreads:input_type -> parity.chat.v1.ListThreadsRequest
+	19, // 16: parity.chat.v1.ChatService.SendMessage:input_type -> parity.chat.v1.SendMessageRequest
+	22, // 17: parity.chat.v1.ChatService.ListMessages:input_type -> parity.chat.v1.ListMessagesRequest
+	24, // 18: parity.chat.v1.ChatService.UpdateConversationUserState:input_type -> parity.chat.v1.UpdateConversationUserStateRequest
+	26, // 19: parity.chat.v1.ChatService.OpenConversation:input_type -> parity.chat.v1.OpenConversationRequest
+	28, // 20: parity.chat.v1.ChatService.RemoveContact:input_type -> parity.chat.v1.RemoveContactRequest
+	8,  // 21: parity.chat.v1.ChatService.AreContacts:input_type -> parity.chat.v1.AreContactsRequest
+	30, // 22: parity.chat.v1.ChatService.AckThreadReceipts:input_type -> parity.chat.v1.AckThreadReceiptsRequest
+	0,  // 23: parity.chat.v1.ChatService.CreateOrResetInvite:input_type -> parity.chat.v1.CreateOrResetInviteRequest
+	2,  // 24: parity.chat.v1.ChatService.PreviewInvite:input_type -> parity.chat.v1.PreviewInviteRequest
+	4,  // 25: parity.chat.v1.ChatService.RedeemInvite:input_type -> parity.chat.v1.RedeemInviteRequest
+	6,  // 26: parity.chat.v1.ChatService.AuthorizeSignupFromInvite:input_type -> parity.chat.v1.AuthorizeSignupFromInviteRequest
+	34, // 27: parity.chat.v1.ChatService.Ping:output_type -> parity.common.v1.PingResponse
+	11, // 28: parity.chat.v1.ChatService.EnsureThreadFromMutualLike:output_type -> parity.chat.v1.EnsureThreadFromMutualLikeResponse
+	14, // 29: parity.chat.v1.ChatService.ListContacts:output_type -> parity.chat.v1.ListContactsResponse
+	18, // 30: parity.chat.v1.ChatService.ListThreads:output_type -> parity.chat.v1.ListThreadsResponse
+	20, // 31: parity.chat.v1.ChatService.SendMessage:output_type -> parity.chat.v1.SendMessageResponse
+	23, // 32: parity.chat.v1.ChatService.ListMessages:output_type -> parity.chat.v1.ListMessagesResponse
+	25, // 33: parity.chat.v1.ChatService.UpdateConversationUserState:output_type -> parity.chat.v1.UpdateConversationUserStateResponse
+	27, // 34: parity.chat.v1.ChatService.OpenConversation:output_type -> parity.chat.v1.OpenConversationResponse
+	29, // 35: parity.chat.v1.ChatService.RemoveContact:output_type -> parity.chat.v1.RemoveContactResponse
+	9,  // 36: parity.chat.v1.ChatService.AreContacts:output_type -> parity.chat.v1.AreContactsResponse
+	31, // 37: parity.chat.v1.ChatService.AckThreadReceipts:output_type -> parity.chat.v1.AckThreadReceiptsResponse
+	1,  // 38: parity.chat.v1.ChatService.CreateOrResetInvite:output_type -> parity.chat.v1.CreateOrResetInviteResponse
+	3,  // 39: parity.chat.v1.ChatService.PreviewInvite:output_type -> parity.chat.v1.PreviewInviteResponse
+	5,  // 40: parity.chat.v1.ChatService.RedeemInvite:output_type -> parity.chat.v1.RedeemInviteResponse
+	7,  // 41: parity.chat.v1.ChatService.AuthorizeSignupFromInvite:output_type -> parity.chat.v1.AuthorizeSignupFromInviteResponse
+	27, // [27:42] is the sub-list for method output_type
+	12, // [12:27] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_parity_chat_v1_chat_proto_init() }

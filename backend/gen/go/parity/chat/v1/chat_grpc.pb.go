@@ -30,11 +30,11 @@ const (
 	ChatService_OpenConversation_FullMethodName            = "/parity.chat.v1.ChatService/OpenConversation"
 	ChatService_RemoveContact_FullMethodName               = "/parity.chat.v1.ChatService/RemoveContact"
 	ChatService_AreContacts_FullMethodName                 = "/parity.chat.v1.ChatService/AreContacts"
+	ChatService_AckThreadReceipts_FullMethodName           = "/parity.chat.v1.ChatService/AckThreadReceipts"
 	ChatService_CreateOrResetInvite_FullMethodName         = "/parity.chat.v1.ChatService/CreateOrResetInvite"
 	ChatService_PreviewInvite_FullMethodName               = "/parity.chat.v1.ChatService/PreviewInvite"
 	ChatService_RedeemInvite_FullMethodName                = "/parity.chat.v1.ChatService/RedeemInvite"
 	ChatService_AuthorizeSignupFromInvite_FullMethodName   = "/parity.chat.v1.ChatService/AuthorizeSignupFromInvite"
-	ChatService_AdminBackfillContacts_FullMethodName       = "/parity.chat.v1.ChatService/AdminBackfillContacts"
 )
 
 // ChatServiceClient is the client API for ChatService service.
@@ -51,11 +51,11 @@ type ChatServiceClient interface {
 	OpenConversation(ctx context.Context, in *OpenConversationRequest, opts ...grpc.CallOption) (*OpenConversationResponse, error)
 	RemoveContact(ctx context.Context, in *RemoveContactRequest, opts ...grpc.CallOption) (*RemoveContactResponse, error)
 	AreContacts(ctx context.Context, in *AreContactsRequest, opts ...grpc.CallOption) (*AreContactsResponse, error)
+	AckThreadReceipts(ctx context.Context, in *AckThreadReceiptsRequest, opts ...grpc.CallOption) (*AckThreadReceiptsResponse, error)
 	CreateOrResetInvite(ctx context.Context, in *CreateOrResetInviteRequest, opts ...grpc.CallOption) (*CreateOrResetInviteResponse, error)
 	PreviewInvite(ctx context.Context, in *PreviewInviteRequest, opts ...grpc.CallOption) (*PreviewInviteResponse, error)
 	RedeemInvite(ctx context.Context, in *RedeemInviteRequest, opts ...grpc.CallOption) (*RedeemInviteResponse, error)
 	AuthorizeSignupFromInvite(ctx context.Context, in *AuthorizeSignupFromInviteRequest, opts ...grpc.CallOption) (*AuthorizeSignupFromInviteResponse, error)
-	AdminBackfillContacts(ctx context.Context, in *AdminBackfillContactsRequest, opts ...grpc.CallOption) (*AdminBackfillContactsResponse, error)
 }
 
 type chatServiceClient struct {
@@ -166,6 +166,16 @@ func (c *chatServiceClient) AreContacts(ctx context.Context, in *AreContactsRequ
 	return out, nil
 }
 
+func (c *chatServiceClient) AckThreadReceipts(ctx context.Context, in *AckThreadReceiptsRequest, opts ...grpc.CallOption) (*AckThreadReceiptsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AckThreadReceiptsResponse)
+	err := c.cc.Invoke(ctx, ChatService_AckThreadReceipts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *chatServiceClient) CreateOrResetInvite(ctx context.Context, in *CreateOrResetInviteRequest, opts ...grpc.CallOption) (*CreateOrResetInviteResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateOrResetInviteResponse)
@@ -206,16 +216,6 @@ func (c *chatServiceClient) AuthorizeSignupFromInvite(ctx context.Context, in *A
 	return out, nil
 }
 
-func (c *chatServiceClient) AdminBackfillContacts(ctx context.Context, in *AdminBackfillContactsRequest, opts ...grpc.CallOption) (*AdminBackfillContactsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AdminBackfillContactsResponse)
-	err := c.cc.Invoke(ctx, ChatService_AdminBackfillContacts_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // ChatServiceServer is the server API for ChatService service.
 // All implementations must embed UnimplementedChatServiceServer
 // for forward compatibility.
@@ -230,11 +230,11 @@ type ChatServiceServer interface {
 	OpenConversation(context.Context, *OpenConversationRequest) (*OpenConversationResponse, error)
 	RemoveContact(context.Context, *RemoveContactRequest) (*RemoveContactResponse, error)
 	AreContacts(context.Context, *AreContactsRequest) (*AreContactsResponse, error)
+	AckThreadReceipts(context.Context, *AckThreadReceiptsRequest) (*AckThreadReceiptsResponse, error)
 	CreateOrResetInvite(context.Context, *CreateOrResetInviteRequest) (*CreateOrResetInviteResponse, error)
 	PreviewInvite(context.Context, *PreviewInviteRequest) (*PreviewInviteResponse, error)
 	RedeemInvite(context.Context, *RedeemInviteRequest) (*RedeemInviteResponse, error)
 	AuthorizeSignupFromInvite(context.Context, *AuthorizeSignupFromInviteRequest) (*AuthorizeSignupFromInviteResponse, error)
-	AdminBackfillContacts(context.Context, *AdminBackfillContactsRequest) (*AdminBackfillContactsResponse, error)
 	mustEmbedUnimplementedChatServiceServer()
 }
 
@@ -275,6 +275,9 @@ func (UnimplementedChatServiceServer) RemoveContact(context.Context, *RemoveCont
 func (UnimplementedChatServiceServer) AreContacts(context.Context, *AreContactsRequest) (*AreContactsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AreContacts not implemented")
 }
+func (UnimplementedChatServiceServer) AckThreadReceipts(context.Context, *AckThreadReceiptsRequest) (*AckThreadReceiptsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AckThreadReceipts not implemented")
+}
 func (UnimplementedChatServiceServer) CreateOrResetInvite(context.Context, *CreateOrResetInviteRequest) (*CreateOrResetInviteResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateOrResetInvite not implemented")
 }
@@ -286,9 +289,6 @@ func (UnimplementedChatServiceServer) RedeemInvite(context.Context, *RedeemInvit
 }
 func (UnimplementedChatServiceServer) AuthorizeSignupFromInvite(context.Context, *AuthorizeSignupFromInviteRequest) (*AuthorizeSignupFromInviteResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AuthorizeSignupFromInvite not implemented")
-}
-func (UnimplementedChatServiceServer) AdminBackfillContacts(context.Context, *AdminBackfillContactsRequest) (*AdminBackfillContactsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method AdminBackfillContacts not implemented")
 }
 func (UnimplementedChatServiceServer) mustEmbedUnimplementedChatServiceServer() {}
 func (UnimplementedChatServiceServer) testEmbeddedByValue()                     {}
@@ -491,6 +491,24 @@ func _ChatService_AreContacts_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_AckThreadReceipts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AckThreadReceiptsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).AckThreadReceipts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_AckThreadReceipts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).AckThreadReceipts(ctx, req.(*AckThreadReceiptsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ChatService_CreateOrResetInvite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateOrResetInviteRequest)
 	if err := dec(in); err != nil {
@@ -563,24 +581,6 @@ func _ChatService_AuthorizeSignupFromInvite_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ChatService_AdminBackfillContacts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AdminBackfillContactsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ChatServiceServer).AdminBackfillContacts(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ChatService_AdminBackfillContacts_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ChatServiceServer).AdminBackfillContacts(ctx, req.(*AdminBackfillContactsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // ChatService_ServiceDesc is the grpc.ServiceDesc for ChatService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -629,6 +629,10 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ChatService_AreContacts_Handler,
 		},
 		{
+			MethodName: "AckThreadReceipts",
+			Handler:    _ChatService_AckThreadReceipts_Handler,
+		},
+		{
 			MethodName: "CreateOrResetInvite",
 			Handler:    _ChatService_CreateOrResetInvite_Handler,
 		},
@@ -643,10 +647,6 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AuthorizeSignupFromInvite",
 			Handler:    _ChatService_AuthorizeSignupFromInvite_Handler,
-		},
-		{
-			MethodName: "AdminBackfillContacts",
-			Handler:    _ChatService_AdminBackfillContacts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
