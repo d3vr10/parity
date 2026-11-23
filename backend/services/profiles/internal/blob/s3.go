@@ -35,6 +35,11 @@ func New(endpoint, accessKey, secretKey, bucket, region string, useSSL bool) (*S
 	return &Store{client: client, bucket: bucket}, nil
 }
 
+func (s *Store) Ping(ctx context.Context) error {
+	_, err := s.client.HeadBucket(ctx, &s3.HeadBucketInput{Bucket: aws.String(s.bucket)})
+	return err
+}
+
 func (s *Store) EnsureBucket(ctx context.Context) error {
 	_, err := s.client.HeadBucket(ctx, &s3.HeadBucketInput{Bucket: aws.String(s.bucket)})
 	if err == nil {

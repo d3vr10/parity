@@ -128,23 +128,13 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	ready := health.Combine(health.Named{Name: "postgres", Fn: pg.Ping})
 	s := grpc.NewServer(grpcOpts...)
 	identityv1.RegisterIdentityServiceServer(s, grpcSrv)
-	health.RegisterGRPC(s)
+	health.RegisterGRPC(s, ready)
 
 	mux := http.NewServeMux()
-	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	}))
-	mux.Handle("/readyz", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if err := pg.Ping(r.Context()); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	}))
+	health.Mount(mux, ready)
 	mux.Handle("/", api.Router())
 
 	httpSrv := &http.Server{

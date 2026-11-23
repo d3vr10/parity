@@ -60,23 +60,13 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	ready := health.Combine(health.Named{Name: "postgres", Fn: pg.Ping})
 	s := grpc.NewServer(opts...)
 	moderationv1.RegisterModerationServiceServer(s, grpcSrv)
-	health.RegisterGRPC(s)
+	health.RegisterGRPC(s, ready)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
-	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
-		if err := pg.Ping(r.Context()); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
+	health.Mount(mux, ready)
 	httpSrv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
 
 	errCh := make(chan error, 2)

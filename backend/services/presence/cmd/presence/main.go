@@ -117,27 +117,16 @@ func main() {
 		Registry:   registry,
 		Audience:   cfg.ServiceName,
 	})
-	health.RegisterGRPC(s)
+	ready := health.Combine(
+		health.Named{Name: "postgres", Fn: pg.Ping},
+		health.Named{Name: "valkey", Fn: vk.Ping},
+	)
+	health.RegisterGRPC(s, ready)
 
 	go sampleValkey(ctx, vk, log)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
-	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
-		if err := pg.Ping(r.Context()); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
-			return
-		}
-		if err := vk.Ping(r.Context()); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
+	health.Mount(mux, ready)
 	httpSrv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
 
 	errCh := make(chan error, 2)

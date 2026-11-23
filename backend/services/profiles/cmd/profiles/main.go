@@ -111,26 +111,20 @@ func main() {
 		log.Warn("object store credentials missing; avatars disabled")
 	}
 
+	readyChecks := []health.Named{{Name: "postgres", Fn: pg.Ping}}
+	if blobs != nil {
+		readyChecks = append(readyChecks, health.Named{Name: "s3", Fn: blobs.Ping})
+	}
+	ready := health.Combine(readyChecks...)
 	s := grpc.NewServer(opts...)
 	profilesv1.RegisterProfilesServiceServer(s, &server.GRPC{
 		Store: pg, Visibility: vis, Matching: matchC, Calls: callsC,
 		Blobs: blobs, DayLimit: pcfg.AvatarDayLimit, WeekLimit: pcfg.AvatarWeekLimit,
 	})
-	health.RegisterGRPC(s)
+	health.RegisterGRPC(s, ready)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
-	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
-		if err := pg.Ping(r.Context()); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
+	health.Mount(mux, ready)
 	httpSrv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux}
 
 	errCh := make(chan error, 2)

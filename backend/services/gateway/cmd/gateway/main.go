@@ -104,22 +104,29 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	mux.Handle("/healthz", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	}))
-	mux.Handle("/readyz", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if err := health.DialGRPCHealth(r.Context(), cfg.CallsGRPCAddr); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
-			return
-		}
-		if err := health.DialGRPCHealth(r.Context(), cfg.IdentityGRPCAddr); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	}))
+	health.Mount(mux, health.Combine(
+		health.Named{Name: "identity", Fn: func(ctx context.Context) error {
+			return health.DialGRPCHealth(ctx, cfg.IdentityGRPCAddr)
+		}},
+		health.Named{Name: "matching", Fn: func(ctx context.Context) error {
+			return health.DialGRPCHealth(ctx, cfg.Peers.Matching)
+		}},
+		health.Named{Name: "profiles", Fn: func(ctx context.Context) error {
+			return health.DialGRPCHealth(ctx, cfg.Peers.Profiles)
+		}},
+		health.Named{Name: "calls", Fn: func(ctx context.Context) error {
+			return health.DialGRPCHealth(ctx, cfg.CallsGRPCAddr)
+		}},
+		health.Named{Name: "chat", Fn: func(ctx context.Context) error {
+			return health.DialGRPCHealth(ctx, cfg.Peers.Chat)
+		}},
+		health.Named{Name: "moderation", Fn: func(ctx context.Context) error {
+			return health.DialGRPCHealth(ctx, cfg.Peers.Moderation)
+		}},
+		health.Named{Name: "presence", Fn: func(ctx context.Context) error {
+			return health.DialGRPCHealth(ctx, cfg.Peers.Presence)
+		}},
+	))
 	mux.Handle("/ws", &gws.Handler{Calls: callsClient, Identity: identityClient, Presence: presenceTracker, Log: log})
 	mux.Handle("/ws/chat", &chatrealtime.WSHandler{Identity: identityClient, Chat: chatClient, Hub: chatHub, Presence: presenceTracker, Log: log})
 	mux.Handle("/ws/queue", &queuerealtime.WSHandler{Identity: identityClient, Hub: queueHub, Presence: presenceTracker, Log: log})
