@@ -22,6 +22,11 @@ service MatchingService {
   rpc AdminClearPenalties(AdminClearPenaltiesRequest) returns (AdminClearPenaltiesResponse);
   rpc AdminClearSuppressions(AdminClearSuppressionsRequest) returns (AdminClearSuppressionsResponse);
   rpc AdminListQueue(AdminListQueueRequest) returns (AdminListQueueResponse);
+  // Chat: active mutual-like or invite contact — do not propose this pair.
+  rpc NotifyActiveContact(NotifyActiveContactRequest) returns (NotifyActiveContactResponse);
+  rpc NotifyContactRemoved(NotifyContactRemovedRequest) returns (NotifyContactRemovedResponse);
+  // parityctl reconcile: full snapshot from chat_db.contacts where status=active.
+  rpc AdminReplaceActiveContactBlocks(AdminReplaceActiveContactBlocksRequest) returns (AdminReplaceActiveContactBlocksResponse);
 }
 
 enum QueueState {
@@ -168,4 +173,31 @@ message AdminQueueEntry {
 
 message AdminListQueueResponse {
   repeated AdminQueueEntry entries = 1;
+}
+
+message NotifyActiveContactRequest {
+  string user_a = 1;
+  string user_b = 2;
+}
+
+message NotifyActiveContactResponse {}
+
+message NotifyContactRemovedRequest {
+  string user_a = 1;
+  string user_b = 2;
+}
+
+message NotifyContactRemovedResponse {}
+
+message ContactPair {
+  string user_a = 1;
+  string user_b = 2;
+}
+
+message AdminReplaceActiveContactBlocksRequest {
+  repeated ContactPair pairs = 1;
+}
+
+message AdminReplaceActiveContactBlocksResponse {
+  int32 rows_written = 1;
 }

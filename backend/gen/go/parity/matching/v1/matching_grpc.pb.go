@@ -20,18 +20,21 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MatchingService_Ping_FullMethodName                   = "/parity.matching.v1.MatchingService/Ping"
-	MatchingService_UserInQueue_FullMethodName            = "/parity.matching.v1.MatchingService/UserInQueue"
-	MatchingService_JoinQueue_FullMethodName              = "/parity.matching.v1.MatchingService/JoinQueue"
-	MatchingService_LeaveQueue_FullMethodName             = "/parity.matching.v1.MatchingService/LeaveQueue"
-	MatchingService_GetQueueStatus_FullMethodName         = "/parity.matching.v1.MatchingService/GetQueueStatus"
-	MatchingService_QueueHeartbeat_FullMethodName         = "/parity.matching.v1.MatchingService/QueueHeartbeat"
-	MatchingService_GetAcceptCard_FullMethodName          = "/parity.matching.v1.MatchingService/GetAcceptCard"
-	MatchingService_AcceptProposal_FullMethodName         = "/parity.matching.v1.MatchingService/AcceptProposal"
-	MatchingService_DeclineProposal_FullMethodName        = "/parity.matching.v1.MatchingService/DeclineProposal"
-	MatchingService_AdminClearPenalties_FullMethodName    = "/parity.matching.v1.MatchingService/AdminClearPenalties"
-	MatchingService_AdminClearSuppressions_FullMethodName = "/parity.matching.v1.MatchingService/AdminClearSuppressions"
-	MatchingService_AdminListQueue_FullMethodName         = "/parity.matching.v1.MatchingService/AdminListQueue"
+	MatchingService_Ping_FullMethodName                            = "/parity.matching.v1.MatchingService/Ping"
+	MatchingService_UserInQueue_FullMethodName                     = "/parity.matching.v1.MatchingService/UserInQueue"
+	MatchingService_JoinQueue_FullMethodName                       = "/parity.matching.v1.MatchingService/JoinQueue"
+	MatchingService_LeaveQueue_FullMethodName                      = "/parity.matching.v1.MatchingService/LeaveQueue"
+	MatchingService_GetQueueStatus_FullMethodName                  = "/parity.matching.v1.MatchingService/GetQueueStatus"
+	MatchingService_QueueHeartbeat_FullMethodName                  = "/parity.matching.v1.MatchingService/QueueHeartbeat"
+	MatchingService_GetAcceptCard_FullMethodName                   = "/parity.matching.v1.MatchingService/GetAcceptCard"
+	MatchingService_AcceptProposal_FullMethodName                  = "/parity.matching.v1.MatchingService/AcceptProposal"
+	MatchingService_DeclineProposal_FullMethodName                 = "/parity.matching.v1.MatchingService/DeclineProposal"
+	MatchingService_AdminClearPenalties_FullMethodName             = "/parity.matching.v1.MatchingService/AdminClearPenalties"
+	MatchingService_AdminClearSuppressions_FullMethodName          = "/parity.matching.v1.MatchingService/AdminClearSuppressions"
+	MatchingService_AdminListQueue_FullMethodName                  = "/parity.matching.v1.MatchingService/AdminListQueue"
+	MatchingService_NotifyActiveContact_FullMethodName             = "/parity.matching.v1.MatchingService/NotifyActiveContact"
+	MatchingService_NotifyContactRemoved_FullMethodName            = "/parity.matching.v1.MatchingService/NotifyContactRemoved"
+	MatchingService_AdminReplaceActiveContactBlocks_FullMethodName = "/parity.matching.v1.MatchingService/AdminReplaceActiveContactBlocks"
 )
 
 // MatchingServiceClient is the client API for MatchingService service.
@@ -51,6 +54,11 @@ type MatchingServiceClient interface {
 	AdminClearPenalties(ctx context.Context, in *AdminClearPenaltiesRequest, opts ...grpc.CallOption) (*AdminClearPenaltiesResponse, error)
 	AdminClearSuppressions(ctx context.Context, in *AdminClearSuppressionsRequest, opts ...grpc.CallOption) (*AdminClearSuppressionsResponse, error)
 	AdminListQueue(ctx context.Context, in *AdminListQueueRequest, opts ...grpc.CallOption) (*AdminListQueueResponse, error)
+	// Chat: active mutual-like or invite contact — do not propose this pair.
+	NotifyActiveContact(ctx context.Context, in *NotifyActiveContactRequest, opts ...grpc.CallOption) (*NotifyActiveContactResponse, error)
+	NotifyContactRemoved(ctx context.Context, in *NotifyContactRemovedRequest, opts ...grpc.CallOption) (*NotifyContactRemovedResponse, error)
+	// parityctl reconcile: full snapshot from chat_db.contacts where status=active.
+	AdminReplaceActiveContactBlocks(ctx context.Context, in *AdminReplaceActiveContactBlocksRequest, opts ...grpc.CallOption) (*AdminReplaceActiveContactBlocksResponse, error)
 }
 
 type matchingServiceClient struct {
@@ -181,6 +189,36 @@ func (c *matchingServiceClient) AdminListQueue(ctx context.Context, in *AdminLis
 	return out, nil
 }
 
+func (c *matchingServiceClient) NotifyActiveContact(ctx context.Context, in *NotifyActiveContactRequest, opts ...grpc.CallOption) (*NotifyActiveContactResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(NotifyActiveContactResponse)
+	err := c.cc.Invoke(ctx, MatchingService_NotifyActiveContact_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchingServiceClient) NotifyContactRemoved(ctx context.Context, in *NotifyContactRemovedRequest, opts ...grpc.CallOption) (*NotifyContactRemovedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(NotifyContactRemovedResponse)
+	err := c.cc.Invoke(ctx, MatchingService_NotifyContactRemoved_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchingServiceClient) AdminReplaceActiveContactBlocks(ctx context.Context, in *AdminReplaceActiveContactBlocksRequest, opts ...grpc.CallOption) (*AdminReplaceActiveContactBlocksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminReplaceActiveContactBlocksResponse)
+	err := c.cc.Invoke(ctx, MatchingService_AdminReplaceActiveContactBlocks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MatchingServiceServer is the server API for MatchingService service.
 // All implementations must embed UnimplementedMatchingServiceServer
 // for forward compatibility.
@@ -198,6 +236,11 @@ type MatchingServiceServer interface {
 	AdminClearPenalties(context.Context, *AdminClearPenaltiesRequest) (*AdminClearPenaltiesResponse, error)
 	AdminClearSuppressions(context.Context, *AdminClearSuppressionsRequest) (*AdminClearSuppressionsResponse, error)
 	AdminListQueue(context.Context, *AdminListQueueRequest) (*AdminListQueueResponse, error)
+	// Chat: active mutual-like or invite contact — do not propose this pair.
+	NotifyActiveContact(context.Context, *NotifyActiveContactRequest) (*NotifyActiveContactResponse, error)
+	NotifyContactRemoved(context.Context, *NotifyContactRemovedRequest) (*NotifyContactRemovedResponse, error)
+	// parityctl reconcile: full snapshot from chat_db.contacts where status=active.
+	AdminReplaceActiveContactBlocks(context.Context, *AdminReplaceActiveContactBlocksRequest) (*AdminReplaceActiveContactBlocksResponse, error)
 	mustEmbedUnimplementedMatchingServiceServer()
 }
 
@@ -243,6 +286,15 @@ func (UnimplementedMatchingServiceServer) AdminClearSuppressions(context.Context
 }
 func (UnimplementedMatchingServiceServer) AdminListQueue(context.Context, *AdminListQueueRequest) (*AdminListQueueResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdminListQueue not implemented")
+}
+func (UnimplementedMatchingServiceServer) NotifyActiveContact(context.Context, *NotifyActiveContactRequest) (*NotifyActiveContactResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method NotifyActiveContact not implemented")
+}
+func (UnimplementedMatchingServiceServer) NotifyContactRemoved(context.Context, *NotifyContactRemovedRequest) (*NotifyContactRemovedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method NotifyContactRemoved not implemented")
+}
+func (UnimplementedMatchingServiceServer) AdminReplaceActiveContactBlocks(context.Context, *AdminReplaceActiveContactBlocksRequest) (*AdminReplaceActiveContactBlocksResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminReplaceActiveContactBlocks not implemented")
 }
 func (UnimplementedMatchingServiceServer) mustEmbedUnimplementedMatchingServiceServer() {}
 func (UnimplementedMatchingServiceServer) testEmbeddedByValue()                         {}
@@ -481,6 +533,60 @@ func _MatchingService_AdminListQueue_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MatchingService_NotifyActiveContact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NotifyActiveContactRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchingServiceServer).NotifyActiveContact(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchingService_NotifyActiveContact_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchingServiceServer).NotifyActiveContact(ctx, req.(*NotifyActiveContactRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchingService_NotifyContactRemoved_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NotifyContactRemovedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchingServiceServer).NotifyContactRemoved(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchingService_NotifyContactRemoved_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchingServiceServer).NotifyContactRemoved(ctx, req.(*NotifyContactRemovedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchingService_AdminReplaceActiveContactBlocks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminReplaceActiveContactBlocksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchingServiceServer).AdminReplaceActiveContactBlocks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchingService_AdminReplaceActiveContactBlocks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchingServiceServer).AdminReplaceActiveContactBlocks(ctx, req.(*AdminReplaceActiveContactBlocksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MatchingService_ServiceDesc is the grpc.ServiceDesc for MatchingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -535,6 +641,18 @@ var MatchingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AdminListQueue",
 			Handler:    _MatchingService_AdminListQueue_Handler,
+		},
+		{
+			MethodName: "NotifyActiveContact",
+			Handler:    _MatchingService_NotifyActiveContact_Handler,
+		},
+		{
+			MethodName: "NotifyContactRemoved",
+			Handler:    _MatchingService_NotifyContactRemoved_Handler,
+		},
+		{
+			MethodName: "AdminReplaceActiveContactBlocks",
+			Handler:    _MatchingService_AdminReplaceActiveContactBlocks_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

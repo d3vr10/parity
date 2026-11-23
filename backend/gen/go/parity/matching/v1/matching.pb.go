@@ -1461,6 +1461,322 @@ func (x *AdminListQueueResponse) GetEntries() []*AdminQueueEntry {
 	return nil
 }
 
+type NotifyActiveContactRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserA         string                 `protobuf:"bytes,1,opt,name=user_a,json=userA,proto3" json:"user_a,omitempty"`
+	UserB         string                 `protobuf:"bytes,2,opt,name=user_b,json=userB,proto3" json:"user_b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotifyActiveContactRequest) Reset() {
+	*x = NotifyActiveContactRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotifyActiveContactRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotifyActiveContactRequest) ProtoMessage() {}
+
+func (x *NotifyActiveContactRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotifyActiveContactRequest.ProtoReflect.Descriptor instead.
+func (*NotifyActiveContactRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *NotifyActiveContactRequest) GetUserA() string {
+	if x != nil {
+		return x.UserA
+	}
+	return ""
+}
+
+func (x *NotifyActiveContactRequest) GetUserB() string {
+	if x != nil {
+		return x.UserB
+	}
+	return ""
+}
+
+type NotifyActiveContactResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotifyActiveContactResponse) Reset() {
+	*x = NotifyActiveContactResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotifyActiveContactResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotifyActiveContactResponse) ProtoMessage() {}
+
+func (x *NotifyActiveContactResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotifyActiveContactResponse.ProtoReflect.Descriptor instead.
+func (*NotifyActiveContactResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{26}
+}
+
+type NotifyContactRemovedRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserA         string                 `protobuf:"bytes,1,opt,name=user_a,json=userA,proto3" json:"user_a,omitempty"`
+	UserB         string                 `protobuf:"bytes,2,opt,name=user_b,json=userB,proto3" json:"user_b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotifyContactRemovedRequest) Reset() {
+	*x = NotifyContactRemovedRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotifyContactRemovedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotifyContactRemovedRequest) ProtoMessage() {}
+
+func (x *NotifyContactRemovedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotifyContactRemovedRequest.ProtoReflect.Descriptor instead.
+func (*NotifyContactRemovedRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *NotifyContactRemovedRequest) GetUserA() string {
+	if x != nil {
+		return x.UserA
+	}
+	return ""
+}
+
+func (x *NotifyContactRemovedRequest) GetUserB() string {
+	if x != nil {
+		return x.UserB
+	}
+	return ""
+}
+
+type NotifyContactRemovedResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotifyContactRemovedResponse) Reset() {
+	*x = NotifyContactRemovedResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotifyContactRemovedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotifyContactRemovedResponse) ProtoMessage() {}
+
+func (x *NotifyContactRemovedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotifyContactRemovedResponse.ProtoReflect.Descriptor instead.
+func (*NotifyContactRemovedResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{28}
+}
+
+type ContactPair struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserA         string                 `protobuf:"bytes,1,opt,name=user_a,json=userA,proto3" json:"user_a,omitempty"`
+	UserB         string                 `protobuf:"bytes,2,opt,name=user_b,json=userB,proto3" json:"user_b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContactPair) Reset() {
+	*x = ContactPair{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContactPair) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContactPair) ProtoMessage() {}
+
+func (x *ContactPair) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContactPair.ProtoReflect.Descriptor instead.
+func (*ContactPair) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ContactPair) GetUserA() string {
+	if x != nil {
+		return x.UserA
+	}
+	return ""
+}
+
+func (x *ContactPair) GetUserB() string {
+	if x != nil {
+		return x.UserB
+	}
+	return ""
+}
+
+type AdminReplaceActiveContactBlocksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Pairs         []*ContactPair         `protobuf:"bytes,1,rep,name=pairs,proto3" json:"pairs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminReplaceActiveContactBlocksRequest) Reset() {
+	*x = AdminReplaceActiveContactBlocksRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminReplaceActiveContactBlocksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminReplaceActiveContactBlocksRequest) ProtoMessage() {}
+
+func (x *AdminReplaceActiveContactBlocksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminReplaceActiveContactBlocksRequest.ProtoReflect.Descriptor instead.
+func (*AdminReplaceActiveContactBlocksRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *AdminReplaceActiveContactBlocksRequest) GetPairs() []*ContactPair {
+	if x != nil {
+		return x.Pairs
+	}
+	return nil
+}
+
+type AdminReplaceActiveContactBlocksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RowsWritten   int32                  `protobuf:"varint,1,opt,name=rows_written,json=rowsWritten,proto3" json:"rows_written,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminReplaceActiveContactBlocksResponse) Reset() {
+	*x = AdminReplaceActiveContactBlocksResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminReplaceActiveContactBlocksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminReplaceActiveContactBlocksResponse) ProtoMessage() {}
+
+func (x *AdminReplaceActiveContactBlocksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminReplaceActiveContactBlocksResponse.ProtoReflect.Descriptor instead.
+func (*AdminReplaceActiveContactBlocksResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *AdminReplaceActiveContactBlocksResponse) GetRowsWritten() int32 {
+	if x != nil {
+		return x.RowsWritten
+	}
+	return 0
+}
+
 var File_parity_matching_v1_matching_proto protoreflect.FileDescriptor
 
 const file_parity_matching_v1_matching_proto_rawDesc = "" +
@@ -1551,7 +1867,22 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\x16decline_cooldown_until\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x14declineCooldownUntil\x127\n" +
 	"\tjoined_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bjoinedAt\"W\n" +
 	"\x16AdminListQueueResponse\x12=\n" +
-	"\aentries\x18\x01 \x03(\v2#.parity.matching.v1.AdminQueueEntryR\aentries*w\n" +
+	"\aentries\x18\x01 \x03(\v2#.parity.matching.v1.AdminQueueEntryR\aentries\"J\n" +
+	"\x1aNotifyActiveContactRequest\x12\x15\n" +
+	"\x06user_a\x18\x01 \x01(\tR\x05userA\x12\x15\n" +
+	"\x06user_b\x18\x02 \x01(\tR\x05userB\"\x1d\n" +
+	"\x1bNotifyActiveContactResponse\"K\n" +
+	"\x1bNotifyContactRemovedRequest\x12\x15\n" +
+	"\x06user_a\x18\x01 \x01(\tR\x05userA\x12\x15\n" +
+	"\x06user_b\x18\x02 \x01(\tR\x05userB\"\x1e\n" +
+	"\x1cNotifyContactRemovedResponse\";\n" +
+	"\vContactPair\x12\x15\n" +
+	"\x06user_a\x18\x01 \x01(\tR\x05userA\x12\x15\n" +
+	"\x06user_b\x18\x02 \x01(\tR\x05userB\"_\n" +
+	"&AdminReplaceActiveContactBlocksRequest\x125\n" +
+	"\x05pairs\x18\x01 \x03(\v2\x1f.parity.matching.v1.ContactPairR\x05pairs\"L\n" +
+	"'AdminReplaceActiveContactBlocksResponse\x12!\n" +
+	"\frows_written\x18\x01 \x01(\x05R\vrowsWritten*w\n" +
 	"\n" +
 	"QueueState\x12\x1b\n" +
 	"\x17QUEUE_STATE_UNSPECIFIED\x10\x00\x12\x17\n" +
@@ -1563,7 +1894,7 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\x16PROPOSAL_STATE_PENDING\x10\x01\x12\x1c\n" +
 	"\x18PROPOSAL_STATE_COMMITTED\x10\x02\x12\x1b\n" +
 	"\x17PROPOSAL_STATE_DECLINED\x10\x03\x12\x1a\n" +
-	"\x16PROPOSAL_STATE_EXPIRED\x10\x042\xde\t\n" +
+	"\x16PROPOSAL_STATE_EXPIRED\x10\x042\xee\f\n" +
 	"\x0fMatchingService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12^\n" +
 	"\vUserInQueue\x12&.parity.matching.v1.UserInQueueRequest\x1a'.parity.matching.v1.UserInQueueResponse\x12X\n" +
@@ -1577,7 +1908,10 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\x0fDeclineProposal\x12*.parity.matching.v1.DeclineProposalRequest\x1a+.parity.matching.v1.DeclineProposalResponse\x12v\n" +
 	"\x13AdminClearPenalties\x12..parity.matching.v1.AdminClearPenaltiesRequest\x1a/.parity.matching.v1.AdminClearPenaltiesResponse\x12\x7f\n" +
 	"\x16AdminClearSuppressions\x121.parity.matching.v1.AdminClearSuppressionsRequest\x1a2.parity.matching.v1.AdminClearSuppressionsResponse\x12g\n" +
-	"\x0eAdminListQueue\x12).parity.matching.v1.AdminListQueueRequest\x1a*.parity.matching.v1.AdminListQueueResponseB\xd0\x01\n" +
+	"\x0eAdminListQueue\x12).parity.matching.v1.AdminListQueueRequest\x1a*.parity.matching.v1.AdminListQueueResponse\x12v\n" +
+	"\x13NotifyActiveContact\x12..parity.matching.v1.NotifyActiveContactRequest\x1a/.parity.matching.v1.NotifyActiveContactResponse\x12y\n" +
+	"\x14NotifyContactRemoved\x12/.parity.matching.v1.NotifyContactRemovedRequest\x1a0.parity.matching.v1.NotifyContactRemovedResponse\x12\x9a\x01\n" +
+	"\x1fAdminReplaceActiveContactBlocks\x12:.parity.matching.v1.AdminReplaceActiveContactBlocksRequest\x1a;.parity.matching.v1.AdminReplaceActiveContactBlocksResponseB\xd0\x01\n" +
 	"\x16com.parity.matching.v1B\rMatchingProtoP\x01Z=github.com/parity/parity/gen/go/parity/matching/v1;matchingv1\xa2\x02\x03PMX\xaa\x02\x12Parity.Matching.V1\xca\x02\x12Parity\\Matching\\V1\xe2\x02\x1eParity\\Matching\\V1\\GPBMetadata\xea\x02\x14Parity::Matching::V1b\x06proto3"
 
 var (
@@ -1593,85 +1927,99 @@ func file_parity_matching_v1_matching_proto_rawDescGZIP() []byte {
 }
 
 var file_parity_matching_v1_matching_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_parity_matching_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_parity_matching_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_parity_matching_v1_matching_proto_goTypes = []any{
-	(QueueState)(0),                        // 0: parity.matching.v1.QueueState
-	(ProposalState)(0),                     // 1: parity.matching.v1.ProposalState
-	(*UserInQueueRequest)(nil),             // 2: parity.matching.v1.UserInQueueRequest
-	(*UserInQueueResponse)(nil),            // 3: parity.matching.v1.UserInQueueResponse
-	(*JoinQueueRequest)(nil),               // 4: parity.matching.v1.JoinQueueRequest
-	(*JoinQueueResponse)(nil),              // 5: parity.matching.v1.JoinQueueResponse
-	(*LeaveQueueRequest)(nil),              // 6: parity.matching.v1.LeaveQueueRequest
-	(*LeaveQueueResponse)(nil),             // 7: parity.matching.v1.LeaveQueueResponse
-	(*GetQueueStatusRequest)(nil),          // 8: parity.matching.v1.GetQueueStatusRequest
-	(*QueueHeartbeatRequest)(nil),          // 9: parity.matching.v1.QueueHeartbeatRequest
-	(*QueueHeartbeatResponse)(nil),         // 10: parity.matching.v1.QueueHeartbeatResponse
-	(*GetQueueStatusResponse)(nil),         // 11: parity.matching.v1.GetQueueStatusResponse
-	(*CooldownActiveError)(nil),            // 12: parity.matching.v1.CooldownActiveError
-	(*AcceptCard)(nil),                     // 13: parity.matching.v1.AcceptCard
-	(*GetAcceptCardRequest)(nil),           // 14: parity.matching.v1.GetAcceptCardRequest
-	(*GetAcceptCardResponse)(nil),          // 15: parity.matching.v1.GetAcceptCardResponse
-	(*AcceptProposalRequest)(nil),          // 16: parity.matching.v1.AcceptProposalRequest
-	(*AcceptProposalResponse)(nil),         // 17: parity.matching.v1.AcceptProposalResponse
-	(*DeclineProposalRequest)(nil),         // 18: parity.matching.v1.DeclineProposalRequest
-	(*DeclineProposalResponse)(nil),        // 19: parity.matching.v1.DeclineProposalResponse
-	(*AdminClearPenaltiesRequest)(nil),     // 20: parity.matching.v1.AdminClearPenaltiesRequest
-	(*AdminClearPenaltiesResponse)(nil),    // 21: parity.matching.v1.AdminClearPenaltiesResponse
-	(*AdminClearSuppressionsRequest)(nil),  // 22: parity.matching.v1.AdminClearSuppressionsRequest
-	(*AdminClearSuppressionsResponse)(nil), // 23: parity.matching.v1.AdminClearSuppressionsResponse
-	(*AdminListQueueRequest)(nil),          // 24: parity.matching.v1.AdminListQueueRequest
-	(*AdminQueueEntry)(nil),                // 25: parity.matching.v1.AdminQueueEntry
-	(*AdminListQueueResponse)(nil),         // 26: parity.matching.v1.AdminListQueueResponse
-	(*timestamppb.Timestamp)(nil),          // 27: google.protobuf.Timestamp
-	(v1.ExpressionPreset)(0),               // 28: parity.profiles.v1.ExpressionPreset
-	(*v11.PingRequest)(nil),                // 29: parity.common.v1.PingRequest
-	(*v11.PingResponse)(nil),               // 30: parity.common.v1.PingResponse
+	(QueueState)(0),                                 // 0: parity.matching.v1.QueueState
+	(ProposalState)(0),                              // 1: parity.matching.v1.ProposalState
+	(*UserInQueueRequest)(nil),                      // 2: parity.matching.v1.UserInQueueRequest
+	(*UserInQueueResponse)(nil),                     // 3: parity.matching.v1.UserInQueueResponse
+	(*JoinQueueRequest)(nil),                        // 4: parity.matching.v1.JoinQueueRequest
+	(*JoinQueueResponse)(nil),                       // 5: parity.matching.v1.JoinQueueResponse
+	(*LeaveQueueRequest)(nil),                       // 6: parity.matching.v1.LeaveQueueRequest
+	(*LeaveQueueResponse)(nil),                      // 7: parity.matching.v1.LeaveQueueResponse
+	(*GetQueueStatusRequest)(nil),                   // 8: parity.matching.v1.GetQueueStatusRequest
+	(*QueueHeartbeatRequest)(nil),                   // 9: parity.matching.v1.QueueHeartbeatRequest
+	(*QueueHeartbeatResponse)(nil),                  // 10: parity.matching.v1.QueueHeartbeatResponse
+	(*GetQueueStatusResponse)(nil),                  // 11: parity.matching.v1.GetQueueStatusResponse
+	(*CooldownActiveError)(nil),                     // 12: parity.matching.v1.CooldownActiveError
+	(*AcceptCard)(nil),                              // 13: parity.matching.v1.AcceptCard
+	(*GetAcceptCardRequest)(nil),                    // 14: parity.matching.v1.GetAcceptCardRequest
+	(*GetAcceptCardResponse)(nil),                   // 15: parity.matching.v1.GetAcceptCardResponse
+	(*AcceptProposalRequest)(nil),                   // 16: parity.matching.v1.AcceptProposalRequest
+	(*AcceptProposalResponse)(nil),                  // 17: parity.matching.v1.AcceptProposalResponse
+	(*DeclineProposalRequest)(nil),                  // 18: parity.matching.v1.DeclineProposalRequest
+	(*DeclineProposalResponse)(nil),                 // 19: parity.matching.v1.DeclineProposalResponse
+	(*AdminClearPenaltiesRequest)(nil),              // 20: parity.matching.v1.AdminClearPenaltiesRequest
+	(*AdminClearPenaltiesResponse)(nil),             // 21: parity.matching.v1.AdminClearPenaltiesResponse
+	(*AdminClearSuppressionsRequest)(nil),           // 22: parity.matching.v1.AdminClearSuppressionsRequest
+	(*AdminClearSuppressionsResponse)(nil),          // 23: parity.matching.v1.AdminClearSuppressionsResponse
+	(*AdminListQueueRequest)(nil),                   // 24: parity.matching.v1.AdminListQueueRequest
+	(*AdminQueueEntry)(nil),                         // 25: parity.matching.v1.AdminQueueEntry
+	(*AdminListQueueResponse)(nil),                  // 26: parity.matching.v1.AdminListQueueResponse
+	(*NotifyActiveContactRequest)(nil),              // 27: parity.matching.v1.NotifyActiveContactRequest
+	(*NotifyActiveContactResponse)(nil),             // 28: parity.matching.v1.NotifyActiveContactResponse
+	(*NotifyContactRemovedRequest)(nil),             // 29: parity.matching.v1.NotifyContactRemovedRequest
+	(*NotifyContactRemovedResponse)(nil),            // 30: parity.matching.v1.NotifyContactRemovedResponse
+	(*ContactPair)(nil),                             // 31: parity.matching.v1.ContactPair
+	(*AdminReplaceActiveContactBlocksRequest)(nil),  // 32: parity.matching.v1.AdminReplaceActiveContactBlocksRequest
+	(*AdminReplaceActiveContactBlocksResponse)(nil), // 33: parity.matching.v1.AdminReplaceActiveContactBlocksResponse
+	(*timestamppb.Timestamp)(nil),                   // 34: google.protobuf.Timestamp
+	(v1.ExpressionPreset)(0),                        // 35: parity.profiles.v1.ExpressionPreset
+	(*v11.PingRequest)(nil),                         // 36: parity.common.v1.PingRequest
+	(*v11.PingResponse)(nil),                        // 37: parity.common.v1.PingResponse
 }
 var file_parity_matching_v1_matching_proto_depIdxs = []int32{
 	0,  // 0: parity.matching.v1.JoinQueueResponse.state:type_name -> parity.matching.v1.QueueState
 	0,  // 1: parity.matching.v1.GetQueueStatusResponse.state:type_name -> parity.matching.v1.QueueState
-	27, // 2: parity.matching.v1.GetQueueStatusResponse.joined_at:type_name -> google.protobuf.Timestamp
-	27, // 3: parity.matching.v1.GetQueueStatusResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	34, // 2: parity.matching.v1.GetQueueStatusResponse.joined_at:type_name -> google.protobuf.Timestamp
+	34, // 3: parity.matching.v1.GetQueueStatusResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
 	1,  // 4: parity.matching.v1.AcceptCard.proposal_state:type_name -> parity.matching.v1.ProposalState
-	28, // 5: parity.matching.v1.AcceptCard.partner_want:type_name -> parity.profiles.v1.ExpressionPreset
-	28, // 6: parity.matching.v1.AcceptCard.partner_offer:type_name -> parity.profiles.v1.ExpressionPreset
+	35, // 5: parity.matching.v1.AcceptCard.partner_want:type_name -> parity.profiles.v1.ExpressionPreset
+	35, // 6: parity.matching.v1.AcceptCard.partner_offer:type_name -> parity.profiles.v1.ExpressionPreset
 	13, // 7: parity.matching.v1.GetAcceptCardResponse.card:type_name -> parity.matching.v1.AcceptCard
 	1,  // 8: parity.matching.v1.AcceptProposalResponse.state:type_name -> parity.matching.v1.ProposalState
 	0,  // 9: parity.matching.v1.AcceptProposalResponse.queue_state:type_name -> parity.matching.v1.QueueState
 	1,  // 10: parity.matching.v1.DeclineProposalResponse.state:type_name -> parity.matching.v1.ProposalState
-	27, // 11: parity.matching.v1.DeclineProposalResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
-	27, // 12: parity.matching.v1.AdminQueueEntry.decline_cooldown_until:type_name -> google.protobuf.Timestamp
-	27, // 13: parity.matching.v1.AdminQueueEntry.joined_at:type_name -> google.protobuf.Timestamp
+	34, // 11: parity.matching.v1.DeclineProposalResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	34, // 12: parity.matching.v1.AdminQueueEntry.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	34, // 13: parity.matching.v1.AdminQueueEntry.joined_at:type_name -> google.protobuf.Timestamp
 	25, // 14: parity.matching.v1.AdminListQueueResponse.entries:type_name -> parity.matching.v1.AdminQueueEntry
-	29, // 15: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
-	2,  // 16: parity.matching.v1.MatchingService.UserInQueue:input_type -> parity.matching.v1.UserInQueueRequest
-	4,  // 17: parity.matching.v1.MatchingService.JoinQueue:input_type -> parity.matching.v1.JoinQueueRequest
-	6,  // 18: parity.matching.v1.MatchingService.LeaveQueue:input_type -> parity.matching.v1.LeaveQueueRequest
-	8,  // 19: parity.matching.v1.MatchingService.GetQueueStatus:input_type -> parity.matching.v1.GetQueueStatusRequest
-	9,  // 20: parity.matching.v1.MatchingService.QueueHeartbeat:input_type -> parity.matching.v1.QueueHeartbeatRequest
-	14, // 21: parity.matching.v1.MatchingService.GetAcceptCard:input_type -> parity.matching.v1.GetAcceptCardRequest
-	16, // 22: parity.matching.v1.MatchingService.AcceptProposal:input_type -> parity.matching.v1.AcceptProposalRequest
-	18, // 23: parity.matching.v1.MatchingService.DeclineProposal:input_type -> parity.matching.v1.DeclineProposalRequest
-	20, // 24: parity.matching.v1.MatchingService.AdminClearPenalties:input_type -> parity.matching.v1.AdminClearPenaltiesRequest
-	22, // 25: parity.matching.v1.MatchingService.AdminClearSuppressions:input_type -> parity.matching.v1.AdminClearSuppressionsRequest
-	24, // 26: parity.matching.v1.MatchingService.AdminListQueue:input_type -> parity.matching.v1.AdminListQueueRequest
-	30, // 27: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
-	3,  // 28: parity.matching.v1.MatchingService.UserInQueue:output_type -> parity.matching.v1.UserInQueueResponse
-	5,  // 29: parity.matching.v1.MatchingService.JoinQueue:output_type -> parity.matching.v1.JoinQueueResponse
-	7,  // 30: parity.matching.v1.MatchingService.LeaveQueue:output_type -> parity.matching.v1.LeaveQueueResponse
-	11, // 31: parity.matching.v1.MatchingService.GetQueueStatus:output_type -> parity.matching.v1.GetQueueStatusResponse
-	10, // 32: parity.matching.v1.MatchingService.QueueHeartbeat:output_type -> parity.matching.v1.QueueHeartbeatResponse
-	15, // 33: parity.matching.v1.MatchingService.GetAcceptCard:output_type -> parity.matching.v1.GetAcceptCardResponse
-	17, // 34: parity.matching.v1.MatchingService.AcceptProposal:output_type -> parity.matching.v1.AcceptProposalResponse
-	19, // 35: parity.matching.v1.MatchingService.DeclineProposal:output_type -> parity.matching.v1.DeclineProposalResponse
-	21, // 36: parity.matching.v1.MatchingService.AdminClearPenalties:output_type -> parity.matching.v1.AdminClearPenaltiesResponse
-	23, // 37: parity.matching.v1.MatchingService.AdminClearSuppressions:output_type -> parity.matching.v1.AdminClearSuppressionsResponse
-	26, // 38: parity.matching.v1.MatchingService.AdminListQueue:output_type -> parity.matching.v1.AdminListQueueResponse
-	27, // [27:39] is the sub-list for method output_type
-	15, // [15:27] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	31, // 15: parity.matching.v1.AdminReplaceActiveContactBlocksRequest.pairs:type_name -> parity.matching.v1.ContactPair
+	36, // 16: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
+	2,  // 17: parity.matching.v1.MatchingService.UserInQueue:input_type -> parity.matching.v1.UserInQueueRequest
+	4,  // 18: parity.matching.v1.MatchingService.JoinQueue:input_type -> parity.matching.v1.JoinQueueRequest
+	6,  // 19: parity.matching.v1.MatchingService.LeaveQueue:input_type -> parity.matching.v1.LeaveQueueRequest
+	8,  // 20: parity.matching.v1.MatchingService.GetQueueStatus:input_type -> parity.matching.v1.GetQueueStatusRequest
+	9,  // 21: parity.matching.v1.MatchingService.QueueHeartbeat:input_type -> parity.matching.v1.QueueHeartbeatRequest
+	14, // 22: parity.matching.v1.MatchingService.GetAcceptCard:input_type -> parity.matching.v1.GetAcceptCardRequest
+	16, // 23: parity.matching.v1.MatchingService.AcceptProposal:input_type -> parity.matching.v1.AcceptProposalRequest
+	18, // 24: parity.matching.v1.MatchingService.DeclineProposal:input_type -> parity.matching.v1.DeclineProposalRequest
+	20, // 25: parity.matching.v1.MatchingService.AdminClearPenalties:input_type -> parity.matching.v1.AdminClearPenaltiesRequest
+	22, // 26: parity.matching.v1.MatchingService.AdminClearSuppressions:input_type -> parity.matching.v1.AdminClearSuppressionsRequest
+	24, // 27: parity.matching.v1.MatchingService.AdminListQueue:input_type -> parity.matching.v1.AdminListQueueRequest
+	27, // 28: parity.matching.v1.MatchingService.NotifyActiveContact:input_type -> parity.matching.v1.NotifyActiveContactRequest
+	29, // 29: parity.matching.v1.MatchingService.NotifyContactRemoved:input_type -> parity.matching.v1.NotifyContactRemovedRequest
+	32, // 30: parity.matching.v1.MatchingService.AdminReplaceActiveContactBlocks:input_type -> parity.matching.v1.AdminReplaceActiveContactBlocksRequest
+	37, // 31: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
+	3,  // 32: parity.matching.v1.MatchingService.UserInQueue:output_type -> parity.matching.v1.UserInQueueResponse
+	5,  // 33: parity.matching.v1.MatchingService.JoinQueue:output_type -> parity.matching.v1.JoinQueueResponse
+	7,  // 34: parity.matching.v1.MatchingService.LeaveQueue:output_type -> parity.matching.v1.LeaveQueueResponse
+	11, // 35: parity.matching.v1.MatchingService.GetQueueStatus:output_type -> parity.matching.v1.GetQueueStatusResponse
+	10, // 36: parity.matching.v1.MatchingService.QueueHeartbeat:output_type -> parity.matching.v1.QueueHeartbeatResponse
+	15, // 37: parity.matching.v1.MatchingService.GetAcceptCard:output_type -> parity.matching.v1.GetAcceptCardResponse
+	17, // 38: parity.matching.v1.MatchingService.AcceptProposal:output_type -> parity.matching.v1.AcceptProposalResponse
+	19, // 39: parity.matching.v1.MatchingService.DeclineProposal:output_type -> parity.matching.v1.DeclineProposalResponse
+	21, // 40: parity.matching.v1.MatchingService.AdminClearPenalties:output_type -> parity.matching.v1.AdminClearPenaltiesResponse
+	23, // 41: parity.matching.v1.MatchingService.AdminClearSuppressions:output_type -> parity.matching.v1.AdminClearSuppressionsResponse
+	26, // 42: parity.matching.v1.MatchingService.AdminListQueue:output_type -> parity.matching.v1.AdminListQueueResponse
+	28, // 43: parity.matching.v1.MatchingService.NotifyActiveContact:output_type -> parity.matching.v1.NotifyActiveContactResponse
+	30, // 44: parity.matching.v1.MatchingService.NotifyContactRemoved:output_type -> parity.matching.v1.NotifyContactRemovedResponse
+	33, // 45: parity.matching.v1.MatchingService.AdminReplaceActiveContactBlocks:output_type -> parity.matching.v1.AdminReplaceActiveContactBlocksResponse
+	31, // [31:46] is the sub-list for method output_type
+	16, // [16:31] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_parity_matching_v1_matching_proto_init() }
@@ -1685,7 +2033,7 @@ func file_parity_matching_v1_matching_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_matching_v1_matching_proto_rawDesc), len(file_parity_matching_v1_matching_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   25,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
