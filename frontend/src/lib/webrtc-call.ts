@@ -61,8 +61,32 @@ export type CallConnectionOptions = {
   onPartnerTyping?: (typing: boolean) => void;
   onLinkHealth?: (local: ConnectionHealth, remote: ConnectionHealth) => void;
   onRemoteStream?: (stream: MediaStream | null) => void;
+  onRemoteMedia?: (state: { cameraOff: boolean; muted: boolean }) => void;
   callId?: string;
 };
+
+/** Remote camera is off when there is no live unmuted video track (replaceTrack(null) mutes the receiver). */
+export function remoteCameraOff(stream: MediaStream | null | undefined): boolean {
+  if (!stream) {
+    return false;
+  }
+  const videos = stream.getVideoTracks();
+  if (videos.length === 0) {
+    return false;
+  }
+  return videos.every((t) => t.readyState !== "live" || t.muted);
+}
+
+export function remoteMicMuted(stream: MediaStream | null | undefined): boolean {
+  if (!stream) {
+    return false;
+  }
+  const audios = stream.getAudioTracks();
+  if (audios.length === 0) {
+    return false;
+  }
+  return audios.every((t) => t.readyState !== "live" || t.muted || !t.enabled);
+}
 
 export class CallConnection {
   private pc: RTCPeerConnection | null = null;
@@ -89,6 +113,11 @@ export class CallConnection {
   private sendTier: VideoSendTier = "high";
   private iceRestartAt = 0;
   private telemetry: WebrtcTelemetry | null = null;
+  private micMuted = false;
+  private cameraOff = false;
+  private remoteTrackSignals = new WeakSet<MediaStreamTrack>();
+  private remoteMicMutedHint = false;
+  private remoteCamOffHint = false;
 
   constructor(private opts: CallConnectionOptions) {
     this.effOut = opts.initialEffectiveOut;
@@ -98,12 +127,61 @@ export class CallConnection {
   bindElements(localVideo: HTMLVideoElement | null, remoteVideo: HTMLVideoElement | null) {
     this.localVideoEl = localVideo;
     this.remoteVideoEl = remoteVideo;
-    const local = this.effOut >= 3 ? this.localStream : null;
-    if (localVideo && localVideo.srcObject !== local) {
-      localVideo.srcObject = local;
-      void localVideo.play().catch(() => {});
-    }
+    this.syncLocalPreview();
     this.syncRemoteVideoEl();
+  }
+
+  setMicMuted(muted: boolean) {
+    this.micMuted = muted;
+    this.applyLocalMuteState();
+    this.sendMediaState();
+  }
+
+  setCameraOff(off: boolean) {
+    this.cameraOff = off;
+    this.applyLocalMuteState();
+    void this.replaceLocalVideoSender();
+    this.syncLocalPreview();
+    this.sendMediaState();
+  }
+
+  private applyLocalMuteState() {
+    for (const t of this.localStream?.getAudioTracks() ?? []) {
+      t.enabled = !this.micMuted;
+    }
+    for (const t of this.localStream?.getVideoTracks() ?? []) {
+      t.enabled = !this.cameraOff;
+    }
+  }
+
+  private async replaceLocalVideoSender() {
+    const pc = this.pc;
+    if (!pc || this.callEnded) {
+      return;
+    }
+    const videoTrack =
+      this.effOut >= 3 && !this.cameraOff ? (this.localStream?.getVideoTracks()[0] ?? null) : null;
+    for (const tr of pc.getTransceivers()) {
+      const kind = tr.receiver.track?.kind ?? tr.sender.track?.kind;
+      if (kind !== "video") {
+        continue;
+      }
+      if (tr.sender.track !== videoTrack) {
+        try {
+          await tr.sender.replaceTrack(videoTrack);
+        } catch {
+          /* signaling may be mid-renegotiate */
+        }
+      }
+    }
+  }
+
+  private syncLocalPreview() {
+    const local = this.effOut >= 3 && !this.cameraOff ? this.localStream : null;
+    if (this.localVideoEl && this.localVideoEl.srcObject !== local) {
+      this.localVideoEl.srcObject = local;
+      void this.localVideoEl.play().catch(() => {});
+    }
   }
 
   async start(localVideo: HTMLVideoElement | null, remoteVideo: HTMLVideoElement | null) {
@@ -393,7 +471,27 @@ export class CallConnection {
       this.remoteStream.addTrack(track);
     }
     this.opts.onRemoteStream?.(this.remoteStream);
+    this.bindRemoteTrackSignals(track);
+    this.emitRemoteMedia();
     this.syncRemoteVideoEl();
+  }
+
+  private bindRemoteTrackSignals(track: MediaStreamTrack) {
+    if (this.remoteTrackSignals.has(track)) {
+      return;
+    }
+    this.remoteTrackSignals.add(track);
+    const emit = () => this.emitRemoteMedia();
+    track.addEventListener("mute", emit);
+    track.addEventListener("unmute", emit);
+    track.addEventListener("ended", emit);
+  }
+
+  private emitRemoteMedia() {
+    this.opts.onRemoteMedia?.({
+      cameraOff: this.remoteCamOffHint || remoteCameraOff(this.remoteStream),
+      muted: this.remoteMicMutedHint || remoteMicMuted(this.remoteStream),
+    });
   }
 
   private ensureRemoteAudio() {
@@ -449,6 +547,7 @@ export class CallConnection {
       }
       this.localStream = stream;
     }
+    this.applyLocalMuteState();
     if (stream && !needVideo) {
       for (const t of stream.getVideoTracks()) {
         t.stop();
@@ -482,8 +581,9 @@ export class CallConnection {
     await this.acquireLocalStream();
     const needAudio = this.effOut >= 2;
     const needVideo = this.effOut >= 3;
+    this.applyLocalMuteState();
     const audioTrack = needAudio ? (this.localStream?.getAudioTracks()[0] ?? null) : null;
-    const videoTrack = needVideo ? (this.localStream?.getVideoTracks()[0] ?? null) : null;
+    const videoTrack = needVideo && !this.cameraOff ? (this.localStream?.getVideoTracks()[0] ?? null) : null;
 
     for (const tr of pc.getTransceivers()) {
       const kind = tr.receiver.track?.kind ?? tr.sender.track?.kind;
@@ -506,11 +606,7 @@ export class CallConnection {
       }
     }
 
-    const next = needVideo ? this.localStream : null;
-    if (this.localVideoEl && this.localVideoEl.srcObject !== next) {
-      this.localVideoEl.srcObject = next;
-      void this.localVideoEl.play().catch(() => {});
-    }
+    this.syncLocalPreview();
     void this.applyVideoSendTier(this.sendTier);
   }
 
@@ -774,6 +870,15 @@ export class CallConnection {
     this.sendChatPayload({ v: 1, t: "typing", on });
   }
 
+  private sendMediaState() {
+    this.sendChatPayload({
+      v: 1,
+      t: "media",
+      micMuted: this.micMuted,
+      cameraOff: this.cameraOff,
+    });
+  }
+
   private sendChatPayload(payload: Record<string, unknown>): boolean {
     const dc = this.chatDc;
     if (!dc || dc.readyState !== "open") {
@@ -789,11 +894,21 @@ export class CallConnection {
 
   private attachChatChannel(dc: RTCDataChannel) {
     this.chatDc = dc;
+    dc.onopen = () => this.sendMediaState();
     dc.onmessage = (ev) => {
       if (typeof ev.data !== "string") {
         return;
       }
-      let parsed: { v?: number; t?: string; id?: string; body?: string; at?: number; on?: boolean };
+      let parsed: {
+        v?: number;
+        t?: string;
+        id?: string;
+        body?: string;
+        at?: number;
+        on?: boolean;
+        micMuted?: boolean;
+        cameraOff?: boolean;
+      };
       try {
         parsed = JSON.parse(ev.data) as typeof parsed;
       } catch {
@@ -801,6 +916,12 @@ export class CallConnection {
       }
       if (parsed.t === "typing") {
         this.opts.onPartnerTyping?.(Boolean(parsed.on));
+        return;
+      }
+      if (parsed.t === "media") {
+        this.remoteMicMutedHint = Boolean(parsed.micMuted);
+        this.remoteCamOffHint = Boolean(parsed.cameraOff);
+        this.emitRemoteMedia();
         return;
       }
       if (parsed.t === "msg" && typeof parsed.body === "string" && parsed.body.trim()) {

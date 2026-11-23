@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HeartIcon, LogOutIcon, WifiOffIcon } from "lucide-react";
+import { HeartIcon, LogOutIcon } from "lucide-react";
 import { Button } from "../ui/button";
 
 export type PartnerState =
@@ -17,17 +17,10 @@ function drainProgress(endsAt: Date | null, now: number): number {
   return (left / LIKE_WINDOW_MS) * 100;
 }
 
-function formatGraceDeadline(endsAt: Date | null): string {
-  if (!endsAt) {
-    return "soon";
-  }
-  return endsAt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-}
-
 export function PartnerOverlay({
   partner,
   onBackToLobby,
-  onLeave,
+  onLeave: _onLeave,
   liked,
   onLike,
 }: {
@@ -57,24 +50,7 @@ export function PartnerOverlay({
   }
 
   if (partner.status === "reconnecting") {
-    return (
-      <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/70 p-6">
-        <div className="w-full max-w-sm rounded-stage border border-border bg-card p-6 text-center shadow-lift">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-muted">
-            <WifiOffIcon className="size-5" aria-hidden />
-          </div>
-          <h2 className="font-display text-display-md">Connection lost, waiting for them…</h2>
-          <p className="mt-2 text-muted-foreground">
-            If they don't return by {formatGraceDeadline(partner.graceEndsAt)}, the call will end.
-          </p>
-          <div className="mt-5">
-            <Button variant="outline" className="h-12" onClick={onLeave}>
-              End call
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const drain = drainProgress(partner.likeWindowEndsAt, now);
@@ -93,7 +69,9 @@ export function PartnerOverlay({
         <h2 className="font-display text-display-md">The call ended.</h2>
         {likeOpen ? (
           <>
-            <p className="mt-2 text-muted-foreground">Want to stay in touch?</p>
+            <p className="mt-2 text-muted-foreground">
+              {liked ? "You liked them. Pass to return to the queue." : "Want to stay in touch?"}
+            </p>
             <p className="mt-1 text-caption tabular-nums text-muted-foreground">
               {mm}:{ss}
             </p>
@@ -103,11 +81,11 @@ export function PartnerOverlay({
                 style={{ width: `${100 - drain}%` }}
               />
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <Button className="h-12" disabled={liked} onClick={() => onLike?.()}>
+            <div className="mt-5 flex flex-col gap-2">
+              <Button className="h-12 w-full" disabled={liked} onClick={() => onLike?.()}>
                 {liked ? "Liked" : "Like"}
               </Button>
-              <Button variant="outline" className="h-12" onClick={onBackToLobby}>
+              <Button variant="outline" className="h-12 w-full" onClick={onBackToLobby}>
                 Pass
               </Button>
             </div>

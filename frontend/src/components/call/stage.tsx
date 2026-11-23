@@ -1,8 +1,9 @@
 import { useState, type RefObject } from "react";
-import { MicOffIcon, SignalHighIcon, SignalLowIcon, SignalMediumIcon, SignalZeroIcon } from "lucide-react";
+import { MicOffIcon, SignalHighIcon, SignalLowIcon, SignalMediumIcon, SignalZeroIcon, VideoOffIcon } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { BoundVideo } from "./bound-video";
 import { PeerFeedLoading } from "./peer-feed-loading";
+import { ContactMark } from "../parity/contact-mark";
 import { healthCopyThem, healthCopyYou, type ConnectionHealth } from "../../lib/call-quality";
 
 export type Level = "text" | "voice" | "full";
@@ -22,6 +23,8 @@ export type StageProps = {
   seed?: string;
   className?: string;
   mirrored?: boolean;
+  /** When false, hides the in-stage level/health pill (top chip handles it). */
+  chrome?: boolean;
 };
 
 export const levelLabel: Record<Level, string> = { text: "Text", voice: "Voice", full: "Full" };
@@ -130,6 +133,48 @@ export function VoiceBlob({
   );
 }
 
+export function MuteBadge({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2 py-1 text-caption text-muted-foreground backdrop-blur-sm",
+        className,
+      )}
+      role="status"
+    >
+      <MicOffIcon className="size-3.5" aria-hidden />
+      <span>Muted</span>
+    </div>
+  );
+}
+
+export function CameraOffFallback({
+  who,
+  compact,
+}: {
+  who: StageProps["who"];
+  compact?: boolean;
+}) {
+  const ring = who === "you" ? "border-you" : "border-them";
+  return (
+    <div className="relative flex flex-col items-center justify-center gap-3 text-center" role="status">
+      <div
+        className={cn(
+          "flex items-center justify-center rounded-full border-2",
+          ring,
+          compact ? "size-14" : "size-[4.75rem] sm:size-24",
+        )}
+      >
+        <ContactMark variant="someone" size={compact ? "md" : "lg"} decorative />
+      </div>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2 py-1 text-caption text-muted-foreground backdrop-blur-sm">
+        <VideoOffIcon className="size-3.5" aria-hidden />
+        Camera off
+      </span>
+    </div>
+  );
+}
+
 export function Stage({
   who,
   level,
@@ -142,9 +187,11 @@ export function Stage({
   seed,
   className,
   mirrored,
+  chrome = true,
 }: StageProps) {
   const isYou = who === "you";
   const visibleVideo = level === "full" && !cameraOff;
+  const cameraOffStage = level === "full" && Boolean(cameraOff);
   const accessibleLabel = isYou ? "You" : "Your match";
   const collapsed = level === "text";
   const mirror = mirrored ?? isYou;
@@ -163,18 +210,17 @@ export function Stage({
       )}
       aria-label={`${accessibleLabel}, ${levelLabel[level]} level`}
     >
-      <BoundVideo
-        sourceRef={videoRef}
-        stream={stream}
-        muted
-        mirrored={mirror}
-        label={`${accessibleLabel} video`}
-        onLiveChange={setVideoLive}
-        className={cn(
-          "absolute inset-0 size-full object-cover",
-          visibleVideo ? "opacity-100" : "pointer-events-none opacity-0",
-        )}
-      />
+      {visibleVideo ? (
+        <BoundVideo
+          sourceRef={videoRef}
+          stream={stream}
+          muted
+          mirrored={mirror}
+          label={`${accessibleLabel} video`}
+          onLiveChange={setVideoLive}
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : null}
       {showLoading ? <PeerFeedLoading who={who} /> : null}
       <div
         className={cn(
@@ -198,6 +244,8 @@ export function Stage({
             }}
             aria-hidden
           />
+        ) : cameraOffStage ? (
+          <CameraOffFallback who={who} />
         ) : (
           <VoiceBlob who={who} audioLevel={audioLevel} muted={muted} seed={seed} />
         )}
@@ -205,10 +253,12 @@ export function Stage({
           <p className="max-w-[14rem] text-caption text-muted-foreground">Text only</p>
         ) : null}
       </div>
+      {muted && chrome ? <MuteBadge className="absolute left-3 top-3 z-10" /> : null}
       <div
         className={cn(
           "absolute flex items-center gap-2",
           isYou ? "inset-x-3 bottom-2 justify-center" : "inset-x-3 top-3 sm:inset-x-4 sm:top-4",
+          !chrome && "hidden",
         )}
       >
         <div

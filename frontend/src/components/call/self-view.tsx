@@ -7,11 +7,12 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
-import { TypeIcon, VideoIcon, Volume2Icon } from "lucide-react";
+import { MicOffIcon, TypeIcon, VideoIcon, Volume2Icon } from "lucide-react";
 import { useViewportAspect } from "../../hooks/useViewportAspect";
 import { useIsLgUp } from "../../lib/use-media";
 import { cn } from "../../lib/utils";
 import {
+  CameraOffFallback,
   HealthIcon,
   VoiceBlob,
   healthCopy,
@@ -134,6 +135,8 @@ export type YouSelfViewProps = StageProps & {
   boundsRef: RefObject<HTMLElement | null>;
   controlBarRef: RefObject<HTMLElement | null>;
   onSwap?: () => void;
+  /** Keep picture-in-picture on large breakpoints (overlay layout). */
+  forceFloat?: boolean;
 };
 
 export function YouSelfView({
@@ -150,8 +153,10 @@ export function YouSelfView({
   controlBarRef,
   mirrored,
   onSwap,
+  forceFloat,
 }: YouSelfViewProps) {
-  const isLg = useIsLgUp(1024);
+  const isLgUp = useIsLgUp(1024);
+  const isLg = isLgUp && !forceFloat;
   const viewportAspect = useViewportAspect();
   const isTablet =
     !isLg && typeof window !== "undefined" && window.innerWidth >= 768 && viewportAspect <= 1;
@@ -403,19 +408,20 @@ export function YouSelfView({
         !isLg && (isYou ? "border-you/70" : "border-them/70"),
       )}
     >
-      <BoundVideo
-        sourceRef={videoRef}
-        stream={stream}
-        muted
-        mirrored={mirror}
-        label={isYou ? "Your video" : "Their video"}
-        onLiveChange={setVideoLive}
-        className={cn(
-          "pointer-events-none absolute inset-0 size-full object-cover",
-          visibleVideo ? "opacity-100" : "opacity-0",
-          pipHidden && !isLg && "invisible",
-        )}
-      />
+      {visibleVideo ? (
+        <BoundVideo
+          sourceRef={videoRef}
+          stream={stream}
+          muted
+          mirrored={mirror}
+          label={isYou ? "Your video" : "Their video"}
+          onLiveChange={setVideoLive}
+          className={cn(
+            "pointer-events-none absolute inset-0 size-full object-cover",
+            pipHidden && !isLg && "invisible",
+          )}
+        />
+      ) : null}
       {visibleVideo && !videoLive && health !== "offline" ? <PeerFeedLoading who={who} /> : null}
       <div
         className={cn(
@@ -443,6 +449,8 @@ export function YouSelfView({
               <span className="text-[11px] text-muted-foreground">Text chat coming soon</span>
             </>
           ) : null
+        ) : cameraOff && level === "full" ? (
+          <CameraOffFallback who={who} compact />
         ) : (
           <div className={cn(!isLg && "w-[55%] max-w-none [&>div]:size-full [&>div]:max-h-none")}>
             <VoiceBlob who={who} audioLevel={audioLevel} muted={muted} seed={seed} />
@@ -479,6 +487,15 @@ export function YouSelfView({
       ) : (
         <span className="sr-only">{healthCopy[health]}</span>
       )}
+      {muted ? (
+        <span
+          className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full border border-card bg-card/90 p-1 text-muted-foreground shadow-soft"
+          title="Microphone muted"
+        >
+          <MicOffIcon className="size-3.5" aria-hidden />
+          <span className="sr-only">Microphone muted</span>
+        </span>
+      ) : null}
     </div>
   );
 }

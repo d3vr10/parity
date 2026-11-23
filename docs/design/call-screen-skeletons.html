@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Parity call screen: skeletons (complete)</title>
+<style>
+  :root {
+    --bg: #0f1331; --panel: #171c44; --line: #2b3266; --ink: #e8ebff; --mute: #8f97c8;
+    --you: #f4b63d; --you-t: #e9d2a3; --them: #12a6a0; --them-t: #b9e3e0; --alert: #d8434f;
+    --ph: #3a4278; --ph2: #4b5496;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.4 system-ui, sans-serif; padding: 32px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 40px 0 4px; padding-top: 16px; border-top: 1px solid var(--line); }
+  p.sub { color: var(--mute); margin: 0 0 14px; max-width: 860px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--mute); margin: 8px 0 0; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+  figure { margin: 0; width: 200px; }
+  figure.wide { width: 420px; }
+  figure.desk { width: 560px; }
+  figcaption b { display: block; font-size: 13px; margin-top: 8px; }
+  figcaption span { color: var(--mute); font-size: 12px; display: block; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 8px; background: var(--you); color: #1b2559; margin-left: 6px; vertical-align: 1px; }
+
+  /* phone */
+  .ph { position: relative; width: 200px; height: 400px; border: 1px solid var(--line); border-radius: 18px; background: #131838; overflow: hidden; }
+  .ph.land { width: 420px; height: 200px; }
+  .ph.desk { width: 560px; height: 320px; border-radius: 10px; }
+  .abs { position: absolute; }
+  .stage-full { inset: 0; background: linear-gradient(#1c2350, #151a40); }
+  .head { left: 50%; top: 22%; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; background: var(--ph); }
+  .body { left: 50%; top: 42%; width: 150px; height: 200px; margin-left: -75px; border-radius: 80px 80px 0 0; background: #232a5c; }
+  .dim { inset: 0; background: rgba(5, 8, 25, .55); }
+  .ring { left: 50%; top: 17%; width: 76px; height: 76px; margin-left: -38px; border: 2px solid var(--them); border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .ring.sm { top: 6%; width: 44px; height: 44px; margin-left: -22px; }
+  .ring u { width: 3px; background: var(--them); border-radius: 2px; display: block; }
+  .strip { left: 8px; right: 8px; top: 8px; height: 62px; border-radius: 10px; background: #232a5c; display: flex; align-items: center; justify-content: center; }
+  .strip .head2 { width: 22px; height: 22px; border-radius: 50%; background: var(--ph); }
+  .chip { left: 8px; top: 8px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(10, 14, 40, .75); border: 1px solid var(--line); display: flex; align-items: center; gap: 5px; }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+  .chip s { width: 20px; height: 3px; border-radius: 2px; background: var(--ph2); display: block; text-decoration: none; }
+  .chip em { width: 1px; height: 10px; background: var(--line); display: block; }
+  .circ { width: 26px; height: 26px; font-size: 9px; letter-spacing:-.3px; border-radius: 50%; border: 1px solid var(--line); background: rgba(10, 14, 40, .75); display: flex; align-items: center; justify-content: center; color: var(--mute); }
+  .circ.shield { border-color: var(--alert); color: var(--alert); }
+  .circ.you { background: var(--you); border-color: var(--you); color: #1b2559; }
+  .circ.pass { background: #eef0ff; border-color: #eef0ff; color: #1b2559; }
+  .circ.off { background: #3b1f2b; border-color: var(--alert); color: var(--alert); }
+  .circ .dot { position: absolute; right: -1px; top: -1px; width: 7px; height: 7px; border-radius: 50%; background: var(--alert); }
+  .rail { right: 8px; bottom: 54px; display: flex; flex-direction: column; gap: 7px; }
+  .row { left: 8px; right: 8px; bottom: 52px; display: flex; justify-content: center; gap: 9px; }
+  .bub { height: 22px; border-radius: 10px; padding: 5px 7px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .bub b { display: block; height: 3px; border-radius: 2px; background: rgba(27, 37, 89, .45); }
+  .bub.t { background: rgba(185, 227, 224, .88); }
+  .bub.y { background: rgba(233, 210, 163, .92); }
+  .bub.fade { opacity: .45; }
+  .bub.list { height: 26px; }
+  .comp { left: 8px; right: 8px; bottom: 10px; height: 30px; border-radius: 15px; background: rgba(10, 14, 40, .85); border: 1px solid var(--line); }
+  .comp s { position: absolute; left: 12px; top: 13px; width: 70px; height: 3px; border-radius: 2px; background: var(--ph2); }
+  .comp i { position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--you); }
+  .handle { left: 50%; width: 30px; height: 4px; margin-left: -15px; border-radius: 2px; background: var(--mute); bottom: 44px; }
+  .handle .ud { position: absolute; right: -9px; top: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--you); }
+  .sheet { left: 0; right: 0; bottom: 0; top: 40%; border-radius: 16px 16px 0 0; background: #1b2150; border: 1px solid var(--line); padding: 14px 8px 48px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .sheet:before { content: ""; position: absolute; left: 50%; top: 5px; width: 30px; height: 4px; margin-left: -15px; border-radius: 2px; background: var(--mute); }
+  .self { width: 54px; height: 72px; right: 8px; top: 66px; border: 2px solid var(--you); border-radius: 8px; background: #232a5c; display: flex; align-items: center; justify-content: center; }
+  .self i { width: 16px; height: 16px; border-radius: 50%; background: var(--ph); }
+  .banner { left: 8px; right: 44px; top: 36px; height: 22px; border-radius: 11px; background: rgba(10, 14, 40, .85); border: 1px solid var(--line); padding: 0 8px; display: flex; align-items: center; gap: 6px; }
+  .banner s { height: 3px; width: 70px; border-radius: 2px; background: var(--mute); display: block; }
+  .banner i { width: 6px; height: 6px; border-radius: 50%; background: var(--you); display: block; }
+  .kbd { left: 0; right: 0; bottom: 0; height: 120px; background: #1a1f45; border-top: 1px solid var(--line); padding: 6px; display: grid; grid-template-columns: repeat(10, 1fr); grid-auto-rows: 14px; gap: 3px; }
+  .kbd u { background: #2a3166; border-radius: 3px; display: block; }
+  .typing { height: 20px; width: 40px; border-radius: 10px; background: rgba(185, 227, 224, .88); display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .typing i { width: 4px; height: 4px; border-radius: 50%; background: rgba(27, 37, 89, .6); display: block; }
+  .center { left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .btn { height: 24px; border-radius: 6px; width: 140px; background: var(--you); }
+  .btn.o { background: transparent; border: 1px solid #eef0ff; }
+  .btn.g { background: var(--ph); }
+  .bar { height: 3px; border-radius: 2px; background: var(--ph2); }
+  .bar.w { width: 120px; } .bar.m { width: 90px; } .bar.s { width: 60px; }
+  .drain { height: 3px; width: 140px; border-radius: 2px; background: var(--ph); position: relative; overflow: hidden; }
+  .drain:after { content: ""; position: absolute; inset: 0; width: 60%; background: var(--you); }
+  .badge { padding: 0 6px; height: 16px; border-radius: 8px; background: rgba(10, 14, 40, .85); border: 1px solid var(--line); font-size: 9px; color: var(--mute); display: flex; align-items: center; gap: 4px; }
+  .cardx { left: 8px; right: 8px; border-radius: 10px; background: #1b2150; border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .opt { height: 28px; border-radius: 8px; border: 1px solid var(--line); background: #232a5c; display: flex; align-items: center; padding: 0 10px; gap: 8px; }
+  .opt i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--mute); display: block; }
+  .opt.sel i { background: var(--alert); border-color: var(--alert); }
+  .opt s { height: 3px; width: 70px; border-radius: 2px; background: var(--ph2); display: block; }
+  .ghost { background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, .03) 6px 12px); }
+  .red { color: var(--alert); }
+</style>
+</head>
+<body>
+<h1>Call screen: skeletons (complete)</h1>
+<p class="sub">Low fidelity structure map for the in-call overlay layout. Every screen is the same composition: <b>Stage</b> (what you receive) × <b>Extras</b> (what you send) × <b>State</b>. Items marked <span class="tag">new</span> were missing from the first sheet. Grey and tinted blocks are placeholders for content.</p>
+<div class="legend">
+  <span><i style="background:var(--you)"></i>You (saffron)</span>
+  <span><i style="background:var(--them)"></i>Them (lagoon)</span>
+  <span><i style="background:var(--alert)"></i>Report / alert</span>
+  <span>Icon key: lvl level · mic · cam camera · ♥ like · ✕ leave/pass · eye hide overlay · ! report</span>
+</div>
+
+<div id="root"></div>
+
+<script>
+const el = (cls, style, inner) => `<div class="abs ${cls}" style="${style || ''}">${inner || ''}</div>`;
+const bars = (n) => Array.from({ length: n }, (_, i) => `<u style="height:${[14, 24, 34, 22, 12][i % 5]}px"></u>`).join('');
+const keys = (n) => Array.from({ length: n }, () => '<u></u>').join('');
+
+function bubble(who, w, extra) { return `<div class="bub ${who === 'them' ? 't' : 'y'} ${extra || ''}" style="width:${w}px;${who === 'you' ? 'margin-left:auto;' : ''}"><b style="width:90%"></b><b style="width:55%"></b></div>`; }
+function listBubble(who, w) { return bubble(who, w, 'list'); }
+
+function chip(you, them) { return el('chip', '', `<i style="background:var(--you)"></i><s></s><em></em><i style="background:var(--them)"></i><s></s>`); }
+function topRight(opts) {
+  let h = el('circ shield', 'right:8px;top:8px;', '!');
+  if (!opts.noEye) h += el('circ', 'right:8px;top:40px;', opts.hidden ? 'off' : 'eye');
+  return h;
+}
+function ctrlBtns(send, extras) {
+  const b = [el0('circ', 'lvl', extras.dot)];
+  if (send === 'voice' || send === 'full') b.push(el0('circ', 'mic'));
+  if (send === 'full') b.push(el0('circ', 'cam'));
+  b.push(el0('circ you', '♥'), el0('circ pass', '✕'));
+  return b.join('');
+}
+function el0(cls, t, dot) { return `<div class="circ ${cls}" style="position:relative">${t}${dot ? '<span class="dot"></span>' : ''}</div>`; }
+
+function composer(unread) { return el('comp', '', '<s></s><i></i>') + ''; }
+
+function phone(c) {
+  const recv = c.recv, send = c.send || 'text';
+  let h = '';
+  const media = recv === 'full' || recv === 'voice';
+  const mini = c.kbd && media;
+
+  // Stage
+  if (recv === 'full' && !mini) h += el('stage-full', '', el('head', '') + el('body', ''));
+  if (recv === 'voice' && !mini) h += el('', 'inset:0;', el('ring', '', bars(5)));
+  if (mini) h += el('strip', '', recv === 'full' ? '<div class="head2"></div>' : `<div class="ring" style="position:relative;left:auto;top:auto;margin:0;width:40px;height:40px">${bars(5).replace(/\d+px/g,m=>(parseInt(m)*0.6)+'px')}</div>`);
+  if (c.camoff) h += el('stage-full', '', el('ring', 'border-color:var(--ph2);', '<span style="color:var(--mute);font-size:20px">A</span>') + el('center', 'top:36%;', '<div class="badge">camera off</div>'));
+  if (c.muted) h += el('', 'left:8px;top:36px;', '<div class="badge">muted</div>');
+  if (c.dim) h += el('dim', '');
+
+  // top chrome
+  h += chip();
+  h += topRight({ hidden: c.hidden, noEye: c.noEye });
+  if (c.banner) h += el('banner', '', `<i></i><s></s>`);
+  if (c.escal) h += el('cardx', 'top:62px;', '<div class="bar w"></div><div style="display:flex;gap:6px"><div class="btn" style="width:60px;height:18px"></div><div class="btn o" style="width:60px;height:18px"></div></div>');
+  if (c.selfview && send === 'full') h += el('self', c.kbd ? 'top:8px;right:44px;width:40px;height:52px;' : '', '<i></i>');
+
+  // chat
+  const msgs = c.msgs ?? 3;
+  if (!c.hidden && !c.noChat) {
+    if (recv === 'text' || c.kbd) {
+      const top = c.kbd ? (media ? 78 : 40) : 42;
+      const bottom = c.kbd ? 160 : (c.row === false ? 54 : 94);
+      let list = '';
+      for (let i = 0; i < 6; i++) list += listBubble(i % 3 === 1 ? 'you' : 'them', 120 + (i % 2) * 20);
+      if (c.typing) list += `<div class="typing"><i></i><i></i><i></i></div>`;
+      h += el('', `left:8px;right:8px;top:${top}px;bottom:${bottom}px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;overflow:hidden;`, list);
+    } else {
+      let list = '';
+      list += bubble('them', 110, 'fade');
+      list += bubble('you', 120);
+      list += bubble('them', 100);
+      if (c.typing) list += `<div class="typing"><i></i><i></i><i></i></div>`;
+      h += el('', `left:8px;right:44px;bottom:70px;display:flex;flex-direction:column;gap:5px;`, list);
+    }
+  }
+
+  // controls
+  if (!c.kbd && !c.noControls) {
+    const dot = c.dot;
+    if (recv === 'text') h += el('row', '', ctrlBtns(send, { dot }));
+    else h += el('rail', '', ctrlBtns(send, { dot }));
+  }
+  if (c.kbd && c.noControls !== true) { /* rail hidden */ }
+
+  // handle + composer
+  if (!c.hidden && !c.noComposer) {
+    if (!c.kbd && recv !== 'text') h += el('handle', '', c.unread ? '<span class="ud"></span>' : '');
+    h += el('comp', c.kbd ? 'bottom:128px;' : '', '<s></s><i></i>');
+  }
+  if (c.hiddenControlsOnly) { /* nothing */ }
+
+  if (c.sheet) h += el('sheet', '', Array.from({ length: 6 }, (_, i) => listBubble(i % 3 === 1 ? 'you' : 'them', 110 + (i % 2) * 20)).join(''));
+  if (c.kbd) h += el('kbd', '', keys(40));
+  if (c.html) h += c.html;
+  return `<div class="ph ${c.cls || ''}">${h}</div>`;
+}
+
+function fig(c, title, desc, isNew, cls) {
+  return `<figure class="${cls || ''}">${c.raw ?? phone(c)}<figcaption><b>${title}${isNew ? '<span class="tag">new</span>' : ''}</b><span>${desc}</span></figcaption></figure>`;
+}
+
+const sections = [];
+const S = (title, sub, figs) => sections.push(`<h2>${title}</h2><p class="sub">${sub}</p><div class="grid">${figs.join('')}</div>`);
+
+// 1. matrix
+const L = { full: 'Full', voice: 'Voice', text: 'Text' };
+const matrix = [];
+['full', 'voice', 'text'].forEach(r => ['text', 'voice', 'full'].forEach(s => {
+  const where = r === 'text' ? 'Chat-first list. Controls in a row.' : r === 'voice' ? 'Waveform stage. Controls in right rail.' : 'Video full-bleed. Controls in right rail.';
+  const ex = s === 'text' ? 'No mic, no camera, no self-view.' : s === 'voice' ? 'Mic button.' : 'Mic, camera, draggable self-view.';
+  matrix.push(fig({ recv: r, send: s, selfview: true }, `Receive ${L[r]} · Send ${L[s]}`, where + ' ' + ex));
+}));
+S('1. Main states: what you receive × what you send (9)', 'The default state of each combination. Stage comes from the receive side; extras come from the send side.', matrix);
+
+// 2. keyboard
+S('2. Keyboard open', 'Video collapses to a strip. The rail hides. Overlay becomes a normal list above the composer. Restores on blur.', [
+  fig({ recv: 'full', send: 'text', kbd: true }, 'Receive Full · Send Text', 'Video strip on top, list, composer on keyboard.'),
+  fig({ recv: 'voice', send: 'voice', kbd: true }, 'Receive Voice · Send Voice', 'Waveform shrinks to a small ring in the strip.', true),
+  fig({ recv: 'text', send: 'voice', kbd: true }, 'Receive Text · Send Voice', 'No media to shrink. Controls row hides, list gets the space.', true),
+  fig({ recv: 'full', send: 'full', kbd: true, selfview: true }, 'Receive Full · Send Full', 'Self-view docks beside the shield so it never overlaps the strip.', true),
+]);
+
+// 3. history
+S('3. History sheet and unread', 'Swipe up on the handle. Video dims behind the sheet. A dot on the handle means unread messages.', [
+  fig({ recv: 'full', send: 'text', sheet: true, dim: true, noControls: true, noChat: true, noComposer: true }, 'Receive Full · Send Text', 'Bottom sheet with the full log.'),
+  fig({ recv: 'voice', send: 'text', sheet: true, dim: true, noControls: true, noChat: true, noComposer: true }, 'Receive Voice · Send Text', 'Same sheet over the waveform stage.', true),
+  fig({ recv: 'full', send: 'text', unread: true, msgs: 3 }, 'Unread dot on handle', 'New messages arrived while the sheet was closed.', true),
+  fig({ recv: 'text', send: 'text', row: true }, 'Receive Text', 'No sheet needed: the list already is the history.', true),
+]);
+
+// 4. overlay hidden + typing
+S('4. Overlay hidden and peer typing', 'Eye hides bubbles, handle and composer. Controls and report stay. Typing shows as a dots bubble.', [
+  fig({ recv: 'full', send: 'text', hidden: true }, 'Overlay hidden · Full', 'Only chip, shield, eye and rail remain.'),
+  fig({ recv: 'voice', send: 'voice', hidden: true }, 'Overlay hidden · Voice', 'Waveform and rail only.', true),
+  fig({ recv: 'full', send: 'text', typing: true }, 'Peer typing · Full', 'Dots bubble joins the overlay.'),
+  fig({ recv: 'text', send: 'text', typing: true }, 'Peer typing · Text', 'Dots bubble at the end of the list.', true),
+]);
+
+// 5. connection and peer conditions
+S('5. Peer and connection conditions', 'The real-world states that break the clean layouts.', [
+  fig({ recv: 'full', send: 'text', banner: true }, 'Reconnecting', 'Quiet banner under the chip. The call continues.'),
+  fig({ recv: 'full', send: 'text', camoff: true }, 'Peer camera off', 'Avatar ring replaces video. Chat and controls unchanged.', true),
+  fig({ recv: 'voice', send: 'voice', muted: true }, 'Peer muted', 'Small muted badge under the chip. Waveform stays flat.', true),
+  fig({ recv: 'full', send: 'text', escal: true, dot: true }, 'Level request pending', 'Escalation card under the chip. Dot on the Level button.', true),
+]);
+
+// 6. like decision / ended
+const decision = el('', 'inset:0;background:rgba(5,8,25,.7)', '') + el('center', 'bottom:70px;', '<div class="bar m"></div><div class="btn"></div><div class="btn o"></div><div class="drain"></div>');
+S('6. Call end and decision', 'Like and Pass have equal weight. The thin bar drains over 2 minutes.', [
+  fig({ recv: 'full', send: 'text', noControls: true, noChat: true, noComposer: true, html: decision, noEye: true }, 'Like decision', 'Equal Like and Pass buttons. Draining timer.'),
+  fig({ recv: 'full', send: 'text', noControls: true, noChat: true, noComposer: true, noEye: true, html: el('', 'inset:0;background:rgba(5,8,25,.7)') + el('center', 'bottom:70px;', '<div class="bar m"></div><div class="bar s"></div><div class="btn g"></div>') }, 'Peer left, no like window', 'One action: back to lobby.', true),
+  fig({ recv: 'full', send: 'text', noControls: true, noChat: true, noComposer: true, noEye: true, html: el('', 'inset:0;background:rgba(5,8,25,.7)') + el('center', 'bottom:70px;', '<div class="bar m"></div><div class="bar s"></div><div class="btn" style="background:var(--them)"></div>') }, 'Mutual like', 'Confirmation with a link to the chat thread.', true),
+]);
+
+// 7. pre-call / errors
+const pre = (inner) => el('', 'inset:0;background:#131838;') + el('center', 'top:28%;', inner);
+S('7. Before the call and errors', 'Screens that replace the stage entirely.', [
+  fig({ recv: 'text', send: 'text', noChat: true, noControls: true, noComposer: true, noEye: true, html: pre('<div class="ring" style="position:relative;left:auto;top:auto;margin:0;border-color:var(--ph2)"></div><div class="bar w"></div><div class="bar s"></div>') }, 'Connecting / waiting', 'Neutral stage with a short status line.', true),
+  fig({ recv: 'full', send: 'full', noChat: true, noControls: true, noComposer: true, noEye: true, html: pre('<div class="circ off" style="width:40px;height:40px">cam</div><div class="bar w"></div><div class="bar m"></div><div class="btn" style="width:110px"></div><div class="btn g" style="width:110px"></div>') }, 'Permission denied', 'Explain, retry, or continue in Text.', true),
+  fig({ recv: 'full', send: 'text', html: el('', 'left:8px;right:8px;bottom:150px;background:rgba(216,67,79,.18);border:1px solid var(--alert);border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center', '<div class="bar m" style="flex:1"></div><div class="btn" style="width:46px;height:18px"></div>') }, 'Media error', 'Alert pill above the composer with Try again.'),
+]);
+
+// 8. report
+const report = el('', 'inset:0;background:rgba(5,8,25,.6)') + el('sheet', 'top:28%;', '<div class="bar w"></div><div class="opt sel"><i></i><s></s></div><div class="opt"><i></i><s></s></div><div class="opt"><i></i><s></s></div><div class="btn" style="width:100%;margin-top:4px;background:var(--alert)"></div><div class="btn o" style="width:100%;border-color:var(--line)"></div>');
+S('8. Report flow', 'The shield opens a sheet. Reason list, confirm, cancel. Follow-up toast after sending.', [
+  fig({ recv: 'full', send: 'text', noControls: true, noChat: true, noComposer: true, noEye: true, html: report }, 'Report sheet', 'Pick a reason, confirm, or cancel.', true),
+  fig({ recv: 'full', send: 'text', html: el('', 'left:20px;right:20px;top:44px;height:28px;border-radius:14px;background:#1b2150;border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;', '<div class="bar m"></div>') }, 'After report', 'Toast. The call and layout stay as they were.', true),
+]);
+
+// 9. landscape and desktop
+const land = (recv, send) => `<div class="ph land"><div class="abs" style="left:0;top:0;bottom:0;width:58%;background:linear-gradient(#1c2350,#151a40)"></div>${recv === 'full' ? el('', 'left:29%;top:30%;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--ph)') + el('', 'left:29%;top:58%;width:100px;height:80px;margin-left:-50px;border-radius:50px 50px 0 0;background:#232a5c') : el('ring sm', 'left:29%;top:30%;margin-left:-22px', bars(5))}${el('chip', '', '<i style="background:var(--you)"></i><s></s><em></em><i style="background:var(--them)"></i><s></s>')}${el('circ shield', 'left:calc(58% - 34px);top:8px;', '!')}<div class="abs" style="left:calc(58% + 8px);right:8px;top:8px;bottom:80px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;overflow:hidden">${listBubble('them', 110)}${listBubble('you', 130)}${listBubble('them', 100)}</div>${el('row', 'left:calc(58% + 8px);bottom:44px;', ctrlBtns(send, {}))}${el('comp', 'left:calc(58% + 8px);', '<s></s><i></i>')}</div>`;
+const desk = (recv, send) => `<div class="ph desk"><div class="abs" style="left:10px;top:10px;bottom:56px;right:200px;border-radius:8px;background:linear-gradient(#1c2350,#151a40)"></div>${recv === 'full' ? el('', 'left:calc((100% - 190px)/2);top:30%;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:var(--ph)') : recv === 'voice' ? el('ring', 'left:calc((100% - 190px)/2);top:28%', bars(5)) : ''}${el('chip', 'left:20px;top:20px;', '<i style="background:var(--you)"></i><s></s><em></em><i style="background:var(--them)"></i><s></s>')}${send === 'full' ? el('self', 'right:210px;top:20px;', '<i></i>') : ''}<div class="abs" style="right:10px;top:10px;bottom:10px;width:180px;border-radius:8px;background:#171c44;border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;">${listBubble('them', 120)}${listBubble('you', 130)}${listBubble('them', 100)}<div style="height:30px"></div></div>${el('row', 'left:10px;right:200px;bottom:14px;', ctrlBtns(send, {}))}${el('comp', 'left:auto;right:16px;width:168px;', '<s></s><i></i>')}</div>`;
+
+S('9. Landscape phone and desktop', 'Chat becomes a normal panel, not an overlay. Controls sit in a row under the media.', [
+  fig({ raw: land('full', 'text') }, 'Landscape · Receive Full', 'Video left, chat right, controls under chat.', false, 'wide'),
+  fig({ raw: land('voice', 'voice') }, 'Landscape · Receive Voice', 'Waveform replaces video on the left.', true, 'wide'),
+  fig({ raw: desk('full', 'full') }, 'Desktop · Receive Full · Send Full', 'Video and chat side by side. Self-view thumbnail over video.', false, 'desk'),
+  fig({ raw: desk('voice', 'voice') }, 'Desktop · Receive Voice', 'Waveform stage with chat panel.', true, 'desk'),
+]);
+
+document.getElementById('root').innerHTML = sections.join('');
+</script>
+</body>
+</html>

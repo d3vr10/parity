@@ -44,14 +44,20 @@ export function BoundVideo({
       lastLive = live;
       onLiveChange?.(live);
     };
-    const read = () => report(dst.videoWidth > 2);
+    const read = () => {
+      const media = streamFrom(stream, sourceRef?.current ?? null);
+      const liveTrack = media
+        ?.getVideoTracks()
+        .some((t) => t.readyState === "live" && !t.muted);
+      report(Boolean(liveTrack) && dst.videoWidth > 2);
+    };
     let raf = 0;
     const watchFrames = () => {
       const rv = dst as HTMLVideoElement & {
         requestVideoFrameCallback?: (cb: () => void) => number;
       };
       if (typeof rv.requestVideoFrameCallback === "function") {
-        raf = rv.requestVideoFrameCallback(() => report(true));
+        raf = rv.requestVideoFrameCallback(() => read());
       }
     };
     const attach = () => {
@@ -69,11 +75,23 @@ export function BoundVideo({
     dst.addEventListener("playing", read);
     dst.addEventListener("loadeddata", read);
     dst.addEventListener("resize", read);
+    const media = streamFrom(stream, sourceRef?.current ?? null);
+    const tracks = media?.getVideoTracks() ?? [];
+    for (const t of tracks) {
+      t.addEventListener("mute", read);
+      t.addEventListener("unmute", read);
+      t.addEventListener("ended", read);
+    }
     return () => {
       window.clearInterval(id);
       dst.removeEventListener("playing", read);
       dst.removeEventListener("loadeddata", read);
       dst.removeEventListener("resize", read);
+      for (const t of tracks) {
+        t.removeEventListener("mute", read);
+        t.removeEventListener("unmute", read);
+        t.removeEventListener("ended", read);
+      }
       if (raf && typeof dst.cancelVideoFrameCallback === "function") {
         dst.cancelVideoFrameCallback(raf);
       }
