@@ -29,7 +29,7 @@ type Handler struct {
 
 func (h *Handler) limiter() *userLimiter {
 	if h.limits == nil {
-		h.limits = newUserLimiter(120, time.Minute)
+		h.limits = newUserLimiter(600, time.Minute)
 	}
 	return h.limits
 }
@@ -192,7 +192,8 @@ func (h *Handler) pumpWSToStream(ctx context.Context, conn *websocket.Conn, stre
 			if payload.GetJoin() != nil {
 				continue
 			}
-			if !lim.allow(userID) {
+			// Offers and answers must not be dropped or the peer video never starts.
+			if payload.GetSessionDescription() == nil && !lim.allow(userID) {
 				h.Log.Warn("signaling rate limit", "user_id", userID)
 				continue
 			}

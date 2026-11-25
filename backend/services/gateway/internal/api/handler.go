@@ -91,6 +91,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.leaveQueue(w, r, userID)
 	case path == "/queue/heartbeat" && r.Method == http.MethodPost:
 		h.queueHeartbeat(w, r, userID)
+	case path == "/queue/widen" && r.Method == http.MethodPost:
+		h.widenQueueSearch(w, r, userID)
 	case path == "/queue/status" && r.Method == http.MethodGet:
 		h.queueStatus(w, r, userID)
 	case path == "/queue/accept" && r.Method == http.MethodPost:
@@ -114,6 +116,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/decision") && r.Method == http.MethodPost:
 		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/decision")
 		h.submitDecision(w, r, userID, callID)
+	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/early-like") && r.Method == http.MethodGet:
+		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/early-like")
+		h.getEarlyLike(w, r, userID, callID)
+	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/early-like") && r.Method == http.MethodPost:
+		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/early-like")
+		h.setEarlyLike(w, r, userID, callID)
 	case strings.HasPrefix(path, "/calls/") && strings.HasSuffix(path, "/resume-token") && r.Method == http.MethodPost:
 		callID := strings.TrimSuffix(strings.TrimPrefix(path, "/calls/"), "/resume-token")
 		h.mintResume(w, r, userID, callID)
@@ -234,6 +242,19 @@ func grpcToHTTP(w http.ResponseWriter, err error) {
 		}
 	default:
 		http.Error(w, st.Message(), http.StatusInternalServerError)
+	}
+}
+
+func callLevelJSON(level int32) string {
+	switch level {
+	case 1:
+		return "text"
+	case 2:
+		return "voice"
+	case 3:
+		return "full"
+	default:
+		return "text"
 	}
 }
 
@@ -377,6 +398,18 @@ func (h *Handler) joinQueue(w http.ResponseWriter, r *http.Request, userID strin
 	})
 }
 
+func (h *Handler) widenQueueSearch(w http.ResponseWriter, r *http.Request, userID string) {
+	resp, err := h.Matching.WidenQueueSearch(r.Context(), &matchingv1.WidenQueueSearchRequest{UserId: userID})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"widen_this_search": resp.GetWidenThisSearch(),
+		"search_stage":      resp.GetSearchStage(),
+	})
+}
+
 func (h *Handler) leaveQueue(w http.ResponseWriter, r *http.Request, userID string) {
 	_, err := h.Matching.LeaveQueue(r.Context(), &matchingv1.LeaveQueueRequest{UserId: userID})
 	if err != nil {
@@ -423,11 +456,15 @@ func (h *Handler) queueStatus(w http.ResponseWriter, r *http.Request, userID str
 		return
 	}
 	out := map[string]any{
-		"state":                  queueStateJSON(resp.GetState()),
-		"wait_seconds":           resp.GetWaitSeconds(),
-		"widening_search":        resp.GetWideningSearch(),
-		"no_match_suggest_widen": resp.GetNoMatchSuggestWiden(),
-		"prefer_soft_match":      resp.GetPreferSoftMatch(),
+		"state":                      queueStateJSON(resp.GetState()),
+		"wait_seconds":               resp.GetWaitSeconds(),
+		"widening_search":            resp.GetWideningSearch(),
+		"search_stage":               resp.GetSearchStage(),
+		"seconds_until_next_stage":   resp.GetSecondsUntilNextStage(),
+		"strict_search":              resp.GetStrictSearch(),
+		"no_match_suggest_widen":     resp.GetNoMatchSuggestWiden(),
+		"prefer_soft_match":          resp.GetPreferSoftMatch(),
+		"widen_this_search":          resp.GetPreferSoftMatch(),
 		"partner_user_id":        resp.GetPartnerUserId(),
 		"proposal_id":            resp.GetProposalId(),
 	}
@@ -443,14 +480,16 @@ func (h *Handler) queueStatus(w http.ResponseWriter, r *http.Request, userID str
 		card, err := h.Matching.GetAcceptCard(r.Context(), &matchingv1.GetAcceptCardRequest{UserId: userID})
 		if err == nil && card.GetCard() != nil {
 			c := card.GetCard()
-			out["accept_card"] = map[string]any{
-				"proposal_id":          c.GetProposalId(),
-				"seconds_left":         c.GetAcceptSecondsRemaining(),
-				"you_accepted":         c.GetYouAccepted(),
-				"partner_accepted":     c.GetPartnerAccepted(),
-				"partner_want_preset":  presetToJSON(c.GetPartnerWant()),
-				"partner_offer_preset": presetToJSON(c.GetPartnerOffer()),
+			cardOut := map[string]any{
+				"proposal_id":      c.GetProposalId(),
+				"seconds_left":       c.GetAcceptSecondsRemaining(),
+				"you_accepted":       c.GetYouAccepted(),
+				"partner_accepted":   c.GetPartnerAccepted(),
 			}
+			if lv := c.GetCallLevel(); lv > 0 {
+				cardOut["call_level"] = callLevelJSON(lv)
+			}
+			out["accept_card"] = cardOut
 		}
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -525,10 +564,7 @@ func (h *Handler) startCall(w http.ResponseWriter, r *http.Request, userID strin
 		PartnerUserID  string `json:"partner_user_id"`
 		ProposalID     string `json:"proposal_id"`
 		IdempotencyKey string `json:"idempotency_key"`
-		CallerOffer    string `json:"caller_offer"`
-		PartnerOffer   string `json:"partner_offer"`
-		CallerWant     string `json:"caller_want"`
-		PartnerWant    string `json:"partner_want"`
+		CallLevel      string `json:"call_level"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
@@ -538,26 +574,26 @@ func (h *Handler) startCall(w http.ResponseWriter, r *http.Request, userID strin
 	if key == "" && body.ProposalID != "" {
 		key = "proposal:" + body.ProposalID
 	}
-	callerOffer := presetLevelFromJSON(body.CallerOffer)
-	partnerOffer := presetLevelFromJSON(body.PartnerOffer)
-	if h.Profiles != nil {
-		cp, err := h.Profiles.GetQueueProfile(r.Context(), &profilesv1.GetQueueProfileRequest{UserId: userID})
-		if err == nil && cp.GetProfile() != nil {
-			if callerOffer == 0 {
-				callerOffer = presetLevelFromProto(cp.GetProfile().GetOffer())
-			}
-		}
-		if body.PartnerUserID != "" {
-			pp, err := h.Profiles.GetQueueProfile(r.Context(), &profilesv1.GetQueueProfileRequest{UserId: body.PartnerUserID})
-			if err == nil && pp.GetProfile() != nil {
-				if partnerOffer == 0 {
-					partnerOffer = presetLevelFromProto(pp.GetProfile().GetOffer())
-				}
-			}
+	negotiated := presetLevelFromJSON(body.CallLevel)
+	if negotiated == 0 && h.Matching != nil {
+		card, err := h.Matching.GetAcceptCard(r.Context(), &matchingv1.GetAcceptCardRequest{UserId: userID})
+		if err == nil && card.GetCard() != nil && card.GetCard().GetCallLevel() > 0 {
+			negotiated = card.GetCard().GetCallLevel()
 		}
 	}
-	// Start at the highest level both people offered to send.
-	start := minMediaLevel(callerOffer, partnerOffer)
+	if negotiated == 0 && h.Profiles != nil {
+		cp, err := h.Profiles.GetQueueProfile(r.Context(), &profilesv1.GetQueueProfileRequest{UserId: userID})
+		if err == nil && cp.GetProfile() != nil {
+			negotiated = minMediaLevel(
+				presetLevelFromProto(cp.GetProfile().GetWant()),
+				presetLevelFromProto(cp.GetProfile().GetOffer()),
+			)
+		}
+	}
+	if negotiated == 0 {
+		negotiated = 1
+	}
+	start := negotiated
 	resp, err := h.Calls.StartCall(r.Context(), &callsv1.StartCallRequest{
 		UserId:         userID,
 		PartnerUserId:  body.PartnerUserID,
@@ -570,11 +606,18 @@ func (h *Handler) startCall(w http.ResponseWriter, r *http.Request, userID strin
 		grpcToHTTP(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"call_id": resp.GetCallId(),
 		"room_id": resp.GetRoomId(),
 		"peer_id": resp.GetPeerId(),
-	})
+	}
+	if body.PartnerUserID != "" {
+		labels := h.resolveLabels(r, userID, []string{body.PartnerUserID}, false)
+		if len(labels) > 0 {
+			out["partner_label"] = labels[0].Label
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func callStateJSON(s callsv1.CallState) string {
@@ -601,6 +644,51 @@ func decisionJSON(d callsv1.Decision) string {
 	default:
 		return ""
 	}
+}
+
+func crewResolutionJSON(r callsv1.CrewResolution) string {
+	switch r {
+	case callsv1.CrewResolution_CREW_RESOLUTION_MUTUAL:
+		return "mutual"
+	case callsv1.CrewResolution_CREW_RESOLUTION_NO_MUTUAL:
+		return "no_mutual"
+	case callsv1.CrewResolution_CREW_RESOLUTION_PENDING:
+		return "pending"
+	default:
+		return ""
+	}
+}
+
+func (h *Handler) getEarlyLike(w http.ResponseWriter, r *http.Request, userID, callID string) {
+	resp, err := h.Calls.GetMyEarlyLike(r.Context(), &callsv1.GetMyEarlyLikeRequest{
+		CallId: callID,
+		UserId: userID,
+	})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"early_like": resp.GetEarlyLike()})
+}
+
+func (h *Handler) setEarlyLike(w http.ResponseWriter, r *http.Request, userID, callID string) {
+	var body struct {
+		Liked bool `json:"liked"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return
+	}
+	resp, err := h.Calls.SetEarlyLike(r.Context(), &callsv1.SetEarlyLikeRequest{
+		CallId: callID,
+		UserId: userID,
+		Liked:  body.Liked,
+	})
+	if err != nil {
+		grpcToHTTP(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"early_like": resp.GetEarlyLike()})
 }
 
 func (h *Handler) getCallMediaState(w http.ResponseWriter, r *http.Request, userID, callID string) {
@@ -639,9 +727,11 @@ func (h *Handler) getCallState(w http.ResponseWriter, r *http.Request, userID, c
 		return
 	}
 	out := map[string]any{
-		"state":            callStateJSON(resp.GetState()),
-		"your_decision":    decisionJSON(resp.GetYourDecision()),
-		"partner_decision": decisionJSON(resp.GetPartnerDecision()),
+		"state":           callStateJSON(resp.GetState()),
+		"your_decision":   decisionJSON(resp.GetYourDecision()),
+		"early_like":      resp.GetEarlyLike(),
+		"decision_final":  resp.GetDecisionFinal(),
+		"resolution":      crewResolutionJSON(resp.GetResolution()),
 	}
 	if t := resp.GetLikeWindowEndsAt(); t != nil {
 		out["like_window_ends_at"] = t.AsTime().Format(time.RFC3339)
@@ -707,8 +797,8 @@ func (h *Handler) submitDecision(w http.ResponseWriter, r *http.Request, userID,
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"state":       callStateJSON(resp.GetState()),
-		"mutual_like": resp.GetMutualLike(),
+		"state":    callStateJSON(resp.GetState()),
+		"recorded": resp.GetRecorded(),
 	})
 }
 

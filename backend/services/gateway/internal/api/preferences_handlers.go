@@ -3,31 +3,48 @@ package api
 import (
 	"encoding/json"
 	"net/http"
-	"time"
 
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 )
+
+func interestsToJSON(in []*profilesv1.UserInterest) []map[string]any {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]map[string]any, 0, len(in))
+	for _, it := range in {
+		if it == nil {
+			continue
+		}
+		tier := "into"
+		if it.GetTier() == profilesv1.InterestTier_INTEREST_TIER_LOVE {
+			tier = "love"
+		}
+		out = append(out, map[string]any{"topic_id": it.GetTopicId(), "tier": tier})
+	}
+	return out
+}
 
 func preferencesToJSON(p *profilesv1.UserPreferences) map[string]any {
 	if p == nil {
 		return nil
 	}
-	out := map[string]any{
+	return map[string]any{
 		"catalog_version":   p.GetCatalogVersion(),
 		"primary_intent":    p.GetPrimaryIntent(),
 		"secondary_intents": p.GetSecondaryIntents(),
 		"topics":            p.GetTopics(),
+		"interests":         interestsToJSON(p.GetInterests()),
+		"languages":         p.GetLanguages(),
 		"match_with":        p.GetMatchWith(),
 		"gender":            p.GetGender(),
 		"needs_onboarding":  p.GetNeedsOnboarding(),
 	}
-	if t := p.GetIntentLockedUntil(); t != nil {
-		out["intent_locked_until"] = t.AsTime().Format(time.RFC3339)
-	}
-	if t := p.GetMatchWithLockedUntil(); t != nil {
-		out["match_with_locked_until"] = t.AsTime().Format(time.RFC3339)
-	}
-	return out
+}
+
+type userInterestBody struct {
+	TopicID string `json:"topic_id"`
+	Tier    string `json:"tier"`
 }
 
 func (h *Handler) getMePreferences(w http.ResponseWriter, r *http.Request, userID string) {
@@ -41,13 +58,15 @@ func (h *Handler) getMePreferences(w http.ResponseWriter, r *http.Request, userI
 
 func (h *Handler) putMePreferences(w http.ResponseWriter, r *http.Request, userID string) {
 	var body struct {
-		CatalogVersion   int32    `json:"catalog_version"`
-		PrimaryIntent    string   `json:"primary_intent"`
-		SecondaryIntents []string `json:"secondary_intents"`
-		Topics           []string `json:"topics"`
-		MatchWith        string   `json:"match_with"`
-		Gender           string   `json:"gender"`
-		NeedsOnboarding  *bool    `json:"needs_onboarding"`
+		CatalogVersion   int32              `json:"catalog_version"`
+		PrimaryIntent    string             `json:"primary_intent"`
+		SecondaryIntents []string           `json:"secondary_intents"`
+		Topics           []string           `json:"topics"`
+		Interests        []userInterestBody `json:"interests"`
+		Languages        []string           `json:"languages"`
+		MatchWith        string             `json:"match_with"`
+		Gender           string             `json:"gender"`
+		NeedsOnboarding  *bool              `json:"needs_onboarding"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
@@ -58,11 +77,25 @@ func (h *Handler) putMePreferences(w http.ResponseWriter, r *http.Request, userI
 		PrimaryIntent:    body.PrimaryIntent,
 		SecondaryIntents: body.SecondaryIntents,
 		Topics:           body.Topics,
+		Languages:        body.Languages,
 		MatchWith:        body.MatchWith,
 		Gender:           body.Gender,
 	}
 	if body.NeedsOnboarding != nil {
 		protoPrefs.NeedsOnboarding = *body.NeedsOnboarding
+	}
+	for _, it := range body.Interests {
+		if it.TopicID == "" {
+			continue
+		}
+		tier := profilesv1.InterestTier_INTEREST_TIER_INTO
+		if it.Tier == "love" {
+			tier = profilesv1.InterestTier_INTEREST_TIER_LOVE
+		}
+		protoPrefs.Interests = append(protoPrefs.Interests, &profilesv1.UserInterest{
+			TopicId: it.TopicID,
+			Tier:    tier,
+		})
 	}
 	resp, err := h.Profiles.UpdatePreferences(r.Context(), &profilesv1.UpdatePreferencesRequest{
 		UserId:      userID,
@@ -116,6 +149,7 @@ func (h *Handler) getPreferencesCatalog(w http.ResponseWriter, r *http.Request) 
 			"topics":     topics,
 			"genders":    opt(c.GetGenders()),
 			"match_with": opt(c.GetMatchWith()),
+			"languages":  opt(c.GetLanguages()),
 		},
 	})
 }

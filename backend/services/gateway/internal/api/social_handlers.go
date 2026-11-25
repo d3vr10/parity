@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	chatv1 "github.com/parity/parity/gen/go/parity/chat/v1"
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 )
@@ -149,6 +150,12 @@ func (h *Handler) removeContact(w http.ResponseWriter, r *http.Request, userID, 
 	if err != nil {
 		grpcToHTTP(w, err)
 		return
+	}
+	if h.Calls != nil {
+		_, _ = h.Calls.ClearLikeDecisionsForPair(r.Context(), &callsv1.ClearLikeDecisionsForPairRequest{
+			UserA: userID,
+			UserB: partnerID,
+		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
