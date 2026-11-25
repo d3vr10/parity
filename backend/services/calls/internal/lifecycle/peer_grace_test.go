@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
+	eventsv1 "github.com/parity/parity/gen/go/parity/events/v1"
 	"github.com/parity/parity/services/calls/internal/domain"
 	"github.com/parity/parity/services/calls/internal/signaling"
 	"github.com/parity/parity/services/calls/internal/store"
@@ -90,8 +91,19 @@ func (s *stubStore) StartCall(context.Context, uuid.UUID, uuid.UUID, *uuid.UUID,
 func (s *stubStore) ReportConnected(context.Context, uuid.UUID, uuid.UUID, time.Time) (store.Call, error) {
 	panic("stub")
 }
+func (s *stubStore) ClearDecisionsBetweenUsers(context.Context, uuid.UUID, uuid.UUID) error {
+	return nil
+}
+
 func (s *stubStore) SubmitDecision(context.Context, uuid.UUID, uuid.UUID, string, string, time.Time) (store.Call, bool, error) {
 	panic("stub")
+}
+func (s *stubStore) CloseFromInCallPass(context.Context, uuid.UUID, uuid.UUID, time.Time) (store.Call, error) {
+	panic("stub")
+}
+func (s *stubStore) CloseResolvedCall(context.Context, uuid.UUID, time.Time) error { return nil }
+func (s *stubStore) WriteMutualLikeOutbox(context.Context, uuid.UUID, *eventsv1.MutualLikeConfirmed) error {
+	return nil
 }
 func (s *stubStore) ParticipantCheck(context.Context, uuid.UUID, uuid.UUID) error { panic("stub") }
 func (s *stubStore) GetDecision(context.Context, uuid.UUID, uuid.UUID) (string, bool, error) {
@@ -205,8 +217,19 @@ func (r *raceStore) StartCall(context.Context, uuid.UUID, uuid.UUID, *uuid.UUID,
 func (r *raceStore) ReportConnected(context.Context, uuid.UUID, uuid.UUID, time.Time) (store.Call, error) {
 	panic("stub")
 }
+func (r *raceStore) ClearDecisionsBetweenUsers(context.Context, uuid.UUID, uuid.UUID) error {
+	return nil
+}
+
 func (r *raceStore) SubmitDecision(context.Context, uuid.UUID, uuid.UUID, string, string, time.Time) (store.Call, bool, error) {
 	panic("stub")
+}
+func (r *raceStore) CloseFromInCallPass(context.Context, uuid.UUID, uuid.UUID, time.Time) (store.Call, error) {
+	panic("stub")
+}
+func (r *raceStore) CloseResolvedCall(context.Context, uuid.UUID, time.Time) error { return nil }
+func (r *raceStore) WriteMutualLikeOutbox(context.Context, uuid.UUID, *eventsv1.MutualLikeConfirmed) error {
+	return nil
 }
 func (r *raceStore) ParticipantCheck(context.Context, uuid.UUID, uuid.UUID) error { panic("stub") }
 func (r *raceStore) GetDecision(context.Context, uuid.UUID, uuid.UUID) (string, bool, error) {

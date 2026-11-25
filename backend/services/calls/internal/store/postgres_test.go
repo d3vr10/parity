@@ -104,6 +104,45 @@ func TestInCallMutualLikeKeepsCallActive(t *testing.T) {
 	}
 }
 
+func TestClearDecisionsBetweenUsers(t *testing.T) {
+	dsn := os.Getenv("PARITY_CALLS_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set PARITY_CALLS_TEST_DATABASE_URL for integration test")
+	}
+	ctx := context.Background()
+	pg, err := store.NewPostgres(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pg.Close()
+
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	userA, userB := uuid.New(), uuid.New()
+	c, _, err := pg.StartCall(ctx, userA, userB, nil, "idem-clear-"+uuid.NewString(), 2, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = pg.SubmitDecision(ctx, c.ID, userA, domain.DecisionLike, "like-a", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = pg.SubmitDecision(ctx, c.ID, userB, domain.DecisionLike, "like-b", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, ok, err := pg.GetDecision(ctx, c.ID, userA)
+	if err != nil || !ok {
+		t.Fatalf("expected user A like, ok=%v err=%v", ok, err)
+	}
+	if err := pg.ClearDecisionsBetweenUsers(ctx, userA, userB); err != nil {
+		t.Fatal(err)
+	}
+	_, ok, err = pg.GetDecision(ctx, c.ID, userA)
+	if err != nil || ok {
+		t.Fatalf("expected decisions cleared, ok=%v err=%v", ok, err)
+	}
+}
+
 func TestResumeTokenSurvivesReconnect(t *testing.T) {
 	dsn := os.Getenv("PARITY_CALLS_TEST_DATABASE_URL")
 	if dsn == "" {

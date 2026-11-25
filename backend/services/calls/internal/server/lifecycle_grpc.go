@@ -93,11 +93,43 @@ func (s *Server) SubmitDecision(ctx context.Context, req *callsv1.SubmitDecision
 		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
 	}
 	decision := decisionToDomain(req.GetDecision())
-	c, mutual, err := s.Lifecycle.SubmitDecision(ctx, callID, userID, decision, req.GetIdempotencyKey())
+	c, err := s.Lifecycle.SubmitDecision(ctx, callID, userID, decision, req.GetIdempotencyKey())
 	if err != nil {
 		return nil, err
 	}
-	return &callsv1.SubmitDecisionResponse{State: callStateToProto(c.State), MutualLike: mutual}, nil
+	return &callsv1.SubmitDecisionResponse{State: callStateToProto(c.State), Recorded: true}, nil
+}
+
+func (s *Server) SetEarlyLike(ctx context.Context, req *callsv1.SetEarlyLikeRequest) (*callsv1.SetEarlyLikeResponse, error) {
+	callID, err := uuid.Parse(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid call_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	on, err := s.Lifecycle.SetEarlyLike(ctx, callID, userID, req.GetLiked())
+	if err != nil {
+		return nil, err
+	}
+	return &callsv1.SetEarlyLikeResponse{EarlyLike: on}, nil
+}
+
+func (s *Server) GetMyEarlyLike(ctx context.Context, req *callsv1.GetMyEarlyLikeRequest) (*callsv1.GetMyEarlyLikeResponse, error) {
+	callID, err := uuid.Parse(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid call_id")
+	}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	on, err := s.Lifecycle.GetMyEarlyLike(ctx, callID, userID)
+	if err != nil {
+		return nil, err
+	}
+	return &callsv1.GetMyEarlyLikeResponse{EarlyLike: on}, nil
 }
 
 func (s *Server) ReportQualitySummary(_ context.Context, req *callsv1.ReportQualitySummaryRequest) (*callsv1.ReportQualitySummaryResponse, error) {
@@ -147,6 +179,24 @@ func (s *Server) HasActiveCall(ctx context.Context, req *callsv1.HasActiveCallRe
 	return &callsv1.HasActiveCallResponse{Active: active}, nil
 }
 
+func (s *Server) ClearLikeDecisionsForPair(ctx context.Context, req *callsv1.ClearLikeDecisionsForPairRequest) (*callsv1.ClearLikeDecisionsForPairResponse, error) {
+	if s.Lifecycle == nil {
+		return nil, status.Error(codes.Unimplemented, "lifecycle unavailable")
+	}
+	userA, err := uuid.Parse(req.GetUserA())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_a")
+	}
+	userB, err := uuid.Parse(req.GetUserB())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_b")
+	}
+	if err := s.Lifecycle.ClearDecisionsBetweenUsers(ctx, userA, userB); err != nil {
+		return nil, err
+	}
+	return &callsv1.ClearLikeDecisionsForPairResponse{}, nil
+}
+
 func (s *Server) GetCallState(ctx context.Context, req *callsv1.GetCallStateRequest) (*callsv1.GetCallStateResponse, error) {
 	callID, err := uuid.Parse(req.GetCallId())
 	if err != nil {
@@ -156,18 +206,16 @@ func (s *Server) GetCallState(ctx context.Context, req *callsv1.GetCallStateRequ
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
 	}
-	c, decisions, err := s.Lifecycle.GetCall(ctx, callID, userID)
+	c, view, err := s.Lifecycle.GetCallLikeView(ctx, callID, userID)
 	if err != nil {
 		return nil, err
 	}
-	partner := c.UserB
-	if userID == c.UserB {
-		partner = c.UserA
-	}
 	resp := &callsv1.GetCallStateResponse{
-		State:           callStateToProto(c.State),
-		YourDecision:    decisionToProto(decisions[userID]),
-		PartnerDecision: decisionToProto(decisions[partner]),
+		State:          callStateToProto(c.State),
+		YourDecision:   decisionToProto(view.YourFinal),
+		EarlyLike:      view.EarlyLike,
+		Resolution:     view.Resolution,
+		DecisionFinal:  view.DecisionFinal,
 	}
 	if c.LikeWindowEndsAt != nil {
 		resp.LikeWindowEndsAt = timestamppb.New(*c.LikeWindowEndsAt)

@@ -11,12 +11,14 @@ import (
 
 	callsv1 "github.com/parity/parity/gen/go/parity/calls/v1"
 	presencev1 "github.com/parity/parity/gen/go/parity/presence/v1"
+	"github.com/parity/parity/pkg/callsvalkey"
 	"github.com/parity/parity/pkg/service"
 	"github.com/parity/parity/pkg/service/grpcauth"
 	"github.com/parity/parity/pkg/service/health"
 	"github.com/parity/parity/services/calls/internal/chatclient"
 	callpresence "github.com/parity/parity/services/calls/internal/presence"
 	"github.com/parity/parity/services/calls/internal/lifecycle"
+	"github.com/parity/parity/services/calls/internal/moderationclient"
 	"github.com/parity/parity/services/calls/internal/signaling"
 	"github.com/parity/parity/services/calls/internal/outbox"
 	srv "github.com/parity/parity/services/calls/internal/server"
@@ -47,7 +49,38 @@ func main() {
 	defer pg.Close()
 
 	hub := signaling.NewHub()
-	lc := &lifecycle.Service{Store: pg, Hub: hub}
+	likes, err := callsvalkey.LoadFromEnv()
+	if err != nil {
+		log.Warn("calls valkey unavailable; like flow disabled", "err", err)
+	}
+	if likes != nil {
+		defer func() { _ = likes.Close() }()
+	}
+	decisionWindow := time.Duration(service.IntEnv("DECISION_WINDOW_SECONDS", 120)) * time.Second
+	maxCall := time.Duration(service.IntEnv("MAX_CALL_SECONDS", 7200)) * time.Second
+	earlyTTL := maxCall + decisionWindow + time.Duration(service.IntEnv("EARLY_SLACK_SECONDS", 300))*time.Second
+	var likeStore lifecycle.LikeStore
+	if likes != nil {
+		likeStore = likes
+	}
+	lc := &lifecycle.Service{
+		Store:          pg,
+		Hub:            hub,
+		Likes:          likeStore,
+		DecisionWindow: decisionWindow,
+		EarlyFlagTTL:   earlyTTL,
+	}
+
+	if cfg.PrivateKeyPath != "" {
+		modAddr := cfg.Peers.Moderation
+		modClient, modConn, err := moderationclient.Dial(ctx, modAddr, cfg.PrivateKeyPath)
+		if err != nil {
+			log.Warn("moderation client unavailable", "err", err)
+		} else {
+			defer modConn.Close()
+			lc.Moderation = modClient
+		}
+	}
 
 	presenceAddr := cfg.Peers.Presence
 	var presenceClient presencev1.PresenceServiceClient

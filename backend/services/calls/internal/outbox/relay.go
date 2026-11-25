@@ -35,9 +35,11 @@ func (r *Relay) PublishBatch(ctx context.Context) (int, error) {
 			}
 			_, err := r.Chat.EnsureThreadFromMutualLike(ctx, &chatv1.EnsureThreadFromMutualLikeRequest{
 				CallId:         ev.GetCallId(),
-				UserA:          ev.GetUserA(),
-				UserB:          ev.GetUserB(),
+				UserA:          ev.GetUserLow(),
+				UserB:          ev.GetUserHigh(),
 				IdempotencyKey: row.IdempotencyKey,
+				SourceLow:      ev.GetSourceLow(),
+				SourceHigh:     ev.GetSourceHigh(),
 			})
 			if err != nil {
 				r.Log.Error("ensure chat thread", "call_id", ev.GetCallId(), "err", err)

@@ -77,6 +77,7 @@ func (s *Service) onPeerGraceExpired(callID uuid.UUID, roomID string) {
 		return
 	}
 	metrics.RecordPeerExit(ctx, peerExitKind("dropped"))
+	s.scheduleDecisionWindow(ctx, c)
 	s.broadcastCallEnded(ctx, roomID, &c)
 }
 

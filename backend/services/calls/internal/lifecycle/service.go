@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/parity/parity/pkg/callsvalkey"
 	"github.com/parity/parity/services/calls/internal/domain"
 	"github.com/parity/parity/services/calls/internal/metrics"
 	"github.com/parity/parity/services/calls/internal/signaling"
@@ -24,9 +25,28 @@ type Service struct {
 	Now   func() time.Time
 	// PeerGraceDuration overrides domain.PeerGraceTTL when >0 (tests).
 	PeerGraceDuration time.Duration
+	Likes             LikeStore
+	Moderation        PairModeration
+	DecisionWindow    time.Duration
+	EarlyFlagTTL      time.Duration
 
 	peerGraceMu sync.Mutex
 	peerGrace   map[uuid.UUID]*time.Timer
+}
+
+// LikeStore is Valkey-backed private early likes and post-call decisions.
+type LikeStore interface {
+	ScheduleDecisionWindow(ctx context.Context, callID, userA, userB uuid.UUID, deadline time.Time, ttl time.Duration) error
+	ToggleEarlyLike(ctx context.Context, callID, userID uuid.UUID, liked bool, ttl time.Duration) (bool, error)
+	GetEarlyLike(ctx context.Context, callID, userID uuid.UUID) (bool, error)
+	SetFinalDecision(ctx context.Context, callID, userID uuid.UUID, decision string, ttl time.Duration) (bool, error)
+	GetFinalDecision(ctx context.Context, callID, userID uuid.UUID) (string, bool, error)
+	BothFinalDecisions(ctx context.Context, callID uuid.UUID) (bool, error)
+	Resolve(ctx context.Context, callID uuid.UUID, now time.Time) (callsvalkey.ResolveResult, error)
+	GetResult(ctx context.Context, callID uuid.UUID) (callsvalkey.ResolveResult, error)
+	IsResolved(ctx context.Context, callID uuid.UUID) (bool, error)
+	DueCallIDs(ctx context.Context, now time.Time, limit int64) ([]uuid.UUID, error)
+	CancelCall(ctx context.Context, callID, userA, userB uuid.UUID, ttl time.Duration) error
 }
 
 func (s *Service) now() time.Time {
@@ -72,62 +92,10 @@ func (s *Service) EndCall(ctx context.Context, callID, userID uuid.UUID) (store.
 	if applied {
 		s.cancelPeerGrace(callID)
 		metrics.RecordPeerExit(ctx, peerExitKind("explicit"))
+		s.scheduleDecisionWindow(ctx, c)
 		s.broadcastCallEnded(ctx, c.RoomID, &c)
 	}
 	return c, nil
-}
-
-func (s *Service) SubmitDecision(ctx context.Context, callID, userID uuid.UUID, decision, idempotencyKey string) (store.Call, bool, error) {
-	if decision != domain.DecisionLike && decision != domain.DecisionPass {
-		return store.Call{}, false, status.Error(codes.InvalidArgument, "decision required")
-	}
-	prev, err := s.Store.GetCall(ctx, callID)
-	if err != nil {
-		return store.Call{}, false, err
-	}
-	c, mutual, err := s.Store.SubmitDecision(ctx, callID, userID, decision, idempotencyKey, s.now())
-	if err != nil {
-		return c, mutual, err
-	}
-	if c.State == domain.CallClosed {
-		s.cancelPeerGrace(callID)
-	}
-	// Pass closes active/pending without a like window — notify partner. If the call was already
-	// ended (like window), EndCall already broadcast call_ended; do not send again. Mutual-like
-	// close does not use this path for call_ended (prior ended broadcast covered it).
-	if decision == domain.DecisionPass && c.State == domain.CallClosed && prev.State != domain.CallEnded {
-		metrics.RecordPeerExit(ctx, peerExitKind("explicit"))
-		s.broadcastCallEnded(ctx, c.RoomID, &c)
-	}
-	return c, mutual, nil
-}
-
-func (s *Service) GetCall(ctx context.Context, callID, userID uuid.UUID) (store.Call, map[uuid.UUID]string, error) {
-	if err := s.Store.ParticipantCheck(ctx, callID, userID); err != nil {
-		return store.Call{}, nil, err
-	}
-	c, err := s.Store.GetCall(ctx, callID)
-	if err != nil {
-		return store.Call{}, nil, err
-	}
-	decisions, err := s.loadDecisions(ctx, callID)
-	return c, decisions, err
-}
-
-func (s *Service) loadDecisions(ctx context.Context, callID uuid.UUID) (map[uuid.UUID]string, error) {
-	c, err := s.Store.GetCall(ctx, callID)
-	if err != nil {
-		return nil, err
-	}
-	out := make(map[uuid.UUID]string)
-	for _, uid := range []uuid.UUID{c.UserA, c.UserB} {
-		if d, ok, err := s.Store.GetDecision(ctx, callID, uid); err != nil {
-			return nil, err
-		} else if ok {
-			out[uid] = d
-		}
-	}
-	return out, nil
 }
 
 func (s *Service) MintResumeToken(ctx context.Context, callID, userID uuid.UUID) (string, time.Time, error) {
@@ -160,5 +128,5 @@ func (s *Service) RedeemResumeToken(ctx context.Context, token string) (uuid.UUI
 }
 
 func (s *Service) CloseExpiredLikeWindows(ctx context.Context) (int, error) {
-	return s.Store.CloseExpiredLikeWindows(ctx, s.now())
+	return s.ResolveDueCalls(ctx)
 }

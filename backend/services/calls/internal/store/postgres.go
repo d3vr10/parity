@@ -173,6 +173,9 @@ func (p *Postgres) StartCall(ctx context.Context, caller, partner uuid.UUID, pro
 		LIMIT 1 FOR UPDATE`,
 		storedA, storedB, domain.CallPending, domain.CallActive).Scan(&openID, &openState)
 	if err == nil {
+		if err := p.clearCallDecisions(ctx, openID); err != nil {
+			return Call{}, "", err
+		}
 		if err := tx.Commit(ctx); err != nil {
 			return Call{}, "", err
 		}
@@ -421,10 +424,11 @@ func (p *Postgres) SubmitDecision(ctx context.Context, callID, userID uuid.UUID,
 		decisions[c.UserB] == domain.DecisionLike
 	if bothLike {
 		mutual = true
+		low, high := canonicalPair(c.UserA, c.UserB)
 		payload, _ := proto.Marshal(&eventsv1.MutualLikeConfirmed{
-			CallId: callID.String(),
-			UserA:  c.UserA.String(),
-			UserB:  c.UserB.String(),
+			CallId:  callID.String(),
+			UserLow: low.String(),
+			UserHigh: high.String(),
 		})
 		if err := insertOutbox(ctx, tx, "MutualLikeConfirmed", payload, "mutual:"+callID.String()); err != nil {
 			return Call{}, false, err
@@ -463,6 +467,76 @@ func (p *Postgres) SubmitDecision(ctx context.Context, callID, userID uuid.UUID,
 	return c, mutual, nil
 }
 
+// CloseFromInCallPass ends an active/pending call when a participant passes (no decision window).
+func (p *Postgres) CloseFromInCallPass(ctx context.Context, callID, userID uuid.UUID, now time.Time) (Call, error) {
+	if err := p.participant(ctx, callID, userID); err != nil {
+		return Call{}, err
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return Call{}, err
+	}
+	defer tx.Rollback(ctx)
+	c, err := loadCallTx(ctx, tx, callID)
+	if err != nil {
+		return Call{}, err
+	}
+	if c.State != domain.CallActive && c.State != domain.CallPending {
+		return c, tx.Commit(ctx)
+	}
+	if err := closeCallTx(ctx, tx, c, now); err != nil {
+		return Call{}, err
+	}
+	endPayload, _ := proto.Marshal(&eventsv1.CallEnded{CallId: callID.String()})
+	_ = insertOutbox(ctx, tx, "CallEnded", endPayload, "ended:"+callID.String())
+	c, err = loadCallTx(ctx, tx, callID)
+	if err != nil {
+		return Call{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Call{}, err
+	}
+	return c, nil
+}
+
+func (p *Postgres) CloseResolvedCall(ctx context.Context, callID uuid.UUID, now time.Time) error {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	c, err := loadCallTx(ctx, tx, callID)
+	if err != nil {
+		return err
+	}
+	if c.State == domain.CallClosed {
+		return tx.Commit(ctx)
+	}
+	if err := closeCallTx(ctx, tx, c, now); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func (p *Postgres) WriteMutualLikeOutbox(ctx context.Context, callID uuid.UUID, ev *eventsv1.MutualLikeConfirmed) error {
+	if ev == nil {
+		return errors.New("event required")
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	payload, err := proto.Marshal(ev)
+	if err != nil {
+		return err
+	}
+	if err := insertOutbox(ctx, tx, "MutualLikeConfirmed", payload, "mutual:"+callID.String()); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
 func (p *Postgres) CloseExpiredLikeWindows(ctx context.Context, now time.Time) (int, error) {
 	rows, err := p.pool.Query(ctx, `
 		SELECT id FROM calls WHERE state = $1 AND like_window_ends_at IS NOT NULL AND like_window_ends_at <= $2`,
@@ -498,6 +572,21 @@ func (p *Postgres) CloseExpiredLikeWindows(ctx context.Context, now time.Time) (
 		n++
 	}
 	return n, rows.Err()
+}
+
+func (p *Postgres) clearCallDecisions(ctx context.Context, callID uuid.UUID) error {
+	_, err := p.pool.Exec(ctx, `DELETE FROM call_decisions WHERE call_id = $1`, callID)
+	return err
+}
+
+// ClearDecisionsBetweenUsers removes like/pass rows for every call between the pair.
+func (p *Postgres) ClearDecisionsBetweenUsers(ctx context.Context, userA, userB uuid.UUID) error {
+	storedA, storedB := canonicalPair(userA, userB)
+	_, err := p.pool.Exec(ctx, `
+		DELETE FROM call_decisions
+		WHERE call_id IN (SELECT id FROM calls WHERE user_a = $1 AND user_b = $2)`,
+		storedA, storedB)
+	return err
 }
 
 func loadDecisionsTx(ctx context.Context, tx pgx.Tx, callID uuid.UUID) (map[uuid.UUID]string, error) {
