@@ -15,7 +15,6 @@ import (
 	"github.com/parity/parity/services/profiles/internal/store"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -270,11 +269,17 @@ func (s *GRPC) UpdatePreferences(ctx context.Context, req *profilesv1.UpdatePref
 			return nil, status.Error(codes.Internal, "internal")
 		}
 	}
+	love, into := interestsFromProto(inProto)
+	if len(love) == 0 && len(into) == 0 && len(inProto.GetTopics()) > 0 {
+		into = inProto.GetTopics()
+	}
 	in := store.UserPreferences{
 		CatalogVersion:   inProto.GetCatalogVersion(),
 		PrimaryIntent:    inProto.GetPrimaryIntent(),
 		SecondaryIntents: inProto.GetSecondaryIntents(),
-		Topics:           inProto.GetTopics(),
+		TopicsLove:       love,
+		TopicsInto:       into,
+		Languages:        inProto.GetLanguages(),
 		MatchWith:        inProto.GetMatchWith(),
 		Gender:           inProto.GetGender(),
 		NeedsOnboarding:  inProto.GetNeedsOnboarding(),
@@ -285,16 +290,7 @@ func (s *GRPC) UpdatePreferences(ctx context.Context, req *profilesv1.UpdatePref
 	out, err := s.Store.UpdatePreferences(ctx, uid, in, inQueue, inCall, now)
 	if err != nil {
 		switch {
-		case errors.Is(err, store.ErrBlockedInQueue), errors.Is(err, store.ErrBlockedInCall):
-			return nil, status.Error(codes.FailedPrecondition, err.Error())
-		case errors.Is(err, store.ErrIntentLocked):
-			prev, _ := s.Store.GetPreferences(ctx, uid)
-			return nil, prefLockErr("intent", intentLockedUntil(prev, now))
-		case errors.Is(err, store.ErrMatchWithLocked):
-			prev, _ := s.Store.GetPreferences(ctx, uid)
-			return nil, prefLockErr("match_with", matchWithLockedUntil(prev, now))
-		case errors.Is(err, store.ErrInvalidIntent), errors.Is(err, store.ErrInvalidTopic),
-			errors.Is(err, store.ErrInvalidMatchWith), errors.Is(err, store.ErrInvalidGender):
+		case errors.Is(err, store.ErrInvalidMatchWith), errors.Is(err, store.ErrInvalidGender):
 			return nil, status.Error(codes.InvalidArgument, err.Error())
 		default:
 			return nil, status.Error(codes.InvalidArgument, err.Error())
@@ -303,32 +299,33 @@ func (s *GRPC) UpdatePreferences(ctx context.Context, req *profilesv1.UpdatePref
 	return &profilesv1.UpdatePreferencesResponse{Preferences: prefsToProto(out, now)}, nil
 }
 
-func prefLockErr(field string, until time.Time) error {
-	detail := &profilesv1.PreferenceLockError{
-		Field:       field,
-		LockedUntil: timestamppb.New(until),
+func interestsFromProto(p *profilesv1.UserPreferences) (love, into []string) {
+	if p == nil {
+		return nil, nil
 	}
-	anyd, err := anypb.New(detail)
-	if err != nil {
-		return status.Error(codes.FailedPrecondition, "preference change locked")
+	for _, it := range p.GetInterests() {
+		if it == nil || it.GetTopicId() == "" {
+			continue
+		}
+		switch it.GetTier() {
+		case profilesv1.InterestTier_INTEREST_TIER_LOVE:
+			love = append(love, it.GetTopicId())
+		default:
+			into = append(into, it.GetTopicId())
+		}
 	}
-	st := status.New(codes.FailedPrecondition, "preference change locked")
-	st, _ = st.WithDetails(anyd)
-	return st.Err()
+	return love, into
 }
 
-func intentLockedUntil(p store.UserPreferences, now time.Time) time.Time {
-	if p.IntentChangedAt == nil {
-		return now.Add(24 * time.Hour)
+func interestsToProto(love, into []string) []*profilesv1.UserInterest {
+	out := make([]*profilesv1.UserInterest, 0, len(love)+len(into))
+	for _, id := range love {
+		out = append(out, &profilesv1.UserInterest{TopicId: id, Tier: profilesv1.InterestTier_INTEREST_TIER_LOVE})
 	}
-	return p.IntentChangedAt.Add(24 * time.Hour)
-}
-
-func matchWithLockedUntil(p store.UserPreferences, now time.Time) time.Time {
-	if p.MatchWithChangedAt == nil {
-		return now.Add(24 * time.Hour)
+	for _, id := range into {
+		out = append(out, &profilesv1.UserInterest{TopicId: id, Tier: profilesv1.InterestTier_INTEREST_TIER_INTO})
 	}
-	return p.MatchWithChangedAt.Add(24 * time.Hour)
+	return out
 }
 
 func (s *GRPC) GetPreferencesCatalog(_ context.Context, _ *profilesv1.GetPreferencesCatalogRequest) (*profilesv1.GetPreferencesCatalogResponse, error) {
@@ -357,26 +354,28 @@ func (s *GRPC) GetPreferencesCatalog(_ context.Context, _ *profilesv1.GetPrefere
 	for _, m := range matchprefs.MatchWithOptions {
 		cat.MatchWith = append(cat.MatchWith, &profilesv1.PreferencesCatalogOption{Id: m.ID, Label: m.Label})
 	}
+	for _, code := range matchprefs.AllLanguageCodes {
+		cat.Languages = append(cat.Languages, &profilesv1.PreferencesCatalogOption{
+			Id:    code,
+			Label: matchprefs.LanguageLabel(code),
+		})
+	}
 	return &profilesv1.GetPreferencesCatalogResponse{Catalog: cat}, nil
 }
 
-func prefsToProto(p store.UserPreferences, now time.Time) *profilesv1.UserPreferences {
-	out := &profilesv1.UserPreferences{
-		CatalogVersion:    p.CatalogVersion,
-		PrimaryIntent:     p.PrimaryIntent,
-		SecondaryIntents:  p.SecondaryIntents,
-		Topics:            p.Topics,
-		MatchWith:         p.MatchWith,
-		Gender:            p.Gender,
-		NeedsOnboarding:   p.NeedsOnboarding,
+func prefsToProto(p store.UserPreferences, _ time.Time) *profilesv1.UserPreferences {
+	legacyTopics := append(append([]string{}, p.TopicsLove...), p.TopicsInto...)
+	return &profilesv1.UserPreferences{
+		CatalogVersion:   p.CatalogVersion,
+		PrimaryIntent:    p.PrimaryIntent,
+		SecondaryIntents: p.SecondaryIntents,
+		Topics:           legacyTopics,
+		Interests:        interestsToProto(p.TopicsLove, p.TopicsInto),
+		Languages:        p.Languages,
+		MatchWith:        p.MatchWith,
+		Gender:           p.Gender,
+		NeedsOnboarding:  p.NeedsOnboarding,
 	}
-	if p.IntentChangedAt != nil && now.Sub(*p.IntentChangedAt) < 24*time.Hour {
-		out.IntentLockedUntil = timestamppb.New(p.IntentChangedAt.Add(24 * time.Hour))
-	}
-	if p.MatchWithChangedAt != nil && now.Sub(*p.MatchWithChangedAt) < 24*time.Hour {
-		out.MatchWithLockedUntil = timestamppb.New(p.MatchWithChangedAt.Add(24 * time.Hour))
-	}
-	return out
 }
 
 func queueProfileWithPrefs(ctx context.Context, st *store.Postgres, prof store.Profile) (*profilesv1.QueueProfile, error) {
@@ -447,10 +446,13 @@ func fromProto(p *profilesv1.Profile) (store.Profile, error) {
 		return store.Profile{}, errors.New("invalid user_id")
 	}
 	area := normalizeCoarseArea(p.GetCoarseArea())
+	want := presetFromProto(p.GetWant())
+	offer := presetFromProto(p.GetOffer())
+	level := matchprefs.SyncCallLevel(want, offer)
 	return store.Profile{
 		UserID:            uid,
-		WantPreset:        presetFromProto(p.GetWant()),
-		OfferPreset:       presetFromProto(p.GetOffer()),
+		WantPreset:        level,
+		OfferPreset:       level,
 		CoarseArea:        area,
 		RelaxationEnabled: p.GetRelaxationEnabled(),
 	}, nil

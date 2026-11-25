@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/parity/parity/pkg/matchprefs"
 )
 
 var ErrNotFound = errors.New("not found")
@@ -77,6 +78,9 @@ func (p *Postgres) GetProfile(ctx context.Context, userID uuid.UUID) (Profile, e
 }
 
 func (p *Postgres) UpsertProfile(ctx context.Context, prof Profile) error {
+	level := matchprefs.SyncCallLevel(prof.WantPreset, prof.OfferPreset)
+	prof.WantPreset = level
+	prof.OfferPreset = level
 	_, err := p.pool.Exec(ctx, `
 		INSERT INTO profiles (user_id, want_preset, offer_preset, coarse_area, relaxation_enabled, updated_at)
 		VALUES ($1, $2, $3, $4, $5, now())

@@ -1,7 +1,8 @@
-h1:geu9LzqKquDqgaog+F6mlninsu+RgP1oQZAz+AGGapc=
+h1:EG/W1peyXtu8ctruLyHEuzT3b7W3hs724Y84xZj9JrE=
 20251103160000_outbox.sql h1:4siir++S1uNbPE466NBHYblPxSb9lfOP/XAqohd15KM=
 20251104030000_profiles_core.sql h1:vAkZfeU6r6awxZ53d48qBqkit7PPt09Ha55kxoEMXDE=
 20251106140000_usernames.sql h1:uIO2Uw9tv3SHDotu69lD/bFcBcHuE6nggAyWToBDBF8=
 20251106160000_user_preferences.sql h1:Tt7L+HfqB3a27tELKGDuY4XAekQEvhzsvUjtvZsCImg=
 20251123120000_display_name_from_username.sql h1:YyJwd3rqyDFvkcQPFbyoTgkPaormpwYeuSxLLnxQP1k=
 20251123200000_avatars_privacy.sql h1:ujsmFA/mqwKoWqD1JNnVXhCFjNyAsRniMbAezk0FX9E=
+20251124230000_preferences_v2.sql h1:THWOnNH44LpX0HiIpi/Qyyz3FKgJ2GL20/0w1gD20Xk=
