@@ -8,3 +8,7 @@ frontend/node_modules/
 frontend/dist/
 .dev/
 *.tsbuildinfo
+
+# Local-only sound packs (third-party audio, never commit)
+docs/design/sfx-local/
+frontend/public/sfx-local/
