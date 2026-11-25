@@ -25,6 +25,9 @@ run_calls() {
   export PARITY_SERVICE_PRIVATE_KEY="$keys/calls.key.pem"
   export PARITY_CHAT_GRPC_ADDR=127.0.0.1:50056
   export PARITY_DATABASE_URL="${PARITY_DATABASE_URL:-postgres://calls:calls@127.0.0.1:5432/calls_db?sslmode=disable}"
+  export VALKEY_ADDR="${VALKEY_ADDR:-127.0.0.1:6379}"
+  export VALKEY_CALLS_USERNAME="${VALKEY_CALLS_USERNAME:-calls}"
+  export VALKEY_CALLS_PASSWORD="${VALKEY_CALLS_PASSWORD:-${VALKEY_PRESENCE_PASSWORD:-}}"
   cd "$backend/services/calls"
   exec go run ./cmd/calls
 }

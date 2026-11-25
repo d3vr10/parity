@@ -44,6 +44,10 @@ calls:
     - gateway
   /parity.calls.v1.CallsService/SubmitDecision:
     - gateway
+  /parity.calls.v1.CallsService/SetEarlyLike:
+    - gateway
+  /parity.calls.v1.CallsService/GetMyEarlyLike:
+    - gateway
   /parity.calls.v1.CallsService/GetCallState:
     - gateway
   /parity.calls.v1.CallsService/MintResumeToken:
@@ -101,6 +105,8 @@ matching:
   /parity.matching.v1.MatchingService/JoinQueue:
     - gateway
   /parity.matching.v1.MatchingService/LeaveQueue:
+    - gateway
+  /parity.matching.v1.MatchingService/WidenQueueSearch:
     - gateway
   /parity.matching.v1.MatchingService/GetQueueStatus:
     - gateway

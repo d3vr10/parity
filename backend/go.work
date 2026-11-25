@@ -3,7 +3,9 @@ go 1.26.0
 use (
 	./cmd/parityctl
 	./gen/go
+	./pkg/callsvalkey
 	./pkg/expression
+	./pkg/matchprefs
 	./pkg/service
 	./pkg/usertoken
 	./services/bff

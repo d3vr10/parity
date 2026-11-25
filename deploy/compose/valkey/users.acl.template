@@ -1,2 +1,3 @@
 user default off
 user presence on >__PARITY_VALKEY_PASS__ ~presence:* &* +get +set +del +expire +ttl +mget +exists +scan +ping +info +publish +subscribe -flushall -flushdb -config -keys
+user calls on >__PARITY_VALKEY_CALLS_PASS__ ~calls:* &* +get +set +setnx +del +expire +ttl +mget +exists +hget +hset +hgetall +zadd +zrem +zrangebyscore +ping +script +evalsha -flushall -flushdb -config -keys

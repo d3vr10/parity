@@ -33,13 +33,18 @@ services:
           echo "VALKEY_PRESENCE_PASSWORD must be set in deploy/compose/.env" >&2
           exit 1
         fi
+        if [ -z "$$VALKEY_CALLS_PASSWORD" ]; then
+          VALKEY_CALLS_PASSWORD="$$VALKEY_PRESENCE_PASSWORD"
+        fi
         esc=$$(printf '%s' "$$VALKEY_PRESENCE_PASSWORD" | sed -e 's/[\\&|]/\\&/g')
-        sed "s|__PARITY_VALKEY_PASS__|$$esc|g" /etc/valkey/users.acl.template > /tmp/users.acl
+        esc_calls=$$(printf '%s' "$$VALKEY_CALLS_PASSWORD" | sed -e 's/[\\&|]/\\&/g')
+        sed -e "s|__PARITY_VALKEY_PASS__|$$esc|g" -e "s|__PARITY_VALKEY_CALLS_PASS__|$$esc_calls|g" /etc/valkey/users.acl.template > /tmp/users.acl
         exec valkey-server --protected-mode yes --save "" --appendonly no --maxmemory 64mb --maxmemory-policy volatile-ttl --aclfile /tmp/users.acl
     volumes:
       - ./valkey/users.acl.template:/etc/valkey/users.acl.template:ro
     environment:
       VALKEY_PRESENCE_PASSWORD: ${VALKEY_PRESENCE_PASSWORD}
+      VALKEY_CALLS_PASSWORD: ${VALKEY_CALLS_PASSWORD:-}
     healthcheck:
       test: ["CMD-SHELL", "valkey-cli --user presence -a \"$$VALKEY_PRESENCE_PASSWORD\" ping | grep -q PONG"]
       interval: 5s
