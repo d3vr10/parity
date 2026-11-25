@@ -24,6 +24,7 @@ const (
 	MatchingService_UserInQueue_FullMethodName                     = "/parity.matching.v1.MatchingService/UserInQueue"
 	MatchingService_JoinQueue_FullMethodName                       = "/parity.matching.v1.MatchingService/JoinQueue"
 	MatchingService_LeaveQueue_FullMethodName                      = "/parity.matching.v1.MatchingService/LeaveQueue"
+	MatchingService_WidenQueueSearch_FullMethodName                = "/parity.matching.v1.MatchingService/WidenQueueSearch"
 	MatchingService_GetQueueStatus_FullMethodName                  = "/parity.matching.v1.MatchingService/GetQueueStatus"
 	MatchingService_QueueHeartbeat_FullMethodName                  = "/parity.matching.v1.MatchingService/QueueHeartbeat"
 	MatchingService_GetAcceptCard_FullMethodName                   = "/parity.matching.v1.MatchingService/GetAcceptCard"
@@ -45,6 +46,8 @@ type MatchingServiceClient interface {
 	UserInQueue(ctx context.Context, in *UserInQueueRequest, opts ...grpc.CallOption) (*UserInQueueResponse, error)
 	JoinQueue(ctx context.Context, in *JoinQueueRequest, opts ...grpc.CallOption) (*JoinQueueResponse, error)
 	LeaveQueue(ctx context.Context, in *LeaveQueueRequest, opts ...grpc.CallOption) (*LeaveQueueResponse, error)
+	// Sets prefer_soft_match on the current waiting entry only (does not change saved profile).
+	WidenQueueSearch(ctx context.Context, in *WidenQueueSearchRequest, opts ...grpc.CallOption) (*WidenQueueSearchResponse, error)
 	GetQueueStatus(ctx context.Context, in *GetQueueStatusRequest, opts ...grpc.CallOption) (*GetQueueStatusResponse, error)
 	// Lightweight queue tab presence; does not require full status (Valkey heartbeat).
 	QueueHeartbeat(ctx context.Context, in *QueueHeartbeatRequest, opts ...grpc.CallOption) (*QueueHeartbeatResponse, error)
@@ -103,6 +106,16 @@ func (c *matchingServiceClient) LeaveQueue(ctx context.Context, in *LeaveQueueRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(LeaveQueueResponse)
 	err := c.cc.Invoke(ctx, MatchingService_LeaveQueue_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchingServiceClient) WidenQueueSearch(ctx context.Context, in *WidenQueueSearchRequest, opts ...grpc.CallOption) (*WidenQueueSearchResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WidenQueueSearchResponse)
+	err := c.cc.Invoke(ctx, MatchingService_WidenQueueSearch_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -227,6 +240,8 @@ type MatchingServiceServer interface {
 	UserInQueue(context.Context, *UserInQueueRequest) (*UserInQueueResponse, error)
 	JoinQueue(context.Context, *JoinQueueRequest) (*JoinQueueResponse, error)
 	LeaveQueue(context.Context, *LeaveQueueRequest) (*LeaveQueueResponse, error)
+	// Sets prefer_soft_match on the current waiting entry only (does not change saved profile).
+	WidenQueueSearch(context.Context, *WidenQueueSearchRequest) (*WidenQueueSearchResponse, error)
 	GetQueueStatus(context.Context, *GetQueueStatusRequest) (*GetQueueStatusResponse, error)
 	// Lightweight queue tab presence; does not require full status (Valkey heartbeat).
 	QueueHeartbeat(context.Context, *QueueHeartbeatRequest) (*QueueHeartbeatResponse, error)
@@ -262,6 +277,9 @@ func (UnimplementedMatchingServiceServer) JoinQueue(context.Context, *JoinQueueR
 }
 func (UnimplementedMatchingServiceServer) LeaveQueue(context.Context, *LeaveQueueRequest) (*LeaveQueueResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method LeaveQueue not implemented")
+}
+func (UnimplementedMatchingServiceServer) WidenQueueSearch(context.Context, *WidenQueueSearchRequest) (*WidenQueueSearchResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WidenQueueSearch not implemented")
 }
 func (UnimplementedMatchingServiceServer) GetQueueStatus(context.Context, *GetQueueStatusRequest) (*GetQueueStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetQueueStatus not implemented")
@@ -385,6 +403,24 @@ func _MatchingService_LeaveQueue_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MatchingServiceServer).LeaveQueue(ctx, req.(*LeaveQueueRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchingService_WidenQueueSearch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WidenQueueSearchRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchingServiceServer).WidenQueueSearch(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchingService_WidenQueueSearch_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchingServiceServer).WidenQueueSearch(ctx, req.(*WidenQueueSearchRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -609,6 +645,10 @@ var MatchingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "LeaveQueue",
 			Handler:    _MatchingService_LeaveQueue_Handler,
+		},
+		{
+			MethodName: "WidenQueueSearch",
+			Handler:    _MatchingService_WidenQueueSearch_Handler,
 		},
 		{
 			MethodName: "GetQueueStatus",

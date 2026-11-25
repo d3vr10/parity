@@ -35,8 +35,14 @@ message CallEnded {
 
 message MutualLikeConfirmed {
   string call_id = 1;
-  string user_a = 2;
-  string user_b = 3;
+  string user_low = 2;
+  string user_high = 3;
+  // explicit | default — how each side's final like was determined.
+  string source_low = 4;
+  string source_high = 5;
+  google.protobuf.Timestamp resolved_at = 6;
+  reserved 7, 8;
+  reserved "user_a", "user_b";
 }
 
 message ContactRemoved {

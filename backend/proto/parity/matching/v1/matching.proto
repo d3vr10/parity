@@ -13,6 +13,8 @@ service MatchingService {
   rpc UserInQueue(UserInQueueRequest) returns (UserInQueueResponse);
   rpc JoinQueue(JoinQueueRequest) returns (JoinQueueResponse);
   rpc LeaveQueue(LeaveQueueRequest) returns (LeaveQueueResponse);
+  // Sets prefer_soft_match on the current waiting entry only (does not change saved profile).
+  rpc WidenQueueSearch(WidenQueueSearchRequest) returns (WidenQueueSearchResponse);
   rpc GetQueueStatus(GetQueueStatusRequest) returns (GetQueueStatusResponse);
   // Lightweight queue tab presence; does not require full status (Valkey heartbeat).
   rpc QueueHeartbeat(QueueHeartbeatRequest) returns (QueueHeartbeatResponse);
@@ -55,8 +57,17 @@ enum ProposalState {
 message JoinQueueRequest {
   string user_id = 1;
   string queue_session_id = 2;
-  // When true, matcher ignores soft score (topics/intents) and only enforces hard filters + expression compatibility.
+  // When true, this search only runs in the widest stage until leave/rejoin (per-search widen).
   bool prefer_soft_match = 3;
+}
+
+message WidenQueueSearchRequest {
+  string user_id = 1;
+}
+
+message WidenQueueSearchResponse {
+  bool widen_this_search = 1;
+  string search_stage = 2;
 }
 
 message JoinQueueResponse {
@@ -95,6 +106,11 @@ message GetQueueStatusResponse {
   // When true, client may offer "widen search" (soft constraints only). Neutral; no details.
   bool no_match_suggest_widen = 10;
   bool prefer_soft_match = 11;
+  // exact | related | anyone
+  string search_stage = 12;
+  int32 seconds_until_next_stage = 13;
+  // When true, relaxation is off for this user (strict search mode).
+  bool strict_search = 14;
 }
 
 // Attached to JoinQueue FAILED_PRECONDITION when still in decline cooldown.
@@ -106,11 +122,13 @@ message AcceptCard {
   string proposal_id = 1;
   ProposalState proposal_state = 2;
   string partner_user_id = 3;
-  parity.profiles.v1.ExpressionPreset partner_want = 4;
-  parity.profiles.v1.ExpressionPreset partner_offer = 5;
+  reserved 4, 5;
+  reserved "partner_want", "partner_offer";
   int32 accept_seconds_remaining = 6;
   bool you_accepted = 7;
   bool partner_accepted = 8;
+  // Negotiated call level (min of both): 1 text, 2 voice, 3 full.
+  int32 call_level = 9;
 }
 
 message GetAcceptCardRequest {

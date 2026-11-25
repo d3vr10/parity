@@ -304,10 +304,14 @@ func (x *CallEnded) GetCallId() string {
 }
 
 type MutualLikeConfirmed struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
-	UserA         string                 `protobuf:"bytes,2,opt,name=user_a,json=userA,proto3" json:"user_a,omitempty"`
-	UserB         string                 `protobuf:"bytes,3,opt,name=user_b,json=userB,proto3" json:"user_b,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	CallId   string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserLow  string                 `protobuf:"bytes,2,opt,name=user_low,json=userLow,proto3" json:"user_low,omitempty"`
+	UserHigh string                 `protobuf:"bytes,3,opt,name=user_high,json=userHigh,proto3" json:"user_high,omitempty"`
+	// explicit | default — how each side's final like was determined.
+	SourceLow     string                 `protobuf:"bytes,4,opt,name=source_low,json=sourceLow,proto3" json:"source_low,omitempty"`
+	SourceHigh    string                 `protobuf:"bytes,5,opt,name=source_high,json=sourceHigh,proto3" json:"source_high,omitempty"`
+	ResolvedAt    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=resolved_at,json=resolvedAt,proto3" json:"resolved_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -349,18 +353,39 @@ func (x *MutualLikeConfirmed) GetCallId() string {
 	return ""
 }
 
-func (x *MutualLikeConfirmed) GetUserA() string {
+func (x *MutualLikeConfirmed) GetUserLow() string {
 	if x != nil {
-		return x.UserA
+		return x.UserLow
 	}
 	return ""
 }
 
-func (x *MutualLikeConfirmed) GetUserB() string {
+func (x *MutualLikeConfirmed) GetUserHigh() string {
 	if x != nil {
-		return x.UserB
+		return x.UserHigh
 	}
 	return ""
+}
+
+func (x *MutualLikeConfirmed) GetSourceLow() string {
+	if x != nil {
+		return x.SourceLow
+	}
+	return ""
+}
+
+func (x *MutualLikeConfirmed) GetSourceHigh() string {
+	if x != nil {
+		return x.SourceHigh
+	}
+	return ""
+}
+
+func (x *MutualLikeConfirmed) GetResolvedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ResolvedAt
+	}
+	return nil
 }
 
 type ContactRemoved struct {
@@ -505,11 +530,17 @@ const file_parity_events_v1_events_proto_rawDesc = "" +
 	"\vUserDeleted\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"$\n" +
 	"\tCallEnded\x12\x17\n" +
-	"\acall_id\x18\x01 \x01(\tR\x06callId\"\\\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\"\xff\x01\n" +
 	"\x13MutualLikeConfirmed\x12\x17\n" +
-	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x15\n" +
-	"\x06user_a\x18\x02 \x01(\tR\x05userA\x12\x15\n" +
-	"\x06user_b\x18\x03 \x01(\tR\x05userB\"\xa2\x01\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x19\n" +
+	"\buser_low\x18\x02 \x01(\tR\auserLow\x12\x1b\n" +
+	"\tuser_high\x18\x03 \x01(\tR\buserHigh\x12\x1d\n" +
+	"\n" +
+	"source_low\x18\x04 \x01(\tR\tsourceLow\x12\x1f\n" +
+	"\vsource_high\x18\x05 \x01(\tR\n" +
+	"sourceHigh\x12;\n" +
+	"\vresolved_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"resolvedAtJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x06user_aR\x06user_b\"\xa2\x01\n" +
 	"\x0eContactRemoved\x12\x19\n" +
 	"\buser_low\x18\x01 \x01(\tR\auserLow\x12\x1b\n" +
 	"\tuser_high\x18\x02 \x01(\tR\buserHigh\x12\x1d\n" +
@@ -548,12 +579,13 @@ var file_parity_events_v1_events_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil),    // 9: google.protobuf.Timestamp
 }
 var file_parity_events_v1_events_proto_depIdxs = []int32{
-	9, // 0: parity.events.v1.ContactRemoved.removed_at:type_name -> google.protobuf.Timestamp
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	9, // 0: parity.events.v1.MutualLikeConfirmed.resolved_at:type_name -> google.protobuf.Timestamp
+	9, // 1: parity.events.v1.ContactRemoved.removed_at:type_name -> google.protobuf.Timestamp
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_parity_events_v1_events_proto_init() }

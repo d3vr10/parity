@@ -16,6 +16,8 @@ service CallsService {
   rpc ReportConnected(ReportConnectedRequest) returns (ReportConnectedResponse);
   rpc EndCall(EndCallRequest) returns (EndCallResponse);
   rpc SubmitDecision(SubmitDecisionRequest) returns (SubmitDecisionResponse);
+  rpc SetEarlyLike(SetEarlyLikeRequest) returns (SetEarlyLikeResponse);
+  rpc GetMyEarlyLike(GetMyEarlyLikeRequest) returns (GetMyEarlyLikeResponse);
   rpc GetCallState(GetCallStateRequest) returns (GetCallStateResponse);
   rpc MintResumeToken(MintResumeTokenRequest) returns (MintResumeTokenResponse);
   rpc RedeemResumeToken(RedeemResumeTokenRequest) returns (RedeemResumeTokenResponse);
@@ -26,6 +28,8 @@ service CallsService {
   rpc GetMediaState(GetMediaStateRequest) returns (GetMediaStateResponse);
   rpc HasActiveCall(HasActiveCallRequest) returns (HasActiveCallResponse);
   rpc ReportQualitySummary(ReportQualitySummaryRequest) returns (ReportQualitySummaryResponse);
+  // Clears persisted like/pass rows for all calls between two users (e.g. after RemoveContact).
+  rpc ClearLikeDecisionsForPair(ClearLikeDecisionsForPairRequest) returns (ClearLikeDecisionsForPairResponse);
 }
 
 enum CallState {
@@ -40,6 +44,14 @@ enum Decision {
   DECISION_UNSPECIFIED = 0;
   DECISION_LIKE = 1;
   DECISION_PASS = 2;
+}
+
+// Post-call crew resolution (both learn at once when resolved).
+enum CrewResolution {
+  CREW_RESOLUTION_UNSPECIFIED = 0;
+  CREW_RESOLUTION_PENDING = 1;
+  CREW_RESOLUTION_MUTUAL = 2;
+  CREW_RESOLUTION_NO_MUTUAL = 3;
 }
 
 message GetTurnCredentialsRequest {
@@ -117,7 +129,29 @@ message SubmitDecisionRequest {
 
 message SubmitDecisionResponse {
   CallState state = 1;
-  bool mutual_like = 2;
+  reserved 2;
+  reserved "mutual_like";
+  bool recorded = 3;
+}
+
+message SetEarlyLikeRequest {
+  string call_id = 1;
+  string user_id = 2;
+  // true = set early like, false = clear (toggle off).
+  bool liked = 3;
+}
+
+message SetEarlyLikeResponse {
+  bool early_like = 1;
+}
+
+message GetMyEarlyLikeRequest {
+  string call_id = 1;
+  string user_id = 2;
+}
+
+message GetMyEarlyLikeResponse {
+  bool early_like = 1;
 }
 
 message GetCallStateRequest {
@@ -128,8 +162,13 @@ message GetCallStateRequest {
 message GetCallStateResponse {
   CallState state = 1;
   google.protobuf.Timestamp like_window_ends_at = 2;
+  // Final decision after explicit SubmitDecision (not early like).
   Decision your_decision = 3;
-  Decision partner_decision = 4;
+  reserved 4;
+  reserved "partner_decision";
+  bool early_like = 5;
+  CrewResolution resolution = 6;
+  bool decision_final = 7;
 }
 
 message MintResumeTokenRequest {
@@ -171,3 +210,10 @@ message ReportQualitySummaryRequest {
 }
 
 message ReportQualitySummaryResponse {}
+
+message ClearLikeDecisionsForPairRequest {
+  string user_a = 1;
+  string user_b = 2;
+}
+
+message ClearLikeDecisionsForPairResponse {}

@@ -42,18 +42,32 @@ enum UsernameError {
   USERNAME_ERROR_RESERVED = 3;
 }
 
+enum InterestTier {
+  INTEREST_TIER_UNSPECIFIED = 0;
+  INTEREST_TIER_LOVE = 1;
+  INTEREST_TIER_INTO = 2;
+}
+
+message UserInterest {
+  string topic_id = 1;
+  InterestTier tier = 2;
+}
+
 // UserPreferences stores matchmaking choices (owned by profiles). IDs come from GetPreferencesCatalog.
 message UserPreferences {
   int32 catalog_version = 1;
   string primary_intent = 2;
   repeated string secondary_intents = 3;
+  // Deprecated: use interests. Kept for older clients.
   repeated string topics = 4;
   string match_with = 5;
   // gender_woman | gender_man | gender_nonbinary | gender_unspecified (optional; unspecified => anyone-only for match_with filters)
   string gender = 6;
   bool needs_onboarding = 7;
-  google.protobuf.Timestamp intent_locked_until = 8;
-  google.protobuf.Timestamp match_with_locked_until = 9;
+  reserved 8, 9;
+  reserved "intent_locked_until", "match_with_locked_until";
+  repeated UserInterest interests = 10;
+  repeated string languages = 11;
 }
 
 message GetPreferencesRequest {
@@ -102,6 +116,7 @@ message PreferencesCatalog {
   repeated PreferencesCatalogTopic topics = 3;
   repeated PreferencesCatalogOption genders = 4;
   repeated PreferencesCatalogOption match_with = 5;
+  repeated PreferencesCatalogOption languages = 6;
 }
 
 message GetPreferencesCatalogRequest {}

@@ -7,8 +7,8 @@
 package matchingv1
 
 import (
-	v11 "github.com/parity/parity/gen/go/parity/common/v1"
-	v1 "github.com/parity/parity/gen/go/parity/profiles/v1"
+	v1 "github.com/parity/parity/gen/go/parity/common/v1"
+	_ "github.com/parity/parity/gen/go/parity/profiles/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -223,7 +223,7 @@ type JoinQueueRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	UserId         string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	QueueSessionId string                 `protobuf:"bytes,2,opt,name=queue_session_id,json=queueSessionId,proto3" json:"queue_session_id,omitempty"`
-	// When true, matcher ignores soft score (topics/intents) and only enforces hard filters + expression compatibility.
+	// When true, this search only runs in the widest stage until leave/rejoin (per-search widen).
 	PreferSoftMatch bool `protobuf:"varint,3,opt,name=prefer_soft_match,json=preferSoftMatch,proto3" json:"prefer_soft_match,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -280,6 +280,102 @@ func (x *JoinQueueRequest) GetPreferSoftMatch() bool {
 	return false
 }
 
+type WidenQueueSearchRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WidenQueueSearchRequest) Reset() {
+	*x = WidenQueueSearchRequest{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WidenQueueSearchRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WidenQueueSearchRequest) ProtoMessage() {}
+
+func (x *WidenQueueSearchRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WidenQueueSearchRequest.ProtoReflect.Descriptor instead.
+func (*WidenQueueSearchRequest) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *WidenQueueSearchRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type WidenQueueSearchResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	WidenThisSearch bool                   `protobuf:"varint,1,opt,name=widen_this_search,json=widenThisSearch,proto3" json:"widen_this_search,omitempty"`
+	SearchStage     string                 `protobuf:"bytes,2,opt,name=search_stage,json=searchStage,proto3" json:"search_stage,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *WidenQueueSearchResponse) Reset() {
+	*x = WidenQueueSearchResponse{}
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WidenQueueSearchResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WidenQueueSearchResponse) ProtoMessage() {}
+
+func (x *WidenQueueSearchResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WidenQueueSearchResponse.ProtoReflect.Descriptor instead.
+func (*WidenQueueSearchResponse) Descriptor() ([]byte, []int) {
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *WidenQueueSearchResponse) GetWidenThisSearch() bool {
+	if x != nil {
+		return x.WidenThisSearch
+	}
+	return false
+}
+
+func (x *WidenQueueSearchResponse) GetSearchStage() string {
+	if x != nil {
+		return x.SearchStage
+	}
+	return ""
+}
+
 type JoinQueueResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
@@ -290,7 +386,7 @@ type JoinQueueResponse struct {
 
 func (x *JoinQueueResponse) Reset() {
 	*x = JoinQueueResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[3]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -302,7 +398,7 @@ func (x *JoinQueueResponse) String() string {
 func (*JoinQueueResponse) ProtoMessage() {}
 
 func (x *JoinQueueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[3]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -315,7 +411,7 @@ func (x *JoinQueueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinQueueResponse.ProtoReflect.Descriptor instead.
 func (*JoinQueueResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{3}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *JoinQueueResponse) GetEntryId() string {
@@ -341,7 +437,7 @@ type LeaveQueueRequest struct {
 
 func (x *LeaveQueueRequest) Reset() {
 	*x = LeaveQueueRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[4]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -353,7 +449,7 @@ func (x *LeaveQueueRequest) String() string {
 func (*LeaveQueueRequest) ProtoMessage() {}
 
 func (x *LeaveQueueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[4]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -366,7 +462,7 @@ func (x *LeaveQueueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveQueueRequest.ProtoReflect.Descriptor instead.
 func (*LeaveQueueRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{4}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *LeaveQueueRequest) GetUserId() string {
@@ -384,7 +480,7 @@ type LeaveQueueResponse struct {
 
 func (x *LeaveQueueResponse) Reset() {
 	*x = LeaveQueueResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[5]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -396,7 +492,7 @@ func (x *LeaveQueueResponse) String() string {
 func (*LeaveQueueResponse) ProtoMessage() {}
 
 func (x *LeaveQueueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[5]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -409,7 +505,7 @@ func (x *LeaveQueueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveQueueResponse.ProtoReflect.Descriptor instead.
 func (*LeaveQueueResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{5}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{7}
 }
 
 type GetQueueStatusRequest struct {
@@ -421,7 +517,7 @@ type GetQueueStatusRequest struct {
 
 func (x *GetQueueStatusRequest) Reset() {
 	*x = GetQueueStatusRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[6]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -433,7 +529,7 @@ func (x *GetQueueStatusRequest) String() string {
 func (*GetQueueStatusRequest) ProtoMessage() {}
 
 func (x *GetQueueStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[6]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -446,7 +542,7 @@ func (x *GetQueueStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQueueStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetQueueStatusRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{6}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetQueueStatusRequest) GetUserId() string {
@@ -465,7 +561,7 @@ type QueueHeartbeatRequest struct {
 
 func (x *QueueHeartbeatRequest) Reset() {
 	*x = QueueHeartbeatRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[7]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -477,7 +573,7 @@ func (x *QueueHeartbeatRequest) String() string {
 func (*QueueHeartbeatRequest) ProtoMessage() {}
 
 func (x *QueueHeartbeatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[7]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -490,7 +586,7 @@ func (x *QueueHeartbeatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueueHeartbeatRequest.ProtoReflect.Descriptor instead.
 func (*QueueHeartbeatRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{7}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *QueueHeartbeatRequest) GetUserId() string {
@@ -508,7 +604,7 @@ type QueueHeartbeatResponse struct {
 
 func (x *QueueHeartbeatResponse) Reset() {
 	*x = QueueHeartbeatResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[8]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -520,7 +616,7 @@ func (x *QueueHeartbeatResponse) String() string {
 func (*QueueHeartbeatResponse) ProtoMessage() {}
 
 func (x *QueueHeartbeatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[8]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -533,7 +629,7 @@ func (x *QueueHeartbeatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueueHeartbeatResponse.ProtoReflect.Descriptor instead.
 func (*QueueHeartbeatResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{8}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{10}
 }
 
 type GetQueueStatusResponse struct {
@@ -552,13 +648,18 @@ type GetQueueStatusResponse struct {
 	// When true, client may offer "widen search" (soft constraints only). Neutral; no details.
 	NoMatchSuggestWiden bool `protobuf:"varint,10,opt,name=no_match_suggest_widen,json=noMatchSuggestWiden,proto3" json:"no_match_suggest_widen,omitempty"`
 	PreferSoftMatch     bool `protobuf:"varint,11,opt,name=prefer_soft_match,json=preferSoftMatch,proto3" json:"prefer_soft_match,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// exact | related | anyone
+	SearchStage           string `protobuf:"bytes,12,opt,name=search_stage,json=searchStage,proto3" json:"search_stage,omitempty"`
+	SecondsUntilNextStage int32  `protobuf:"varint,13,opt,name=seconds_until_next_stage,json=secondsUntilNextStage,proto3" json:"seconds_until_next_stage,omitempty"`
+	// When true, relaxation is off for this user (strict search mode).
+	StrictSearch  bool `protobuf:"varint,14,opt,name=strict_search,json=strictSearch,proto3" json:"strict_search,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetQueueStatusResponse) Reset() {
 	*x = GetQueueStatusResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[9]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -570,7 +671,7 @@ func (x *GetQueueStatusResponse) String() string {
 func (*GetQueueStatusResponse) ProtoMessage() {}
 
 func (x *GetQueueStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[9]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -583,7 +684,7 @@ func (x *GetQueueStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQueueStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetQueueStatusResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{9}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetQueueStatusResponse) GetState() QueueState {
@@ -663,6 +764,27 @@ func (x *GetQueueStatusResponse) GetPreferSoftMatch() bool {
 	return false
 }
 
+func (x *GetQueueStatusResponse) GetSearchStage() string {
+	if x != nil {
+		return x.SearchStage
+	}
+	return ""
+}
+
+func (x *GetQueueStatusResponse) GetSecondsUntilNextStage() int32 {
+	if x != nil {
+		return x.SecondsUntilNextStage
+	}
+	return 0
+}
+
+func (x *GetQueueStatusResponse) GetStrictSearch() bool {
+	if x != nil {
+		return x.StrictSearch
+	}
+	return false
+}
+
 // Attached to JoinQueue FAILED_PRECONDITION when still in decline cooldown.
 type CooldownActiveError struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -673,7 +795,7 @@ type CooldownActiveError struct {
 
 func (x *CooldownActiveError) Reset() {
 	*x = CooldownActiveError{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[10]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -685,7 +807,7 @@ func (x *CooldownActiveError) String() string {
 func (*CooldownActiveError) ProtoMessage() {}
 
 func (x *CooldownActiveError) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[10]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -698,7 +820,7 @@ func (x *CooldownActiveError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CooldownActiveError.ProtoReflect.Descriptor instead.
 func (*CooldownActiveError) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{10}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CooldownActiveError) GetRetryAfterMs() int64 {
@@ -713,18 +835,18 @@ type AcceptCard struct {
 	ProposalId             string                 `protobuf:"bytes,1,opt,name=proposal_id,json=proposalId,proto3" json:"proposal_id,omitempty"`
 	ProposalState          ProposalState          `protobuf:"varint,2,opt,name=proposal_state,json=proposalState,proto3,enum=parity.matching.v1.ProposalState" json:"proposal_state,omitempty"`
 	PartnerUserId          string                 `protobuf:"bytes,3,opt,name=partner_user_id,json=partnerUserId,proto3" json:"partner_user_id,omitempty"`
-	PartnerWant            v1.ExpressionPreset    `protobuf:"varint,4,opt,name=partner_want,json=partnerWant,proto3,enum=parity.profiles.v1.ExpressionPreset" json:"partner_want,omitempty"`
-	PartnerOffer           v1.ExpressionPreset    `protobuf:"varint,5,opt,name=partner_offer,json=partnerOffer,proto3,enum=parity.profiles.v1.ExpressionPreset" json:"partner_offer,omitempty"`
 	AcceptSecondsRemaining int32                  `protobuf:"varint,6,opt,name=accept_seconds_remaining,json=acceptSecondsRemaining,proto3" json:"accept_seconds_remaining,omitempty"`
 	YouAccepted            bool                   `protobuf:"varint,7,opt,name=you_accepted,json=youAccepted,proto3" json:"you_accepted,omitempty"`
 	PartnerAccepted        bool                   `protobuf:"varint,8,opt,name=partner_accepted,json=partnerAccepted,proto3" json:"partner_accepted,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Negotiated call level (min of both): 1 text, 2 voice, 3 full.
+	CallLevel     int32 `protobuf:"varint,9,opt,name=call_level,json=callLevel,proto3" json:"call_level,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AcceptCard) Reset() {
 	*x = AcceptCard{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[11]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -736,7 +858,7 @@ func (x *AcceptCard) String() string {
 func (*AcceptCard) ProtoMessage() {}
 
 func (x *AcceptCard) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[11]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -749,7 +871,7 @@ func (x *AcceptCard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptCard.ProtoReflect.Descriptor instead.
 func (*AcceptCard) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{11}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AcceptCard) GetProposalId() string {
@@ -773,20 +895,6 @@ func (x *AcceptCard) GetPartnerUserId() string {
 	return ""
 }
 
-func (x *AcceptCard) GetPartnerWant() v1.ExpressionPreset {
-	if x != nil {
-		return x.PartnerWant
-	}
-	return v1.ExpressionPreset(0)
-}
-
-func (x *AcceptCard) GetPartnerOffer() v1.ExpressionPreset {
-	if x != nil {
-		return x.PartnerOffer
-	}
-	return v1.ExpressionPreset(0)
-}
-
 func (x *AcceptCard) GetAcceptSecondsRemaining() int32 {
 	if x != nil {
 		return x.AcceptSecondsRemaining
@@ -808,6 +916,13 @@ func (x *AcceptCard) GetPartnerAccepted() bool {
 	return false
 }
 
+func (x *AcceptCard) GetCallLevel() int32 {
+	if x != nil {
+		return x.CallLevel
+	}
+	return 0
+}
+
 type GetAcceptCardRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -817,7 +932,7 @@ type GetAcceptCardRequest struct {
 
 func (x *GetAcceptCardRequest) Reset() {
 	*x = GetAcceptCardRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[12]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -829,7 +944,7 @@ func (x *GetAcceptCardRequest) String() string {
 func (*GetAcceptCardRequest) ProtoMessage() {}
 
 func (x *GetAcceptCardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[12]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -842,7 +957,7 @@ func (x *GetAcceptCardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAcceptCardRequest.ProtoReflect.Descriptor instead.
 func (*GetAcceptCardRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{12}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetAcceptCardRequest) GetUserId() string {
@@ -861,7 +976,7 @@ type GetAcceptCardResponse struct {
 
 func (x *GetAcceptCardResponse) Reset() {
 	*x = GetAcceptCardResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[13]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -873,7 +988,7 @@ func (x *GetAcceptCardResponse) String() string {
 func (*GetAcceptCardResponse) ProtoMessage() {}
 
 func (x *GetAcceptCardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[13]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -886,7 +1001,7 @@ func (x *GetAcceptCardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAcceptCardResponse.ProtoReflect.Descriptor instead.
 func (*GetAcceptCardResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{13}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetAcceptCardResponse) GetCard() *AcceptCard {
@@ -907,7 +1022,7 @@ type AcceptProposalRequest struct {
 
 func (x *AcceptProposalRequest) Reset() {
 	*x = AcceptProposalRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[14]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -919,7 +1034,7 @@ func (x *AcceptProposalRequest) String() string {
 func (*AcceptProposalRequest) ProtoMessage() {}
 
 func (x *AcceptProposalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[14]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -932,7 +1047,7 @@ func (x *AcceptProposalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptProposalRequest.ProtoReflect.Descriptor instead.
 func (*AcceptProposalRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{14}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AcceptProposalRequest) GetUserId() string {
@@ -966,7 +1081,7 @@ type AcceptProposalResponse struct {
 
 func (x *AcceptProposalResponse) Reset() {
 	*x = AcceptProposalResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[15]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -978,7 +1093,7 @@ func (x *AcceptProposalResponse) String() string {
 func (*AcceptProposalResponse) ProtoMessage() {}
 
 func (x *AcceptProposalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[15]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -991,7 +1106,7 @@ func (x *AcceptProposalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptProposalResponse.ProtoReflect.Descriptor instead.
 func (*AcceptProposalResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{15}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AcceptProposalResponse) GetState() ProposalState {
@@ -1019,7 +1134,7 @@ type DeclineProposalRequest struct {
 
 func (x *DeclineProposalRequest) Reset() {
 	*x = DeclineProposalRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[16]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1031,7 +1146,7 @@ func (x *DeclineProposalRequest) String() string {
 func (*DeclineProposalRequest) ProtoMessage() {}
 
 func (x *DeclineProposalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[16]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1044,7 +1159,7 @@ func (x *DeclineProposalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeclineProposalRequest.ProtoReflect.Descriptor instead.
 func (*DeclineProposalRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{16}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DeclineProposalRequest) GetUserId() string {
@@ -1078,7 +1193,7 @@ type DeclineProposalResponse struct {
 
 func (x *DeclineProposalResponse) Reset() {
 	*x = DeclineProposalResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[17]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1090,7 +1205,7 @@ func (x *DeclineProposalResponse) String() string {
 func (*DeclineProposalResponse) ProtoMessage() {}
 
 func (x *DeclineProposalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[17]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1103,7 +1218,7 @@ func (x *DeclineProposalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeclineProposalResponse.ProtoReflect.Descriptor instead.
 func (*DeclineProposalResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{17}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DeclineProposalResponse) GetState() ProposalState {
@@ -1130,7 +1245,7 @@ type AdminClearPenaltiesRequest struct {
 
 func (x *AdminClearPenaltiesRequest) Reset() {
 	*x = AdminClearPenaltiesRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[18]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1142,7 +1257,7 @@ func (x *AdminClearPenaltiesRequest) String() string {
 func (*AdminClearPenaltiesRequest) ProtoMessage() {}
 
 func (x *AdminClearPenaltiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[18]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1155,7 +1270,7 @@ func (x *AdminClearPenaltiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminClearPenaltiesRequest.ProtoReflect.Descriptor instead.
 func (*AdminClearPenaltiesRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{18}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AdminClearPenaltiesRequest) GetUserId() string {
@@ -1174,7 +1289,7 @@ type AdminClearPenaltiesResponse struct {
 
 func (x *AdminClearPenaltiesResponse) Reset() {
 	*x = AdminClearPenaltiesResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[19]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1186,7 +1301,7 @@ func (x *AdminClearPenaltiesResponse) String() string {
 func (*AdminClearPenaltiesResponse) ProtoMessage() {}
 
 func (x *AdminClearPenaltiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[19]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1199,7 +1314,7 @@ func (x *AdminClearPenaltiesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminClearPenaltiesResponse.ProtoReflect.Descriptor instead.
 func (*AdminClearPenaltiesResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{19}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AdminClearPenaltiesResponse) GetRowsAffected() int32 {
@@ -1217,7 +1332,7 @@ type AdminClearSuppressionsRequest struct {
 
 func (x *AdminClearSuppressionsRequest) Reset() {
 	*x = AdminClearSuppressionsRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[20]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1229,7 +1344,7 @@ func (x *AdminClearSuppressionsRequest) String() string {
 func (*AdminClearSuppressionsRequest) ProtoMessage() {}
 
 func (x *AdminClearSuppressionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[20]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1242,7 +1357,7 @@ func (x *AdminClearSuppressionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminClearSuppressionsRequest.ProtoReflect.Descriptor instead.
 func (*AdminClearSuppressionsRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{20}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{22}
 }
 
 type AdminClearSuppressionsResponse struct {
@@ -1254,7 +1369,7 @@ type AdminClearSuppressionsResponse struct {
 
 func (x *AdminClearSuppressionsResponse) Reset() {
 	*x = AdminClearSuppressionsResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[21]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1266,7 +1381,7 @@ func (x *AdminClearSuppressionsResponse) String() string {
 func (*AdminClearSuppressionsResponse) ProtoMessage() {}
 
 func (x *AdminClearSuppressionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[21]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1279,7 +1394,7 @@ func (x *AdminClearSuppressionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminClearSuppressionsResponse.ProtoReflect.Descriptor instead.
 func (*AdminClearSuppressionsResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{21}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *AdminClearSuppressionsResponse) GetRowsAffected() int32 {
@@ -1298,7 +1413,7 @@ type AdminListQueueRequest struct {
 
 func (x *AdminListQueueRequest) Reset() {
 	*x = AdminListQueueRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[22]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1310,7 +1425,7 @@ func (x *AdminListQueueRequest) String() string {
 func (*AdminListQueueRequest) ProtoMessage() {}
 
 func (x *AdminListQueueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[22]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1323,7 +1438,7 @@ func (x *AdminListQueueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminListQueueRequest.ProtoReflect.Descriptor instead.
 func (*AdminListQueueRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{22}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *AdminListQueueRequest) GetLimit() int32 {
@@ -1347,7 +1462,7 @@ type AdminQueueEntry struct {
 
 func (x *AdminQueueEntry) Reset() {
 	*x = AdminQueueEntry{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[23]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1359,7 +1474,7 @@ func (x *AdminQueueEntry) String() string {
 func (*AdminQueueEntry) ProtoMessage() {}
 
 func (x *AdminQueueEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[23]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1372,7 +1487,7 @@ func (x *AdminQueueEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminQueueEntry.ProtoReflect.Descriptor instead.
 func (*AdminQueueEntry) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{23}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *AdminQueueEntry) GetUserId() string {
@@ -1426,7 +1541,7 @@ type AdminListQueueResponse struct {
 
 func (x *AdminListQueueResponse) Reset() {
 	*x = AdminListQueueResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[24]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1438,7 +1553,7 @@ func (x *AdminListQueueResponse) String() string {
 func (*AdminListQueueResponse) ProtoMessage() {}
 
 func (x *AdminListQueueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[24]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1451,7 +1566,7 @@ func (x *AdminListQueueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminListQueueResponse.ProtoReflect.Descriptor instead.
 func (*AdminListQueueResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{24}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *AdminListQueueResponse) GetEntries() []*AdminQueueEntry {
@@ -1471,7 +1586,7 @@ type NotifyActiveContactRequest struct {
 
 func (x *NotifyActiveContactRequest) Reset() {
 	*x = NotifyActiveContactRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[25]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1483,7 +1598,7 @@ func (x *NotifyActiveContactRequest) String() string {
 func (*NotifyActiveContactRequest) ProtoMessage() {}
 
 func (x *NotifyActiveContactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[25]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1496,7 +1611,7 @@ func (x *NotifyActiveContactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotifyActiveContactRequest.ProtoReflect.Descriptor instead.
 func (*NotifyActiveContactRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{25}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *NotifyActiveContactRequest) GetUserA() string {
@@ -1521,7 +1636,7 @@ type NotifyActiveContactResponse struct {
 
 func (x *NotifyActiveContactResponse) Reset() {
 	*x = NotifyActiveContactResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[26]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1533,7 +1648,7 @@ func (x *NotifyActiveContactResponse) String() string {
 func (*NotifyActiveContactResponse) ProtoMessage() {}
 
 func (x *NotifyActiveContactResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[26]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1546,7 +1661,7 @@ func (x *NotifyActiveContactResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotifyActiveContactResponse.ProtoReflect.Descriptor instead.
 func (*NotifyActiveContactResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{26}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{28}
 }
 
 type NotifyContactRemovedRequest struct {
@@ -1559,7 +1674,7 @@ type NotifyContactRemovedRequest struct {
 
 func (x *NotifyContactRemovedRequest) Reset() {
 	*x = NotifyContactRemovedRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[27]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1571,7 +1686,7 @@ func (x *NotifyContactRemovedRequest) String() string {
 func (*NotifyContactRemovedRequest) ProtoMessage() {}
 
 func (x *NotifyContactRemovedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[27]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1584,7 +1699,7 @@ func (x *NotifyContactRemovedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotifyContactRemovedRequest.ProtoReflect.Descriptor instead.
 func (*NotifyContactRemovedRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{27}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *NotifyContactRemovedRequest) GetUserA() string {
@@ -1609,7 +1724,7 @@ type NotifyContactRemovedResponse struct {
 
 func (x *NotifyContactRemovedResponse) Reset() {
 	*x = NotifyContactRemovedResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[28]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1621,7 +1736,7 @@ func (x *NotifyContactRemovedResponse) String() string {
 func (*NotifyContactRemovedResponse) ProtoMessage() {}
 
 func (x *NotifyContactRemovedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[28]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1634,7 +1749,7 @@ func (x *NotifyContactRemovedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotifyContactRemovedResponse.ProtoReflect.Descriptor instead.
 func (*NotifyContactRemovedResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{28}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{30}
 }
 
 type ContactPair struct {
@@ -1647,7 +1762,7 @@ type ContactPair struct {
 
 func (x *ContactPair) Reset() {
 	*x = ContactPair{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[29]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1659,7 +1774,7 @@ func (x *ContactPair) String() string {
 func (*ContactPair) ProtoMessage() {}
 
 func (x *ContactPair) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[29]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1672,7 +1787,7 @@ func (x *ContactPair) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContactPair.ProtoReflect.Descriptor instead.
 func (*ContactPair) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{29}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ContactPair) GetUserA() string {
@@ -1698,7 +1813,7 @@ type AdminReplaceActiveContactBlocksRequest struct {
 
 func (x *AdminReplaceActiveContactBlocksRequest) Reset() {
 	*x = AdminReplaceActiveContactBlocksRequest{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[30]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1710,7 +1825,7 @@ func (x *AdminReplaceActiveContactBlocksRequest) String() string {
 func (*AdminReplaceActiveContactBlocksRequest) ProtoMessage() {}
 
 func (x *AdminReplaceActiveContactBlocksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[30]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1723,7 +1838,7 @@ func (x *AdminReplaceActiveContactBlocksRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use AdminReplaceActiveContactBlocksRequest.ProtoReflect.Descriptor instead.
 func (*AdminReplaceActiveContactBlocksRequest) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{30}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *AdminReplaceActiveContactBlocksRequest) GetPairs() []*ContactPair {
@@ -1742,7 +1857,7 @@ type AdminReplaceActiveContactBlocksResponse struct {
 
 func (x *AdminReplaceActiveContactBlocksResponse) Reset() {
 	*x = AdminReplaceActiveContactBlocksResponse{}
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[31]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1754,7 +1869,7 @@ func (x *AdminReplaceActiveContactBlocksResponse) String() string {
 func (*AdminReplaceActiveContactBlocksResponse) ProtoMessage() {}
 
 func (x *AdminReplaceActiveContactBlocksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_matching_v1_matching_proto_msgTypes[31]
+	mi := &file_parity_matching_v1_matching_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1767,7 +1882,7 @@ func (x *AdminReplaceActiveContactBlocksResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use AdminReplaceActiveContactBlocksResponse.ProtoReflect.Descriptor instead.
 func (*AdminReplaceActiveContactBlocksResponse) Descriptor() ([]byte, []int) {
-	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{31}
+	return file_parity_matching_v1_matching_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *AdminReplaceActiveContactBlocksResponse) GetRowsWritten() int32 {
@@ -1789,7 +1904,12 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\x10JoinQueueRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12(\n" +
 	"\x10queue_session_id\x18\x02 \x01(\tR\x0equeueSessionId\x12*\n" +
-	"\x11prefer_soft_match\x18\x03 \x01(\bR\x0fpreferSoftMatch\"d\n" +
+	"\x11prefer_soft_match\x18\x03 \x01(\bR\x0fpreferSoftMatch\"2\n" +
+	"\x17WidenQueueSearchRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"i\n" +
+	"\x18WidenQueueSearchResponse\x12*\n" +
+	"\x11widen_this_search\x18\x01 \x01(\bR\x0fwidenThisSearch\x12!\n" +
+	"\fsearch_stage\x18\x02 \x01(\tR\vsearchStage\"d\n" +
 	"\x11JoinQueueResponse\x12\x19\n" +
 	"\bentry_id\x18\x01 \x01(\tR\aentryId\x124\n" +
 	"\x05state\x18\x02 \x01(\x0e2\x1e.parity.matching.v1.QueueStateR\x05state\",\n" +
@@ -1800,7 +1920,7 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"0\n" +
 	"\x15QueueHeartbeatRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x18\n" +
-	"\x16QueueHeartbeatResponse\"\xd2\x04\n" +
+	"\x16QueueHeartbeatResponse\"\xd3\x05\n" +
 	"\x16GetQueueStatusResponse\x124\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1e.parity.matching.v1.QueueStateR\x05state\x127\n" +
 	"\tjoined_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\bjoinedAt\x12!\n" +
@@ -1814,20 +1934,23 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\x1adecline_cooldown_policy_ms\x18\t \x01(\x03R\x17declineCooldownPolicyMs\x123\n" +
 	"\x16no_match_suggest_widen\x18\n" +
 	" \x01(\bR\x13noMatchSuggestWiden\x12*\n" +
-	"\x11prefer_soft_match\x18\v \x01(\bR\x0fpreferSoftMatch\";\n" +
+	"\x11prefer_soft_match\x18\v \x01(\bR\x0fpreferSoftMatch\x12!\n" +
+	"\fsearch_stage\x18\f \x01(\tR\vsearchStage\x127\n" +
+	"\x18seconds_until_next_stage\x18\r \x01(\x05R\x15secondsUntilNextStage\x12#\n" +
+	"\rstrict_search\x18\x0e \x01(\bR\fstrictSearch\";\n" +
 	"\x13CooldownActiveError\x12$\n" +
-	"\x0eretry_after_ms\x18\x01 \x01(\x03R\fretryAfterMs\"\xbb\x03\n" +
+	"\x0eretry_after_ms\x18\x01 \x01(\x03R\fretryAfterMs\"\xef\x02\n" +
 	"\n" +
 	"AcceptCard\x12\x1f\n" +
 	"\vproposal_id\x18\x01 \x01(\tR\n" +
 	"proposalId\x12H\n" +
 	"\x0eproposal_state\x18\x02 \x01(\x0e2!.parity.matching.v1.ProposalStateR\rproposalState\x12&\n" +
-	"\x0fpartner_user_id\x18\x03 \x01(\tR\rpartnerUserId\x12G\n" +
-	"\fpartner_want\x18\x04 \x01(\x0e2$.parity.profiles.v1.ExpressionPresetR\vpartnerWant\x12I\n" +
-	"\rpartner_offer\x18\x05 \x01(\x0e2$.parity.profiles.v1.ExpressionPresetR\fpartnerOffer\x128\n" +
+	"\x0fpartner_user_id\x18\x03 \x01(\tR\rpartnerUserId\x128\n" +
 	"\x18accept_seconds_remaining\x18\x06 \x01(\x05R\x16acceptSecondsRemaining\x12!\n" +
 	"\fyou_accepted\x18\a \x01(\bR\vyouAccepted\x12)\n" +
-	"\x10partner_accepted\x18\b \x01(\bR\x0fpartnerAccepted\"/\n" +
+	"\x10partner_accepted\x18\b \x01(\bR\x0fpartnerAccepted\x12\x1d\n" +
+	"\n" +
+	"call_level\x18\t \x01(\x05R\tcallLevelJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\fpartner_wantR\rpartner_offer\"/\n" +
 	"\x14GetAcceptCardRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"K\n" +
 	"\x15GetAcceptCardResponse\x122\n" +
@@ -1894,13 +2017,14 @@ const file_parity_matching_v1_matching_proto_rawDesc = "" +
 	"\x16PROPOSAL_STATE_PENDING\x10\x01\x12\x1c\n" +
 	"\x18PROPOSAL_STATE_COMMITTED\x10\x02\x12\x1b\n" +
 	"\x17PROPOSAL_STATE_DECLINED\x10\x03\x12\x1a\n" +
-	"\x16PROPOSAL_STATE_EXPIRED\x10\x042\xee\f\n" +
+	"\x16PROPOSAL_STATE_EXPIRED\x10\x042\xdd\r\n" +
 	"\x0fMatchingService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12^\n" +
 	"\vUserInQueue\x12&.parity.matching.v1.UserInQueueRequest\x1a'.parity.matching.v1.UserInQueueResponse\x12X\n" +
 	"\tJoinQueue\x12$.parity.matching.v1.JoinQueueRequest\x1a%.parity.matching.v1.JoinQueueResponse\x12[\n" +
 	"\n" +
-	"LeaveQueue\x12%.parity.matching.v1.LeaveQueueRequest\x1a&.parity.matching.v1.LeaveQueueResponse\x12g\n" +
+	"LeaveQueue\x12%.parity.matching.v1.LeaveQueueRequest\x1a&.parity.matching.v1.LeaveQueueResponse\x12m\n" +
+	"\x10WidenQueueSearch\x12+.parity.matching.v1.WidenQueueSearchRequest\x1a,.parity.matching.v1.WidenQueueSearchResponse\x12g\n" +
 	"\x0eGetQueueStatus\x12).parity.matching.v1.GetQueueStatusRequest\x1a*.parity.matching.v1.GetQueueStatusResponse\x12g\n" +
 	"\x0eQueueHeartbeat\x12).parity.matching.v1.QueueHeartbeatRequest\x1a*.parity.matching.v1.QueueHeartbeatResponse\x12d\n" +
 	"\rGetAcceptCard\x12(.parity.matching.v1.GetAcceptCardRequest\x1a).parity.matching.v1.GetAcceptCardResponse\x12g\n" +
@@ -1927,99 +2051,100 @@ func file_parity_matching_v1_matching_proto_rawDescGZIP() []byte {
 }
 
 var file_parity_matching_v1_matching_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_parity_matching_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_parity_matching_v1_matching_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_parity_matching_v1_matching_proto_goTypes = []any{
 	(QueueState)(0),                                 // 0: parity.matching.v1.QueueState
 	(ProposalState)(0),                              // 1: parity.matching.v1.ProposalState
 	(*UserInQueueRequest)(nil),                      // 2: parity.matching.v1.UserInQueueRequest
 	(*UserInQueueResponse)(nil),                     // 3: parity.matching.v1.UserInQueueResponse
 	(*JoinQueueRequest)(nil),                        // 4: parity.matching.v1.JoinQueueRequest
-	(*JoinQueueResponse)(nil),                       // 5: parity.matching.v1.JoinQueueResponse
-	(*LeaveQueueRequest)(nil),                       // 6: parity.matching.v1.LeaveQueueRequest
-	(*LeaveQueueResponse)(nil),                      // 7: parity.matching.v1.LeaveQueueResponse
-	(*GetQueueStatusRequest)(nil),                   // 8: parity.matching.v1.GetQueueStatusRequest
-	(*QueueHeartbeatRequest)(nil),                   // 9: parity.matching.v1.QueueHeartbeatRequest
-	(*QueueHeartbeatResponse)(nil),                  // 10: parity.matching.v1.QueueHeartbeatResponse
-	(*GetQueueStatusResponse)(nil),                  // 11: parity.matching.v1.GetQueueStatusResponse
-	(*CooldownActiveError)(nil),                     // 12: parity.matching.v1.CooldownActiveError
-	(*AcceptCard)(nil),                              // 13: parity.matching.v1.AcceptCard
-	(*GetAcceptCardRequest)(nil),                    // 14: parity.matching.v1.GetAcceptCardRequest
-	(*GetAcceptCardResponse)(nil),                   // 15: parity.matching.v1.GetAcceptCardResponse
-	(*AcceptProposalRequest)(nil),                   // 16: parity.matching.v1.AcceptProposalRequest
-	(*AcceptProposalResponse)(nil),                  // 17: parity.matching.v1.AcceptProposalResponse
-	(*DeclineProposalRequest)(nil),                  // 18: parity.matching.v1.DeclineProposalRequest
-	(*DeclineProposalResponse)(nil),                 // 19: parity.matching.v1.DeclineProposalResponse
-	(*AdminClearPenaltiesRequest)(nil),              // 20: parity.matching.v1.AdminClearPenaltiesRequest
-	(*AdminClearPenaltiesResponse)(nil),             // 21: parity.matching.v1.AdminClearPenaltiesResponse
-	(*AdminClearSuppressionsRequest)(nil),           // 22: parity.matching.v1.AdminClearSuppressionsRequest
-	(*AdminClearSuppressionsResponse)(nil),          // 23: parity.matching.v1.AdminClearSuppressionsResponse
-	(*AdminListQueueRequest)(nil),                   // 24: parity.matching.v1.AdminListQueueRequest
-	(*AdminQueueEntry)(nil),                         // 25: parity.matching.v1.AdminQueueEntry
-	(*AdminListQueueResponse)(nil),                  // 26: parity.matching.v1.AdminListQueueResponse
-	(*NotifyActiveContactRequest)(nil),              // 27: parity.matching.v1.NotifyActiveContactRequest
-	(*NotifyActiveContactResponse)(nil),             // 28: parity.matching.v1.NotifyActiveContactResponse
-	(*NotifyContactRemovedRequest)(nil),             // 29: parity.matching.v1.NotifyContactRemovedRequest
-	(*NotifyContactRemovedResponse)(nil),            // 30: parity.matching.v1.NotifyContactRemovedResponse
-	(*ContactPair)(nil),                             // 31: parity.matching.v1.ContactPair
-	(*AdminReplaceActiveContactBlocksRequest)(nil),  // 32: parity.matching.v1.AdminReplaceActiveContactBlocksRequest
-	(*AdminReplaceActiveContactBlocksResponse)(nil), // 33: parity.matching.v1.AdminReplaceActiveContactBlocksResponse
-	(*timestamppb.Timestamp)(nil),                   // 34: google.protobuf.Timestamp
-	(v1.ExpressionPreset)(0),                        // 35: parity.profiles.v1.ExpressionPreset
-	(*v11.PingRequest)(nil),                         // 36: parity.common.v1.PingRequest
-	(*v11.PingResponse)(nil),                        // 37: parity.common.v1.PingResponse
+	(*WidenQueueSearchRequest)(nil),                 // 5: parity.matching.v1.WidenQueueSearchRequest
+	(*WidenQueueSearchResponse)(nil),                // 6: parity.matching.v1.WidenQueueSearchResponse
+	(*JoinQueueResponse)(nil),                       // 7: parity.matching.v1.JoinQueueResponse
+	(*LeaveQueueRequest)(nil),                       // 8: parity.matching.v1.LeaveQueueRequest
+	(*LeaveQueueResponse)(nil),                      // 9: parity.matching.v1.LeaveQueueResponse
+	(*GetQueueStatusRequest)(nil),                   // 10: parity.matching.v1.GetQueueStatusRequest
+	(*QueueHeartbeatRequest)(nil),                   // 11: parity.matching.v1.QueueHeartbeatRequest
+	(*QueueHeartbeatResponse)(nil),                  // 12: parity.matching.v1.QueueHeartbeatResponse
+	(*GetQueueStatusResponse)(nil),                  // 13: parity.matching.v1.GetQueueStatusResponse
+	(*CooldownActiveError)(nil),                     // 14: parity.matching.v1.CooldownActiveError
+	(*AcceptCard)(nil),                              // 15: parity.matching.v1.AcceptCard
+	(*GetAcceptCardRequest)(nil),                    // 16: parity.matching.v1.GetAcceptCardRequest
+	(*GetAcceptCardResponse)(nil),                   // 17: parity.matching.v1.GetAcceptCardResponse
+	(*AcceptProposalRequest)(nil),                   // 18: parity.matching.v1.AcceptProposalRequest
+	(*AcceptProposalResponse)(nil),                  // 19: parity.matching.v1.AcceptProposalResponse
+	(*DeclineProposalRequest)(nil),                  // 20: parity.matching.v1.DeclineProposalRequest
+	(*DeclineProposalResponse)(nil),                 // 21: parity.matching.v1.DeclineProposalResponse
+	(*AdminClearPenaltiesRequest)(nil),              // 22: parity.matching.v1.AdminClearPenaltiesRequest
+	(*AdminClearPenaltiesResponse)(nil),             // 23: parity.matching.v1.AdminClearPenaltiesResponse
+	(*AdminClearSuppressionsRequest)(nil),           // 24: parity.matching.v1.AdminClearSuppressionsRequest
+	(*AdminClearSuppressionsResponse)(nil),          // 25: parity.matching.v1.AdminClearSuppressionsResponse
+	(*AdminListQueueRequest)(nil),                   // 26: parity.matching.v1.AdminListQueueRequest
+	(*AdminQueueEntry)(nil),                         // 27: parity.matching.v1.AdminQueueEntry
+	(*AdminListQueueResponse)(nil),                  // 28: parity.matching.v1.AdminListQueueResponse
+	(*NotifyActiveContactRequest)(nil),              // 29: parity.matching.v1.NotifyActiveContactRequest
+	(*NotifyActiveContactResponse)(nil),             // 30: parity.matching.v1.NotifyActiveContactResponse
+	(*NotifyContactRemovedRequest)(nil),             // 31: parity.matching.v1.NotifyContactRemovedRequest
+	(*NotifyContactRemovedResponse)(nil),            // 32: parity.matching.v1.NotifyContactRemovedResponse
+	(*ContactPair)(nil),                             // 33: parity.matching.v1.ContactPair
+	(*AdminReplaceActiveContactBlocksRequest)(nil),  // 34: parity.matching.v1.AdminReplaceActiveContactBlocksRequest
+	(*AdminReplaceActiveContactBlocksResponse)(nil), // 35: parity.matching.v1.AdminReplaceActiveContactBlocksResponse
+	(*timestamppb.Timestamp)(nil),                   // 36: google.protobuf.Timestamp
+	(*v1.PingRequest)(nil),                          // 37: parity.common.v1.PingRequest
+	(*v1.PingResponse)(nil),                         // 38: parity.common.v1.PingResponse
 }
 var file_parity_matching_v1_matching_proto_depIdxs = []int32{
 	0,  // 0: parity.matching.v1.JoinQueueResponse.state:type_name -> parity.matching.v1.QueueState
 	0,  // 1: parity.matching.v1.GetQueueStatusResponse.state:type_name -> parity.matching.v1.QueueState
-	34, // 2: parity.matching.v1.GetQueueStatusResponse.joined_at:type_name -> google.protobuf.Timestamp
-	34, // 3: parity.matching.v1.GetQueueStatusResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	36, // 2: parity.matching.v1.GetQueueStatusResponse.joined_at:type_name -> google.protobuf.Timestamp
+	36, // 3: parity.matching.v1.GetQueueStatusResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
 	1,  // 4: parity.matching.v1.AcceptCard.proposal_state:type_name -> parity.matching.v1.ProposalState
-	35, // 5: parity.matching.v1.AcceptCard.partner_want:type_name -> parity.profiles.v1.ExpressionPreset
-	35, // 6: parity.matching.v1.AcceptCard.partner_offer:type_name -> parity.profiles.v1.ExpressionPreset
-	13, // 7: parity.matching.v1.GetAcceptCardResponse.card:type_name -> parity.matching.v1.AcceptCard
-	1,  // 8: parity.matching.v1.AcceptProposalResponse.state:type_name -> parity.matching.v1.ProposalState
-	0,  // 9: parity.matching.v1.AcceptProposalResponse.queue_state:type_name -> parity.matching.v1.QueueState
-	1,  // 10: parity.matching.v1.DeclineProposalResponse.state:type_name -> parity.matching.v1.ProposalState
-	34, // 11: parity.matching.v1.DeclineProposalResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
-	34, // 12: parity.matching.v1.AdminQueueEntry.decline_cooldown_until:type_name -> google.protobuf.Timestamp
-	34, // 13: parity.matching.v1.AdminQueueEntry.joined_at:type_name -> google.protobuf.Timestamp
-	25, // 14: parity.matching.v1.AdminListQueueResponse.entries:type_name -> parity.matching.v1.AdminQueueEntry
-	31, // 15: parity.matching.v1.AdminReplaceActiveContactBlocksRequest.pairs:type_name -> parity.matching.v1.ContactPair
-	36, // 16: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
-	2,  // 17: parity.matching.v1.MatchingService.UserInQueue:input_type -> parity.matching.v1.UserInQueueRequest
-	4,  // 18: parity.matching.v1.MatchingService.JoinQueue:input_type -> parity.matching.v1.JoinQueueRequest
-	6,  // 19: parity.matching.v1.MatchingService.LeaveQueue:input_type -> parity.matching.v1.LeaveQueueRequest
-	8,  // 20: parity.matching.v1.MatchingService.GetQueueStatus:input_type -> parity.matching.v1.GetQueueStatusRequest
-	9,  // 21: parity.matching.v1.MatchingService.QueueHeartbeat:input_type -> parity.matching.v1.QueueHeartbeatRequest
-	14, // 22: parity.matching.v1.MatchingService.GetAcceptCard:input_type -> parity.matching.v1.GetAcceptCardRequest
-	16, // 23: parity.matching.v1.MatchingService.AcceptProposal:input_type -> parity.matching.v1.AcceptProposalRequest
-	18, // 24: parity.matching.v1.MatchingService.DeclineProposal:input_type -> parity.matching.v1.DeclineProposalRequest
-	20, // 25: parity.matching.v1.MatchingService.AdminClearPenalties:input_type -> parity.matching.v1.AdminClearPenaltiesRequest
-	22, // 26: parity.matching.v1.MatchingService.AdminClearSuppressions:input_type -> parity.matching.v1.AdminClearSuppressionsRequest
-	24, // 27: parity.matching.v1.MatchingService.AdminListQueue:input_type -> parity.matching.v1.AdminListQueueRequest
-	27, // 28: parity.matching.v1.MatchingService.NotifyActiveContact:input_type -> parity.matching.v1.NotifyActiveContactRequest
-	29, // 29: parity.matching.v1.MatchingService.NotifyContactRemoved:input_type -> parity.matching.v1.NotifyContactRemovedRequest
-	32, // 30: parity.matching.v1.MatchingService.AdminReplaceActiveContactBlocks:input_type -> parity.matching.v1.AdminReplaceActiveContactBlocksRequest
-	37, // 31: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
-	3,  // 32: parity.matching.v1.MatchingService.UserInQueue:output_type -> parity.matching.v1.UserInQueueResponse
-	5,  // 33: parity.matching.v1.MatchingService.JoinQueue:output_type -> parity.matching.v1.JoinQueueResponse
-	7,  // 34: parity.matching.v1.MatchingService.LeaveQueue:output_type -> parity.matching.v1.LeaveQueueResponse
-	11, // 35: parity.matching.v1.MatchingService.GetQueueStatus:output_type -> parity.matching.v1.GetQueueStatusResponse
-	10, // 36: parity.matching.v1.MatchingService.QueueHeartbeat:output_type -> parity.matching.v1.QueueHeartbeatResponse
-	15, // 37: parity.matching.v1.MatchingService.GetAcceptCard:output_type -> parity.matching.v1.GetAcceptCardResponse
-	17, // 38: parity.matching.v1.MatchingService.AcceptProposal:output_type -> parity.matching.v1.AcceptProposalResponse
-	19, // 39: parity.matching.v1.MatchingService.DeclineProposal:output_type -> parity.matching.v1.DeclineProposalResponse
-	21, // 40: parity.matching.v1.MatchingService.AdminClearPenalties:output_type -> parity.matching.v1.AdminClearPenaltiesResponse
-	23, // 41: parity.matching.v1.MatchingService.AdminClearSuppressions:output_type -> parity.matching.v1.AdminClearSuppressionsResponse
-	26, // 42: parity.matching.v1.MatchingService.AdminListQueue:output_type -> parity.matching.v1.AdminListQueueResponse
-	28, // 43: parity.matching.v1.MatchingService.NotifyActiveContact:output_type -> parity.matching.v1.NotifyActiveContactResponse
-	30, // 44: parity.matching.v1.MatchingService.NotifyContactRemoved:output_type -> parity.matching.v1.NotifyContactRemovedResponse
-	33, // 45: parity.matching.v1.MatchingService.AdminReplaceActiveContactBlocks:output_type -> parity.matching.v1.AdminReplaceActiveContactBlocksResponse
-	31, // [31:46] is the sub-list for method output_type
-	16, // [16:31] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	15, // 5: parity.matching.v1.GetAcceptCardResponse.card:type_name -> parity.matching.v1.AcceptCard
+	1,  // 6: parity.matching.v1.AcceptProposalResponse.state:type_name -> parity.matching.v1.ProposalState
+	0,  // 7: parity.matching.v1.AcceptProposalResponse.queue_state:type_name -> parity.matching.v1.QueueState
+	1,  // 8: parity.matching.v1.DeclineProposalResponse.state:type_name -> parity.matching.v1.ProposalState
+	36, // 9: parity.matching.v1.DeclineProposalResponse.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	36, // 10: parity.matching.v1.AdminQueueEntry.decline_cooldown_until:type_name -> google.protobuf.Timestamp
+	36, // 11: parity.matching.v1.AdminQueueEntry.joined_at:type_name -> google.protobuf.Timestamp
+	27, // 12: parity.matching.v1.AdminListQueueResponse.entries:type_name -> parity.matching.v1.AdminQueueEntry
+	33, // 13: parity.matching.v1.AdminReplaceActiveContactBlocksRequest.pairs:type_name -> parity.matching.v1.ContactPair
+	37, // 14: parity.matching.v1.MatchingService.Ping:input_type -> parity.common.v1.PingRequest
+	2,  // 15: parity.matching.v1.MatchingService.UserInQueue:input_type -> parity.matching.v1.UserInQueueRequest
+	4,  // 16: parity.matching.v1.MatchingService.JoinQueue:input_type -> parity.matching.v1.JoinQueueRequest
+	8,  // 17: parity.matching.v1.MatchingService.LeaveQueue:input_type -> parity.matching.v1.LeaveQueueRequest
+	5,  // 18: parity.matching.v1.MatchingService.WidenQueueSearch:input_type -> parity.matching.v1.WidenQueueSearchRequest
+	10, // 19: parity.matching.v1.MatchingService.GetQueueStatus:input_type -> parity.matching.v1.GetQueueStatusRequest
+	11, // 20: parity.matching.v1.MatchingService.QueueHeartbeat:input_type -> parity.matching.v1.QueueHeartbeatRequest
+	16, // 21: parity.matching.v1.MatchingService.GetAcceptCard:input_type -> parity.matching.v1.GetAcceptCardRequest
+	18, // 22: parity.matching.v1.MatchingService.AcceptProposal:input_type -> parity.matching.v1.AcceptProposalRequest
+	20, // 23: parity.matching.v1.MatchingService.DeclineProposal:input_type -> parity.matching.v1.DeclineProposalRequest
+	22, // 24: parity.matching.v1.MatchingService.AdminClearPenalties:input_type -> parity.matching.v1.AdminClearPenaltiesRequest
+	24, // 25: parity.matching.v1.MatchingService.AdminClearSuppressions:input_type -> parity.matching.v1.AdminClearSuppressionsRequest
+	26, // 26: parity.matching.v1.MatchingService.AdminListQueue:input_type -> parity.matching.v1.AdminListQueueRequest
+	29, // 27: parity.matching.v1.MatchingService.NotifyActiveContact:input_type -> parity.matching.v1.NotifyActiveContactRequest
+	31, // 28: parity.matching.v1.MatchingService.NotifyContactRemoved:input_type -> parity.matching.v1.NotifyContactRemovedRequest
+	34, // 29: parity.matching.v1.MatchingService.AdminReplaceActiveContactBlocks:input_type -> parity.matching.v1.AdminReplaceActiveContactBlocksRequest
+	38, // 30: parity.matching.v1.MatchingService.Ping:output_type -> parity.common.v1.PingResponse
+	3,  // 31: parity.matching.v1.MatchingService.UserInQueue:output_type -> parity.matching.v1.UserInQueueResponse
+	7,  // 32: parity.matching.v1.MatchingService.JoinQueue:output_type -> parity.matching.v1.JoinQueueResponse
+	9,  // 33: parity.matching.v1.MatchingService.LeaveQueue:output_type -> parity.matching.v1.LeaveQueueResponse
+	6,  // 34: parity.matching.v1.MatchingService.WidenQueueSearch:output_type -> parity.matching.v1.WidenQueueSearchResponse
+	13, // 35: parity.matching.v1.MatchingService.GetQueueStatus:output_type -> parity.matching.v1.GetQueueStatusResponse
+	12, // 36: parity.matching.v1.MatchingService.QueueHeartbeat:output_type -> parity.matching.v1.QueueHeartbeatResponse
+	17, // 37: parity.matching.v1.MatchingService.GetAcceptCard:output_type -> parity.matching.v1.GetAcceptCardResponse
+	19, // 38: parity.matching.v1.MatchingService.AcceptProposal:output_type -> parity.matching.v1.AcceptProposalResponse
+	21, // 39: parity.matching.v1.MatchingService.DeclineProposal:output_type -> parity.matching.v1.DeclineProposalResponse
+	23, // 40: parity.matching.v1.MatchingService.AdminClearPenalties:output_type -> parity.matching.v1.AdminClearPenaltiesResponse
+	25, // 41: parity.matching.v1.MatchingService.AdminClearSuppressions:output_type -> parity.matching.v1.AdminClearSuppressionsResponse
+	28, // 42: parity.matching.v1.MatchingService.AdminListQueue:output_type -> parity.matching.v1.AdminListQueueResponse
+	30, // 43: parity.matching.v1.MatchingService.NotifyActiveContact:output_type -> parity.matching.v1.NotifyActiveContactResponse
+	32, // 44: parity.matching.v1.MatchingService.NotifyContactRemoved:output_type -> parity.matching.v1.NotifyContactRemovedResponse
+	35, // 45: parity.matching.v1.MatchingService.AdminReplaceActiveContactBlocks:output_type -> parity.matching.v1.AdminReplaceActiveContactBlocksResponse
+	30, // [30:46] is the sub-list for method output_type
+	14, // [14:30] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_parity_matching_v1_matching_proto_init() }
@@ -2033,7 +2158,7 @@ func file_parity_matching_v1_matching_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_matching_v1_matching_proto_rawDesc), len(file_parity_matching_v1_matching_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   32,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

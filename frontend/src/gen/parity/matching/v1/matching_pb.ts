@@ -6,7 +6,6 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PingRequestSchema, PingResponseSchema } from "../../common/v1/common_pb";
 import { file_parity_common_v1_common } from "../../common/v1/common_pb";
-import type { ExpressionPreset } from "../../profiles/v1/profiles_pb";
 import { file_parity_profiles_v1_profiles } from "../../profiles/v1/profiles_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
@@ -16,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/matching/v1/matching.proto.
  */
 export const file_parity_matching_v1_matching: GenFile = /*@__PURE__*/
-  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MSIlChJVc2VySW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSInChNVc2VySW5RdWV1ZVJlc3BvbnNlEhAKCGluX3F1ZXVlGAEgASgIIlgKEEpvaW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIYChBxdWV1ZV9zZXNzaW9uX2lkGAIgASgJEhkKEXByZWZlcl9zb2Z0X21hdGNoGAMgASgIIlQKEUpvaW5RdWV1ZVJlc3BvbnNlEhAKCGVudHJ5X2lkGAEgASgJEi0KBXN0YXRlGAIgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUiJAoRTGVhdmVRdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSIUChJMZWF2ZVF1ZXVlUmVzcG9uc2UiKAoVR2V0UXVldWVTdGF0dXNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiKAoVUXVldWVIZWFydGJlYXRSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiGAoWUXVldWVIZWFydGJlYXRSZXNwb25zZSKXAwoWR2V0UXVldWVTdGF0dXNSZXNwb25zZRItCgVzdGF0ZRgBIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlEi0KCWpvaW5lZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMd2FpdF9zZWNvbmRzGAMgASgFEhcKD3dpZGVuaW5nX3NlYXJjaBgEIAEoCBIXCg9wYXJ0bmVyX3VzZXJfaWQYBSABKAkSEwoLcHJvcG9zYWxfaWQYBiABKAkSOgoWZGVjbGluZV9jb29sZG93bl91bnRpbBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwofZGVjbGluZV9jb29sZG93bl9yZXRyeV9hZnRlcl9tcxgIIAEoAxIiChpkZWNsaW5lX2Nvb2xkb3duX3BvbGljeV9tcxgJIAEoAxIeChZub19tYXRjaF9zdWdnZXN0X3dpZGVuGAogASgIEhkKEXByZWZlcl9zb2Z0X21hdGNoGAsgASgIIi0KE0Nvb2xkb3duQWN0aXZlRXJyb3ISFgoOcmV0cnlfYWZ0ZXJfbXMYASABKAMiwAIKCkFjY2VwdENhcmQSEwoLcHJvcG9zYWxfaWQYASABKAkSOQoOcHJvcG9zYWxfc3RhdGUYAiABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRIXCg9wYXJ0bmVyX3VzZXJfaWQYAyABKAkSOgoMcGFydG5lcl93YW50GAQgASgOMiQucGFyaXR5LnByb2ZpbGVzLnYxLkV4cHJlc3Npb25QcmVzZXQSOwoNcGFydG5lcl9vZmZlchgFIAEoDjIkLnBhcml0eS5wcm9maWxlcy52MS5FeHByZXNzaW9uUHJlc2V0EiAKGGFjY2VwdF9zZWNvbmRzX3JlbWFpbmluZxgGIAEoBRIUCgx5b3VfYWNjZXB0ZWQYByABKAgSGAoQcGFydG5lcl9hY2NlcHRlZBgIIAEoCCInChRHZXRBY2NlcHRDYXJkUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIkUKFUdldEFjY2VwdENhcmRSZXNwb25zZRIsCgRjYXJkGAEgASgLMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLkFjY2VwdENhcmQiVgoVQWNjZXB0UHJvcG9zYWxSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSEwoLcHJvcG9zYWxfaWQYAiABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAMgASgJIn8KFkFjY2VwdFByb3Bvc2FsUmVzcG9uc2USMAoFc3RhdGUYASABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRIzCgtxdWV1ZV9zdGF0ZRgCIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlIlcKFkRlY2xpbmVQcm9wb3NhbFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRITCgtwcm9wb3NhbF9pZBgCIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAkihwEKF0RlY2xpbmVQcm9wb3NhbFJlc3BvbnNlEjAKBXN0YXRlGAEgASgOMiEucGFyaXR5Lm1hdGNoaW5nLnYxLlByb3Bvc2FsU3RhdGUSOgoWZGVjbGluZV9jb29sZG93bl91bnRpbBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLQoaQWRtaW5DbGVhclBlbmFsdGllc1JlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSI0ChtBZG1pbkNsZWFyUGVuYWx0aWVzUmVzcG9uc2USFQoNcm93c19hZmZlY3RlZBgBIAEoBSIfCh1BZG1pbkNsZWFyU3VwcHJlc3Npb25zUmVxdWVzdCI3Ch5BZG1pbkNsZWFyU3VwcHJlc3Npb25zUmVzcG9uc2USFQoNcm93c19hZmZlY3RlZBgBIAEoBSImChVBZG1pbkxpc3RRdWV1ZVJlcXVlc3QSDQoFbGltaXQYASABKAUizQEKD0FkbWluUXVldWVFbnRyeRIPCgd1c2VyX2lkGAEgASgJEg0KBXN0YXRlGAIgASgJEhMKC2NvYXJzZV9hcmVhGAMgASgJEhoKEmFjY2VwdF9taXNzX3N0cmVhaxgEIAEoBRI6ChZkZWNsaW5lX2Nvb2xkb3duX3VudGlsGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCglqb2luZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk4KFkFkbWluTGlzdFF1ZXVlUmVzcG9uc2USNAoHZW50cmllcxgBIAMoCzIjLnBhcml0eS5tYXRjaGluZy52MS5BZG1pblF1ZXVlRW50cnkiPAoaTm90aWZ5QWN0aXZlQ29udGFjdFJlcXVlc3QSDgoGdXNlcl9hGAEgASgJEg4KBnVzZXJfYhgCIAEoCSIdChtOb3RpZnlBY3RpdmVDb250YWN0UmVzcG9uc2UiPQobTm90aWZ5Q29udGFjdFJlbW92ZWRSZXF1ZXN0Eg4KBnVzZXJfYRgBIAEoCRIOCgZ1c2VyX2IYAiABKAkiHgocTm90aWZ5Q29udGFjdFJlbW92ZWRSZXNwb25zZSItCgtDb250YWN0UGFpchIOCgZ1c2VyX2EYASABKAkSDgoGdXNlcl9iGAIgASgJIlgKJkFkbWluUmVwbGFjZUFjdGl2ZUNvbnRhY3RCbG9ja3NSZXF1ZXN0Ei4KBXBhaXJzGAEgAygLMh8ucGFyaXR5Lm1hdGNoaW5nLnYxLkNvbnRhY3RQYWlyIj8KJ0FkbWluUmVwbGFjZUFjdGl2ZUNvbnRhY3RCbG9ja3NSZXNwb25zZRIUCgxyb3dzX3dyaXR0ZW4YASABKAUqdwoKUXVldWVTdGF0ZRIbChdRVUVVRV9TVEFURV9VTlNQRUNJRklFRBAAEhcKE1FVRVVFX1NUQVRFX1dBSVRJTkcQARIYChRRVUVVRV9TVEFURV9QUk9QT1NFRBACEhkKFVFVRVVFX1NUQVRFX0NPTU1JVFRFRBADKqIBCg1Qcm9wb3NhbFN0YXRlEh4KGlBST1BPU0FMX1NUQVRFX1VOU1BFQ0lGSUVEEAASGgoWUFJPUE9TQUxfU1RBVEVfUEVORElORxABEhwKGFBST1BPU0FMX1NUQVRFX0NPTU1JVFRFRBACEhsKF1BST1BPU0FMX1NUQVRFX0RFQ0xJTkVEEAMSGgoWUFJPUE9TQUxfU1RBVEVfRVhQSVJFRBAEMu4MCg9NYXRjaGluZ1NlcnZpY2USRQoEUGluZxIdLnBhcml0eS5jb21tb24udjEuUGluZ1JlcXVlc3QaHi5wYXJpdHkuY29tbW9uLnYxLlBpbmdSZXNwb25zZRJeCgtVc2VySW5RdWV1ZRImLnBhcml0eS5tYXRjaGluZy52MS5Vc2VySW5RdWV1ZVJlcXVlc3QaJy5wYXJpdHkubWF0Y2hpbmcudjEuVXNlckluUXVldWVSZXNwb25zZRJYCglKb2luUXVldWUSJC5wYXJpdHkubWF0Y2hpbmcudjEuSm9pblF1ZXVlUmVxdWVzdBolLnBhcml0eS5tYXRjaGluZy52MS5Kb2luUXVldWVSZXNwb25zZRJbCgpMZWF2ZVF1ZXVlEiUucGFyaXR5Lm1hdGNoaW5nLnYxLkxlYXZlUXVldWVSZXF1ZXN0GiYucGFyaXR5Lm1hdGNoaW5nLnYxLkxlYXZlUXVldWVSZXNwb25zZRJnCg5HZXRRdWV1ZVN0YXR1cxIpLnBhcml0eS5tYXRjaGluZy52MS5HZXRRdWV1ZVN0YXR1c1JlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuR2V0UXVldWVTdGF0dXNSZXNwb25zZRJnCg5RdWV1ZUhlYXJ0YmVhdBIpLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZUhlYXJ0YmVhdFJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuUXVldWVIZWFydGJlYXRSZXNwb25zZRJkCg1HZXRBY2NlcHRDYXJkEigucGFyaXR5Lm1hdGNoaW5nLnYxLkdldEFjY2VwdENhcmRSZXF1ZXN0GikucGFyaXR5Lm1hdGNoaW5nLnYxLkdldEFjY2VwdENhcmRSZXNwb25zZRJnCg5BY2NlcHRQcm9wb3NhbBIpLnBhcml0eS5tYXRjaGluZy52MS5BY2NlcHRQcm9wb3NhbFJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuQWNjZXB0UHJvcG9zYWxSZXNwb25zZRJqCg9EZWNsaW5lUHJvcG9zYWwSKi5wYXJpdHkubWF0Y2hpbmcudjEuRGVjbGluZVByb3Bvc2FsUmVxdWVzdBorLnBhcml0eS5tYXRjaGluZy52MS5EZWNsaW5lUHJvcG9zYWxSZXNwb25zZRJ2ChNBZG1pbkNsZWFyUGVuYWx0aWVzEi4ucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJQZW5hbHRpZXNSZXF1ZXN0Gi8ucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJQZW5hbHRpZXNSZXNwb25zZRJ/ChZBZG1pbkNsZWFyU3VwcHJlc3Npb25zEjEucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJTdXBwcmVzc2lvbnNSZXF1ZXN0GjIucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluQ2xlYXJTdXBwcmVzc2lvbnNSZXNwb25zZRJnCg5BZG1pbkxpc3RRdWV1ZRIpLnBhcml0eS5tYXRjaGluZy52MS5BZG1pbkxpc3RRdWV1ZVJlcXVlc3QaKi5wYXJpdHkubWF0Y2hpbmcudjEuQWRtaW5MaXN0UXVldWVSZXNwb25zZRJ2ChNOb3RpZnlBY3RpdmVDb250YWN0Ei4ucGFyaXR5Lm1hdGNoaW5nLnYxLk5vdGlmeUFjdGl2ZUNvbnRhY3RSZXF1ZXN0Gi8ucGFyaXR5Lm1hdGNoaW5nLnYxLk5vdGlmeUFjdGl2ZUNvbnRhY3RSZXNwb25zZRJ5ChROb3RpZnlDb250YWN0UmVtb3ZlZBIvLnBhcml0eS5tYXRjaGluZy52MS5Ob3RpZnlDb250YWN0UmVtb3ZlZFJlcXVlc3QaMC5wYXJpdHkubWF0Y2hpbmcudjEuTm90aWZ5Q29udGFjdFJlbW92ZWRSZXNwb25zZRKaAQofQWRtaW5SZXBsYWNlQWN0aXZlQ29udGFjdEJsb2NrcxI6LnBhcml0eS5tYXRjaGluZy52MS5BZG1pblJlcGxhY2VBY3RpdmVDb250YWN0QmxvY2tzUmVxdWVzdBo7LnBhcml0eS5tYXRjaGluZy52MS5BZG1pblJlcGxhY2VBY3RpdmVDb250YWN0QmxvY2tzUmVzcG9uc2VC0AEKFmNvbS5wYXJpdHkubWF0Y2hpbmcudjFCDU1hdGNoaW5nUHJvdG9QAVo9Z2l0aHViLmNvbS9wYXJpdHkvcGFyaXR5L2dlbi9nby9wYXJpdHkvbWF0Y2hpbmcvdjE7bWF0Y2hpbmd2MaICA1BNWKoCElBhcml0eS5NYXRjaGluZy5WMcoCElBhcml0eVxNYXRjaGluZ1xWMeICHlBhcml0eVxNYXRjaGluZ1xWMVxHUEJNZXRhZGF0YeoCFFBhcml0eTo6TWF0Y2hpbmc6OlYxYgZwcm90bzM", [file_parity_common_v1_common, file_parity_profiles_v1_profiles, file_google_protobuf_timestamp]);
+  fileDesc("CiFwYXJpdHkvbWF0Y2hpbmcvdjEvbWF0Y2hpbmcucHJvdG8SEnBhcml0eS5tYXRjaGluZy52MSIlChJVc2VySW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSInChNVc2VySW5RdWV1ZVJlc3BvbnNlEhAKCGluX3F1ZXVlGAEgASgIIlgKEEpvaW5RdWV1ZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIYChBxdWV1ZV9zZXNzaW9uX2lkGAIgASgJEhkKEXByZWZlcl9zb2Z0X21hdGNoGAMgASgIIioKF1dpZGVuUXVldWVTZWFyY2hSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiSwoYV2lkZW5RdWV1ZVNlYXJjaFJlc3BvbnNlEhkKEXdpZGVuX3RoaXNfc2VhcmNoGAEgASgIEhQKDHNlYXJjaF9zdGFnZRgCIAEoCSJUChFKb2luUXVldWVSZXNwb25zZRIQCghlbnRyeV9pZBgBIAEoCRItCgVzdGF0ZRgCIAEoDjIeLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZVN0YXRlIiQKEUxlYXZlUXVldWVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSTGVhdmVRdWV1ZVJlc3BvbnNlIigKFUdldFF1ZXVlU3RhdHVzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIigKFVF1ZXVlSGVhcnRiZWF0UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIhgKFlF1ZXVlSGVhcnRiZWF0UmVzcG9uc2Ui5gMKFkdldFF1ZXVlU3RhdHVzUmVzcG9uc2USLQoFc3RhdGUYASABKA4yHi5wYXJpdHkubWF0Y2hpbmcudjEuUXVldWVTdGF0ZRItCglqb2luZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKDHdhaXRfc2Vjb25kcxgDIAEoBRIXCg93aWRlbmluZ19zZWFyY2gYBCABKAgSFwoPcGFydG5lcl91c2VyX2lkGAUgASgJEhMKC3Byb3Bvc2FsX2lkGAYgASgJEjoKFmRlY2xpbmVfY29vbGRvd25fdW50aWwYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKH2RlY2xpbmVfY29vbGRvd25fcmV0cnlfYWZ0ZXJfbXMYCCABKAMSIgoaZGVjbGluZV9jb29sZG93bl9wb2xpY3lfbXMYCSABKAMSHgoWbm9fbWF0Y2hfc3VnZ2VzdF93aWRlbhgKIAEoCBIZChFwcmVmZXJfc29mdF9tYXRjaBgLIAEoCBIUCgxzZWFyY2hfc3RhZ2UYDCABKAkSIAoYc2Vjb25kc191bnRpbF9uZXh0X3N0YWdlGA0gASgFEhUKDXN0cmljdF9zZWFyY2gYDiABKAgiLQoTQ29vbGRvd25BY3RpdmVFcnJvchIWCg5yZXRyeV9hZnRlcl9tcxgBIAEoAyKEAgoKQWNjZXB0Q2FyZBITCgtwcm9wb3NhbF9pZBgBIAEoCRI5Cg5wcm9wb3NhbF9zdGF0ZRgCIAEoDjIhLnBhcml0eS5tYXRjaGluZy52MS5Qcm9wb3NhbFN0YXRlEhcKD3BhcnRuZXJfdXNlcl9pZBgDIAEoCRIgChhhY2NlcHRfc2Vjb25kc19yZW1haW5pbmcYBiABKAUSFAoMeW91X2FjY2VwdGVkGAcgASgIEhgKEHBhcnRuZXJfYWNjZXB0ZWQYCCABKAgSEgoKY2FsbF9sZXZlbBgJIAEoBUoECAQQBUoECAUQBlIMcGFydG5lcl93YW50Ug1wYXJ0bmVyX29mZmVyIicKFEdldEFjY2VwdENhcmRSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiRQoVR2V0QWNjZXB0Q2FyZFJlc3BvbnNlEiwKBGNhcmQYASABKAsyHi5wYXJpdHkubWF0Y2hpbmcudjEuQWNjZXB0Q2FyZCJWChVBY2NlcHRQcm9wb3NhbFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRITCgtwcm9wb3NhbF9pZBgCIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAkifwoWQWNjZXB0UHJvcG9zYWxSZXNwb25zZRIwCgVzdGF0ZRgBIAEoDjIhLnBhcml0eS5tYXRjaGluZy52MS5Qcm9wb3NhbFN0YXRlEjMKC3F1ZXVlX3N0YXRlGAIgASgOMh4ucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlU3RhdGUiVwoWRGVjbGluZVByb3Bvc2FsUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhMKC3Byb3Bvc2FsX2lkGAIgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgDIAEoCSKHAQoXRGVjbGluZVByb3Bvc2FsUmVzcG9uc2USMAoFc3RhdGUYASABKA4yIS5wYXJpdHkubWF0Y2hpbmcudjEuUHJvcG9zYWxTdGF0ZRI6ChZkZWNsaW5lX2Nvb2xkb3duX3VudGlsGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCItChpBZG1pbkNsZWFyUGVuYWx0aWVzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIjQKG0FkbWluQ2xlYXJQZW5hbHRpZXNSZXNwb25zZRIVCg1yb3dzX2FmZmVjdGVkGAEgASgFIh8KHUFkbWluQ2xlYXJTdXBwcmVzc2lvbnNSZXF1ZXN0IjcKHkFkbWluQ2xlYXJTdXBwcmVzc2lvbnNSZXNwb25zZRIVCg1yb3dzX2FmZmVjdGVkGAEgASgFIiYKFUFkbWluTGlzdFF1ZXVlUmVxdWVzdBINCgVsaW1pdBgBIAEoBSLNAQoPQWRtaW5RdWV1ZUVudHJ5Eg8KB3VzZXJfaWQYASABKAkSDQoFc3RhdGUYAiABKAkSEwoLY29hcnNlX2FyZWEYAyABKAkSGgoSYWNjZXB0X21pc3Nfc3RyZWFrGAQgASgFEjoKFmRlY2xpbmVfY29vbGRvd25fdW50aWwYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KCWpvaW5lZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiTgoWQWRtaW5MaXN0UXVldWVSZXNwb25zZRI0CgdlbnRyaWVzGAEgAygLMiMucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluUXVldWVFbnRyeSI8ChpOb3RpZnlBY3RpdmVDb250YWN0UmVxdWVzdBIOCgZ1c2VyX2EYASABKAkSDgoGdXNlcl9iGAIgASgJIh0KG05vdGlmeUFjdGl2ZUNvbnRhY3RSZXNwb25zZSI9ChtOb3RpZnlDb250YWN0UmVtb3ZlZFJlcXVlc3QSDgoGdXNlcl9hGAEgASgJEg4KBnVzZXJfYhgCIAEoCSIeChxOb3RpZnlDb250YWN0UmVtb3ZlZFJlc3BvbnNlIi0KC0NvbnRhY3RQYWlyEg4KBnVzZXJfYRgBIAEoCRIOCgZ1c2VyX2IYAiABKAkiWAomQWRtaW5SZXBsYWNlQWN0aXZlQ29udGFjdEJsb2Nrc1JlcXVlc3QSLgoFcGFpcnMYASADKAsyHy5wYXJpdHkubWF0Y2hpbmcudjEuQ29udGFjdFBhaXIiPwonQWRtaW5SZXBsYWNlQWN0aXZlQ29udGFjdEJsb2Nrc1Jlc3BvbnNlEhQKDHJvd3Nfd3JpdHRlbhgBIAEoBSp3CgpRdWV1ZVN0YXRlEhsKF1FVRVVFX1NUQVRFX1VOU1BFQ0lGSUVEEAASFwoTUVVFVUVfU1RBVEVfV0FJVElORxABEhgKFFFVRVVFX1NUQVRFX1BST1BPU0VEEAISGQoVUVVFVUVfU1RBVEVfQ09NTUlUVEVEEAMqogEKDVByb3Bvc2FsU3RhdGUSHgoaUFJPUE9TQUxfU1RBVEVfVU5TUEVDSUZJRUQQABIaChZQUk9QT1NBTF9TVEFURV9QRU5ESU5HEAESHAoYUFJPUE9TQUxfU1RBVEVfQ09NTUlUVEVEEAISGwoXUFJPUE9TQUxfU1RBVEVfREVDTElORUQQAxIaChZQUk9QT1NBTF9TVEFURV9FWFBJUkVEEAQy3Q0KD01hdGNoaW5nU2VydmljZRJFCgRQaW5nEh0ucGFyaXR5LmNvbW1vbi52MS5QaW5nUmVxdWVzdBoeLnBhcml0eS5jb21tb24udjEuUGluZ1Jlc3BvbnNlEl4KC1VzZXJJblF1ZXVlEiYucGFyaXR5Lm1hdGNoaW5nLnYxLlVzZXJJblF1ZXVlUmVxdWVzdBonLnBhcml0eS5tYXRjaGluZy52MS5Vc2VySW5RdWV1ZVJlc3BvbnNlElgKCUpvaW5RdWV1ZRIkLnBhcml0eS5tYXRjaGluZy52MS5Kb2luUXVldWVSZXF1ZXN0GiUucGFyaXR5Lm1hdGNoaW5nLnYxLkpvaW5RdWV1ZVJlc3BvbnNlElsKCkxlYXZlUXVldWUSJS5wYXJpdHkubWF0Y2hpbmcudjEuTGVhdmVRdWV1ZVJlcXVlc3QaJi5wYXJpdHkubWF0Y2hpbmcudjEuTGVhdmVRdWV1ZVJlc3BvbnNlEm0KEFdpZGVuUXVldWVTZWFyY2gSKy5wYXJpdHkubWF0Y2hpbmcudjEuV2lkZW5RdWV1ZVNlYXJjaFJlcXVlc3QaLC5wYXJpdHkubWF0Y2hpbmcudjEuV2lkZW5RdWV1ZVNlYXJjaFJlc3BvbnNlEmcKDkdldFF1ZXVlU3RhdHVzEikucGFyaXR5Lm1hdGNoaW5nLnYxLkdldFF1ZXVlU3RhdHVzUmVxdWVzdBoqLnBhcml0eS5tYXRjaGluZy52MS5HZXRRdWV1ZVN0YXR1c1Jlc3BvbnNlEmcKDlF1ZXVlSGVhcnRiZWF0EikucGFyaXR5Lm1hdGNoaW5nLnYxLlF1ZXVlSGVhcnRiZWF0UmVxdWVzdBoqLnBhcml0eS5tYXRjaGluZy52MS5RdWV1ZUhlYXJ0YmVhdFJlc3BvbnNlEmQKDUdldEFjY2VwdENhcmQSKC5wYXJpdHkubWF0Y2hpbmcudjEuR2V0QWNjZXB0Q2FyZFJlcXVlc3QaKS5wYXJpdHkubWF0Y2hpbmcudjEuR2V0QWNjZXB0Q2FyZFJlc3BvbnNlEmcKDkFjY2VwdFByb3Bvc2FsEikucGFyaXR5Lm1hdGNoaW5nLnYxLkFjY2VwdFByb3Bvc2FsUmVxdWVzdBoqLnBhcml0eS5tYXRjaGluZy52MS5BY2NlcHRQcm9wb3NhbFJlc3BvbnNlEmoKD0RlY2xpbmVQcm9wb3NhbBIqLnBhcml0eS5tYXRjaGluZy52MS5EZWNsaW5lUHJvcG9zYWxSZXF1ZXN0GisucGFyaXR5Lm1hdGNoaW5nLnYxLkRlY2xpbmVQcm9wb3NhbFJlc3BvbnNlEnYKE0FkbWluQ2xlYXJQZW5hbHRpZXMSLi5wYXJpdHkubWF0Y2hpbmcudjEuQWRtaW5DbGVhclBlbmFsdGllc1JlcXVlc3QaLy5wYXJpdHkubWF0Y2hpbmcudjEuQWRtaW5DbGVhclBlbmFsdGllc1Jlc3BvbnNlEn8KFkFkbWluQ2xlYXJTdXBwcmVzc2lvbnMSMS5wYXJpdHkubWF0Y2hpbmcudjEuQWRtaW5DbGVhclN1cHByZXNzaW9uc1JlcXVlc3QaMi5wYXJpdHkubWF0Y2hpbmcudjEuQWRtaW5DbGVhclN1cHByZXNzaW9uc1Jlc3BvbnNlEmcKDkFkbWluTGlzdFF1ZXVlEikucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluTGlzdFF1ZXVlUmVxdWVzdBoqLnBhcml0eS5tYXRjaGluZy52MS5BZG1pbkxpc3RRdWV1ZVJlc3BvbnNlEnYKE05vdGlmeUFjdGl2ZUNvbnRhY3QSLi5wYXJpdHkubWF0Y2hpbmcudjEuTm90aWZ5QWN0aXZlQ29udGFjdFJlcXVlc3QaLy5wYXJpdHkubWF0Y2hpbmcudjEuTm90aWZ5QWN0aXZlQ29udGFjdFJlc3BvbnNlEnkKFE5vdGlmeUNvbnRhY3RSZW1vdmVkEi8ucGFyaXR5Lm1hdGNoaW5nLnYxLk5vdGlmeUNvbnRhY3RSZW1vdmVkUmVxdWVzdBowLnBhcml0eS5tYXRjaGluZy52MS5Ob3RpZnlDb250YWN0UmVtb3ZlZFJlc3BvbnNlEpoBCh9BZG1pblJlcGxhY2VBY3RpdmVDb250YWN0QmxvY2tzEjoucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluUmVwbGFjZUFjdGl2ZUNvbnRhY3RCbG9ja3NSZXF1ZXN0GjsucGFyaXR5Lm1hdGNoaW5nLnYxLkFkbWluUmVwbGFjZUFjdGl2ZUNvbnRhY3RCbG9ja3NSZXNwb25zZULQAQoWY29tLnBhcml0eS5tYXRjaGluZy52MUINTWF0Y2hpbmdQcm90b1ABWj1naXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9tYXRjaGluZy92MTttYXRjaGluZ3YxogIDUE1YqgISUGFyaXR5Lk1hdGNoaW5nLlYxygISUGFyaXR5XE1hdGNoaW5nXFYx4gIeUGFyaXR5XE1hdGNoaW5nXFYxXEdQQk1ldGFkYXRh6gIUUGFyaXR5OjpNYXRjaGluZzo6VjFiBnByb3RvMw", [file_parity_common_v1_common, file_parity_profiles_v1_profiles, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message parity.matching.v1.UserInQueueRequest
@@ -67,7 +66,7 @@ export type JoinQueueRequest = Message<"parity.matching.v1.JoinQueueRequest"> & 
   queueSessionId: string;
 
   /**
-   * When true, matcher ignores soft score (topics/intents) and only enforces hard filters + expression compatibility.
+   * When true, this search only runs in the widest stage until leave/rejoin (per-search widen).
    *
    * @generated from field: bool prefer_soft_match = 3;
    */
@@ -80,6 +79,45 @@ export type JoinQueueRequest = Message<"parity.matching.v1.JoinQueueRequest"> & 
  */
 export const JoinQueueRequestSchema: GenMessage<JoinQueueRequest> = /*@__PURE__*/
   messageDesc(file_parity_matching_v1_matching, 2);
+
+/**
+ * @generated from message parity.matching.v1.WidenQueueSearchRequest
+ */
+export type WidenQueueSearchRequest = Message<"parity.matching.v1.WidenQueueSearchRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.WidenQueueSearchRequest.
+ * Use `create(WidenQueueSearchRequestSchema)` to create a new message.
+ */
+export const WidenQueueSearchRequestSchema: GenMessage<WidenQueueSearchRequest> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 3);
+
+/**
+ * @generated from message parity.matching.v1.WidenQueueSearchResponse
+ */
+export type WidenQueueSearchResponse = Message<"parity.matching.v1.WidenQueueSearchResponse"> & {
+  /**
+   * @generated from field: bool widen_this_search = 1;
+   */
+  widenThisSearch: boolean;
+
+  /**
+   * @generated from field: string search_stage = 2;
+   */
+  searchStage: string;
+};
+
+/**
+ * Describes the message parity.matching.v1.WidenQueueSearchResponse.
+ * Use `create(WidenQueueSearchResponseSchema)` to create a new message.
+ */
+export const WidenQueueSearchResponseSchema: GenMessage<WidenQueueSearchResponse> = /*@__PURE__*/
+  messageDesc(file_parity_matching_v1_matching, 4);
 
 /**
  * @generated from message parity.matching.v1.JoinQueueResponse
@@ -101,7 +139,7 @@ export type JoinQueueResponse = Message<"parity.matching.v1.JoinQueueResponse"> 
  * Use `create(JoinQueueResponseSchema)` to create a new message.
  */
 export const JoinQueueResponseSchema: GenMessage<JoinQueueResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 3);
+  messageDesc(file_parity_matching_v1_matching, 5);
 
 /**
  * @generated from message parity.matching.v1.LeaveQueueRequest
@@ -118,7 +156,7 @@ export type LeaveQueueRequest = Message<"parity.matching.v1.LeaveQueueRequest"> 
  * Use `create(LeaveQueueRequestSchema)` to create a new message.
  */
 export const LeaveQueueRequestSchema: GenMessage<LeaveQueueRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 4);
+  messageDesc(file_parity_matching_v1_matching, 6);
 
 /**
  * @generated from message parity.matching.v1.LeaveQueueResponse
@@ -131,7 +169,7 @@ export type LeaveQueueResponse = Message<"parity.matching.v1.LeaveQueueResponse"
  * Use `create(LeaveQueueResponseSchema)` to create a new message.
  */
 export const LeaveQueueResponseSchema: GenMessage<LeaveQueueResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 5);
+  messageDesc(file_parity_matching_v1_matching, 7);
 
 /**
  * @generated from message parity.matching.v1.GetQueueStatusRequest
@@ -148,7 +186,7 @@ export type GetQueueStatusRequest = Message<"parity.matching.v1.GetQueueStatusRe
  * Use `create(GetQueueStatusRequestSchema)` to create a new message.
  */
 export const GetQueueStatusRequestSchema: GenMessage<GetQueueStatusRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 6);
+  messageDesc(file_parity_matching_v1_matching, 8);
 
 /**
  * @generated from message parity.matching.v1.QueueHeartbeatRequest
@@ -165,7 +203,7 @@ export type QueueHeartbeatRequest = Message<"parity.matching.v1.QueueHeartbeatRe
  * Use `create(QueueHeartbeatRequestSchema)` to create a new message.
  */
 export const QueueHeartbeatRequestSchema: GenMessage<QueueHeartbeatRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 7);
+  messageDesc(file_parity_matching_v1_matching, 9);
 
 /**
  * @generated from message parity.matching.v1.QueueHeartbeatResponse
@@ -178,7 +216,7 @@ export type QueueHeartbeatResponse = Message<"parity.matching.v1.QueueHeartbeatR
  * Use `create(QueueHeartbeatResponseSchema)` to create a new message.
  */
 export const QueueHeartbeatResponseSchema: GenMessage<QueueHeartbeatResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 8);
+  messageDesc(file_parity_matching_v1_matching, 10);
 
 /**
  * @generated from message parity.matching.v1.GetQueueStatusResponse
@@ -244,6 +282,25 @@ export type GetQueueStatusResponse = Message<"parity.matching.v1.GetQueueStatusR
    * @generated from field: bool prefer_soft_match = 11;
    */
   preferSoftMatch: boolean;
+
+  /**
+   * exact | related | anyone
+   *
+   * @generated from field: string search_stage = 12;
+   */
+  searchStage: string;
+
+  /**
+   * @generated from field: int32 seconds_until_next_stage = 13;
+   */
+  secondsUntilNextStage: number;
+
+  /**
+   * When true, relaxation is off for this user (strict search mode).
+   *
+   * @generated from field: bool strict_search = 14;
+   */
+  strictSearch: boolean;
 };
 
 /**
@@ -251,7 +308,7 @@ export type GetQueueStatusResponse = Message<"parity.matching.v1.GetQueueStatusR
  * Use `create(GetQueueStatusResponseSchema)` to create a new message.
  */
 export const GetQueueStatusResponseSchema: GenMessage<GetQueueStatusResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 9);
+  messageDesc(file_parity_matching_v1_matching, 11);
 
 /**
  * Attached to JoinQueue FAILED_PRECONDITION when still in decline cooldown.
@@ -270,7 +327,7 @@ export type CooldownActiveError = Message<"parity.matching.v1.CooldownActiveErro
  * Use `create(CooldownActiveErrorSchema)` to create a new message.
  */
 export const CooldownActiveErrorSchema: GenMessage<CooldownActiveError> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 10);
+  messageDesc(file_parity_matching_v1_matching, 12);
 
 /**
  * @generated from message parity.matching.v1.AcceptCard
@@ -292,16 +349,6 @@ export type AcceptCard = Message<"parity.matching.v1.AcceptCard"> & {
   partnerUserId: string;
 
   /**
-   * @generated from field: parity.profiles.v1.ExpressionPreset partner_want = 4;
-   */
-  partnerWant: ExpressionPreset;
-
-  /**
-   * @generated from field: parity.profiles.v1.ExpressionPreset partner_offer = 5;
-   */
-  partnerOffer: ExpressionPreset;
-
-  /**
    * @generated from field: int32 accept_seconds_remaining = 6;
    */
   acceptSecondsRemaining: number;
@@ -315,6 +362,13 @@ export type AcceptCard = Message<"parity.matching.v1.AcceptCard"> & {
    * @generated from field: bool partner_accepted = 8;
    */
   partnerAccepted: boolean;
+
+  /**
+   * Negotiated call level (min of both): 1 text, 2 voice, 3 full.
+   *
+   * @generated from field: int32 call_level = 9;
+   */
+  callLevel: number;
 };
 
 /**
@@ -322,7 +376,7 @@ export type AcceptCard = Message<"parity.matching.v1.AcceptCard"> & {
  * Use `create(AcceptCardSchema)` to create a new message.
  */
 export const AcceptCardSchema: GenMessage<AcceptCard> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 11);
+  messageDesc(file_parity_matching_v1_matching, 13);
 
 /**
  * @generated from message parity.matching.v1.GetAcceptCardRequest
@@ -339,7 +393,7 @@ export type GetAcceptCardRequest = Message<"parity.matching.v1.GetAcceptCardRequ
  * Use `create(GetAcceptCardRequestSchema)` to create a new message.
  */
 export const GetAcceptCardRequestSchema: GenMessage<GetAcceptCardRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 12);
+  messageDesc(file_parity_matching_v1_matching, 14);
 
 /**
  * @generated from message parity.matching.v1.GetAcceptCardResponse
@@ -356,7 +410,7 @@ export type GetAcceptCardResponse = Message<"parity.matching.v1.GetAcceptCardRes
  * Use `create(GetAcceptCardResponseSchema)` to create a new message.
  */
 export const GetAcceptCardResponseSchema: GenMessage<GetAcceptCardResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 13);
+  messageDesc(file_parity_matching_v1_matching, 15);
 
 /**
  * @generated from message parity.matching.v1.AcceptProposalRequest
@@ -383,7 +437,7 @@ export type AcceptProposalRequest = Message<"parity.matching.v1.AcceptProposalRe
  * Use `create(AcceptProposalRequestSchema)` to create a new message.
  */
 export const AcceptProposalRequestSchema: GenMessage<AcceptProposalRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 14);
+  messageDesc(file_parity_matching_v1_matching, 16);
 
 /**
  * @generated from message parity.matching.v1.AcceptProposalResponse
@@ -405,7 +459,7 @@ export type AcceptProposalResponse = Message<"parity.matching.v1.AcceptProposalR
  * Use `create(AcceptProposalResponseSchema)` to create a new message.
  */
 export const AcceptProposalResponseSchema: GenMessage<AcceptProposalResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 15);
+  messageDesc(file_parity_matching_v1_matching, 17);
 
 /**
  * @generated from message parity.matching.v1.DeclineProposalRequest
@@ -432,7 +486,7 @@ export type DeclineProposalRequest = Message<"parity.matching.v1.DeclineProposal
  * Use `create(DeclineProposalRequestSchema)` to create a new message.
  */
 export const DeclineProposalRequestSchema: GenMessage<DeclineProposalRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 16);
+  messageDesc(file_parity_matching_v1_matching, 18);
 
 /**
  * @generated from message parity.matching.v1.DeclineProposalResponse
@@ -454,7 +508,7 @@ export type DeclineProposalResponse = Message<"parity.matching.v1.DeclineProposa
  * Use `create(DeclineProposalResponseSchema)` to create a new message.
  */
 export const DeclineProposalResponseSchema: GenMessage<DeclineProposalResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 17);
+  messageDesc(file_parity_matching_v1_matching, 19);
 
 /**
  * @generated from message parity.matching.v1.AdminClearPenaltiesRequest
@@ -473,7 +527,7 @@ export type AdminClearPenaltiesRequest = Message<"parity.matching.v1.AdminClearP
  * Use `create(AdminClearPenaltiesRequestSchema)` to create a new message.
  */
 export const AdminClearPenaltiesRequestSchema: GenMessage<AdminClearPenaltiesRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 18);
+  messageDesc(file_parity_matching_v1_matching, 20);
 
 /**
  * @generated from message parity.matching.v1.AdminClearPenaltiesResponse
@@ -490,7 +544,7 @@ export type AdminClearPenaltiesResponse = Message<"parity.matching.v1.AdminClear
  * Use `create(AdminClearPenaltiesResponseSchema)` to create a new message.
  */
 export const AdminClearPenaltiesResponseSchema: GenMessage<AdminClearPenaltiesResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 19);
+  messageDesc(file_parity_matching_v1_matching, 21);
 
 /**
  * @generated from message parity.matching.v1.AdminClearSuppressionsRequest
@@ -503,7 +557,7 @@ export type AdminClearSuppressionsRequest = Message<"parity.matching.v1.AdminCle
  * Use `create(AdminClearSuppressionsRequestSchema)` to create a new message.
  */
 export const AdminClearSuppressionsRequestSchema: GenMessage<AdminClearSuppressionsRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 20);
+  messageDesc(file_parity_matching_v1_matching, 22);
 
 /**
  * @generated from message parity.matching.v1.AdminClearSuppressionsResponse
@@ -520,7 +574,7 @@ export type AdminClearSuppressionsResponse = Message<"parity.matching.v1.AdminCl
  * Use `create(AdminClearSuppressionsResponseSchema)` to create a new message.
  */
 export const AdminClearSuppressionsResponseSchema: GenMessage<AdminClearSuppressionsResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 21);
+  messageDesc(file_parity_matching_v1_matching, 23);
 
 /**
  * @generated from message parity.matching.v1.AdminListQueueRequest
@@ -537,7 +591,7 @@ export type AdminListQueueRequest = Message<"parity.matching.v1.AdminListQueueRe
  * Use `create(AdminListQueueRequestSchema)` to create a new message.
  */
 export const AdminListQueueRequestSchema: GenMessage<AdminListQueueRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 22);
+  messageDesc(file_parity_matching_v1_matching, 24);
 
 /**
  * @generated from message parity.matching.v1.AdminQueueEntry
@@ -579,7 +633,7 @@ export type AdminQueueEntry = Message<"parity.matching.v1.AdminQueueEntry"> & {
  * Use `create(AdminQueueEntrySchema)` to create a new message.
  */
 export const AdminQueueEntrySchema: GenMessage<AdminQueueEntry> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 23);
+  messageDesc(file_parity_matching_v1_matching, 25);
 
 /**
  * @generated from message parity.matching.v1.AdminListQueueResponse
@@ -596,7 +650,7 @@ export type AdminListQueueResponse = Message<"parity.matching.v1.AdminListQueueR
  * Use `create(AdminListQueueResponseSchema)` to create a new message.
  */
 export const AdminListQueueResponseSchema: GenMessage<AdminListQueueResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 24);
+  messageDesc(file_parity_matching_v1_matching, 26);
 
 /**
  * @generated from message parity.matching.v1.NotifyActiveContactRequest
@@ -618,7 +672,7 @@ export type NotifyActiveContactRequest = Message<"parity.matching.v1.NotifyActiv
  * Use `create(NotifyActiveContactRequestSchema)` to create a new message.
  */
 export const NotifyActiveContactRequestSchema: GenMessage<NotifyActiveContactRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 25);
+  messageDesc(file_parity_matching_v1_matching, 27);
 
 /**
  * @generated from message parity.matching.v1.NotifyActiveContactResponse
@@ -631,7 +685,7 @@ export type NotifyActiveContactResponse = Message<"parity.matching.v1.NotifyActi
  * Use `create(NotifyActiveContactResponseSchema)` to create a new message.
  */
 export const NotifyActiveContactResponseSchema: GenMessage<NotifyActiveContactResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 26);
+  messageDesc(file_parity_matching_v1_matching, 28);
 
 /**
  * @generated from message parity.matching.v1.NotifyContactRemovedRequest
@@ -653,7 +707,7 @@ export type NotifyContactRemovedRequest = Message<"parity.matching.v1.NotifyCont
  * Use `create(NotifyContactRemovedRequestSchema)` to create a new message.
  */
 export const NotifyContactRemovedRequestSchema: GenMessage<NotifyContactRemovedRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 27);
+  messageDesc(file_parity_matching_v1_matching, 29);
 
 /**
  * @generated from message parity.matching.v1.NotifyContactRemovedResponse
@@ -666,7 +720,7 @@ export type NotifyContactRemovedResponse = Message<"parity.matching.v1.NotifyCon
  * Use `create(NotifyContactRemovedResponseSchema)` to create a new message.
  */
 export const NotifyContactRemovedResponseSchema: GenMessage<NotifyContactRemovedResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 28);
+  messageDesc(file_parity_matching_v1_matching, 30);
 
 /**
  * @generated from message parity.matching.v1.ContactPair
@@ -688,7 +742,7 @@ export type ContactPair = Message<"parity.matching.v1.ContactPair"> & {
  * Use `create(ContactPairSchema)` to create a new message.
  */
 export const ContactPairSchema: GenMessage<ContactPair> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 29);
+  messageDesc(file_parity_matching_v1_matching, 31);
 
 /**
  * @generated from message parity.matching.v1.AdminReplaceActiveContactBlocksRequest
@@ -705,7 +759,7 @@ export type AdminReplaceActiveContactBlocksRequest = Message<"parity.matching.v1
  * Use `create(AdminReplaceActiveContactBlocksRequestSchema)` to create a new message.
  */
 export const AdminReplaceActiveContactBlocksRequestSchema: GenMessage<AdminReplaceActiveContactBlocksRequest> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 30);
+  messageDesc(file_parity_matching_v1_matching, 32);
 
 /**
  * @generated from message parity.matching.v1.AdminReplaceActiveContactBlocksResponse
@@ -722,7 +776,7 @@ export type AdminReplaceActiveContactBlocksResponse = Message<"parity.matching.v
  * Use `create(AdminReplaceActiveContactBlocksResponseSchema)` to create a new message.
  */
 export const AdminReplaceActiveContactBlocksResponseSchema: GenMessage<AdminReplaceActiveContactBlocksResponse> = /*@__PURE__*/
-  messageDesc(file_parity_matching_v1_matching, 31);
+  messageDesc(file_parity_matching_v1_matching, 33);
 
 /**
  * @generated from enum parity.matching.v1.QueueState
@@ -826,6 +880,16 @@ export const MatchingService: GenService<{
     methodKind: "unary";
     input: typeof LeaveQueueRequestSchema;
     output: typeof LeaveQueueResponseSchema;
+  },
+  /**
+   * Sets prefer_soft_match on the current waiting entry only (does not change saved profile).
+   *
+   * @generated from rpc parity.matching.v1.MatchingService.WidenQueueSearch
+   */
+  widenQueueSearch: {
+    methodKind: "unary";
+    input: typeof WidenQueueSearchRequestSchema;
+    output: typeof WidenQueueSearchResponseSchema;
   },
   /**
    * @generated from rpc parity.matching.v1.MatchingService.GetQueueStatus

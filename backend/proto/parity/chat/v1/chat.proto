@@ -76,6 +76,8 @@ message EnsureThreadFromMutualLikeRequest {
   string user_a = 2;
   string user_b = 3;
   string idempotency_key = 4;
+  string source_low = 5;
+  string source_high = 6;
 }
 
 message EnsureThreadFromMutualLikeResponse {

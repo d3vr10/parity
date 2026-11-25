@@ -525,6 +525,8 @@ type EnsureThreadFromMutualLikeRequest struct {
 	UserA          string                 `protobuf:"bytes,2,opt,name=user_a,json=userA,proto3" json:"user_a,omitempty"`
 	UserB          string                 `protobuf:"bytes,3,opt,name=user_b,json=userB,proto3" json:"user_b,omitempty"`
 	IdempotencyKey string                 `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	SourceLow      string                 `protobuf:"bytes,5,opt,name=source_low,json=sourceLow,proto3" json:"source_low,omitempty"`
+	SourceHigh     string                 `protobuf:"bytes,6,opt,name=source_high,json=sourceHigh,proto3" json:"source_high,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -583,6 +585,20 @@ func (x *EnsureThreadFromMutualLikeRequest) GetUserB() string {
 func (x *EnsureThreadFromMutualLikeRequest) GetIdempotencyKey() string {
 	if x != nil {
 		return x.IdempotencyKey
+	}
+	return ""
+}
+
+func (x *EnsureThreadFromMutualLikeRequest) GetSourceLow() string {
+	if x != nil {
+		return x.SourceLow
+	}
+	return ""
+}
+
+func (x *EnsureThreadFromMutualLikeRequest) GetSourceHigh() string {
+	if x != nil {
+		return x.SourceHigh
 	}
 	return ""
 }
@@ -1794,12 +1810,16 @@ const file_parity_chat_v1_chat_proto_rawDesc = "" +
 	"\x06user_a\x18\x01 \x01(\tR\x05userA\x12\x15\n" +
 	"\x06user_b\x18\x02 \x01(\tR\x05userB\"1\n" +
 	"\x13AreContactsResponse\x12\x1a\n" +
-	"\bcontacts\x18\x01 \x01(\bR\bcontacts\"\x93\x01\n" +
+	"\bcontacts\x18\x01 \x01(\bR\bcontacts\"\xd3\x01\n" +
 	"!EnsureThreadFromMutualLikeRequest\x12\x17\n" +
 	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x15\n" +
 	"\x06user_a\x18\x02 \x01(\tR\x05userA\x12\x15\n" +
 	"\x06user_b\x18\x03 \x01(\tR\x05userB\x12'\n" +
-	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"A\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\x12\x1d\n" +
+	"\n" +
+	"source_low\x18\x05 \x01(\tR\tsourceLow\x12\x1f\n" +
+	"\vsource_high\x18\x06 \x01(\tR\n" +
+	"sourceHigh\"A\n" +
 	"\"EnsureThreadFromMutualLikeResponse\x12\x1b\n" +
 	"\tthread_id\x18\x01 \x01(\tR\bthreadId\"\xad\x01\n" +
 	"\fContactEntry\x12\x1d\n" +

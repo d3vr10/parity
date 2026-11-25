@@ -127,6 +127,59 @@ func (Decision) EnumDescriptor() ([]byte, []int) {
 	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{1}
 }
 
+// Post-call crew resolution (both learn at once when resolved).
+type CrewResolution int32
+
+const (
+	CrewResolution_CREW_RESOLUTION_UNSPECIFIED CrewResolution = 0
+	CrewResolution_CREW_RESOLUTION_PENDING     CrewResolution = 1
+	CrewResolution_CREW_RESOLUTION_MUTUAL      CrewResolution = 2
+	CrewResolution_CREW_RESOLUTION_NO_MUTUAL   CrewResolution = 3
+)
+
+// Enum value maps for CrewResolution.
+var (
+	CrewResolution_name = map[int32]string{
+		0: "CREW_RESOLUTION_UNSPECIFIED",
+		1: "CREW_RESOLUTION_PENDING",
+		2: "CREW_RESOLUTION_MUTUAL",
+		3: "CREW_RESOLUTION_NO_MUTUAL",
+	}
+	CrewResolution_value = map[string]int32{
+		"CREW_RESOLUTION_UNSPECIFIED": 0,
+		"CREW_RESOLUTION_PENDING":     1,
+		"CREW_RESOLUTION_MUTUAL":      2,
+		"CREW_RESOLUTION_NO_MUTUAL":   3,
+	}
+)
+
+func (x CrewResolution) Enum() *CrewResolution {
+	p := new(CrewResolution)
+	*p = x
+	return p
+}
+
+func (x CrewResolution) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CrewResolution) Descriptor() protoreflect.EnumDescriptor {
+	return file_parity_calls_v1_calls_proto_enumTypes[2].Descriptor()
+}
+
+func (CrewResolution) Type() protoreflect.EnumType {
+	return &file_parity_calls_v1_calls_proto_enumTypes[2]
+}
+
+func (x CrewResolution) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CrewResolution.Descriptor instead.
+func (CrewResolution) EnumDescriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{2}
+}
+
 type GetTurnCredentialsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
@@ -811,7 +864,7 @@ func (x *SubmitDecisionRequest) GetIdempotencyKey() string {
 type SubmitDecisionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	State         CallState              `protobuf:"varint,1,opt,name=state,proto3,enum=parity.calls.v1.CallState" json:"state,omitempty"`
-	MutualLike    bool                   `protobuf:"varint,2,opt,name=mutual_like,json=mutualLike,proto3" json:"mutual_like,omitempty"`
+	Recorded      bool                   `protobuf:"varint,3,opt,name=recorded,proto3" json:"recorded,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -853,9 +906,210 @@ func (x *SubmitDecisionResponse) GetState() CallState {
 	return CallState_CALL_STATE_UNSPECIFIED
 }
 
-func (x *SubmitDecisionResponse) GetMutualLike() bool {
+func (x *SubmitDecisionResponse) GetRecorded() bool {
 	if x != nil {
-		return x.MutualLike
+		return x.Recorded
+	}
+	return false
+}
+
+type SetEarlyLikeRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	CallId string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// true = set early like, false = clear (toggle off).
+	Liked         bool `protobuf:"varint,3,opt,name=liked,proto3" json:"liked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetEarlyLikeRequest) Reset() {
+	*x = SetEarlyLikeRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetEarlyLikeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetEarlyLikeRequest) ProtoMessage() {}
+
+func (x *SetEarlyLikeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetEarlyLikeRequest.ProtoReflect.Descriptor instead.
+func (*SetEarlyLikeRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *SetEarlyLikeRequest) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *SetEarlyLikeRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SetEarlyLikeRequest) GetLiked() bool {
+	if x != nil {
+		return x.Liked
+	}
+	return false
+}
+
+type SetEarlyLikeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EarlyLike     bool                   `protobuf:"varint,1,opt,name=early_like,json=earlyLike,proto3" json:"early_like,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetEarlyLikeResponse) Reset() {
+	*x = SetEarlyLikeResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetEarlyLikeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetEarlyLikeResponse) ProtoMessage() {}
+
+func (x *SetEarlyLikeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetEarlyLikeResponse.ProtoReflect.Descriptor instead.
+func (*SetEarlyLikeResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *SetEarlyLikeResponse) GetEarlyLike() bool {
+	if x != nil {
+		return x.EarlyLike
+	}
+	return false
+}
+
+type GetMyEarlyLikeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CallId        string                 `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyEarlyLikeRequest) Reset() {
+	*x = GetMyEarlyLikeRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyEarlyLikeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyEarlyLikeRequest) ProtoMessage() {}
+
+func (x *GetMyEarlyLikeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyEarlyLikeRequest.ProtoReflect.Descriptor instead.
+func (*GetMyEarlyLikeRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetMyEarlyLikeRequest) GetCallId() string {
+	if x != nil {
+		return x.CallId
+	}
+	return ""
+}
+
+func (x *GetMyEarlyLikeRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetMyEarlyLikeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EarlyLike     bool                   `protobuf:"varint,1,opt,name=early_like,json=earlyLike,proto3" json:"early_like,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMyEarlyLikeResponse) Reset() {
+	*x = GetMyEarlyLikeResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMyEarlyLikeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMyEarlyLikeResponse) ProtoMessage() {}
+
+func (x *GetMyEarlyLikeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMyEarlyLikeResponse.ProtoReflect.Descriptor instead.
+func (*GetMyEarlyLikeResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *GetMyEarlyLikeResponse) GetEarlyLike() bool {
+	if x != nil {
+		return x.EarlyLike
 	}
 	return false
 }
@@ -870,7 +1124,7 @@ type GetCallStateRequest struct {
 
 func (x *GetCallStateRequest) Reset() {
 	*x = GetCallStateRequest{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[12]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -882,7 +1136,7 @@ func (x *GetCallStateRequest) String() string {
 func (*GetCallStateRequest) ProtoMessage() {}
 
 func (x *GetCallStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[12]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -895,7 +1149,7 @@ func (x *GetCallStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCallStateRequest.ProtoReflect.Descriptor instead.
 func (*GetCallStateRequest) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{12}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetCallStateRequest) GetCallId() string {
@@ -916,15 +1170,18 @@ type GetCallStateResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	State            CallState              `protobuf:"varint,1,opt,name=state,proto3,enum=parity.calls.v1.CallState" json:"state,omitempty"`
 	LikeWindowEndsAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=like_window_ends_at,json=likeWindowEndsAt,proto3" json:"like_window_ends_at,omitempty"`
-	YourDecision     Decision               `protobuf:"varint,3,opt,name=your_decision,json=yourDecision,proto3,enum=parity.calls.v1.Decision" json:"your_decision,omitempty"`
-	PartnerDecision  Decision               `protobuf:"varint,4,opt,name=partner_decision,json=partnerDecision,proto3,enum=parity.calls.v1.Decision" json:"partner_decision,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Final decision after explicit SubmitDecision (not early like).
+	YourDecision  Decision       `protobuf:"varint,3,opt,name=your_decision,json=yourDecision,proto3,enum=parity.calls.v1.Decision" json:"your_decision,omitempty"`
+	EarlyLike     bool           `protobuf:"varint,5,opt,name=early_like,json=earlyLike,proto3" json:"early_like,omitempty"`
+	Resolution    CrewResolution `protobuf:"varint,6,opt,name=resolution,proto3,enum=parity.calls.v1.CrewResolution" json:"resolution,omitempty"`
+	DecisionFinal bool           `protobuf:"varint,7,opt,name=decision_final,json=decisionFinal,proto3" json:"decision_final,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetCallStateResponse) Reset() {
 	*x = GetCallStateResponse{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[13]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -936,7 +1193,7 @@ func (x *GetCallStateResponse) String() string {
 func (*GetCallStateResponse) ProtoMessage() {}
 
 func (x *GetCallStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[13]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -949,7 +1206,7 @@ func (x *GetCallStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCallStateResponse.ProtoReflect.Descriptor instead.
 func (*GetCallStateResponse) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{13}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetCallStateResponse) GetState() CallState {
@@ -973,11 +1230,25 @@ func (x *GetCallStateResponse) GetYourDecision() Decision {
 	return Decision_DECISION_UNSPECIFIED
 }
 
-func (x *GetCallStateResponse) GetPartnerDecision() Decision {
+func (x *GetCallStateResponse) GetEarlyLike() bool {
 	if x != nil {
-		return x.PartnerDecision
+		return x.EarlyLike
 	}
-	return Decision_DECISION_UNSPECIFIED
+	return false
+}
+
+func (x *GetCallStateResponse) GetResolution() CrewResolution {
+	if x != nil {
+		return x.Resolution
+	}
+	return CrewResolution_CREW_RESOLUTION_UNSPECIFIED
+}
+
+func (x *GetCallStateResponse) GetDecisionFinal() bool {
+	if x != nil {
+		return x.DecisionFinal
+	}
+	return false
 }
 
 type MintResumeTokenRequest struct {
@@ -990,7 +1261,7 @@ type MintResumeTokenRequest struct {
 
 func (x *MintResumeTokenRequest) Reset() {
 	*x = MintResumeTokenRequest{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[14]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1002,7 +1273,7 @@ func (x *MintResumeTokenRequest) String() string {
 func (*MintResumeTokenRequest) ProtoMessage() {}
 
 func (x *MintResumeTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[14]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1015,7 +1286,7 @@ func (x *MintResumeTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MintResumeTokenRequest.ProtoReflect.Descriptor instead.
 func (*MintResumeTokenRequest) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{14}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *MintResumeTokenRequest) GetCallId() string {
@@ -1042,7 +1313,7 @@ type MintResumeTokenResponse struct {
 
 func (x *MintResumeTokenResponse) Reset() {
 	*x = MintResumeTokenResponse{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[15]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1054,7 +1325,7 @@ func (x *MintResumeTokenResponse) String() string {
 func (*MintResumeTokenResponse) ProtoMessage() {}
 
 func (x *MintResumeTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[15]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1067,7 +1338,7 @@ func (x *MintResumeTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MintResumeTokenResponse.ProtoReflect.Descriptor instead.
 func (*MintResumeTokenResponse) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{15}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *MintResumeTokenResponse) GetToken() string {
@@ -1093,7 +1364,7 @@ type RedeemResumeTokenRequest struct {
 
 func (x *RedeemResumeTokenRequest) Reset() {
 	*x = RedeemResumeTokenRequest{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[16]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +1376,7 @@ func (x *RedeemResumeTokenRequest) String() string {
 func (*RedeemResumeTokenRequest) ProtoMessage() {}
 
 func (x *RedeemResumeTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[16]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1118,7 +1389,7 @@ func (x *RedeemResumeTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedeemResumeTokenRequest.ProtoReflect.Descriptor instead.
 func (*RedeemResumeTokenRequest) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{16}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *RedeemResumeTokenRequest) GetToken() string {
@@ -1140,7 +1411,7 @@ type RedeemResumeTokenResponse struct {
 
 func (x *RedeemResumeTokenResponse) Reset() {
 	*x = RedeemResumeTokenResponse{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[17]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1152,7 +1423,7 @@ func (x *RedeemResumeTokenResponse) String() string {
 func (*RedeemResumeTokenResponse) ProtoMessage() {}
 
 func (x *RedeemResumeTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[17]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1165,7 +1436,7 @@ func (x *RedeemResumeTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedeemResumeTokenResponse.ProtoReflect.Descriptor instead.
 func (*RedeemResumeTokenResponse) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{17}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RedeemResumeTokenResponse) GetCallId() string {
@@ -1205,7 +1476,7 @@ type HasActiveCallRequest struct {
 
 func (x *HasActiveCallRequest) Reset() {
 	*x = HasActiveCallRequest{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[18]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1217,7 +1488,7 @@ func (x *HasActiveCallRequest) String() string {
 func (*HasActiveCallRequest) ProtoMessage() {}
 
 func (x *HasActiveCallRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[18]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1230,7 +1501,7 @@ func (x *HasActiveCallRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HasActiveCallRequest.ProtoReflect.Descriptor instead.
 func (*HasActiveCallRequest) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{18}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *HasActiveCallRequest) GetUserId() string {
@@ -1249,7 +1520,7 @@ type HasActiveCallResponse struct {
 
 func (x *HasActiveCallResponse) Reset() {
 	*x = HasActiveCallResponse{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[19]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1261,7 +1532,7 @@ func (x *HasActiveCallResponse) String() string {
 func (*HasActiveCallResponse) ProtoMessage() {}
 
 func (x *HasActiveCallResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[19]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1274,7 +1545,7 @@ func (x *HasActiveCallResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HasActiveCallResponse.ProtoReflect.Descriptor instead.
 func (*HasActiveCallResponse) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{19}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *HasActiveCallResponse) GetActive() bool {
@@ -1298,7 +1569,7 @@ type ReportQualitySummaryRequest struct {
 
 func (x *ReportQualitySummaryRequest) Reset() {
 	*x = ReportQualitySummaryRequest{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[20]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1310,7 +1581,7 @@ func (x *ReportQualitySummaryRequest) String() string {
 func (*ReportQualitySummaryRequest) ProtoMessage() {}
 
 func (x *ReportQualitySummaryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[20]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1323,7 +1594,7 @@ func (x *ReportQualitySummaryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportQualitySummaryRequest.ProtoReflect.Descriptor instead.
 func (*ReportQualitySummaryRequest) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{20}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ReportQualitySummaryRequest) GetCallId() string {
@@ -1376,7 +1647,7 @@ type ReportQualitySummaryResponse struct {
 
 func (x *ReportQualitySummaryResponse) Reset() {
 	*x = ReportQualitySummaryResponse{}
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[21]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1388,7 +1659,7 @@ func (x *ReportQualitySummaryResponse) String() string {
 func (*ReportQualitySummaryResponse) ProtoMessage() {}
 
 func (x *ReportQualitySummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_parity_calls_v1_calls_proto_msgTypes[21]
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1401,7 +1672,95 @@ func (x *ReportQualitySummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportQualitySummaryResponse.ProtoReflect.Descriptor instead.
 func (*ReportQualitySummaryResponse) Descriptor() ([]byte, []int) {
-	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{21}
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{25}
+}
+
+type ClearLikeDecisionsForPairRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserA         string                 `protobuf:"bytes,1,opt,name=user_a,json=userA,proto3" json:"user_a,omitempty"`
+	UserB         string                 `protobuf:"bytes,2,opt,name=user_b,json=userB,proto3" json:"user_b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClearLikeDecisionsForPairRequest) Reset() {
+	*x = ClearLikeDecisionsForPairRequest{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClearLikeDecisionsForPairRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClearLikeDecisionsForPairRequest) ProtoMessage() {}
+
+func (x *ClearLikeDecisionsForPairRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClearLikeDecisionsForPairRequest.ProtoReflect.Descriptor instead.
+func (*ClearLikeDecisionsForPairRequest) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ClearLikeDecisionsForPairRequest) GetUserA() string {
+	if x != nil {
+		return x.UserA
+	}
+	return ""
+}
+
+func (x *ClearLikeDecisionsForPairRequest) GetUserB() string {
+	if x != nil {
+		return x.UserB
+	}
+	return ""
+}
+
+type ClearLikeDecisionsForPairResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClearLikeDecisionsForPairResponse) Reset() {
+	*x = ClearLikeDecisionsForPairResponse{}
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClearLikeDecisionsForPairResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClearLikeDecisionsForPairResponse) ProtoMessage() {}
+
+func (x *ClearLikeDecisionsForPairResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_parity_calls_v1_calls_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClearLikeDecisionsForPairResponse.ProtoReflect.Descriptor instead.
+func (*ClearLikeDecisionsForPairResponse) Descriptor() ([]byte, []int) {
+	return file_parity_calls_v1_calls_proto_rawDescGZIP(), []int{27}
 }
 
 var File_parity_calls_v1_calls_proto protoreflect.FileDescriptor
@@ -1458,19 +1817,36 @@ const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x125\n" +
 	"\bdecision\x18\x03 \x01(\x0e2\x19.parity.calls.v1.DecisionR\bdecision\x12'\n" +
-	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"k\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"y\n" +
 	"\x16SubmitDecisionResponse\x120\n" +
-	"\x05state\x18\x01 \x01(\x0e2\x1a.parity.calls.v1.CallStateR\x05state\x12\x1f\n" +
-	"\vmutual_like\x18\x02 \x01(\bR\n" +
-	"mutualLike\"G\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1a.parity.calls.v1.CallStateR\x05state\x12\x1a\n" +
+	"\brecorded\x18\x03 \x01(\bR\brecordedJ\x04\b\x02\x10\x03R\vmutual_like\"]\n" +
+	"\x13SetEarlyLikeRequest\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x14\n" +
+	"\x05liked\x18\x03 \x01(\bR\x05liked\"5\n" +
+	"\x14SetEarlyLikeResponse\x12\x1d\n" +
+	"\n" +
+	"early_like\x18\x01 \x01(\bR\tearlyLike\"I\n" +
+	"\x15GetMyEarlyLikeRequest\x12\x17\n" +
+	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"7\n" +
+	"\x16GetMyEarlyLikeResponse\x12\x1d\n" +
+	"\n" +
+	"early_like\x18\x01 \x01(\bR\tearlyLike\"G\n" +
 	"\x13GetCallStateRequest\x12\x17\n" +
 	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x99\x02\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\xf2\x02\n" +
 	"\x14GetCallStateResponse\x120\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1a.parity.calls.v1.CallStateR\x05state\x12I\n" +
 	"\x13like_window_ends_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x10likeWindowEndsAt\x12>\n" +
-	"\ryour_decision\x18\x03 \x01(\x0e2\x19.parity.calls.v1.DecisionR\fyourDecision\x12D\n" +
-	"\x10partner_decision\x18\x04 \x01(\x0e2\x19.parity.calls.v1.DecisionR\x0fpartnerDecision\"J\n" +
+	"\ryour_decision\x18\x03 \x01(\x0e2\x19.parity.calls.v1.DecisionR\fyourDecision\x12\x1d\n" +
+	"\n" +
+	"early_like\x18\x05 \x01(\bR\tearlyLike\x12?\n" +
+	"\n" +
+	"resolution\x18\x06 \x01(\x0e2\x1f.parity.calls.v1.CrewResolutionR\n" +
+	"resolution\x12%\n" +
+	"\x0edecision_final\x18\a \x01(\bR\rdecisionFinalJ\x04\b\x04\x10\x05R\x10partner_decision\"J\n" +
 	"\x16MintResumeTokenRequest\x12\x17\n" +
 	"\acall_id\x18\x01 \x01(\tR\x06callId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"j\n" +
@@ -1496,7 +1872,11 @@ const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\x12packet_loss_bucket\x18\x04 \x01(\tR\x10packetLossBucket\x12\x19\n" +
 	"\bice_path\x18\x05 \x01(\tR\aicePath\x12*\n" +
 	"\x11setup_time_bucket\x18\x06 \x01(\tR\x0fsetupTimeBucket\"\x1e\n" +
-	"\x1cReportQualitySummaryResponse*\x83\x01\n" +
+	"\x1cReportQualitySummaryResponse\"P\n" +
+	" ClearLikeDecisionsForPairRequest\x12\x15\n" +
+	"\x06user_a\x18\x01 \x01(\tR\x05userA\x12\x15\n" +
+	"\x06user_b\x18\x02 \x01(\tR\x05userB\"#\n" +
+	"!ClearLikeDecisionsForPairResponse*\x83\x01\n" +
 	"\tCallState\x12\x1a\n" +
 	"\x16CALL_STATE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12CALL_STATE_PENDING\x10\x01\x12\x15\n" +
@@ -1506,7 +1886,12 @@ const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\bDecision\x12\x18\n" +
 	"\x14DECISION_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rDECISION_LIKE\x10\x01\x12\x11\n" +
-	"\rDECISION_PASS\x10\x022\x9b\r\n" +
+	"\rDECISION_PASS\x10\x02*\x89\x01\n" +
+	"\x0eCrewResolution\x12\x1f\n" +
+	"\x1bCREW_RESOLUTION_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17CREW_RESOLUTION_PENDING\x10\x01\x12\x1a\n" +
+	"\x16CREW_RESOLUTION_MUTUAL\x10\x02\x12\x1d\n" +
+	"\x19CREW_RESOLUTION_NO_MUTUAL\x10\x032\xe0\x0f\n" +
 	"\fCallsService\x12E\n" +
 	"\x04Ping\x12\x1d.parity.common.v1.PingRequest\x1a\x1e.parity.common.v1.PingResponse\x12m\n" +
 	"\x12GetTurnCredentials\x12*.parity.calls.v1.GetTurnCredentialsRequest\x1a+.parity.calls.v1.GetTurnCredentialsResponse\x12_\n" +
@@ -1515,6 +1900,8 @@ const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\x0fReportConnected\x12'.parity.calls.v1.ReportConnectedRequest\x1a(.parity.calls.v1.ReportConnectedResponse\x12L\n" +
 	"\aEndCall\x12\x1f.parity.calls.v1.EndCallRequest\x1a .parity.calls.v1.EndCallResponse\x12a\n" +
 	"\x0eSubmitDecision\x12&.parity.calls.v1.SubmitDecisionRequest\x1a'.parity.calls.v1.SubmitDecisionResponse\x12[\n" +
+	"\fSetEarlyLike\x12$.parity.calls.v1.SetEarlyLikeRequest\x1a%.parity.calls.v1.SetEarlyLikeResponse\x12a\n" +
+	"\x0eGetMyEarlyLike\x12&.parity.calls.v1.GetMyEarlyLikeRequest\x1a'.parity.calls.v1.GetMyEarlyLikeResponse\x12[\n" +
 	"\fGetCallState\x12$.parity.calls.v1.GetCallStateRequest\x1a%.parity.calls.v1.GetCallStateResponse\x12d\n" +
 	"\x0fMintResumeToken\x12'.parity.calls.v1.MintResumeTokenRequest\x1a(.parity.calls.v1.MintResumeTokenResponse\x12j\n" +
 	"\x11RedeemResumeToken\x12).parity.calls.v1.RedeemResumeTokenRequest\x1a*.parity.calls.v1.RedeemResumeTokenResponse\x12j\n" +
@@ -1524,7 +1911,8 @@ const file_parity_calls_v1_calls_proto_rawDesc = "" +
 	"\x0fLowerMediaLevel\x12'.parity.calls.v1.LowerMediaLevelRequest\x1a(.parity.calls.v1.LowerMediaLevelResponse\x12^\n" +
 	"\rGetMediaState\x12%.parity.calls.v1.GetMediaStateRequest\x1a&.parity.calls.v1.GetMediaStateResponse\x12^\n" +
 	"\rHasActiveCall\x12%.parity.calls.v1.HasActiveCallRequest\x1a&.parity.calls.v1.HasActiveCallResponse\x12s\n" +
-	"\x14ReportQualitySummary\x12,.parity.calls.v1.ReportQualitySummaryRequest\x1a-.parity.calls.v1.ReportQualitySummaryResponseB\xb8\x01\n" +
+	"\x14ReportQualitySummary\x12,.parity.calls.v1.ReportQualitySummaryRequest\x1a-.parity.calls.v1.ReportQualitySummaryResponse\x12\x82\x01\n" +
+	"\x19ClearLikeDecisionsForPair\x121.parity.calls.v1.ClearLikeDecisionsForPairRequest\x1a2.parity.calls.v1.ClearLikeDecisionsForPairResponseB\xb8\x01\n" +
 	"\x13com.parity.calls.v1B\n" +
 	"CallsProtoP\x01Z7github.com/parity/parity/gen/go/parity/calls/v1;callsv1\xa2\x02\x03PCX\xaa\x02\x0fParity.Calls.V1\xca\x02\x0fParity\\Calls\\V1\xe2\x02\x1bParity\\Calls\\V1\\GPBMetadata\xea\x02\x11Parity::Calls::V1b\x06proto3"
 
@@ -1540,97 +1928,110 @@ func file_parity_calls_v1_calls_proto_rawDescGZIP() []byte {
 	return file_parity_calls_v1_calls_proto_rawDescData
 }
 
-var file_parity_calls_v1_calls_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_parity_calls_v1_calls_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_parity_calls_v1_calls_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_parity_calls_v1_calls_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_parity_calls_v1_calls_proto_goTypes = []any{
-	(CallState)(0),                       // 0: parity.calls.v1.CallState
-	(Decision)(0),                        // 1: parity.calls.v1.Decision
-	(*GetTurnCredentialsRequest)(nil),    // 2: parity.calls.v1.GetTurnCredentialsRequest
-	(*GetTurnCredentialsResponse)(nil),   // 3: parity.calls.v1.GetTurnCredentialsResponse
-	(*SignalStreamRequest)(nil),          // 4: parity.calls.v1.SignalStreamRequest
-	(*SignalStreamResponse)(nil),         // 5: parity.calls.v1.SignalStreamResponse
-	(*StartCallRequest)(nil),             // 6: parity.calls.v1.StartCallRequest
-	(*StartCallResponse)(nil),            // 7: parity.calls.v1.StartCallResponse
-	(*ReportConnectedRequest)(nil),       // 8: parity.calls.v1.ReportConnectedRequest
-	(*ReportConnectedResponse)(nil),      // 9: parity.calls.v1.ReportConnectedResponse
-	(*EndCallRequest)(nil),               // 10: parity.calls.v1.EndCallRequest
-	(*EndCallResponse)(nil),              // 11: parity.calls.v1.EndCallResponse
-	(*SubmitDecisionRequest)(nil),        // 12: parity.calls.v1.SubmitDecisionRequest
-	(*SubmitDecisionResponse)(nil),       // 13: parity.calls.v1.SubmitDecisionResponse
-	(*GetCallStateRequest)(nil),          // 14: parity.calls.v1.GetCallStateRequest
-	(*GetCallStateResponse)(nil),         // 15: parity.calls.v1.GetCallStateResponse
-	(*MintResumeTokenRequest)(nil),       // 16: parity.calls.v1.MintResumeTokenRequest
-	(*MintResumeTokenResponse)(nil),      // 17: parity.calls.v1.MintResumeTokenResponse
-	(*RedeemResumeTokenRequest)(nil),     // 18: parity.calls.v1.RedeemResumeTokenRequest
-	(*RedeemResumeTokenResponse)(nil),    // 19: parity.calls.v1.RedeemResumeTokenResponse
-	(*HasActiveCallRequest)(nil),         // 20: parity.calls.v1.HasActiveCallRequest
-	(*HasActiveCallResponse)(nil),        // 21: parity.calls.v1.HasActiveCallResponse
-	(*ReportQualitySummaryRequest)(nil),  // 22: parity.calls.v1.ReportQualitySummaryRequest
-	(*ReportQualitySummaryResponse)(nil), // 23: parity.calls.v1.ReportQualitySummaryResponse
-	(*CallControlPayload)(nil),           // 24: parity.calls.v1.CallControlPayload
-	(*timestamppb.Timestamp)(nil),        // 25: google.protobuf.Timestamp
-	(*v1.PingRequest)(nil),               // 26: parity.common.v1.PingRequest
-	(*ProposeEscalationRequest)(nil),     // 27: parity.calls.v1.ProposeEscalationRequest
-	(*RespondEscalationRequest)(nil),     // 28: parity.calls.v1.RespondEscalationRequest
-	(*CancelEscalationRequest)(nil),      // 29: parity.calls.v1.CancelEscalationRequest
-	(*LowerMediaLevelRequest)(nil),       // 30: parity.calls.v1.LowerMediaLevelRequest
-	(*GetMediaStateRequest)(nil),         // 31: parity.calls.v1.GetMediaStateRequest
-	(*v1.PingResponse)(nil),              // 32: parity.common.v1.PingResponse
-	(*ProposeEscalationResponse)(nil),    // 33: parity.calls.v1.ProposeEscalationResponse
-	(*RespondEscalationResponse)(nil),    // 34: parity.calls.v1.RespondEscalationResponse
-	(*CancelEscalationResponse)(nil),     // 35: parity.calls.v1.CancelEscalationResponse
-	(*LowerMediaLevelResponse)(nil),      // 36: parity.calls.v1.LowerMediaLevelResponse
-	(*GetMediaStateResponse)(nil),        // 37: parity.calls.v1.GetMediaStateResponse
+	(CallState)(0),                            // 0: parity.calls.v1.CallState
+	(Decision)(0),                             // 1: parity.calls.v1.Decision
+	(CrewResolution)(0),                       // 2: parity.calls.v1.CrewResolution
+	(*GetTurnCredentialsRequest)(nil),         // 3: parity.calls.v1.GetTurnCredentialsRequest
+	(*GetTurnCredentialsResponse)(nil),        // 4: parity.calls.v1.GetTurnCredentialsResponse
+	(*SignalStreamRequest)(nil),               // 5: parity.calls.v1.SignalStreamRequest
+	(*SignalStreamResponse)(nil),              // 6: parity.calls.v1.SignalStreamResponse
+	(*StartCallRequest)(nil),                  // 7: parity.calls.v1.StartCallRequest
+	(*StartCallResponse)(nil),                 // 8: parity.calls.v1.StartCallResponse
+	(*ReportConnectedRequest)(nil),            // 9: parity.calls.v1.ReportConnectedRequest
+	(*ReportConnectedResponse)(nil),           // 10: parity.calls.v1.ReportConnectedResponse
+	(*EndCallRequest)(nil),                    // 11: parity.calls.v1.EndCallRequest
+	(*EndCallResponse)(nil),                   // 12: parity.calls.v1.EndCallResponse
+	(*SubmitDecisionRequest)(nil),             // 13: parity.calls.v1.SubmitDecisionRequest
+	(*SubmitDecisionResponse)(nil),            // 14: parity.calls.v1.SubmitDecisionResponse
+	(*SetEarlyLikeRequest)(nil),               // 15: parity.calls.v1.SetEarlyLikeRequest
+	(*SetEarlyLikeResponse)(nil),              // 16: parity.calls.v1.SetEarlyLikeResponse
+	(*GetMyEarlyLikeRequest)(nil),             // 17: parity.calls.v1.GetMyEarlyLikeRequest
+	(*GetMyEarlyLikeResponse)(nil),            // 18: parity.calls.v1.GetMyEarlyLikeResponse
+	(*GetCallStateRequest)(nil),               // 19: parity.calls.v1.GetCallStateRequest
+	(*GetCallStateResponse)(nil),              // 20: parity.calls.v1.GetCallStateResponse
+	(*MintResumeTokenRequest)(nil),            // 21: parity.calls.v1.MintResumeTokenRequest
+	(*MintResumeTokenResponse)(nil),           // 22: parity.calls.v1.MintResumeTokenResponse
+	(*RedeemResumeTokenRequest)(nil),          // 23: parity.calls.v1.RedeemResumeTokenRequest
+	(*RedeemResumeTokenResponse)(nil),         // 24: parity.calls.v1.RedeemResumeTokenResponse
+	(*HasActiveCallRequest)(nil),              // 25: parity.calls.v1.HasActiveCallRequest
+	(*HasActiveCallResponse)(nil),             // 26: parity.calls.v1.HasActiveCallResponse
+	(*ReportQualitySummaryRequest)(nil),       // 27: parity.calls.v1.ReportQualitySummaryRequest
+	(*ReportQualitySummaryResponse)(nil),      // 28: parity.calls.v1.ReportQualitySummaryResponse
+	(*ClearLikeDecisionsForPairRequest)(nil),  // 29: parity.calls.v1.ClearLikeDecisionsForPairRequest
+	(*ClearLikeDecisionsForPairResponse)(nil), // 30: parity.calls.v1.ClearLikeDecisionsForPairResponse
+	(*CallControlPayload)(nil),                // 31: parity.calls.v1.CallControlPayload
+	(*timestamppb.Timestamp)(nil),             // 32: google.protobuf.Timestamp
+	(*v1.PingRequest)(nil),                    // 33: parity.common.v1.PingRequest
+	(*ProposeEscalationRequest)(nil),          // 34: parity.calls.v1.ProposeEscalationRequest
+	(*RespondEscalationRequest)(nil),          // 35: parity.calls.v1.RespondEscalationRequest
+	(*CancelEscalationRequest)(nil),           // 36: parity.calls.v1.CancelEscalationRequest
+	(*LowerMediaLevelRequest)(nil),            // 37: parity.calls.v1.LowerMediaLevelRequest
+	(*GetMediaStateRequest)(nil),              // 38: parity.calls.v1.GetMediaStateRequest
+	(*v1.PingResponse)(nil),                   // 39: parity.common.v1.PingResponse
+	(*ProposeEscalationResponse)(nil),         // 40: parity.calls.v1.ProposeEscalationResponse
+	(*RespondEscalationResponse)(nil),         // 41: parity.calls.v1.RespondEscalationResponse
+	(*CancelEscalationResponse)(nil),          // 42: parity.calls.v1.CancelEscalationResponse
+	(*LowerMediaLevelResponse)(nil),           // 43: parity.calls.v1.LowerMediaLevelResponse
+	(*GetMediaStateResponse)(nil),             // 44: parity.calls.v1.GetMediaStateResponse
 }
 var file_parity_calls_v1_calls_proto_depIdxs = []int32{
-	24, // 0: parity.calls.v1.SignalStreamRequest.client_control:type_name -> parity.calls.v1.CallControlPayload
-	24, // 1: parity.calls.v1.SignalStreamResponse.control:type_name -> parity.calls.v1.CallControlPayload
+	31, // 0: parity.calls.v1.SignalStreamRequest.client_control:type_name -> parity.calls.v1.CallControlPayload
+	31, // 1: parity.calls.v1.SignalStreamResponse.control:type_name -> parity.calls.v1.CallControlPayload
 	0,  // 2: parity.calls.v1.ReportConnectedResponse.state:type_name -> parity.calls.v1.CallState
 	0,  // 3: parity.calls.v1.EndCallResponse.state:type_name -> parity.calls.v1.CallState
-	25, // 4: parity.calls.v1.EndCallResponse.like_window_ends_at:type_name -> google.protobuf.Timestamp
+	32, // 4: parity.calls.v1.EndCallResponse.like_window_ends_at:type_name -> google.protobuf.Timestamp
 	1,  // 5: parity.calls.v1.SubmitDecisionRequest.decision:type_name -> parity.calls.v1.Decision
 	0,  // 6: parity.calls.v1.SubmitDecisionResponse.state:type_name -> parity.calls.v1.CallState
 	0,  // 7: parity.calls.v1.GetCallStateResponse.state:type_name -> parity.calls.v1.CallState
-	25, // 8: parity.calls.v1.GetCallStateResponse.like_window_ends_at:type_name -> google.protobuf.Timestamp
+	32, // 8: parity.calls.v1.GetCallStateResponse.like_window_ends_at:type_name -> google.protobuf.Timestamp
 	1,  // 9: parity.calls.v1.GetCallStateResponse.your_decision:type_name -> parity.calls.v1.Decision
-	1,  // 10: parity.calls.v1.GetCallStateResponse.partner_decision:type_name -> parity.calls.v1.Decision
-	25, // 11: parity.calls.v1.MintResumeTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
-	26, // 12: parity.calls.v1.CallsService.Ping:input_type -> parity.common.v1.PingRequest
-	2,  // 13: parity.calls.v1.CallsService.GetTurnCredentials:input_type -> parity.calls.v1.GetTurnCredentialsRequest
-	4,  // 14: parity.calls.v1.CallsService.SignalStream:input_type -> parity.calls.v1.SignalStreamRequest
-	6,  // 15: parity.calls.v1.CallsService.StartCall:input_type -> parity.calls.v1.StartCallRequest
-	8,  // 16: parity.calls.v1.CallsService.ReportConnected:input_type -> parity.calls.v1.ReportConnectedRequest
-	10, // 17: parity.calls.v1.CallsService.EndCall:input_type -> parity.calls.v1.EndCallRequest
-	12, // 18: parity.calls.v1.CallsService.SubmitDecision:input_type -> parity.calls.v1.SubmitDecisionRequest
-	14, // 19: parity.calls.v1.CallsService.GetCallState:input_type -> parity.calls.v1.GetCallStateRequest
-	16, // 20: parity.calls.v1.CallsService.MintResumeToken:input_type -> parity.calls.v1.MintResumeTokenRequest
-	18, // 21: parity.calls.v1.CallsService.RedeemResumeToken:input_type -> parity.calls.v1.RedeemResumeTokenRequest
-	27, // 22: parity.calls.v1.CallsService.ProposeEscalation:input_type -> parity.calls.v1.ProposeEscalationRequest
-	28, // 23: parity.calls.v1.CallsService.RespondEscalation:input_type -> parity.calls.v1.RespondEscalationRequest
-	29, // 24: parity.calls.v1.CallsService.CancelEscalation:input_type -> parity.calls.v1.CancelEscalationRequest
-	30, // 25: parity.calls.v1.CallsService.LowerMediaLevel:input_type -> parity.calls.v1.LowerMediaLevelRequest
-	31, // 26: parity.calls.v1.CallsService.GetMediaState:input_type -> parity.calls.v1.GetMediaStateRequest
-	20, // 27: parity.calls.v1.CallsService.HasActiveCall:input_type -> parity.calls.v1.HasActiveCallRequest
-	22, // 28: parity.calls.v1.CallsService.ReportQualitySummary:input_type -> parity.calls.v1.ReportQualitySummaryRequest
-	32, // 29: parity.calls.v1.CallsService.Ping:output_type -> parity.common.v1.PingResponse
-	3,  // 30: parity.calls.v1.CallsService.GetTurnCredentials:output_type -> parity.calls.v1.GetTurnCredentialsResponse
-	5,  // 31: parity.calls.v1.CallsService.SignalStream:output_type -> parity.calls.v1.SignalStreamResponse
-	7,  // 32: parity.calls.v1.CallsService.StartCall:output_type -> parity.calls.v1.StartCallResponse
-	9,  // 33: parity.calls.v1.CallsService.ReportConnected:output_type -> parity.calls.v1.ReportConnectedResponse
-	11, // 34: parity.calls.v1.CallsService.EndCall:output_type -> parity.calls.v1.EndCallResponse
-	13, // 35: parity.calls.v1.CallsService.SubmitDecision:output_type -> parity.calls.v1.SubmitDecisionResponse
-	15, // 36: parity.calls.v1.CallsService.GetCallState:output_type -> parity.calls.v1.GetCallStateResponse
-	17, // 37: parity.calls.v1.CallsService.MintResumeToken:output_type -> parity.calls.v1.MintResumeTokenResponse
-	19, // 38: parity.calls.v1.CallsService.RedeemResumeToken:output_type -> parity.calls.v1.RedeemResumeTokenResponse
-	33, // 39: parity.calls.v1.CallsService.ProposeEscalation:output_type -> parity.calls.v1.ProposeEscalationResponse
-	34, // 40: parity.calls.v1.CallsService.RespondEscalation:output_type -> parity.calls.v1.RespondEscalationResponse
-	35, // 41: parity.calls.v1.CallsService.CancelEscalation:output_type -> parity.calls.v1.CancelEscalationResponse
-	36, // 42: parity.calls.v1.CallsService.LowerMediaLevel:output_type -> parity.calls.v1.LowerMediaLevelResponse
-	37, // 43: parity.calls.v1.CallsService.GetMediaState:output_type -> parity.calls.v1.GetMediaStateResponse
-	21, // 44: parity.calls.v1.CallsService.HasActiveCall:output_type -> parity.calls.v1.HasActiveCallResponse
-	23, // 45: parity.calls.v1.CallsService.ReportQualitySummary:output_type -> parity.calls.v1.ReportQualitySummaryResponse
-	29, // [29:46] is the sub-list for method output_type
-	12, // [12:29] is the sub-list for method input_type
+	2,  // 10: parity.calls.v1.GetCallStateResponse.resolution:type_name -> parity.calls.v1.CrewResolution
+	32, // 11: parity.calls.v1.MintResumeTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	33, // 12: parity.calls.v1.CallsService.Ping:input_type -> parity.common.v1.PingRequest
+	3,  // 13: parity.calls.v1.CallsService.GetTurnCredentials:input_type -> parity.calls.v1.GetTurnCredentialsRequest
+	5,  // 14: parity.calls.v1.CallsService.SignalStream:input_type -> parity.calls.v1.SignalStreamRequest
+	7,  // 15: parity.calls.v1.CallsService.StartCall:input_type -> parity.calls.v1.StartCallRequest
+	9,  // 16: parity.calls.v1.CallsService.ReportConnected:input_type -> parity.calls.v1.ReportConnectedRequest
+	11, // 17: parity.calls.v1.CallsService.EndCall:input_type -> parity.calls.v1.EndCallRequest
+	13, // 18: parity.calls.v1.CallsService.SubmitDecision:input_type -> parity.calls.v1.SubmitDecisionRequest
+	15, // 19: parity.calls.v1.CallsService.SetEarlyLike:input_type -> parity.calls.v1.SetEarlyLikeRequest
+	17, // 20: parity.calls.v1.CallsService.GetMyEarlyLike:input_type -> parity.calls.v1.GetMyEarlyLikeRequest
+	19, // 21: parity.calls.v1.CallsService.GetCallState:input_type -> parity.calls.v1.GetCallStateRequest
+	21, // 22: parity.calls.v1.CallsService.MintResumeToken:input_type -> parity.calls.v1.MintResumeTokenRequest
+	23, // 23: parity.calls.v1.CallsService.RedeemResumeToken:input_type -> parity.calls.v1.RedeemResumeTokenRequest
+	34, // 24: parity.calls.v1.CallsService.ProposeEscalation:input_type -> parity.calls.v1.ProposeEscalationRequest
+	35, // 25: parity.calls.v1.CallsService.RespondEscalation:input_type -> parity.calls.v1.RespondEscalationRequest
+	36, // 26: parity.calls.v1.CallsService.CancelEscalation:input_type -> parity.calls.v1.CancelEscalationRequest
+	37, // 27: parity.calls.v1.CallsService.LowerMediaLevel:input_type -> parity.calls.v1.LowerMediaLevelRequest
+	38, // 28: parity.calls.v1.CallsService.GetMediaState:input_type -> parity.calls.v1.GetMediaStateRequest
+	25, // 29: parity.calls.v1.CallsService.HasActiveCall:input_type -> parity.calls.v1.HasActiveCallRequest
+	27, // 30: parity.calls.v1.CallsService.ReportQualitySummary:input_type -> parity.calls.v1.ReportQualitySummaryRequest
+	29, // 31: parity.calls.v1.CallsService.ClearLikeDecisionsForPair:input_type -> parity.calls.v1.ClearLikeDecisionsForPairRequest
+	39, // 32: parity.calls.v1.CallsService.Ping:output_type -> parity.common.v1.PingResponse
+	4,  // 33: parity.calls.v1.CallsService.GetTurnCredentials:output_type -> parity.calls.v1.GetTurnCredentialsResponse
+	6,  // 34: parity.calls.v1.CallsService.SignalStream:output_type -> parity.calls.v1.SignalStreamResponse
+	8,  // 35: parity.calls.v1.CallsService.StartCall:output_type -> parity.calls.v1.StartCallResponse
+	10, // 36: parity.calls.v1.CallsService.ReportConnected:output_type -> parity.calls.v1.ReportConnectedResponse
+	12, // 37: parity.calls.v1.CallsService.EndCall:output_type -> parity.calls.v1.EndCallResponse
+	14, // 38: parity.calls.v1.CallsService.SubmitDecision:output_type -> parity.calls.v1.SubmitDecisionResponse
+	16, // 39: parity.calls.v1.CallsService.SetEarlyLike:output_type -> parity.calls.v1.SetEarlyLikeResponse
+	18, // 40: parity.calls.v1.CallsService.GetMyEarlyLike:output_type -> parity.calls.v1.GetMyEarlyLikeResponse
+	20, // 41: parity.calls.v1.CallsService.GetCallState:output_type -> parity.calls.v1.GetCallStateResponse
+	22, // 42: parity.calls.v1.CallsService.MintResumeToken:output_type -> parity.calls.v1.MintResumeTokenResponse
+	24, // 43: parity.calls.v1.CallsService.RedeemResumeToken:output_type -> parity.calls.v1.RedeemResumeTokenResponse
+	40, // 44: parity.calls.v1.CallsService.ProposeEscalation:output_type -> parity.calls.v1.ProposeEscalationResponse
+	41, // 45: parity.calls.v1.CallsService.RespondEscalation:output_type -> parity.calls.v1.RespondEscalationResponse
+	42, // 46: parity.calls.v1.CallsService.CancelEscalation:output_type -> parity.calls.v1.CancelEscalationResponse
+	43, // 47: parity.calls.v1.CallsService.LowerMediaLevel:output_type -> parity.calls.v1.LowerMediaLevelResponse
+	44, // 48: parity.calls.v1.CallsService.GetMediaState:output_type -> parity.calls.v1.GetMediaStateResponse
+	26, // 49: parity.calls.v1.CallsService.HasActiveCall:output_type -> parity.calls.v1.HasActiveCallResponse
+	28, // 50: parity.calls.v1.CallsService.ReportQualitySummary:output_type -> parity.calls.v1.ReportQualitySummaryResponse
+	30, // 51: parity.calls.v1.CallsService.ClearLikeDecisionsForPair:output_type -> parity.calls.v1.ClearLikeDecisionsForPairResponse
+	32, // [32:52] is the sub-list for method output_type
+	12, // [12:32] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
 	12, // [12:12] is the sub-list for extension extendee
 	0,  // [0:12] is the sub-list for field type_name
@@ -1647,8 +2048,8 @@ func file_parity_calls_v1_calls_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_parity_calls_v1_calls_proto_rawDesc), len(file_parity_calls_v1_calls_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   22,
+			NumEnums:      3,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

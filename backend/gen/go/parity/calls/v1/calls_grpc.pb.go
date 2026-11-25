@@ -20,23 +20,26 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CallsService_Ping_FullMethodName                 = "/parity.calls.v1.CallsService/Ping"
-	CallsService_GetTurnCredentials_FullMethodName   = "/parity.calls.v1.CallsService/GetTurnCredentials"
-	CallsService_SignalStream_FullMethodName         = "/parity.calls.v1.CallsService/SignalStream"
-	CallsService_StartCall_FullMethodName            = "/parity.calls.v1.CallsService/StartCall"
-	CallsService_ReportConnected_FullMethodName      = "/parity.calls.v1.CallsService/ReportConnected"
-	CallsService_EndCall_FullMethodName              = "/parity.calls.v1.CallsService/EndCall"
-	CallsService_SubmitDecision_FullMethodName       = "/parity.calls.v1.CallsService/SubmitDecision"
-	CallsService_GetCallState_FullMethodName         = "/parity.calls.v1.CallsService/GetCallState"
-	CallsService_MintResumeToken_FullMethodName      = "/parity.calls.v1.CallsService/MintResumeToken"
-	CallsService_RedeemResumeToken_FullMethodName    = "/parity.calls.v1.CallsService/RedeemResumeToken"
-	CallsService_ProposeEscalation_FullMethodName    = "/parity.calls.v1.CallsService/ProposeEscalation"
-	CallsService_RespondEscalation_FullMethodName    = "/parity.calls.v1.CallsService/RespondEscalation"
-	CallsService_CancelEscalation_FullMethodName     = "/parity.calls.v1.CallsService/CancelEscalation"
-	CallsService_LowerMediaLevel_FullMethodName      = "/parity.calls.v1.CallsService/LowerMediaLevel"
-	CallsService_GetMediaState_FullMethodName        = "/parity.calls.v1.CallsService/GetMediaState"
-	CallsService_HasActiveCall_FullMethodName        = "/parity.calls.v1.CallsService/HasActiveCall"
-	CallsService_ReportQualitySummary_FullMethodName = "/parity.calls.v1.CallsService/ReportQualitySummary"
+	CallsService_Ping_FullMethodName                      = "/parity.calls.v1.CallsService/Ping"
+	CallsService_GetTurnCredentials_FullMethodName        = "/parity.calls.v1.CallsService/GetTurnCredentials"
+	CallsService_SignalStream_FullMethodName              = "/parity.calls.v1.CallsService/SignalStream"
+	CallsService_StartCall_FullMethodName                 = "/parity.calls.v1.CallsService/StartCall"
+	CallsService_ReportConnected_FullMethodName           = "/parity.calls.v1.CallsService/ReportConnected"
+	CallsService_EndCall_FullMethodName                   = "/parity.calls.v1.CallsService/EndCall"
+	CallsService_SubmitDecision_FullMethodName            = "/parity.calls.v1.CallsService/SubmitDecision"
+	CallsService_SetEarlyLike_FullMethodName              = "/parity.calls.v1.CallsService/SetEarlyLike"
+	CallsService_GetMyEarlyLike_FullMethodName            = "/parity.calls.v1.CallsService/GetMyEarlyLike"
+	CallsService_GetCallState_FullMethodName              = "/parity.calls.v1.CallsService/GetCallState"
+	CallsService_MintResumeToken_FullMethodName           = "/parity.calls.v1.CallsService/MintResumeToken"
+	CallsService_RedeemResumeToken_FullMethodName         = "/parity.calls.v1.CallsService/RedeemResumeToken"
+	CallsService_ProposeEscalation_FullMethodName         = "/parity.calls.v1.CallsService/ProposeEscalation"
+	CallsService_RespondEscalation_FullMethodName         = "/parity.calls.v1.CallsService/RespondEscalation"
+	CallsService_CancelEscalation_FullMethodName          = "/parity.calls.v1.CallsService/CancelEscalation"
+	CallsService_LowerMediaLevel_FullMethodName           = "/parity.calls.v1.CallsService/LowerMediaLevel"
+	CallsService_GetMediaState_FullMethodName             = "/parity.calls.v1.CallsService/GetMediaState"
+	CallsService_HasActiveCall_FullMethodName             = "/parity.calls.v1.CallsService/HasActiveCall"
+	CallsService_ReportQualitySummary_FullMethodName      = "/parity.calls.v1.CallsService/ReportQualitySummary"
+	CallsService_ClearLikeDecisionsForPair_FullMethodName = "/parity.calls.v1.CallsService/ClearLikeDecisionsForPair"
 )
 
 // CallsServiceClient is the client API for CallsService service.
@@ -50,6 +53,8 @@ type CallsServiceClient interface {
 	ReportConnected(ctx context.Context, in *ReportConnectedRequest, opts ...grpc.CallOption) (*ReportConnectedResponse, error)
 	EndCall(ctx context.Context, in *EndCallRequest, opts ...grpc.CallOption) (*EndCallResponse, error)
 	SubmitDecision(ctx context.Context, in *SubmitDecisionRequest, opts ...grpc.CallOption) (*SubmitDecisionResponse, error)
+	SetEarlyLike(ctx context.Context, in *SetEarlyLikeRequest, opts ...grpc.CallOption) (*SetEarlyLikeResponse, error)
+	GetMyEarlyLike(ctx context.Context, in *GetMyEarlyLikeRequest, opts ...grpc.CallOption) (*GetMyEarlyLikeResponse, error)
 	GetCallState(ctx context.Context, in *GetCallStateRequest, opts ...grpc.CallOption) (*GetCallStateResponse, error)
 	MintResumeToken(ctx context.Context, in *MintResumeTokenRequest, opts ...grpc.CallOption) (*MintResumeTokenResponse, error)
 	RedeemResumeToken(ctx context.Context, in *RedeemResumeTokenRequest, opts ...grpc.CallOption) (*RedeemResumeTokenResponse, error)
@@ -60,6 +65,8 @@ type CallsServiceClient interface {
 	GetMediaState(ctx context.Context, in *GetMediaStateRequest, opts ...grpc.CallOption) (*GetMediaStateResponse, error)
 	HasActiveCall(ctx context.Context, in *HasActiveCallRequest, opts ...grpc.CallOption) (*HasActiveCallResponse, error)
 	ReportQualitySummary(ctx context.Context, in *ReportQualitySummaryRequest, opts ...grpc.CallOption) (*ReportQualitySummaryResponse, error)
+	// Clears persisted like/pass rows for all calls between two users (e.g. after RemoveContact).
+	ClearLikeDecisionsForPair(ctx context.Context, in *ClearLikeDecisionsForPairRequest, opts ...grpc.CallOption) (*ClearLikeDecisionsForPairResponse, error)
 }
 
 type callsServiceClient struct {
@@ -137,6 +144,26 @@ func (c *callsServiceClient) SubmitDecision(ctx context.Context, in *SubmitDecis
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SubmitDecisionResponse)
 	err := c.cc.Invoke(ctx, CallsService_SubmitDecision_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) SetEarlyLike(ctx context.Context, in *SetEarlyLikeRequest, opts ...grpc.CallOption) (*SetEarlyLikeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetEarlyLikeResponse)
+	err := c.cc.Invoke(ctx, CallsService_SetEarlyLike_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *callsServiceClient) GetMyEarlyLike(ctx context.Context, in *GetMyEarlyLikeRequest, opts ...grpc.CallOption) (*GetMyEarlyLikeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMyEarlyLikeResponse)
+	err := c.cc.Invoke(ctx, CallsService_GetMyEarlyLike_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -243,6 +270,16 @@ func (c *callsServiceClient) ReportQualitySummary(ctx context.Context, in *Repor
 	return out, nil
 }
 
+func (c *callsServiceClient) ClearLikeDecisionsForPair(ctx context.Context, in *ClearLikeDecisionsForPairRequest, opts ...grpc.CallOption) (*ClearLikeDecisionsForPairResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ClearLikeDecisionsForPairResponse)
+	err := c.cc.Invoke(ctx, CallsService_ClearLikeDecisionsForPair_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CallsServiceServer is the server API for CallsService service.
 // All implementations must embed UnimplementedCallsServiceServer
 // for forward compatibility.
@@ -254,6 +291,8 @@ type CallsServiceServer interface {
 	ReportConnected(context.Context, *ReportConnectedRequest) (*ReportConnectedResponse, error)
 	EndCall(context.Context, *EndCallRequest) (*EndCallResponse, error)
 	SubmitDecision(context.Context, *SubmitDecisionRequest) (*SubmitDecisionResponse, error)
+	SetEarlyLike(context.Context, *SetEarlyLikeRequest) (*SetEarlyLikeResponse, error)
+	GetMyEarlyLike(context.Context, *GetMyEarlyLikeRequest) (*GetMyEarlyLikeResponse, error)
 	GetCallState(context.Context, *GetCallStateRequest) (*GetCallStateResponse, error)
 	MintResumeToken(context.Context, *MintResumeTokenRequest) (*MintResumeTokenResponse, error)
 	RedeemResumeToken(context.Context, *RedeemResumeTokenRequest) (*RedeemResumeTokenResponse, error)
@@ -264,6 +303,8 @@ type CallsServiceServer interface {
 	GetMediaState(context.Context, *GetMediaStateRequest) (*GetMediaStateResponse, error)
 	HasActiveCall(context.Context, *HasActiveCallRequest) (*HasActiveCallResponse, error)
 	ReportQualitySummary(context.Context, *ReportQualitySummaryRequest) (*ReportQualitySummaryResponse, error)
+	// Clears persisted like/pass rows for all calls between two users (e.g. after RemoveContact).
+	ClearLikeDecisionsForPair(context.Context, *ClearLikeDecisionsForPairRequest) (*ClearLikeDecisionsForPairResponse, error)
 	mustEmbedUnimplementedCallsServiceServer()
 }
 
@@ -295,6 +336,12 @@ func (UnimplementedCallsServiceServer) EndCall(context.Context, *EndCallRequest)
 func (UnimplementedCallsServiceServer) SubmitDecision(context.Context, *SubmitDecisionRequest) (*SubmitDecisionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SubmitDecision not implemented")
 }
+func (UnimplementedCallsServiceServer) SetEarlyLike(context.Context, *SetEarlyLikeRequest) (*SetEarlyLikeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetEarlyLike not implemented")
+}
+func (UnimplementedCallsServiceServer) GetMyEarlyLike(context.Context, *GetMyEarlyLikeRequest) (*GetMyEarlyLikeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMyEarlyLike not implemented")
+}
 func (UnimplementedCallsServiceServer) GetCallState(context.Context, *GetCallStateRequest) (*GetCallStateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetCallState not implemented")
 }
@@ -324,6 +371,9 @@ func (UnimplementedCallsServiceServer) HasActiveCall(context.Context, *HasActive
 }
 func (UnimplementedCallsServiceServer) ReportQualitySummary(context.Context, *ReportQualitySummaryRequest) (*ReportQualitySummaryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportQualitySummary not implemented")
+}
+func (UnimplementedCallsServiceServer) ClearLikeDecisionsForPair(context.Context, *ClearLikeDecisionsForPairRequest) (*ClearLikeDecisionsForPairResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClearLikeDecisionsForPair not implemented")
 }
 func (UnimplementedCallsServiceServer) mustEmbedUnimplementedCallsServiceServer() {}
 func (UnimplementedCallsServiceServer) testEmbeddedByValue()                      {}
@@ -457,6 +507,42 @@ func _CallsService_SubmitDecision_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CallsServiceServer).SubmitDecision(ctx, req.(*SubmitDecisionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_SetEarlyLike_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetEarlyLikeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).SetEarlyLike(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_SetEarlyLike_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).SetEarlyLike(ctx, req.(*SetEarlyLikeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CallsService_GetMyEarlyLike_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMyEarlyLikeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).GetMyEarlyLike(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_GetMyEarlyLike_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).GetMyEarlyLike(ctx, req.(*GetMyEarlyLikeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -641,6 +727,24 @@ func _CallsService_ReportQualitySummary_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CallsService_ClearLikeDecisionsForPair_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClearLikeDecisionsForPairRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CallsServiceServer).ClearLikeDecisionsForPair(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CallsService_ClearLikeDecisionsForPair_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CallsServiceServer).ClearLikeDecisionsForPair(ctx, req.(*ClearLikeDecisionsForPairRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CallsService_ServiceDesc is the grpc.ServiceDesc for CallsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -671,6 +775,14 @@ var CallsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SubmitDecision",
 			Handler:    _CallsService_SubmitDecision_Handler,
+		},
+		{
+			MethodName: "SetEarlyLike",
+			Handler:    _CallsService_SetEarlyLike_Handler,
+		},
+		{
+			MethodName: "GetMyEarlyLike",
+			Handler:    _CallsService_GetMyEarlyLike_Handler,
 		},
 		{
 			MethodName: "GetCallState",
@@ -711,6 +823,10 @@ var CallsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReportQualitySummary",
 			Handler:    _CallsService_ReportQualitySummary_Handler,
+		},
+		{
+			MethodName: "ClearLikeDecisionsForPair",
+			Handler:    _CallsService_ClearLikeDecisionsForPair_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file parity/events/v1/events.proto.
  */
 export const file_parity_events_v1_events: GenFile = /*@__PURE__*/
-  fileDesc("Ch1wYXJpdHkvZXZlbnRzL3YxL2V2ZW50cy5wcm90bxIQcGFyaXR5LmV2ZW50cy52MSI2CgxCbG9ja0NyZWF0ZWQSEgoKYmxvY2tlcl9pZBgBIAEoCRISCgpibG9ja2VkX2lkGAIgASgJIjYKDEJsb2NrUmVtb3ZlZBISCgpibG9ja2VyX2lkGAEgASgJEhIKCmJsb2NrZWRfaWQYAiABKAkiHwoMVXNlckV4Y2x1ZGVkEg8KB3VzZXJfaWQYASABKAkiHgoLVXNlckNsZWFyZWQSDwoHdXNlcl9pZBgBIAEoCSIeCgtVc2VyRGVsZXRlZBIPCgd1c2VyX2lkGAEgASgJIhwKCUNhbGxFbmRlZBIPCgdjYWxsX2lkGAEgASgJIkYKE011dHVhbExpa2VDb25maXJtZWQSDwoHY2FsbF9pZBgBIAEoCRIOCgZ1c2VyX2EYAiABKAkSDgoGdXNlcl9iGAMgASgJInkKDkNvbnRhY3RSZW1vdmVkEhAKCHVzZXJfbG93GAEgASgJEhEKCXVzZXJfaGlnaBgCIAEoCRISCgpyZW1vdmVkX2J5GAMgASgJEi4KCnJlbW92ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjsKGE1vZGVyYXRpb25BY3Rpb25SZXF1aXJlZBIPCgd1c2VyX2lkGAEgASgJEg4KBnJlYXNvbhgCIAEoCULAAQoUY29tLnBhcml0eS5ldmVudHMudjFCC0V2ZW50c1Byb3RvUAFaOWdpdGh1Yi5jb20vcGFyaXR5L3Bhcml0eS9nZW4vZ28vcGFyaXR5L2V2ZW50cy92MTtldmVudHN2MaICA1BFWKoCEFBhcml0eS5FdmVudHMuVjHKAhBQYXJpdHlcRXZlbnRzXFYx4gIcUGFyaXR5XEV2ZW50c1xWMVxHUEJNZXRhZGF0YeoCElBhcml0eTo6RXZlbnRzOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch1wYXJpdHkvZXZlbnRzL3YxL2V2ZW50cy5wcm90bxIQcGFyaXR5LmV2ZW50cy52MSI2CgxCbG9ja0NyZWF0ZWQSEgoKYmxvY2tlcl9pZBgBIAEoCRISCgpibG9ja2VkX2lkGAIgASgJIjYKDEJsb2NrUmVtb3ZlZBISCgpibG9ja2VyX2lkGAEgASgJEhIKCmJsb2NrZWRfaWQYAiABKAkiHwoMVXNlckV4Y2x1ZGVkEg8KB3VzZXJfaWQYASABKAkiHgoLVXNlckNsZWFyZWQSDwoHdXNlcl9pZBgBIAEoCSIeCgtVc2VyRGVsZXRlZBIPCgd1c2VyX2lkGAEgASgJIhwKCUNhbGxFbmRlZBIPCgdjYWxsX2lkGAEgASgJIsEBChNNdXR1YWxMaWtlQ29uZmlybWVkEg8KB2NhbGxfaWQYASABKAkSEAoIdXNlcl9sb3cYAiABKAkSEQoJdXNlcl9oaWdoGAMgASgJEhIKCnNvdXJjZV9sb3cYBCABKAkSEwoLc291cmNlX2hpZ2gYBSABKAkSLwoLcmVzb2x2ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSgQIBxAISgQICBAJUgZ1c2VyX2FSBnVzZXJfYiJ5Cg5Db250YWN0UmVtb3ZlZBIQCgh1c2VyX2xvdxgBIAEoCRIRCgl1c2VyX2hpZ2gYAiABKAkSEgoKcmVtb3ZlZF9ieRgDIAEoCRIuCgpyZW1vdmVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI7ChhNb2RlcmF0aW9uQWN0aW9uUmVxdWlyZWQSDwoHdXNlcl9pZBgBIAEoCRIOCgZyZWFzb24YAiABKAlCwAEKFGNvbS5wYXJpdHkuZXZlbnRzLnYxQgtFdmVudHNQcm90b1ABWjlnaXRodWIuY29tL3Bhcml0eS9wYXJpdHkvZ2VuL2dvL3Bhcml0eS9ldmVudHMvdjE7ZXZlbnRzdjGiAgNQRViqAhBQYXJpdHkuRXZlbnRzLlYxygIQUGFyaXR5XEV2ZW50c1xWMeICHFBhcml0eVxFdmVudHNcVjFcR1BCTWV0YWRhdGHqAhJQYXJpdHk6OkV2ZW50czo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * Transactional outbox payloads (pilot set).
@@ -138,14 +138,31 @@ export type MutualLikeConfirmed = Message<"parity.events.v1.MutualLikeConfirmed"
   callId: string;
 
   /**
-   * @generated from field: string user_a = 2;
+   * @generated from field: string user_low = 2;
    */
-  userA: string;
+  userLow: string;
 
   /**
-   * @generated from field: string user_b = 3;
+   * @generated from field: string user_high = 3;
    */
-  userB: string;
+  userHigh: string;
+
+  /**
+   * explicit | default — how each side's final like was determined.
+   *
+   * @generated from field: string source_low = 4;
+   */
+  sourceLow: string;
+
+  /**
+   * @generated from field: string source_high = 5;
+   */
+  sourceHigh: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp resolved_at = 6;
+   */
+  resolvedAt?: Timestamp | undefined;
 };
 
 /**
