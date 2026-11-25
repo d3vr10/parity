@@ -48,17 +48,22 @@ async function request<T>(
   return (await res.json()) as T;
 }
 
+export type UserInterest = {
+  topic_id: string;
+  tier: "love" | "into";
+};
+
 /** Matchmaking prefs from profiles (catalog ids). See GET /v1/preferences/catalog. */
 export type UserMatchPreferences = {
   catalog_version: number;
   primary_intent: string;
   secondary_intents: string[];
-  topics: string[];
+  topics?: string[];
+  interests?: UserInterest[];
+  languages?: string[];
   match_with: string;
   gender: string;
   needs_onboarding: boolean;
-  intent_locked_until?: string;
-  match_with_locked_until?: string;
 };
 
 export type PreferencesCatalog = {
@@ -67,6 +72,7 @@ export type PreferencesCatalog = {
   topics: { id: string; label: string; group_name: string }[];
   genders: { id: string; label: string }[];
   match_with: { id: string; label: string }[];
+  languages?: { id: string; label: string }[];
 };
 
 export type Profile = {
@@ -83,20 +89,26 @@ export type Profile = {
   preferences?: UserMatchPreferences;
 };
 
+export type SearchStage = "exact" | "related" | "anyone" | "";
+
 export type AcceptCard = {
   proposal_id: string;
   seconds_left: number;
   you_accepted: boolean;
   partner_accepted: boolean;
-  partner_want_preset: Preset;
-  partner_offer_preset: Preset;
+  call_level?: Preset;
 };
 
 export type QueueStatus = {
   state: "idle" | "waiting" | "proposed" | "committed";
   wait_seconds?: number;
   widening_search?: boolean;
+  search_stage?: SearchStage;
+  seconds_until_next_stage?: number;
+  strict_search?: boolean;
   no_match_suggest_widen?: boolean;
+  /** Per-search widen active for this queue entry only. */
+  widen_this_search?: boolean;
   prefer_soft_match?: boolean;
   partner_user_id?: string;
   proposal_id?: string;
@@ -111,12 +123,17 @@ export type StartCallResult = {
   call_id: string;
   room_id: string;
   peer_id: string;
+  partner_label?: string;
 };
+
+export type CrewResolution = "pending" | "mutual" | "no_mutual" | "";
 
 export type CallStateResponse = {
   state: "pending" | "active" | "ended" | "closed" | "unspecified";
   your_decision?: "like" | "pass" | "";
-  partner_decision?: "like" | "pass" | "";
+  early_like?: boolean;
+  decision_final?: boolean;
+  resolution?: CrewResolution;
   like_window_ends_at?: string;
 };
 
@@ -254,6 +271,11 @@ export const api = {
     }),
   leaveQueue: (token: string) =>
     request<{ ok: boolean }>("/v1/queue/leave", token, { method: "POST", body: "{}" }),
+  widenQueueSearch: (token: string) =>
+    request<{ widen_this_search: boolean; search_stage?: SearchStage }>("/v1/queue/widen", token, {
+      method: "POST",
+      body: "{}",
+    }),
   queueStatus: (token: string) => request<QueueStatus>("/v1/queue/status", token),
   queueHeartbeat: (token: string) =>
     request<void>("/v1/queue/heartbeat", token, { method: "POST", body: "{}" }),
@@ -267,29 +289,23 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ proposal_id: proposalId, idempotency_key: idempotencyKey }),
     }),
-  startCall: (
-    token: string,
-    partnerUserId: string,
-    proposalId: string,
-    callerOffer?: Preset,
-    partnerOffer?: Preset,
-    callerWant?: Preset,
-    partnerWant?: Preset,
-  ) =>
+  startCall: (token: string, partnerUserId: string, proposalId: string, callLevel?: Preset) =>
     request<StartCallResult>("/v1/calls/start", token, {
       method: "POST",
       body: JSON.stringify({
         partner_user_id: partnerUserId,
         proposal_id: proposalId,
         idempotency_key: `proposal:${proposalId}`,
-        caller_offer: callerOffer,
-        partner_offer: partnerOffer,
-        caller_want: callerWant,
-        partner_want: partnerWant,
+        ...(callLevel ? { call_level: callLevel } : {}),
       }),
     }),
   getCallState: (token: string, callId: string) =>
     request<CallStateResponse>(`/v1/calls/${callId}/state`, token),
+  setEarlyLike: (token: string, callId: string, liked: boolean) =>
+    request<{ early_like: boolean }>(`/v1/calls/${callId}/early-like`, token, {
+      method: "POST",
+      body: JSON.stringify({ liked }),
+    }),
   getCallMediaState: (token: string, callId: string) =>
     request<CallMediaState>(`/v1/calls/${callId}/media-state`, token),
   reportConnected: (token: string, callId: string) =>
@@ -303,7 +319,7 @@ export const api = {
       body: "{}",
     }),
   submitDecision: (token: string, callId: string, decision: "like" | "pass", key: string) =>
-    request<{ mutual_like: boolean; state?: string }>(`/v1/calls/${callId}/decision`, token, {
+    request<{ recorded: boolean; state?: string }>(`/v1/calls/${callId}/decision`, token, {
       method: "POST",
       body: JSON.stringify({ decision, idempotency_key: key }),
     }),

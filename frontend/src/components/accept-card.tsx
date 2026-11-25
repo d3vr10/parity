@@ -39,10 +39,9 @@ function AcceptCardBody({
   acceptRef: RefObject<HTMLButtonElement | null>;
 }) {
   const clock = useDeadlineClock(expiresAt, 100);
-  const want = card.partner_want_preset as Preset;
-  const offer = card.partner_offer_preset as Preset;
   const progress = Math.max(0, Math.min(1, clock.remainingMs / ACCEPT_WINDOW_MS));
-  const mode = `${presetLabel(want)} · ${presetLabel(offer)}`;
+  const callLevel = (card.call_level ?? "text") as Preset;
+  const mode = `Call opens at ${presetLabel(callLevel)}`;
 
   const handleAccept = () => {
     sfx.youAccept();
@@ -154,7 +153,7 @@ export function AcceptCardOverlay({
   useEffect(() => {
     if (open && card && !announced.current) {
       announced.current = true;
-      sfx.proposal();
+      sfx.proposalPack();
       if (document.hidden) {
         const t = setTimeout(() => {
           if (document.hidden) {

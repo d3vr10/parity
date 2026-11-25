@@ -3,14 +3,11 @@ import { SearchTrack } from "../components/search-track";
 import { AppShell } from "../components/parity";
 import { Shell } from "../components/shell";
 import { Button } from "../components/ui/button";
-import { useTheme } from "../lib/theme";
-
 /** Static layout preview for visual QA (dev server only). */
 export function QueueLayoutPreview({ mode }: { mode: "idle" | "search" }) {
-  const { theme, toggleTheme } = useTheme();
   const meetStatus = mode === "search" ? "searching" : "idle";
   return (
-    <AppShell theme={theme} onThemeToggle={toggleTheme} active="meet" meetStatus={meetStatus}>
+    <AppShell active="meet" meetStatus={meetStatus}>
       <Shell grain className="gap-10">
         {mode === "idle" ? (
           <div className="flex flex-col items-start gap-10 pt-2">
