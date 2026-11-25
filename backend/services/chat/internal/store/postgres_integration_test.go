@@ -136,11 +136,11 @@ func TestEnsureThreadSameEventTwice(t *testing.T) {
 	callID := uuid.New()
 	a, b := uuid.New(), uuid.New()
 
-	id1, err := pg.EnsureThreadFromMutualLike(ctx, callID, a, b, "")
+	id1, err := pg.EnsureThreadFromMutualLike(ctx, callID, a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	id2, err := pg.EnsureThreadFromMutualLike(ctx, callID, a, b, "")
+	id2, err := pg.EnsureThreadFromMutualLike(ctx, callID, a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,11 +161,11 @@ func TestEnsureThreadSecondMeetingSamePair(t *testing.T) {
 	a, b := uuid.New(), uuid.New()
 	call1, call2 := uuid.New(), uuid.New()
 
-	id1, err := pg.EnsureThreadFromMutualLike(ctx, call1, a, b, "")
+	id1, err := pg.EnsureThreadFromMutualLike(ctx, call1, a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	id2, err := pg.EnsureThreadFromMutualLike(ctx, call2, a, b, "")
+	id2, err := pg.EnsureThreadFromMutualLike(ctx, call2, a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -191,11 +191,11 @@ func TestEnsureThreadConcurrentSamePair(t *testing.T) {
 
 	errCh := make(chan error, 2)
 	go func() {
-		_, err := pg.EnsureThreadFromMutualLike(ctx, call1, a, b, "")
+		_, err := pg.EnsureThreadFromMutualLike(ctx, call1, a, b, "", "", "")
 		errCh <- err
 	}()
 	go func() {
-		_, err := pg.EnsureThreadFromMutualLike(ctx, call2, a, b, "")
+		_, err := pg.EnsureThreadFromMutualLike(ctx, call2, a, b, "", "", "")
 		errCh <- err
 	}()
 	for i := 0; i < 2; i++ {
@@ -222,7 +222,7 @@ func TestEnsureThreadRetryAfterProcessedEventOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	threadID, err := pg.EnsureThreadFromMutualLike(ctx, callID, a, b, "")
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, callID, a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +257,7 @@ func TestRemoveContactEmitsOnce(t *testing.T) {
 	pg, _ := freshStore(t)
 	ctx := context.Background()
 	a, b := uuid.New(), uuid.New()
-	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,14 +293,14 @@ func TestNewMutualLikeAfterRemove(t *testing.T) {
 	pg, _ := freshStore(t)
 	ctx := context.Background()
 	a, b := uuid.New(), uuid.New()
-	id1, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	id1, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := pg.RemoveContact(ctx, a, b); err != nil {
 		t.Fatal(err)
 	}
-	id2, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	id2, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -316,7 +316,7 @@ func TestHiddenChatResurfacesOnMessage(t *testing.T) {
 	pg, clock := freshStore(t)
 	ctx := context.Background()
 	a, b := uuid.New(), uuid.New()
-	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -342,7 +342,7 @@ func TestClearHistoryPerUser(t *testing.T) {
 	pg, clock := freshStore(t)
 	ctx := context.Background()
 	a, b := uuid.New(), uuid.New()
-	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -372,7 +372,7 @@ func TestAreContactsRequiresActive(t *testing.T) {
 	pg, _ := freshStore(t)
 	ctx := context.Background()
 	a, b := uuid.New(), uuid.New()
-	_, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	_, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -36,7 +36,7 @@ func TestGRPCDenialsIndistinguishable(t *testing.T) {
 	ctx := context.Background()
 	a, b := uuid.New(), uuid.New()
 	call1 := uuid.New()
-	threadID, err := pg.EnsureThreadFromMutualLike(ctx, call1, a, b, "")
+	threadID, err := pg.EnsureThreadFromMutualLike(ctx, call1, a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestAreContactsGRPC(t *testing.T) {
 	pg, _ := freshStore(t)
 	ctx := context.Background()
 	a, b := uuid.New(), uuid.New()
-	_, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "")
+	_, err := pg.EnsureThreadFromMutualLike(ctx, uuid.New(), a, b, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

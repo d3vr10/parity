@@ -1,4 +1,4 @@
-h1:+XchZS3KddJHITgBfFwPprGBkOwx2lfig+IXW8X4Fxo=
+h1:bOFr6fMpXcxiFTqHcZphxHPe2H3Tse8sFoL4uyMTNCo=
 20251103160000_outbox.sql h1:4siir++S1uNbPE466NBHYblPxSb9lfOP/XAqohd15KM=
 20251104060000_chat_threads.sql h1:RI2WNPoMvsqtJShMRUz1/nG2l/hPKaorDCy4p7fwbrg=
 20251106120000_contacts.sql h1:GiR50CXjWm01962ZZHb48fvNYb4kux8xWYJjcXZk9fs=
@@ -6,3 +6,4 @@ h1:+XchZS3KddJHITgBfFwPprGBkOwx2lfig+IXW8X4Fxo=
 20251106210000_contact_invites.sql h1:MSMTyc345xKRC/PrSpCvo6uUeTnCq8jCXASBxWX+Ork=
 20251108010000_pinned_at.sql h1:waX+sdV7aFdlMtH44wj4W9s/xFnkDoWrj+O+nYz/qnk=
 20251122110000_message_receipts.sql h1:cdCStquJYQJpa08Fc+uecLyWKuBtuwpE7fuPVZ4Zx9Q=
+20251124180000_contact_decision_sources.sql h1:WDED6SYPwcnxh0SJtaGJTQ8a9ETZdEWbufDWcDG4Gso=

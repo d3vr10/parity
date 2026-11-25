@@ -48,7 +48,7 @@ func (s *Server) EnsureThreadFromMutualLike(ctx context.Context, req *chatv1.Ens
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid user_b")
 	}
-	threadID, err := s.Store.EnsureThreadFromMutualLike(ctx, callID, userA, userB, req.GetIdempotencyKey())
+	threadID, err := s.Store.EnsureThreadFromMutualLike(ctx, callID, userA, userB, req.GetIdempotencyKey(), req.GetSourceLow(), req.GetSourceHigh())
 	if err != nil {
 		return nil, status.Error(codes.Internal, "internal")
 	}

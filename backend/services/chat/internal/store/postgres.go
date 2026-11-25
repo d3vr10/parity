@@ -55,6 +55,13 @@ func (p *Postgres) now() time.Time {
 	return time.Now().UTC()
 }
 
+func nullIfEmpty(s string) any {
+	if s == "" {
+		return nil
+	}
+	return s
+}
+
 func canonicalPair(a, b uuid.UUID) (uuid.UUID, uuid.UUID) {
 	if a.String() > b.String() {
 		return b, a
@@ -62,7 +69,7 @@ func canonicalPair(a, b uuid.UUID) (uuid.UUID, uuid.UUID) {
 	return a, b
 }
 
-func (p *Postgres) EnsureThreadFromMutualLike(ctx context.Context, callID, userA, userB uuid.UUID, idempotencyKey string) (uuid.UUID, error) {
+func (p *Postgres) EnsureThreadFromMutualLike(ctx context.Context, callID, userA, userB uuid.UUID, idempotencyKey, sourceLow, sourceHigh string) (uuid.UUID, error) {
 	storedA, storedB := canonicalPair(userA, userB)
 	tx, err := p.pool.Begin(ctx)
 	if err != nil {
@@ -70,7 +77,7 @@ func (p *Postgres) EnsureThreadFromMutualLike(ctx context.Context, callID, userA
 	}
 	defer tx.Rollback(ctx)
 
-	threadID, err := p.ensureThreadFromMutualLikeTx(ctx, tx, callID, storedA, storedB)
+	threadID, err := p.ensureThreadFromMutualLikeTx(ctx, tx, callID, storedA, storedB, sourceLow, sourceHigh)
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -80,7 +87,7 @@ func (p *Postgres) EnsureThreadFromMutualLike(ctx context.Context, callID, userA
 	return threadID, nil
 }
 
-func (p *Postgres) ensureThreadFromMutualLikeTx(ctx context.Context, tx pgx.Tx, callID, userLow, userHigh uuid.UUID) (uuid.UUID, error) {
+func (p *Postgres) ensureThreadFromMutualLikeTx(ctx context.Context, tx pgx.Tx, callID, userLow, userHigh uuid.UUID, sourceLow, sourceHigh string) (uuid.UUID, error) {
 	if _, err := tx.Exec(ctx, `
 		SELECT pg_advisory_xact_lock(hashtext($1::text), hashtext($2::text))`,
 		userLow.String(), userHigh.String()); err != nil {
@@ -107,7 +114,7 @@ func (p *Postgres) ensureThreadFromMutualLikeTx(ctx context.Context, tx pgx.Tx, 
 		}
 	}
 
-	contactID, createdContact, err := p.getOrCreateActiveContactTx(ctx, tx, userLow, userHigh)
+	contactID, createdContact, err := p.getOrCreateActiveContactTx(ctx, tx, userLow, userHigh, sourceLow, sourceHigh)
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -143,7 +150,7 @@ func (p *Postgres) ensureThreadFromMutualLikeTx(ctx context.Context, tx pgx.Tx, 
 	return threadID, nil
 }
 
-func (p *Postgres) getOrCreateActiveContactTx(ctx context.Context, tx pgx.Tx, userLow, userHigh uuid.UUID) (uuid.UUID, bool, error) {
+func (p *Postgres) getOrCreateActiveContactTx(ctx context.Context, tx pgx.Tx, userLow, userHigh uuid.UUID, sourceLow, sourceHigh string) (uuid.UUID, bool, error) {
 	var contactID uuid.UUID
 	err := tx.QueryRow(ctx, `
 		SELECT id FROM contacts
@@ -156,9 +163,9 @@ func (p *Postgres) getOrCreateActiveContactTx(ctx context.Context, tx pgx.Tx, us
 	}
 	contactID = uuid.New()
 	_, err = tx.Exec(ctx, `
-		INSERT INTO contacts (id, user_low, user_high, status, source, created_at)
-		VALUES ($1, $2, $3, 'active', 'mutual_like', $4)`,
-		contactID, userLow, userHigh, p.now())
+		INSERT INTO contacts (id, user_low, user_high, status, source, source_low, source_high, created_at)
+		VALUES ($1, $2, $3, 'active', 'mutual_like', $4, $5, $6)`,
+		contactID, userLow, userHigh, nullIfEmpty(sourceLow), nullIfEmpty(sourceHigh), p.now())
 	if err != nil {
 		return uuid.Nil, false, err
 	}
