@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { ShareInvitePanel } from "../components/share-invite-panel";
 import { notifyInviteReady, openInviteShare } from "../lib/invite-share";
-import { Shell } from "../components/shell";
-import { SectionHeader, ListRow, PartnerMark, EmptyState, PageSkeleton } from "../components/parity";
+import { VesperFace } from "../components/vesper/vesper-face";
 import { Button } from "../components/ui/button";
 import { usePendingVisual } from "../lib/use-pending-visual";
+import { PageSkeleton } from "../components/parity";
 
 export function ContactsPage() {
   const auth = useAuth();
@@ -50,62 +51,57 @@ export function ContactsPage() {
   };
 
   return (
-    <Shell className="gap-8">
-      <SectionHeader
-        size="page"
-        title="Contacts"
-        description="People you’ve added. Open chat from here anytime."
-        action={
-          <Button type="button" size="sm" onClick={() => void openShare()}>
-            Invite
+    <main className="crew-grid max-w-[640px]" style={{ gridTemplateColumns: "1fr", height: "auto", minHeight: 400 }}>
+      <section className="panel list-panel" aria-labelledby="contacts-t">
+        <h2 className="ptitle" id="contacts-t">
+          Crew contacts <small>{contacts.length}</small>
+        </h2>
+        <div className="tools">
+          <Button type="button" size="sm" className="w-full" onClick={() => void openShare()}>
+            Invite someone
           </Button>
-        }
-      />
-      {showSkeleton ? <PageSkeleton variant="list" rows={5} includeHeader={false} /> : null}
-      {!loading && contacts.length === 0 ? (
-        <EmptyState
-          className="max-w-lg py-4"
-          size="compact"
-          title="No contacts yet"
-          body="Share your invite link to add someone."
-          illustration="quiet"
-          action={
-            <Button type="button" onClick={() => void openShare()}>
-              Invite someone
-            </Button>
-          }
-        />
-      ) : null}
-      {!loading && contacts.length > 0 ? (
-        <div className="flex flex-col gap-1">
+        </div>
+        {showSkeleton ? <PageSkeleton variant="list" rows={5} includeHeader={false} /> : null}
+        {!loading && contacts.length === 0 ? (
+          <div className="empty" style={{ display: "block" }}>
+            <b style={{ display: "block", font: "600 20px var(--font-display)", color: "var(--text)" }}>No contacts yet</b>
+            Share your invite link to add someone.
+          </div>
+        ) : null}
+        <div className="threads">
           {contacts.map((c) => {
             const label = c.partner_label ?? "Someone";
             return (
-              <ListRow
+              <Link
                 key={c.contact_id}
                 to={`/chat/${c.thread_id}`}
-                linkState={{ partnerUserId: c.partner_user_id }}
-                linkOnClick={() => {
+                state={{ partnerUserId: c.partner_user_id }}
+                className="thread"
+                onClick={() => {
                   if (auth.accessToken) {
                     void api.openChat(auth.accessToken, c.thread_id);
                   }
                 }}
-                title={label}
-                leading={
-                  <PartnerMark
-                    id={c.partner_user_id}
-                    name={label}
-                    hasAvatar={c.has_avatar}
-                    avatarVersion={c.avatar_version}
-                    size="md"
-                  />
-                }
-              />
+              >
+                <VesperFace
+                  id={c.partner_user_id}
+                  name={label}
+                  hasAvatar={c.has_avatar}
+                  avatarVersion={c.avatar_version}
+                />
+                <span className="nm">{label}</span>
+                <span className="last">Open channel</span>
+              </Link>
             );
           })}
         </div>
-      ) : null}
+        <p className="px-[18px] py-3 text-[15px] text-muted-foreground">
+          <Link to="/chat" className="text-[var(--blue)] underline-offset-2 hover:underline">
+            Back to conversations
+          </Link>
+        </p>
+      </section>
       <ShareInvitePanel open={shareOpen} onOpenChange={setShareOpen} shareUrl={shareUrl} />
-    </Shell>
+    </main>
   );
 }

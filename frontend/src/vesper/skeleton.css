@@ -1,0 +1,279 @@
+/* Vesper skeleton placeholders — layout reference: docs/design/station-loading.html */
+
+.refresh {
+  position: relative;
+  height: 2px;
+  background: transparent;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.refresh i {
+  position: absolute;
+  inset: 0 auto 0 -30%;
+  width: 30%;
+  background: var(--blue);
+  box-shadow: 0 0 10px var(--blue);
+  opacity: 0;
+}
+.refresh.on i {
+  opacity: 1;
+  animation: vesper-refresh-slide 1s linear infinite;
+}
+@keyframes vesper-refresh-slide {
+  to {
+    left: 100%;
+  }
+}
+
+.sk {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--line-rgb) / 0.35);
+}
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(var(--blue-rgb) / 0.16) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: vesper-sk-scan 1.8s ease-in-out infinite;
+}
+@keyframes vesper-sk-scan {
+  to {
+    transform: translateX(100%);
+  }
+}
+.sk.round {
+  border-radius: 50%;
+}
+.sk.line {
+  height: 12px;
+}
+.sk.h {
+  height: 20px;
+}
+.sk.cut {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.sk-w20 {
+  width: 20%;
+}
+.sk-w30 {
+  width: 30%;
+}
+.sk-w40 {
+  width: 40%;
+}
+.sk-w50 {
+  width: 50%;
+}
+.sk-w60 {
+  width: 60%;
+}
+.sk-w70 {
+  width: 70%;
+}
+.sk-w80 {
+  width: 80%;
+}
+.sk-w100 {
+  width: 100%;
+}
+
+.sk-stack {
+  display: grid;
+  gap: 10px;
+}
+.skrow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line-soft);
+}
+.skrow .sk-stack {
+  flex: 1;
+}
+.skrow .av {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+.sk-pad {
+  padding: 18px 20px;
+}
+.panel .ptitle-sk {
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.sk-meet {
+  display: grid;
+  gap: 28px;
+  padding: 8px 28px 28px;
+  grid-template-columns: 330px minmax(0, 1fr) 340px;
+}
+.sk-meet .sk-center {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 18px;
+  min-height: 420px;
+}
+.sk-meet .sk-ring {
+  width: min(300px, 70vw);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.sk-meet .sk-ring .sk {
+  width: 40%;
+  aspect-ratio: 1;
+}
+.sk-meet .sk-aside {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+}
+
+.sk-crew {
+  display: grid;
+  gap: 28px;
+  padding: 8px 28px 28px;
+  grid-template-columns: 340px minmax(0, 1fr) 300px;
+  height: calc(100dvh - 64px - 52px - 28px);
+  min-height: 520px;
+}
+.sk-crew > .panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.sk-bubbles {
+  flex: 1;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: flex-end;
+}
+.sk-bubbles .sk {
+  height: 40px;
+}
+.sk-bubbles .me {
+  align-self: flex-end;
+}
+
+.sk-you {
+  display: grid;
+  gap: 22px;
+  padding: 8px 28px 28px;
+  max-width: 920px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sk-call {
+  position: relative;
+  margin: 8px 20px 20px;
+  height: calc(100dvh - 64px - 40px);
+  min-height: 440px;
+  border: 1px solid var(--line-soft);
+  background: #050813;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.sk-call .hudsk {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 260px;
+}
+.sk-call .ctls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.sk-call .ctls .sk {
+  width: 56px;
+  height: 56px;
+}
+.sk-call .ctls .sk.wide {
+  width: 130px;
+}
+.sk-call .msg {
+  position: absolute;
+  top: 58%;
+  text-align: center;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font: 600 13px/1 var(--font-display);
+}
+
+@media (max-width: 1180px) {
+  .sk-meet {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .sk-meet .sk-aside {
+    display: none;
+  }
+  .sk-crew {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .sk-crew > :nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .sk-meet {
+    grid-template-columns: 1fr;
+    padding: 8px 16px 0;
+    gap: 20px;
+  }
+  .sk-meet > :first-child {
+    display: none;
+  }
+  .sk-crew {
+    grid-template-columns: 1fr;
+    padding: 8px 16px 0;
+    height: auto;
+  }
+  .sk-crew > :nth-child(n + 2) {
+    display: none;
+  }
+  .sk-you {
+    padding: 8px 16px 0;
+  }
+  .sk-call {
+    margin: 8px 10px 10px;
+    height: calc(100dvh - 64px - 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::after,
+  .refresh.on i {
+    animation: none;
+  }
+  .sk::after {
+    display: none;
+  }
+}

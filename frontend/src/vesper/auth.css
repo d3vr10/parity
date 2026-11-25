@@ -1,0 +1,156 @@
+.access {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: calc(100dvh - 64px);
+}
+.lore {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  gap: 28px;
+  padding: 40px 64px;
+  overflow: hidden;
+  border-right: 1px solid var(--line-soft);
+}
+.lore::before {
+  content: "";
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 0 0 70px rgb(var(--blue-rgb) / 0.03),
+    0 0 0 140px rgb(var(--blue-rgb) / 0.02);
+  pointer-events: none;
+}
+.lore > * {
+  position: relative;
+}
+.lore .emblem {
+  display: grid;
+  place-items: center;
+  padding: 8px 0;
+}
+.lore .emblem .core {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 168px;
+  height: 104px;
+}
+.lore .emblem .core i {
+  width: 104px;
+  height: 104px;
+}
+.lore .emblem .core::before {
+  inset: -28px;
+}
+.lore h1 {
+  margin: 0 0 14px;
+  font: 700 clamp(38px, 4.2vw, 60px) / 1.02 var(--font-display);
+}
+.lore p {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--muted);
+  font-size: 19px;
+}
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.points li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--muted);
+}
+.points .ico {
+  color: var(--blue);
+}
+
+.gate {
+  display: grid;
+  place-items: center;
+  padding: 40px 28px;
+}
+.gate .panel {
+  width: min(460px, 100%);
+}
+.gate-body {
+  padding: 24px 24px 28px;
+  display: grid;
+  gap: 18px;
+}
+.gate-body h2 {
+  margin: 0;
+  font: 700 30px / 1.05 var(--font-display);
+}
+.gate-body .sub-h {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.gtabs {
+  display: flex;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 0 8px;
+}
+.gtabs .subtab {
+  padding: 18px 16px 14px;
+}
+.gtabs .subtab[aria-selected="true"]::after {
+  bottom: -1px;
+}
+.gate-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  color: var(--muted);
+  align-items: center;
+}
+.linkbtn {
+  all: unset;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+}
+.linkbtn:hover {
+  text-decoration: underline;
+}
+.linkbtn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.fine {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .access {
+    grid-template-columns: 1fr;
+  }
+  .lore {
+    padding: 28px 20px 36px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .lore::before,
+  .lore .points,
+  .lore .emblem {
+    display: none;
+  }
+  .gate {
+    padding: 20px 16px 48px;
+  }
+}

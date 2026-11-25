@@ -4,11 +4,21 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="theme-color" content="#060a14" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>parity</title>
+    <script>
+      (function () {
+        var k = "parity-theme";
+        var t = localStorage.getItem(k);
+        if (t === "light" || t === "dark") {
+          t = "vesper";
+        }
+        document.documentElement.dataset.theme = t || "vesper";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

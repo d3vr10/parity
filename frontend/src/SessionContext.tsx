@@ -98,6 +98,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     refreshQueue().catch(() => {});
   }, [auth.accessToken, refreshQueue]);
 
+  useEffect(() => {
+    if (queue.state === "committed" || queue.state === "proposed") {
+      setLikeWindowCallId(null);
+    }
+  }, [queue.state]);
+
   const inQueue =
     queue.state === "waiting" || queue.state === "proposed" || queue.state === "committed";
   const queuePolling = inQueue && !onCall;

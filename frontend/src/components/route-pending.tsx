@@ -1,5 +1,4 @@
 import { AppNavSkeleton, PageSkeleton } from "./parity";
-import { Shell } from "./shell";
 
 export function RoutePending({
   variant = "list",
@@ -9,11 +8,7 @@ export function RoutePending({
   /** Include rail / mobile header / tab bar when AppShell is not mounted yet. */
   chrome?: boolean;
 }) {
-  const page = (
-    <Shell className="gap-6">
-      <PageSkeleton variant={variant} />
-    </Shell>
-  );
+  const page = <PageSkeleton variant={variant} />;
   if (!chrome) {
     return page;
   }

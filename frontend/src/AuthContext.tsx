@@ -19,6 +19,8 @@ import {
 } from "./auth";
 import { setAuthBridge } from "./api/auth-bridge";
 import { api } from "./api/client";
+import { clearCrewThreadsCache } from "./lib/crew-threads-cache";
+import { clearSettingsDataCache } from "./lib/settings-data-cache";
 
 type AuthState = {
   accessToken: string | null;
@@ -98,6 +100,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     await logoutSession();
+    clearSettingsDataCache();
+    clearCrewThreadsCache();
     setAccessToken(null);
   }, [accessToken]);
 

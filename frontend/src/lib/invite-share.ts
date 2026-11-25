@@ -1,5 +1,5 @@
-import { toast } from "sonner";
 import { api } from "../api/client";
+import { stationToast } from "./station-toast";
 
 export async function openInviteShare(accessToken: string): Promise<string | null> {
   try {
@@ -13,23 +13,23 @@ export async function openInviteShare(accessToken: string): Promise<string | nul
     } else if (/inviter check failed/i.test(raw)) {
       msg = "Could not create your invite link. Try again in a moment.";
     }
-    toast.error(msg);
+    stationToast.error(msg);
     return null;
   }
 }
 
 export function notifyInviteReset() {
-  toast.success("Invite link reset", {
+  stationToast.success("Invite link reset", {
     description: "Older links no longer work. Share the new one when you're ready.",
   });
 }
 
 export function notifyInviteReady() {
-  toast.success("Invite link ready", {
+  stationToast.success("Invite link ready", {
     description: "Share it with someone you want on Parity.",
   });
 }
 
 export function notifyLinkCopied() {
-  toast.success("Link copied");
+  stationToast.success("Invite link copied");
 }

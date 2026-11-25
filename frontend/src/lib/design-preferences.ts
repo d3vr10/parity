@@ -11,7 +11,7 @@ export type DesignPreferences = {
 };
 
 const defaults: DesignPreferences = {
-  soundEnabled: true,
+  soundEnabled: false,
   soundVolume: 0.65,
   hapticsEnabled: true,
   typingSoundEnabled: true,

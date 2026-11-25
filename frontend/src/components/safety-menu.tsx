@@ -1,35 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { Button } from "./ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "./ui/dialog";
+import { VesperVeil } from "./call/vesper-veil";
 
 const REPORT_CATEGORIES = [
-  { id: "harassment", label: "Harassment" },
-  { id: "threats", label: "Threats" },
-  { id: "spam", label: "Spam" },
-  { id: "profile_photo", label: "Profile photo" },
-  { id: "other", label: "Other" },
+  { id: "harassment", label: "Harassment or abuse" },
+  { id: "explicit", label: "Unwanted explicit content" },
+  { id: "spam", label: "Spam or scam" },
+  { id: "underage", label: "Seems underage" },
+  { id: "other", label: "Something else" },
 ] as const;
 
 export function SafetyMenu({
   partnerUserId,
+  partnerName = "them",
   onDone,
+  showTrigger = true,
+  open: openProp,
+  onOpenChange,
 }: {
   partnerUserId: string;
+  partnerName?: string;
   onDone?: () => void;
+  showTrigger?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const auth = useAuth();
-  const [open, setOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
+  const [openInternal, setOpenInternal] = useState(false);
+  const open = openProp ?? openInternal;
+  const setOpen = onOpenChange ?? setOpenInternal;
+  const [mode, setMode] = useState<"menu" | "report">("menu");
+  const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const titleId = "crew-safety-t";
+  const descId = "crew-safety-d";
+
+  useEffect(() => {
+    if (!open) {
+      setMode("menu");
+      setSelected(null);
+      setBusy(false);
+    }
+  }, [open]);
+
+  const close = () => setOpen(false);
 
   const block = async () => {
     if (!auth.accessToken) {
@@ -38,75 +54,90 @@ export function SafetyMenu({
     setBusy(true);
     try {
       await api.blockUser(auth.accessToken, partnerUserId);
-      setMessage("Blocked. You won’t be matched or messaged.");
-      setOpen(false);
+      close();
       onDone?.();
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Block failed");
     } finally {
       setBusy(false);
     }
   };
 
-  const report = async (category: string) => {
-    if (!auth.accessToken) {
+  const sendReport = async () => {
+    if (!auth.accessToken || !selected) {
       return;
     }
     setBusy(true);
     try {
-      await api.reportUser(auth.accessToken, partnerUserId, category);
-      setMessage("Report submitted. Thank you.");
-      setReportOpen(false);
-      setOpen(false);
+      await api.reportUser(auth.accessToken, partnerUserId, selected);
+      close();
       onDone?.();
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Report failed");
     } finally {
       setBusy(false);
     }
   };
 
+  const veil = (body: ReactNode) => (
+    <VesperVeil open={open} onClose={close} labelledBy={titleId} describedBy={descId}>
+      {body}
+    </VesperVeil>
+  );
+
+  const sheet =
+    mode === "menu" ? (
+      <div className="sheet">
+        <h2 id={titleId}>Safety</h2>
+        <p id={descId}>Block or report this person. Blocks work both ways for matching and chat.</p>
+        <div className="acts" style={{ justifyContent: "stretch", flexDirection: "column", alignItems: "stretch" }}>
+          <Button variant="destructive" size="block" disabled={busy} onClick={() => void block()}>
+            Block
+          </Button>
+          <Button variant="ghost" size="block" disabled={busy} onClick={() => setMode("report")}>
+            Report {partnerName}
+          </Button>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={close}>
+            Cancel
+          </Button>
+        </div>
+      </div>
+    ) : (
+      <div className="sheet">
+        <h2 id={titleId} style={{ color: "var(--alert)" }}>
+          Report {partnerName}
+        </h2>
+        <p id={descId}>Pick what happened.</p>
+        <div className="reasons" role="radiogroup" aria-label="Reason">
+          {REPORT_CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="opt"
+              role="radio"
+              aria-checked={selected === c.id}
+              disabled={busy}
+              onClick={() => setSelected(c.id)}
+            >
+              <span className="n">{c.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="acts">
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setMode("menu")}>
+            Back
+          </Button>
+          <Button variant="destructive" size="sm" disabled={busy || !selected} onClick={() => void sendReport()}>
+            Send report
+          </Button>
+        </div>
+      </div>
+    );
+
   return (
     <>
-      <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setOpen(true)}>
-        Safety
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Safety</DialogTitle>
-            <DialogDescription>Block or report this person. Blocks work both ways for matching and chat.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2 pt-2">
-            <Button variant="destructive" disabled={busy} onClick={block}>
-              Block
-            </Button>
-            <Button variant="outline" disabled={busy} onClick={() => setReportOpen(true)}>
-              Report
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Report</DialogTitle>
-            <DialogDescription>Pick the closest reason.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2 pt-2">
-            {REPORT_CATEGORIES.map((c) => (
-              <Button key={c.id} variant="outline" disabled={busy} onClick={() => report(c.id)}>
-                {c.label}
-              </Button>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
-      {message ? (
-        <p className="text-center text-xs text-muted-foreground" role="status">
-          {message}
-        </p>
+      {showTrigger ? (
+        <button type="button" className="btn ghost sm" onClick={() => setOpen(true)}>
+          Safety
+        </button>
       ) : null}
+      {veil(sheet)}
     </>
   );
 }

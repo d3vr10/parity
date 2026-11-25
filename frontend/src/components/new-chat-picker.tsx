@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { stationToast } from "../lib/station-toast";
 import { api, type ChatThread } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { useIsMobile } from "../lib/use-media";
@@ -109,7 +109,7 @@ function PickerBody({
         })}
       </div>
       <Link
-        to="/contacts"
+        to="/chat/contacts"
         className="press focus-ring inline-flex min-h-11 items-center justify-center rounded-[var(--radius-control)] text-small font-medium text-primary"
       >
         Manage contacts
@@ -144,7 +144,7 @@ export function NewChatPicker({
     api
       .listContacts(auth.accessToken)
       .then((r) => setContacts(r.contacts))
-      .catch(() => toast.error("Could not load contacts"))
+      .catch(() => stationToast.error("Could not load contacts"))
       .finally(() => setLoading(false));
   }, [open, auth.accessToken]);
 
@@ -158,7 +158,7 @@ export function NewChatPicker({
       onOpenChange(false);
       navigate(`/chat/${c.thread_id}`, { state: { partnerUserId: c.partner_user_id } });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not open chat");
+      stationToast.error(e instanceof Error ? e.message : "Could not open chat");
     } finally {
       setBusy(false);
     }

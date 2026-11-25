@@ -17,6 +17,21 @@ export function outputLatencyMs() {
   return (ctx?.outputLatency ?? 0) * 1000;
 }
 
+export async function playPack(name: string, fallback: () => void) {
+  if (!prefsAllowSound()) {
+    return;
+  }
+  unlockAudio();
+  const audio = new Audio(`/sfx-local/${name}.ogg`);
+  audio.volume = 0.7;
+  audio.addEventListener("error", () => fallback(), { once: true });
+  try {
+    await audio.play();
+  } catch {
+    fallback();
+  }
+}
+
 export function unlockAudio() {
   if (typeof window === "undefined") {
     return;
@@ -139,8 +154,19 @@ export const sfx = {
     [N.G4, N.D5, N.G5].forEach((f) => glass(f, { at: 0.52, gain: 0.05, d: 1.3 }));
   },
   mutualLike: () => {
-    glass(N.D6, { gain: 0.04, d: 0.6 });
-    glass(N.Fs6, { gain: 0.04, d: 0.6, at: 0.09 });
+    void playPack("mutual", () => {
+      glass(N.D6, { gain: 0.04, d: 0.6 });
+      glass(N.Fs6, { gain: 0.04, d: 0.6, at: 0.09 });
+    });
+  },
+  declined: () => {
+    void playPack("declined", () => {
+      wood(N.D5, { gain: 0.035, a: 0.004, d: 0.1, idx: 1.2 });
+      wood(N.G4, { gain: 0.04, a: 0.004, d: 0.16, at: 0.1, idx: 1.4 });
+    });
+  },
+  proposalPack: () => {
+    void playPack("matched", () => sfx.proposal());
   },
   typingStart: (at = 0) =>
     [N.G5, N.B5, N.D6].forEach((f, i) =>

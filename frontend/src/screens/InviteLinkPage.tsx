@@ -122,7 +122,7 @@ export function InviteLinkPage() {
                 : "You are now contacts."}
             </DialogDescription>
           </DialogHeader>
-          <Button type="button" onClick={() => navigate("/contacts", { replace: true })}>
+          <Button type="button" onClick={() => navigate("/chat/contacts", { replace: true })}>
             View contacts
           </Button>
         </DialogContent>

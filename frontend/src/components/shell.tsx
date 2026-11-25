@@ -7,7 +7,7 @@ import { ParityWordmark } from "./parity/parity-logo";
 export function Shell({
   children,
   className,
-  grain,
+  grain: _grain,
   stage,
   /** When true, drop horizontal padding for full-bleed (e.g. call stage). */
   fullBleed,
@@ -22,10 +22,9 @@ export function Shell({
   return (
     <div
       className={cn(
-        "flex min-h-0 flex-1 flex-col text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200",
-        grain && "paper-grain",
+        "page flex min-h-0 flex-1 flex-col",
         stage && "bg-background",
-        !fullBleed && "mx-auto w-full max-w-2xl px-4 py-6 md:px-8 md:py-10",
+        fullBleed && "!p-0",
         className,
       )}
     >

@@ -1,0 +1,554 @@
+/* Vesper crew (docs/design/station-crew.html) */
+
+.crew-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr) 300px;
+  gap: 28px;
+  padding: 8px 28px 28px;
+  height: calc(100dvh - 64px - 52px - 52px);
+  min-height: 520px;
+  flex: 1;
+  min-height: 0;
+}
+.crew-grid > .panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.crew-grid .tools {
+  padding: 0 18px 12px;
+  display: grid;
+  gap: 12px;
+}
+.crew-grid .tools .box {
+  height: 44px;
+}
+.crew-grid .tools .seg {
+  width: 100%;
+  display: flex;
+}
+.crew-grid .tools .seg button {
+  flex: 1;
+  justify-content: center;
+  padding: 10px 6px;
+  font-size: 13px;
+}
+.crew-grid .threads {
+  overflow-y: auto;
+  flex: 1;
+}
+.crew-grid .thread {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line-soft);
+  transition: background 0.2s var(--ease);
+}
+.crew-grid .thread:hover {
+  background: rgb(var(--blue-rgb) / 0.08);
+}
+.crew-grid .thread[aria-current="true"] {
+  background: linear-gradient(90deg, var(--blue-hi), var(--blue-mid) 55%, var(--blue-deep));
+}
+.crew-grid .thread[aria-current="true"] .last,
+.crew-grid .thread[aria-current="true"] .tm {
+  color: #e2efff;
+}
+.crew-grid .thread .face {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+}
+.crew-grid .thread .nm {
+  font: 600 19px/1.1 var(--font-display);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.crew-grid .thread .nm .ico {
+  width: 14px;
+  height: 14px;
+  opacity: 0.7;
+}
+.crew-grid .thread .last {
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  grid-column: 2;
+}
+.crew-grid .thread .tm {
+  color: var(--muted);
+  font-size: 14px;
+  grid-row: 1;
+  grid-column: 3;
+  justify-self: end;
+}
+.crew-grid .thread .meta {
+  grid-row: 2;
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.crew-grid .thread .pips i {
+  height: 12px;
+  width: 5px;
+}
+.crew-grid .thread.unread .nm,
+.crew-grid .thread.unread .last {
+  color: var(--text);
+  font-weight: 600;
+}
+.crew-grid .thread[aria-current="true"] .pips i.on {
+  color: #fff;
+}
+.crew-grid .badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--you);
+  color: #1b1200;
+  font: 700 12px/20px var(--font-body);
+  text-align: center;
+}
+.crew-grid .empty {
+  display: none;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.crew-grid .threads.is-empty .empty {
+  display: block;
+}
+
+.crew-grid .convo-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.crew-grid .convo-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+  padding: 32px;
+}
+.crew-grid .convo-body {
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.crew-grid.is-open .convo-body {
+  display: flex;
+}
+.crew-grid.is-open .convo-empty {
+  display: none;
+}
+.crew-grid .chead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 68px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.crew-grid .chead .who {
+  flex: 1;
+  min-width: 0;
+}
+.crew-grid .chead .who b {
+  display: block;
+  font: 700 22px/1.1 var(--font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crew-grid .chead .who span {
+  color: var(--muted);
+  font-size: 15px;
+}
+.crew-grid .chead .face {
+  width: 42px;
+  height: 42px;
+}
+.crew-grid .back {
+  display: none !important;
+}
+.crew-grid .stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.crew-grid .sys {
+  align-self: center;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  background: var(--hull);
+  color: var(--muted);
+  font-size: 15px;
+}
+.crew-grid .msg {
+  max-width: min(76%, 520px);
+  padding: 10px 16px;
+  font-size: 18px;
+  line-height: 1.35;
+  position: relative;
+}
+.crew-grid .msg.them {
+  align-self: flex-start;
+  background: rgb(var(--them-rgb) / 0.14);
+  border-left: 2px solid var(--them);
+}
+.crew-grid .msg.mine {
+  align-self: flex-end;
+  background: rgb(var(--you-rgb) / 0.14);
+  border-right: 2px solid var(--you);
+}
+.crew-grid .msg time {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+.crew-grid .msg.them + .msg.mine,
+.crew-grid .msg.mine + .msg.them {
+  margin-top: 12px;
+}
+.crew-grid .typing {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 22px 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.crew-grid .typing.on {
+  display: flex;
+}
+.crew-grid .typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--them);
+  animation: bob 1s infinite;
+}
+.crew-grid .typing i:nth-of-type(2) {
+  animation-delay: 0.15s;
+}
+.crew-grid .typing i:nth-of-type(3) {
+  animation-delay: 0.3s;
+}
+.crew-grid .composer {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.crew-grid .composer .field {
+  flex: 1;
+}
+.crew-grid .composer .btn {
+  width: 52px;
+  padding: 0;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.crew-grid .file {
+  overflow-y: auto;
+}
+.crew-grid .file-top {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 8px 18px 18px;
+  text-align: center;
+}
+.crew-grid .file-top .face {
+  width: 84px;
+  height: 84px;
+  font-size: 38px;
+}
+.crew-grid .file-top b {
+  font: 700 26px/1 var(--font-display);
+}
+.crew-grid .file-top span {
+  color: var(--muted);
+}
+.crew-grid .file h3 {
+  margin: 0;
+  padding: 12px 18px 8px;
+  font: 600 14px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-top: 1px solid var(--line-soft);
+}
+.crew-grid .file .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 18px 16px;
+}
+.crew-grid .file .acts {
+  display: grid;
+  gap: 8px;
+  padding: 4px 18px 18px;
+}
+.crew-grid .file .acts .btn {
+  justify-content: flex-start;
+}
+.crew-grid .file-empty {
+  padding: 24px 18px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.crew-grid .menu {
+  position: relative;
+}
+.crew-grid .pop {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  z-index: 20;
+  min-width: 200px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  display: none;
+}
+.crew-grid .pop.on {
+  display: block;
+}
+/* Conversation overflow menu — flat rows (not clipped .btn ghost) */
+.crew-grid .pop .pop-item {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  font: 500 17px/1.45 var(--font-body);
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: normal;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  clip-path: none;
+}
+.crew-grid .pop .pop-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.crew-grid .pop .pop-item .ico {
+  color: var(--blue);
+}
+.crew-grid .pop .pop-item:hover:not(:disabled),
+.crew-grid .pop .pop-item:focus-visible:not(:disabled) {
+  background: rgb(var(--blue-rgb) / 0.12);
+  outline: none;
+}
+.crew-grid .pop .pop-item.bad,
+.crew-grid .pop .pop-item.bad .ico {
+  color: var(--alert);
+}
+.crew-grid .pop .pop-item.bad:hover:not(:disabled),
+.crew-grid .pop .pop-item.bad:focus-visible:not(:disabled) {
+  background: rgb(255 107 107 / 0.1);
+}
+
+.crew-grid .file .acts .btn.sm {
+  clip-path: none;
+  height: 44px;
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+.crew-grid .file .acts .btn.ghost.sm {
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.crew-grid .file .acts .btn.danger.sm {
+  box-shadow: none;
+  border: 1px solid var(--alert);
+}
+
+.crew-hints {
+  position: relative;
+  z-index: 4;
+  height: 40px;
+  border: 0;
+  padding-top: 0;
+}
+
+/* Crew contacts sub-view (docs/design/station-crew.html#contacts) */
+.crew-grid[hidden] {
+  display: none !important;
+}
+.contacts {
+  display: block;
+  padding: 8px 28px 28px;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.contacts[hidden] {
+  display: none !important;
+}
+.contacts .panel {
+  display: block;
+}
+.contacts .ctools {
+  display: flex;
+  gap: 12px;
+  padding: 0 18px 14px;
+  align-items: stretch;
+}
+.contacts .ctools .field {
+  flex: 1;
+}
+.contacts .ctools .btn {
+  flex-shrink: 0;
+}
+.contacts .crow {
+  display: grid;
+  grid-template-columns: 46px 1fr auto auto;
+  gap: 2px 14px;
+  align-items: center;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line-soft);
+}
+.contacts .crow .face {
+  grid-row: 1 / span 2;
+  width: 46px;
+  height: 46px;
+}
+.contacts .crow .nm {
+  font: 600 20px/1.1 var(--font-display);
+}
+.contacts .crow .sub2 {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 15px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.contacts .crow .ra {
+  grid-row: 1 / span 2;
+  grid-column: 3 / span 2;
+  display: flex;
+  gap: 8px;
+}
+.contacts .crow .btn .ico {
+  width: 16px;
+  height: 16px;
+}
+.contacts .cempty {
+  display: none;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.contacts .cempty b {
+  display: block;
+  font: 600 20px var(--font-display);
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.contacts .cempty .btn {
+  margin-top: 16px;
+}
+.contacts.is-empty .cempty {
+  display: block;
+}
+.contacts .cnote {
+  padding: 14px 18px 18px;
+  color: var(--muted);
+  font-size: 15px;
+  border-top: 1px solid var(--line-soft);
+  margin: 0;
+}
+
+@media (max-width: 1180px) {
+  .crew-grid {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .crew-grid > .file {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .crew-grid {
+    grid-template-columns: 1fr;
+    padding: 8px 16px 0;
+    height: calc(100dvh - 64px - 52px - 64px - env(safe-area-inset-bottom, 0px));
+    gap: 0;
+    min-height: 0;
+  }
+  .crew-grid .panel {
+    border-left: 0;
+  }
+  .crew-grid .list-panel,
+  .crew-grid .convo-panel {
+    grid-area: 1 / 1;
+  }
+  .crew-grid .convo-panel {
+    display: none !important;
+  }
+  .crew-grid.is-open .convo-panel {
+    display: flex !important;
+  }
+  .crew-grid.is-open .list-panel {
+    display: none;
+  }
+  .crew-grid .back {
+    display: grid !important;
+  }
+  .crew-grid .msg {
+    max-width: 88%;
+  }
+  .contacts {
+    padding: 8px 16px 96px;
+  }
+  .contacts .crow {
+    grid-template-columns: 46px 1fr auto;
+  }
+  .contacts .crow .ra {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .contacts .crow .ra .lbl {
+    display: none;
+  }
+  .contacts .ctools .btn .lbl {
+    display: none;
+  }
+}

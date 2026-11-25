@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArchiveIcon, CheckIcon, EyeOffIcon, PinIcon, VolumeXIcon, XIcon } from "lucide-react";
-import { toast } from "sonner";
+import { stationToast } from "../lib/station-toast";
 import { api, type ChatThread } from "../api/client";
 import { useAuth } from "../AuthContext";
 import { ListRow, PartnerMark } from "./parity";
@@ -117,10 +117,10 @@ export function ChatThreadList({
         await api.patchChatState(auth.accessToken, id, body);
       }
       onThreadsChange(threads.map((t) => (ids.includes(t.thread_id) ? mapLocal(t) : t)));
-      toast(ok);
+      stationToast.info(ok);
       exitSelect();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not update chats");
+      stationToast.error(e instanceof Error ? e.message : "Could not update chats");
     } finally {
       setBusy(false);
       setConfirmDelete(false);
@@ -153,10 +153,10 @@ export function ChatThreadList({
       const rest = marked.filter((t) => !t.archived && !t.pinned);
       const archived = marked.filter((t) => t.archived);
       onThreadsChange([...prevPinned, ...added, ...rest, ...archived]);
-      toast(toPin.length === 1 ? "Pinned" : "Pinned chats");
+      stationToast.info(toPin.length === 1 ? "Pinned" : "Pinned chats");
       exitSelect();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not pin chats");
+      stationToast.error(e instanceof Error ? e.message : "Could not pin chats");
     } finally {
       setBusy(false);
     }
@@ -201,10 +201,10 @@ export function ChatThreadList({
         await api.patchChatState(auth.accessToken, id, { hidden: true });
       }
       onThreadsChange(threads.filter((t) => !selected.includes(t.thread_id)));
-      toast(selected.length === 1 ? "Conversation hidden" : "Conversations hidden");
+      stationToast.info(selected.length === 1 ? "Conversation hidden" : "Conversations hidden");
       exitSelect();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not hide chats");
+      stationToast.error(e instanceof Error ? e.message : "Could not hide chats");
     } finally {
       setBusy(false);
       setConfirmDelete(false);
