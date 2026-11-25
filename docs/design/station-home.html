@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — Vesper Station back channel (Home exploration)</title>
+  <meta name="description" content="Design exploration: Parity as the unofficial after-shift network of a retro-futurist space station. Original fiction, art-deco sci-fi UI." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="station.css?v=5" />
+  <script src="station.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="frame" id="frame">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>PARITY</div>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <span class="keyhint" aria-hidden="true">Q</span>
+        <button class="tab" role="tab" aria-selected="true" data-href="station-home.html">Meet</button>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-crew.html">Crew <span class="count">2</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-you.html">You</button>
+        <span class="keyhint" aria-hidden="true">E</span>
+      </nav>
+
+      <div class="meters" aria-label="Status">
+        <div class="stat" role="status" aria-label="Connection: online"><span class="dot" aria-hidden="true"></span><span class="k">Link</span><b>Online</b></div>
+        <a class="stat vis" href="station-you.html" aria-label="Online status shown to others. Change in You"><span class="k">Status</span><b>Shown</b></a>
+        <div class="meter" style="--c: var(--you)"><div class="row"><span>Interests</span><b>3/8</b></div><div class="bar"><i style="width:37%"></i></div></div>
+        <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Sound effects off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="snd-wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sub">
+      <button class="subtab" role="tab" aria-selected="true">Open channel</button>
+      <div class="shift">Vesper Station, <b>night shift</b>.</div>
+    </div>
+
+    <main class="grid" id="main">
+      <!-- Channel -->
+      <section class="panel idle-lock" aria-labelledby="ch-t">
+        <h2 class="ptitle" id="ch-t">Channel <small>How much you share</small></h2>
+        <div class="channels" role="radiogroup" aria-label="Channel level">
+          <button class="channel" role="radio" aria-checked="false" data-level="1" data-name="Text">
+            <span class="name">Text</span><span class="desc">Words only</span>
+            <span class="pips" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
+          </button>
+          <button class="channel" role="radio" aria-checked="true" data-level="2" data-name="Voice">
+            <span class="name">Voice</span><span class="desc">Audio, no camera</span>
+            <span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>
+          </button>
+          <button class="channel" role="radio" aria-checked="false" data-level="3" data-name="Video">
+            <span class="name">Video</span><span class="desc">Voice and camera</span>
+            <span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+          </button>
+        </div>
+        <div class="option">
+          <div class="t"><b>Wider search</b><span>Pair me sooner if nobody fits exactly.</span></div>
+          <button class="switch" role="switch" aria-checked="false" aria-label="Wider search" id="wide"></button>
+        </div>
+      </section>
+
+      <!-- Stage -->
+      <section class="stage" id="stage" aria-live="polite">
+        <div class="radar" aria-hidden="true">
+          <svg viewBox="0 0 400 400">
+            <circle class="ring" cx="200" cy="200" r="196" />
+            <circle class="ring hot" cx="200" cy="200" r="140" />
+            <circle class="ring" cx="200" cy="200" r="84" />
+            <line class="tick" x1="200" y1="4" x2="200" y2="30" /><line class="tick" x1="200" y1="370" x2="200" y2="396" />
+            <line class="tick" x1="4" y1="200" x2="30" y2="200" /><line class="tick" x1="370" y1="200" x2="396" y2="200" />
+            <path class="tick" d="M200 200 L340 60" stroke-dasharray="2 6" />
+            <path class="tick" d="M200 200 L60 340" stroke-dasharray="2 6" />
+          </svg>
+          <div class="sweep"></div>
+          <div class="blip" style="left: 72%; top: 24%"></div>
+          <div class="blip" style="left: 22%; top: 64%"></div>
+          <div class="blip" style="left: 66%; top: 78%"></div>
+          <div class="core"><i></i><i></i></div>
+        </div>
+
+        <div class="when-idle" style="display:grid;gap:12px;justify-items:center">
+          <h1 class="headline">Channel is quiet.</h1>
+          <p class="lede">Off shift. Open a <b id="lvl-name">voice</b> channel and the back channel finds someone with matching interests.</p>
+        </div>
+        <div class="when-scan" style="gap:8px;justify-items:center">
+          <h1 class="headline">Scanning for a signal</h1>
+          <p class="lede">Looking for a <b id="lvl-name2">voice</b> match. You can stop at any time.</p>
+        </div>
+
+        <div class="readout when-scan"><div class="timer" id="timer" aria-label="Elapsed">0:00</div></div>
+
+        <div class="actions">
+          <button class="btn when-idle" id="go" style="display:inline-flex">Open channel <span class="kh">Enter</span></button>
+          <button class="btn ghost when-scan row" id="stop">Stop scanning <span class="kh" style="border-color:var(--line);color:var(--muted)">Esc</span></button>
+        </div>
+      </section>
+
+      <!-- Right column -->
+      <aside class="col" aria-label="Interests and crew">
+        <section class="panel" aria-labelledby="int-t">
+          <h2 class="ptitle" id="int-t">Interests <small>3 / 8 installed</small></h2>
+          <div class="slots" id="slots">
+            <button class="slot filled" aria-pressed="true"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 1.5l6.5 3.75v7.5L9 16.5l-6.5-3.75v-7.5z"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg></span><span class="nm">Zero-g climbing</span><span class="st">Active</span></button>
+            <button class="slot filled" aria-pressed="true"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 1.5l6.5 3.75v7.5L9 16.5l-6.5-3.75v-7.5z"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg></span><span class="nm">Synth repair</span><span class="st">Active</span></button>
+            <button class="slot filled" aria-pressed="true"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 1.5l6.5 3.75v7.5L9 16.5l-6.5-3.75v-7.5z"/><circle cx="9" cy="9" r="2.2" fill="currentColor"/></svg></span><span class="nm">Night cooking</span><span class="st">Active</span></button>
+            <button class="slot empty"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3"><path d="M9 1.5l6.5 3.75v7.5L9 16.5l-6.5-3.75v-7.5z"/></svg></span><span class="nm">Empty slot</span><span class="st">Add</span></button>
+            <button class="slot empty"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3"><path d="M9 1.5l6.5 3.75v7.5L9 16.5l-6.5-3.75v-7.5z"/></svg></span><span class="nm">Empty slot</span><span class="st">Add</span></button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="crew-t">
+          <h2 class="ptitle" id="crew-t">Crew <small>Recent</small></h2>
+          <div class="crew">
+            <button class="person"><span class="face on" style="background:#f2b53a">M</span><span class="n">Mira</span><span class="t">2m</span><span class="w">Hydro Deck. Voice, 52 min</span><span class="pips" aria-label="Voice"><i class="on"></i><i class="on"></i><i></i></span></button>
+            <button class="person"><span class="face" style="background:#38d0c8">J</span><span class="n">Jonas</span><span class="t">1h</span><span class="w">Engine Spine. Text</span><span class="pips" aria-label="Text"><i class="on"></i><i></i><i></i></span></button>
+            <button class="person"><span class="face" style="background:#8fb4ff">A</span><span class="n">Amara</span><span class="t">Mon</span><span class="w">Observation Ring. Video</span><span class="pips" aria-label="Video"><i class="on"></i><i class="on"></i><i class="on"></i></span></button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="hints" aria-hidden="true">
+      <span><span class="keyhint">1 2 3</span>Channel</span>
+      <span><span class="keyhint">Tab</span>Switch panel</span>
+      <span><span class="keyhint">Enter</span>Open channel</span>
+      <span><span class="keyhint">Esc</span>Close</span>
+    </footer>
+  </div>
+
+  <nav class="bottom tabs" role="tablist" aria-label="Sections (mobile)">
+    <button class="tab" role="tab" aria-selected="true" data-href="station-home.html">Meet</button>
+    <button class="tab" role="tab" aria-selected="false" data-href="station-crew.html">Crew</button>
+    <button class="tab" role="tab" aria-selected="false" data-href="station-you.html">You</button>
+  </nav>
+
+  <!-- Match found -->
+  <div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="m-t">
+    <div class="modal-wrap">
+      <h2 id="m-t" style="margin:0;font:600 28px/1 var(--font-display);color:var(--blue)">Signal found!</h2>
+      <div class="modal panel">
+        <div class="hero">
+          <div class="core"><i></i><i></i></div>
+          <div class="who">Mira, Hydro Deck</div>
+        </div>
+        <div class="mbody">
+          <p>You both listed night cooking and synth repair. She is open for a <b style="color:var(--text)" id="m-lvl">voice</b> channel. Nothing is shared until you both accept.</p>
+        </div>
+        <div class="keys">
+          <div><span class="keyhint">A</span><b>Accept</b><span>Open the channel with Mira.</span></div>
+          <div><span class="keyhint">D</span><b>Decline</b><span>Keep scanning for someone else.</span></div>
+        </div>
+        <div class="mfoot">
+          <button class="btn" id="accept">Accept</button>
+          <button class="btn ghost" id="decline">Decline</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const frame = $("#frame");
+    let level = 2;
+    const names = { 1: "text", 2: "voice", 3: "video" };
+
+    const { sfx, toast } = Station;
+
+    /* ---- channel level ---- */
+    const radios = $$(".channel");
+    const setLevel = (n) => {
+      level = n;
+      radios.forEach((r) => r.setAttribute("aria-checked", String(Number(r.dataset.level) === n)));
+      $("#lvl-name").textContent = $("#lvl-name2").textContent = $("#m-lvl").textContent = names[n];
+      sfx.select();
+    };
+    radios.forEach((r) => r.addEventListener("click", () => setLevel(Number(r.dataset.level))));
+    radios.forEach((r, i) => r.addEventListener("keydown", (e) => {
+      if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault();
+      const next = radios[(i + (e.key === "ArrowDown" ? 1 : -1) + radios.length) % radios.length];
+      next.focus(); setLevel(Number(next.dataset.level));
+    }));
+    $("#wide").addEventListener("click", (e) => {
+      const b = e.currentTarget; b.setAttribute("aria-checked", String(b.getAttribute("aria-checked") !== "true")); sfx.select();
+    });
+
+    /* ---- interests ---- */
+    $$(".slot.filled").forEach((s) => s.addEventListener("click", () => {
+      s.setAttribute("aria-pressed", String(s.getAttribute("aria-pressed") !== "true"));
+      $(".st", s).textContent = s.getAttribute("aria-pressed") === "true" ? "Active" : "Paused";
+      sfx.select();
+    }));
+    $$(".slot.empty").forEach((s) => s.addEventListener("click", () => toast("Interest picker opens here")));
+
+    /* ---- scanning ---- */
+    let tick, found, secs = 0;
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    const startScan = () => {
+      if (frame.classList.contains("scanning")) return;
+      frame.classList.add("scanning"); secs = 0; $("#timer").textContent = fmt(0);
+      sfx.start();
+      tick = setInterval(() => { secs++; $("#timer").textContent = fmt(secs); if (secs % 3 === 0) sfx.ping(); }, 1000);
+      found = setTimeout(showMatch, 7000);
+      $("#stop").focus();
+    };
+    const stopScan = () => {
+      clearInterval(tick); clearTimeout(found);
+      frame.classList.remove("scanning");
+      $("#go").focus();
+    };
+    $("#go").addEventListener("click", startScan);
+    $("#stop").addEventListener("click", () => { sfx.stop(); stopScan(); });
+
+    /* ---- match modal ---- */
+    const veil = $("#veil");
+    function showMatch() {
+      clearInterval(tick);
+      veil.classList.add("on"); sfx.matched();
+      $("#accept").focus();
+    }
+    const closeMatch = () => veil.classList.remove("on");
+    $("#accept").addEventListener("click", () => { closeMatch(); stopScan(); toast(`Channel open: ${names[level]} with Mira`); });
+    $("#decline").addEventListener("click", () => {
+      closeMatch(); frame.classList.add("scanning");
+      tick = setInterval(() => { secs++; $("#timer").textContent = fmt(secs); }, 1000);
+      found = setTimeout(showMatch, 9000); sfx.declined();
+    });
+
+    /* ---- keyboard ---- */
+    addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea")) return;
+      if (veil.classList.contains("on")) {
+        if (e.key.toLowerCase() === "a") $("#accept").click();
+        if (e.key.toLowerCase() === "d" || e.key === "Escape") $("#decline").click();
+        return;
+      }
+      if (["1", "2", "3"].includes(e.key) && !frame.classList.contains("scanning")) setLevel(Number(e.key));
+      if (e.key === "Enter" && document.activeElement === document.body) startScan();
+      if (e.key === "Escape" && frame.classList.contains("scanning")) $("#stop").click();
+    });
+
+    /* demo hooks: #scan opens in scanning state, #match opens the match dialog */
+    if (location.hash === "#scan") startScan();
+    if (location.hash === "#match") { startScan(); clearTimeout(found); showMatch(); }
+  </script>
+</body>
+</html>

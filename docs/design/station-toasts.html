@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — Vesper Station (toasts)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="station.css?v=5" />
+  <script src="station.js"></script>
+  <style>
+    .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 40px 20px 140px; display: grid; gap: 28px; }
+    h1 { margin: 0; font: 700 34px/1 var(--font-display); letter-spacing: .04em; }
+    p { margin: 0; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .still { display: grid; gap: 16px; justify-items: start; }
+    .vt.still-vt { position: relative; }
+    .themes { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <main class="wrap">
+    <div>
+      <h1>Toasts</h1>
+      <p>Short station notices. They never ask for a decision. Anything that needs a choice is a dialog.</p>
+    </div>
+
+    <section class="panel" style="padding:20px;display:grid;gap:16px" aria-labelledby="t1">
+      <h2 class="ptitle" id="t1" style="padding:0">Try them</h2>
+      <div class="grid2">
+        <button class="btn" id="b-info">Notice</button>
+        <button class="btn ghost" id="b-ok">Confirmed</button>
+        <button class="btn ghost" id="b-warn">Heads up</button>
+        <button class="btn danger" id="b-err">Fault</button>
+        <button class="btn ghost" id="b-act">With action</button>
+        <button class="btn ghost" id="b-long">Long message</button>
+      </div>
+      <div class="themes" role="group" aria-label="Theme">
+        <button class="btn ghost sm" data-theme-set="vesper">Vesper</button>
+        <button class="btn ghost sm" data-theme-set="ember">Ember</button>
+        <button class="btn ghost sm" data-theme-set="discreet">Discreet</button>
+      </div>
+    </section>
+
+    <section class="panel" style="padding:20px;display:grid;gap:18px" aria-labelledby="t2">
+      <h2 class="ptitle" id="t2" style="padding:0">All four, at rest</h2>
+      <div class="still">
+        <div class="vt still-vt" data-type="info"><span class="vt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="vt-body"><span class="vt-title">Pinned</span></div></div>
+        <div class="vt still-vt" data-type="success"><span class="vt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-7"/></svg></span><div class="vt-body"><span class="vt-title">Invite link copied</span></div></div>
+        <div class="vt still-vt" data-type="warning"><span class="vt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><div class="vt-body"><span class="vt-title">Signal is weak</span><span class="vt-desc">Reconnecting. The channel stays open.</span></div></div>
+        <div class="vt still-vt" data-type="error"><span class="vt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 16v.5"/></svg></span><div class="vt-body"><span class="vt-title">Could not remove contact</span><span class="vt-desc">Check your connection and try again.</span></div><button class="vt-act">Retry</button></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const { toast, setTheme } = Station;
+    $("#b-info").onclick = () => toast("Pinned");
+    $("#b-ok").onclick = () => toast("Invite link copied", { type: "success" });
+    $("#b-warn").onclick = () => toast("Signal is weak. Reconnecting.", { type: "warning" });
+    $("#b-err").onclick = () => toast("Could not remove contact", { type: "error" });
+    $("#b-act").onclick = () => toast("Mira removed", { type: "success", action: { label: "Undo", onClick: () => toast("Mira is back in your crew") } });
+    $("#b-long").onclick = () => toast("The channel ended before there was time to decide. You can open another one from Meet.", { type: "warning" });
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+  </script>
+</body>
+</html>

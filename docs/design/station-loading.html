@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — Vesper Station (loading states)</title>
+  <meta name="description" content="Design reference: skeleton loading states and tab-switch behaviour for Meet, Crew, You and the call screen." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="station.css?v=5" />
+  <script src="station.js"></script>
+  <style>
+    .review { position: relative; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: center; padding: 8px 16px; border-bottom: 1px solid var(--line-soft); background: rgb(var(--abyss-rgb) / .9); font-size: 14px; color: var(--muted); }
+    .review select { all: unset; box-sizing: border-box; cursor: pointer; padding: 6px 28px 6px 10px; border: 1px solid var(--line); color: var(--text); background: var(--panel); }
+    .review select:focus-visible, .review button:focus-visible, .review input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .review label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .review button { all: unset; cursor: pointer; padding: 6px 12px; border: 1px solid var(--line); color: var(--text); }
+    .review button:hover { border-color: var(--blue); }
+    .frame { min-height: calc(100dvh - 44px); }
+
+    /* ---- progress hairline under the header (shown while refreshing cached data) ---- */
+    .refresh { position: relative; height: 2px; background: transparent; overflow: hidden; }
+    .refresh i { position: absolute; inset: 0 auto 0 -30%; width: 30%; background: var(--blue); box-shadow: 0 0 10px var(--blue); opacity: 0; }
+    .refresh.on i { opacity: 1; animation: slide 1s linear infinite; }
+    @keyframes slide { to { left: 100%; } }
+
+    /* ---- skeleton primitives ---- */
+    .sk { position: relative; overflow: hidden; background: rgb(var(--line-rgb) / .35); }
+    .sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(var(--blue-rgb) / .16) 50%, transparent 70%); transform: translateX(-100%); animation: scan 1.8s ease-in-out infinite; }
+    @keyframes scan { to { transform: translateX(100%); } }
+    .sk.round { border-radius: 50%; }
+    .sk.line { height: 12px; }
+    .sk.h { height: 20px; }
+    .sk.cut { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+    .w20 { width: 20%; } .w30 { width: 30%; } .w40 { width: 40%; } .w50 { width: 50%; } .w60 { width: 60%; } .w70 { width: 70%; } .w80 { width: 80%; } .w100 { width: 100%; }
+    .stack { display: grid; gap: 10px; }
+    .skrow { display: flex; gap: 14px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--line-soft); }
+    .skrow .stack { flex: 1; }
+    .skrow .av { width: 42px; height: 42px; flex-shrink: 0; }
+    .pad { padding: 18px 20px; }
+    .panel .ptitle-sk { padding: 14px 20px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--line-soft); }
+
+    /* ---- screen layouts ---- */
+    .view { display: none; }
+    .view.on { display: block; animation: fadein .25s ease-out; }
+    @keyframes fadein { from { opacity: 0; } }
+    .sk-meet { display: grid; gap: 28px; padding: 8px 28px 28px; grid-template-columns: 330px minmax(0, 1fr) 340px; }
+    .sk-meet .center { display: grid; place-items: center; align-content: center; gap: 18px; min-height: 420px; }
+    .sk-meet .ring { width: min(300px, 70vw); aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; }
+    .sk-meet .ring .sk { width: 40%; aspect-ratio: 1; }
+    .sk-meet .right { display: grid; gap: 28px; align-content: start; }
+    .crew-grid.sk-crew { display: grid; gap: 28px; padding: 8px 28px 28px; grid-template-columns: 340px minmax(0, 1fr) 300px; height: calc(100dvh - 44px - 64px - 52px - 20px); min-height: 520px; box-sizing: border-box; }
+    .crew-grid.sk-crew > .panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .bubbles { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; justify-content: flex-end; }
+    .bubbles .sk { height: 40px; }
+    .bubbles .me { align-self: flex-end; }
+    .sk-you { display: grid; gap: 22px; padding: 8px 28px 28px; max-width: 920px; margin: 0 auto; }
+    .sk-call { position: relative; margin: 8px 20px 20px; height: calc(100dvh - 44px - 64px - 40px); min-height: 440px; border: 1px solid var(--line-soft); background: #050813; display: grid; place-items: center; overflow: hidden; }
+    .sk-call .hudsk { position: absolute; left: 16px; top: 14px; padding: 10px 14px; border: 1px solid var(--line); display: flex; gap: 12px; align-items: center; width: 260px; }
+    .sk-call .ctls { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; gap: 12px; justify-content: center; }
+    .sk-call .ctls .sk { width: 56px; height: 56px; }
+    .sk-call .ctls .sk.wide { width: 130px; }
+    .sk-call .msg { position: absolute; top: 58%; text-align: center; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; font: 600 13px/1 var(--font-display); }
+
+    /* ---- loaded stand-in ---- */
+    .loaded { padding: 8px 28px 28px; }
+    .loaded .panel { padding: 22px; max-width: 640px; }
+    .loaded h2 { margin: 0 0 6px; font: 700 26px/1 var(--font-display); letter-spacing: .04em; }
+    .loaded p { margin: 0; color: var(--muted); }
+
+    @media (max-width: 1180px) {
+      .sk-meet { grid-template-columns: 300px minmax(0, 1fr); }
+      .sk-meet .right { display: none; }
+      .crew-grid.sk-crew { grid-template-columns: 340px minmax(0, 1fr); }
+      .crew-grid.sk-crew > :nth-child(3) { display: none; }
+    }
+    @media (max-width: 860px) {
+      .sk-meet { grid-template-columns: 1fr; padding: 8px 16px 96px; gap: 20px; }
+      .sk-meet > :first-child { display: none; }
+      .crew-grid.sk-crew { grid-template-columns: 1fr; padding: 8px 16px 96px; height: auto; }
+      .crew-grid.sk-crew > :nth-child(n+2) { display: none; }
+      .sk-you { padding: 8px 16px 96px; }
+      .sk-call { margin: 8px 10px 10px; height: calc(100dvh - 44px - 64px - 20px); }
+      .loaded { padding: 8px 16px 96px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sk::after, .refresh.on i { animation: none; }
+      .sk::after { display: none; }
+      .view.on { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="review" role="toolbar" aria-label="Prototype controls">
+    <span>Prototype</span>
+    <label>Skeleton for
+      <select id="scene" aria-label="Skeleton layout">
+        <option value="meet">Meet</option>
+        <option value="crew">Crew</option>
+        <option value="you">You</option>
+        <option value="call">Call screen</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="cached" /> Cached (instant, refresh in background)</label>
+    <label><input type="checkbox" id="hold" /> Hold skeleton</label>
+    <button id="replay">Replay</button>
+    <span>Click the tabs below to feel the switch.</span>
+  </div>
+
+  <div class="frame" id="frame">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>PARITY</div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <span class="keyhint" aria-hidden="true">Q</span>
+        <button class="tab" role="tab" aria-selected="true" data-tab="meet">Meet</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="crew">Crew <span class="count">2</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="you">You</button>
+        <span class="keyhint" aria-hidden="true">E</span>
+      </nav>
+      <div class="meters" aria-label="Status">
+        <div class="stat" role="status" aria-label="Connection: online"><span class="dot" aria-hidden="true"></span><span class="k">Link</span><b>Online</b></div>
+        <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Sound effects off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="snd-wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="refresh" id="refresh" aria-hidden="true"><i></i></div>
+
+    <div class="sub" id="sub">
+      <button class="subtab" role="tab" aria-selected="true" id="sub-label">Open channel</button>
+      <div class="shift" id="sub-shift">Vesper Station, <b>night shift</b>.</div>
+    </div>
+
+    <main id="main" aria-busy="false">
+      <!-- MEET -->
+      <section class="view" id="v-meet" aria-label="Loading Meet">
+        <div class="sk-meet">
+          <section class="panel">
+            <div class="ptitle-sk"><span class="sk line w30"></span><span class="sk line w30"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk h w30"></span><span class="sk line w50"></span></div><span class="sk" style="width:46px;height:18px"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk h w30"></span><span class="sk line w50"></span></div><span class="sk" style="width:46px;height:18px"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk h w30"></span><span class="sk line w50"></span></div><span class="sk" style="width:46px;height:18px"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk line w40"></span><span class="sk line w60"></span></div><span class="sk" style="width:48px;height:22px"></span></div>
+          </section>
+          <section class="center">
+            <div class="ring"><span class="sk round"></span></div>
+            <div class="stack" style="width:min(320px,80%);justify-items:center"><span class="sk h w70"></span><span class="sk line w100"></span><span class="sk line w80"></span></div>
+            <span class="sk cut" style="width:220px;height:46px"></span>
+          </section>
+          <div class="right">
+            <section class="panel">
+              <div class="ptitle-sk"><span class="sk line w30"></span><span class="sk line w20"></span></div>
+              <div class="skrow"><span class="sk round" style="width:20px;height:20px"></span><div class="stack"><span class="sk line w60"></span></div></div>
+              <div class="skrow"><span class="sk round" style="width:20px;height:20px"></span><div class="stack"><span class="sk line w50"></span></div></div>
+              <div class="skrow"><span class="sk round" style="width:20px;height:20px"></span><div class="stack"><span class="sk line w70"></span></div></div>
+              <div class="skrow"><span class="sk round" style="width:20px;height:20px"></span><div class="stack"><span class="sk line w40"></span></div></div>
+            </section>
+            <section class="panel">
+              <div class="ptitle-sk"><span class="sk line w20"></span><span class="sk line w20"></span></div>
+              <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w40"></span><span class="sk line w70"></span></div></div>
+              <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w30"></span><span class="sk line w60"></span></div></div>
+              <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w50"></span><span class="sk line w50"></span></div></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- CREW -->
+      <section class="view" id="v-crew" aria-label="Loading Crew">
+        <main class="crew-grid sk-crew" id="grid">
+          <section class="panel list-panel">
+            <div class="pad stack"><span class="sk h w100"></span><div style="display:flex;gap:8px"><span class="sk" style="width:48px;height:26px"></span><span class="sk" style="width:64px;height:26px"></span><span class="sk" style="width:64px;height:26px"></span></div></div>
+            <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w40"></span><span class="sk line w80"></span></div></div>
+            <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w30"></span><span class="sk line w70"></span></div></div>
+            <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w50"></span><span class="sk line w60"></span></div></div>
+            <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w40"></span><span class="sk line w80"></span></div></div>
+            <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w30"></span><span class="sk line w50"></span></div></div>
+            <div class="skrow"><span class="sk round av"></span><div class="stack"><span class="sk line w50"></span><span class="sk line w70"></span></div></div>
+          </section>
+          <section class="panel convo-panel">
+            <div class="skrow" style="border-top:0;border-bottom:1px solid var(--line-soft)"><span class="sk round av"></span><div class="stack"><span class="sk line w30"></span><span class="sk line w20"></span></div></div>
+            <div class="bubbles">
+              <span class="sk w50"></span><span class="sk me w40"></span><span class="sk w60"></span><span class="sk me w30"></span><span class="sk w40"></span>
+            </div>
+            <div class="skrow"><span class="sk h w100"></span><span class="sk" style="width:52px;height:44px"></span></div>
+          </section>
+          <aside class="panel file">
+            <div class="pad stack" style="justify-items:center"><span class="sk round" style="width:72px;height:72px"></span><span class="sk h w50"></span><span class="sk line w30"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk line w30"></span><span class="sk line w70"></span></div></div>
+            <div class="skrow"><div class="stack"><span class="sk line w40"></span><span class="sk line w60"></span></div></div>
+          </aside>
+        </main>
+      </section>
+
+      <!-- YOU -->
+      <section class="view" id="v-you" aria-label="Loading You">
+        <div class="sk-you">
+          <section class="panel">
+            <div class="skrow" style="border-top:0;padding:22px"><span class="sk round" style="width:72px;height:72px"></span><div class="stack"><span class="sk h w40"></span><span class="sk line w30"></span></div></div>
+          </section>
+          <section class="panel">
+            <div class="ptitle-sk"><span class="sk line w20"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk line w30"></span><span class="sk line w60"></span></div><span class="sk" style="width:46px;height:22px"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk line w40"></span><span class="sk line w50"></span></div><span class="sk" style="width:120px;height:28px"></span></div>
+          </section>
+          <section class="panel">
+            <div class="ptitle-sk"><span class="sk line w20"></span><span class="sk line w20"></span></div>
+            <div class="skrow"><span class="sk round" style="width:20px;height:20px"></span><div class="stack"><span class="sk line w50"></span></div></div>
+            <div class="skrow"><span class="sk round" style="width:20px;height:20px"></span><div class="stack"><span class="sk line w40"></span></div></div>
+            <div class="skrow"><span class="sk round" style="width:20px;height:20px"></span><div class="stack"><span class="sk line w60"></span></div></div>
+          </section>
+          <section class="panel">
+            <div class="ptitle-sk"><span class="sk line w30"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk line w40"></span><span class="sk line w70"></span></div><span class="sk" style="width:80px;height:30px"></span></div>
+            <div class="skrow"><div class="stack"><span class="sk line w30"></span><span class="sk line w50"></span></div><span class="sk" style="width:80px;height:30px"></span></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- CALL -->
+      <section class="view" id="v-call" aria-label="Opening channel">
+        <div class="sk-call">
+          <div class="hudsk"><span class="sk round" style="width:10px;height:10px"></span><span class="sk line w30"></span><span class="sk line w30"></span></div>
+          <span class="sk round" style="width:min(220px,40vw);aspect-ratio:1"></span>
+          <div class="msg">Opening channel</div>
+          <div class="ctls"><span class="sk"></span><span class="sk"></span><span class="sk wide"></span><span class="sk"></span><span class="sk wide"></span></div>
+        </div>
+      </section>
+
+      <!-- LOADED stand-in -->
+      <section class="view" id="v-loaded" aria-label="Loaded">
+        <div class="loaded"><div class="panel"><h2 id="ld-t">Meet</h2><p id="ld-p">Real content replaces the skeleton in place. See the matching screen demo.</p></div></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom tabs" role="tablist" aria-label="Sections (mobile)">
+    <button class="tab" role="tab" aria-selected="true" data-tab="meet">Meet</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="crew">Crew</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="you">You</button>
+  </nav>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const main = $("#main"), refresh = $("#refresh");
+    const TITLES = { meet: "Meet", crew: "Crew", you: "You", call: "Call screen" };
+    const SUBS = {
+      meet: ["Open channel", "Vesper Station, night shift."],
+      crew: ["Conversations", "Crew you keep after a channel."],
+      you: ["Profile and settings", "Crew dossier and station preferences."],
+      call: ["In channel", "Call UI loads in the shell without bottom nav."],
+    };
+    const seen = new Set();
+    let timer, current = "meet";
+
+    function show(id) { $$(".view").forEach((v) => v.classList.toggle("on", v.id === id)); }
+
+    function go(tab, { force = false } = {}) {
+      current = tab;
+      clearTimeout(timer);
+      $$(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
+      const sub = SUBS[tab];
+      if (sub) {
+        $("#sub-label").textContent = sub[0];
+        $("#sub-shift").innerHTML = sub[1].includes("night shift")
+          ? 'Vesper Station, <b>night shift</b>.'
+          : sub[1].includes("after a channel")
+            ? "Crew you keep after a channel."
+            : sub[1].includes("preferences")
+              ? "Crew dossier and station preferences."
+              : sub[1];
+      }
+      $("#sub").hidden = tab === "call";
+      const cached = $("#cached").checked && seen.has(tab) && !force;
+      $("#ld-t").textContent = TITLES[tab];
+      if (cached) {
+        /* stale-while-revalidate: show last data now, refresh quietly */
+        show("v-loaded"); refresh.classList.add("on");
+        timer = setTimeout(() => refresh.classList.remove("on"), 900);
+        return;
+      }
+      /* first visit: skeleton that matches the final layout */
+      refresh.classList.remove("on");
+      main.setAttribute("aria-busy", "true");
+      show("v-" + tab);
+      if ($("#hold").checked) return;
+      timer = setTimeout(() => { main.setAttribute("aria-busy", "false"); seen.add(tab); show("v-loaded"); }, 1400);
+    }
+
+    $$(".tab").forEach((t) => t.addEventListener("click", () => { $("#scene").value = t.dataset.tab; go(t.dataset.tab); }));
+    $("#scene").addEventListener("change", (e) => { seen.delete(e.target.value); $$(".tab").forEach((t) => t.setAttribute("aria-selected", "false")); go(e.target.value, { force: true }); });
+    $("#replay").addEventListener("click", () => { seen.clear(); go($("#scene").value, { force: true }); });
+
+    /* on the skeleton scene, hold the skeleton for review by deep link: #meet #crew #you #call */
+    const h = location.hash.slice(1);
+    if (location.search.includes("hold")) $("#hold").checked = true;
+    if (TITLES[h]) { $("#scene").value = h; if (h !== "call") $$(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === h))); }
+    go($("#scene").value, { force: true });
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (TITLES[k]) { $("#scene").value = k; $("#scene").dispatchEvent(new Event("change")); } });
+  </script>
+</body>
+</html>

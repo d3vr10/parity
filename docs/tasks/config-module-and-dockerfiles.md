@@ -1,5 +1,7 @@
 # Task: YAML+env config loader and per-service Dockerfiles
 
+**As-built (2026-11):** loader, Dockerfiles/bake, and sample YAML exist. Compose still has **infra only** (postgres, valkey, rustfs, coturn, otel, prometheus, jaeger, grafana) — no app services. Host stack: `make dev-backend`. Presence HTTP is `127.0.0.1:8088`. Health probes: [ADR-0002](../adr/0002-http-grpc-health-probes.md). Auth: [ADR-0001](../adr/0001-invite-passkey-oauth-auth.md). Avatars: [ADR-0003](../adr/0003-avatars-privacy-s3.md). Keep this file as the original brief; do not treat unchecked boxes as remaining work without checking git.
+
 Hand this to an implementer. Do **not** add admin gRPC, change `parityctl` to call services, or wire new compose app services. This task is config plumbing plus images so compose/k8s can start soon.
 
 ## Goal
@@ -14,7 +16,7 @@ Hand this to an implementer. Do **not** add admin gRPC, change `parityctl` to ca
 - Extra `os.Getenv` still lives in each `backend/services/*/cmd/*/main.go` (`PARITY_DATABASE_URL`, peer gRPC addrs, JWT, CORS, TURN, Valkey).
 - Valkey: `backend/pkg/queuevalkey.LoadFromEnv` (`VALKEY_ADDR`, `VALKEY_USERNAME`, `VALKEY_PRESENCE_PASSWORD`, `PARITY_QUEUE_VALKEY_DISABLED`).
 - `parityctl`: `backend/cmd/parityctl/main.go` talks **Postgres DSNs** (`PARITY_MATCHING_DATABASE_URL`, `PARITY_IDENTITY_DATABASE_URL`). Leave that behavior; only teach it the new loader.
-- Compose today: **postgres, valkey, coturn only** (`deploy/compose/docker-compose.yml`).
+- Compose today: **infra only** — postgres, valkey, rustfs, coturn, otel-collector, otel-edge, prometheus, jaeger, grafana (`deploy/compose/docker-compose.yml`). No app containers yet.
 - Go version: **1.26.0** (`backend/go.work`). Modules use `replace` to sibling dirs under `backend/`. **Docker build context must be `backend/`** (or repo root with matching paths), not a single service folder.
 - Frontend: Vite, `VITE_API_BASE` in `frontend/src/api/client.ts`.
 
@@ -28,7 +30,7 @@ Hand this to an implementer. Do **not** add admin gRPC, change `parityctl` to ca
 | moderation | `50054`                      | `8084`                       |
 | profiles   | `50055`                      | `8085`                       |
 | chat       | `50056`                      | `8087`                       |
-| presence   | `50057`                      | (see presence main)          |
+| presence   | `50057`                      | `8088` host / `:8080` in-container default |
 | gateway    | none                         | `8081`                       |
 
 In containers bind `0.0.0.0` (`:50051`, `:8080`). Host scripts may keep `127.0.0.1`. Sample YAML for compose should use **compose DNS** (`identity:50052`, `postgres:5432`), not `127.0.0.1`.

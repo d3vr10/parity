@@ -1,7 +1,8 @@
 # ADR-0009: Browser WebRTC telemetry (OpenTelemetry)
 
 Status: accepted (Stage 0)  
-Date: 2026-11-11
+Date: 2026-11-11  
+Numbering: historical. Later accepted records are 0001–0003; 0004–0008 unused. Do not renumber this file.
 
 ## Context
 

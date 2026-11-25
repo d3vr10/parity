@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — M3 redesign: chats + you</title>
+  <meta name="description" content="Design prototype: Material 3 Chats (list + conversation) and You (profile, privacy, security) for Parity." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet" />
+  <script type="module" src="https://esm.run/@material/web/all.js"></script>
+  <link rel="stylesheet" href="m3-shared.css" />
+
+  <style>
+    /* Screens here live inside the app shell, not full-page */
+    .screen { min-height: 0; }
+    .pane-screen { display: none; }
+    .pane-screen.is-active { display: block; animation: fade .3s var(--ease-emph); }
+    .main { display: flex; flex-direction: column; }
+
+    /* ---------- Chats (master / detail) ---------- */
+    .chats { display: grid; grid-template-columns: 1fr; height: calc(100dvh - 48px - 64px - 84px); min-height: 0; overflow: hidden; }
+    @media (min-width: 840px) { .chats { height: calc(100dvh - 48px - 64px); } }
+    @media (min-width: 960px) { .chats { grid-template-columns: 380px minmax(0, 1fr); } }
+    .thread-list { overflow-y: auto; }
+    .convo { min-height: 0; }
+    @media (max-width: 839px) { .top-app-bar .brand-only .title-l { display: none; } }
+    .thread-list { border-right: 1px solid var(--md-sys-color-outline-variant); display: flex; flex-direction: column; min-width: 0; }
+    .thread-tools { padding: 8px 16px 4px; display: grid; gap: 12px; }
+    .search { --md-filled-text-field-container-shape: 28px; --md-filled-text-field-active-indicator-height: 0; --md-filled-text-field-focus-active-indicator-height: 0;
+      --md-filled-text-field-container-color: var(--md-sys-color-surface-container-high); width: 100%; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .thread-list md-list { padding: 4px 8px 16px; flex: 1; }
+    md-list-item[data-active="true"] { --md-list-item-container-color: var(--md-sys-color-secondary-container); }
+    .pin { font-size: 16px; opacity: .6; vertical-align: -3px; margin-left: 4px; }
+    .thread-list .empty { display: none; padding: 32px 24px; text-align: center; }
+    .thread-list.is-empty .empty { display: grid; gap: 8px; justify-items: center; }
+
+    .convo { display: none; flex-direction: column; min-width: 0; background: var(--md-sys-color-surface); }
+    .chats.is-open .convo { display: flex; }
+    .chats.is-open .thread-list { display: none; }
+    @media (min-width: 960px) {
+      .convo, .chats.is-open .convo { display: flex; }
+      .chats.is-open .thread-list { display: flex; }
+      .back { display: none !important; }
+    }
+    .convo-empty { flex: 1; display: none; place-items: center; text-align: center; padding: 32px; }
+    @media (min-width: 960px) { .chats:not(.is-open) .convo-empty { display: grid; } .chats:not(.is-open) .convo-body { display: none; } }
+    .convo-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .convo-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 64px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+    .convo-head .who { flex: 1; min-width: 0; }
+    .convo-head .who b { display: block; }
+    .stream { flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .day { align-self: center; padding: 4px 12px; border-radius: 999px; background: var(--md-sys-color-surface-container); margin: 8px 0; }
+    .msg { max-width: min(78%, 480px); padding: 10px 14px; border-radius: 20px; }
+    .msg.them { align-self: flex-start; border-bottom-left-radius: 6px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .msg.mine { align-self: flex-end; border-bottom-right-radius: 6px; background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+    .msg + .msg.them, .msg + .msg.mine { margin-top: 2px; }
+    .msg.them + .msg.mine, .msg.mine + .msg.them { margin-top: 10px; }
+    .msg time { display: block; opacity: .65; margin-top: 2px; text-align: right; }
+    .call-card { align-self: center; display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--md-sys-color-surface-container-high); margin: 8px 0; }
+    .call-card .ms { padding: 8px; border-radius: 50%; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+    .composer { display: flex; gap: 8px; align-items: flex-end; padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .composer md-outlined-text-field { --md-outlined-text-field-container-shape: 24px; flex: 1; }
+    .typing { display: none; align-items: center; gap: 4px; padding: 0 16px 8px; }
+    .typing.on { display: flex; }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--them); animation: bob 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes bob { 50% { transform: translateY(-4px); opacity: .5; } }
+
+    /* ---------- You ---------- */
+    .you { max-width: 760px; margin: 0 auto; padding: 8px 20px 48px; display: grid; gap: 24px; width: 100%; }
+    .profile-hero { position: relative; overflow: hidden; border-radius: var(--shape-xl); padding: 28px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+      background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+    .profile-hero::before { content: ""; position: absolute; width: 200px; height: 200px; border-radius: 50%; right: -50px; top: -70px; background: color-mix(in srgb, var(--them) 40%, transparent); }
+    .profile-hero > * { position: relative; }
+    .avatar-xl { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; font: 400 40px/1 var(--md-ref-typeface-brand); color: #fff; background: #5a46a8; position: relative; flex-shrink: 0; }
+    .avatar-xl md-icon-button { position: absolute; right: -6px; bottom: -6px; --md-icon-button-icon-size: 18px; width: 36px; height: 36px;
+      background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); border-radius: 50%; box-shadow: var(--elev-1); }
+    .profile-hero h1 { margin: 0; }
+    .profile-hero p { margin: 2px 0 0; }
+    .section-title { margin: 0 4px 8px; color: var(--md-sys-color-primary); }
+    .setting { display: flex; gap: 16px; align-items: center; padding: 14px 24px; }
+    .setting + .setting { border-top: 1px solid var(--md-sys-color-outline-variant); }
+    .setting .ms { color: var(--md-sys-color-on-surface-variant); }
+    .setting .txt { flex: 1; min-width: 0; }
+    .setting .txt b { display: block; }
+    .setting-stack { padding: 14px 24px 20px; display: grid; gap: 12px; }
+    .seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+    .code-box { display: none; padding: 16px; border-radius: var(--shape-lg); background: var(--md-sys-color-surface-container-low); text-align: center; gap: 4px; }
+    .code-box.on { display: grid; }
+    .code-box b { font: 500 32px/40px var(--md-ref-typeface-brand); letter-spacing: 6px; font-variant-numeric: tabular-nums; }
+    .danger { color: var(--md-sys-color-error); }
+    .you-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    md-outlined-button.danger { --md-outlined-button-label-text-color: var(--md-sys-color-error); --md-outlined-button-outline-color: var(--md-sys-color-error);
+      --md-outlined-button-hover-label-text-color: var(--md-sys-color-error); --md-outlined-button-focus-label-text-color: var(--md-sys-color-error); --md-outlined-button-pressed-label-text-color: var(--md-sys-color-error); }
+  </style>
+</head>
+<body>
+  <a class="skip label-l" href="#main">Skip to content</a>
+
+  <div class="review-wrap">
+    <div class="review-bar" role="toolbar" aria-label="Prototype controls">
+      <a href="m3-signin-home.html#signin" style="color:inherit;text-decoration:none;padding:8px 14px">← Sign in / up</a>
+      <a href="m3-signin-home.html#home" style="color:inherit;text-decoration:none;padding:8px 14px">Home</a>
+      <span class="sep"></span>
+      <button data-go="chats" aria-pressed="true">Chats</button>
+      <button data-go="you" aria-pressed="false">You</button>
+      <span class="sep"></span>
+      <button id="btn-theme" aria-label="Toggle theme"><span class="ms" style="font-size:18px;vertical-align:-4px">contrast</span></button>
+    </div>
+  </div>
+
+  <div class="app">
+    <nav class="rail" aria-label="Primary">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <button class="nav-item" data-nav="meet"><span class="pill"><md-ripple></md-ripple><span class="ms">videocam</span></span><span class="label-m">Meet</span></button>
+      <button class="nav-item" data-nav="chats" aria-current="page"><span class="pill"><md-ripple></md-ripple><span class="ms">chat_bubble</span></span><span class="label-m">Chats</span></button>
+      <button class="nav-item" data-nav="you"><span class="pill"><md-ripple></md-ripple><span class="ms">person</span></span><span class="label-m">You</span></button>
+      <span class="spacer"></span>
+      <md-icon-button id="rail-theme" aria-label="Toggle theme"><span class="ms">dark_mode</span></md-icon-button>
+    </nav>
+
+    <div class="main">
+      <header class="top-app-bar">
+        <div class="brand brand-only"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span class="title-l">Parity</span></div>
+        <span class="title-l" id="bar-title" style="margin-left:8px">Chats</span>
+        <div style="display:flex;gap:4px;margin-left:auto">
+          <md-icon-button aria-label="Notifications"><span class="ms">notifications</span></md-icon-button>
+        </div>
+      </header>
+
+      <!-- ======================= CHATS ======================= -->
+      <section class="pane-screen is-active" id="screen-chats" aria-label="Chats" style="flex:1">
+        <div class="chats" id="chats">
+          <aside class="thread-list" id="thread-list" aria-label="Conversations">
+            <div class="thread-tools">
+              <md-filled-text-field class="search" id="search" placeholder="Search chats" aria-label="Search chats">
+                <span class="ms" slot="leading-icon">search</span>
+              </md-filled-text-field>
+              <div class="chips" role="group" aria-label="Filter">
+                <md-chip-set>
+                  <md-filter-chip label="All" selected data-filter="all"></md-filter-chip>
+                  <md-filter-chip label="Unread" data-filter="unread"></md-filter-chip>
+                  <md-filter-chip label="Pinned" data-filter="pinned"></md-filter-chip>
+                  <md-filter-chip label="Archived" data-filter="archived"></md-filter-chip>
+                </md-chip-set>
+              </div>
+            </div>
+            <md-list id="threads"></md-list>
+            <div class="empty">
+              <span class="ms" style="font-size:40px;opacity:.5">forum</span>
+              <b class="title-m">Nothing here</b>
+              <span class="body-m muted">Chats you keep after a call show up here.</span>
+            </div>
+          </aside>
+
+          <div class="convo" aria-label="Conversation">
+            <div class="convo-empty">
+              <div style="display:grid;gap:8px;justify-items:center">
+                <span class="ms" style="font-size:48px;opacity:.4">chat_bubble</span>
+                <b class="title-m">Pick a conversation</b>
+                <span class="body-m muted">Or head to Meet to find someone new.</span>
+              </div>
+            </div>
+            <div class="convo-body" id="convo-body">
+              <div class="convo-head">
+                <md-icon-button class="back" id="back" aria-label="Back to chats"><span class="ms">arrow_back</span></md-icon-button>
+                <div class="avatar" id="c-avatar" style="background:#6b4fbb">M</div>
+                <div class="who">
+                  <b class="title-m" id="c-name">Mira</b>
+                  <span class="body-s muted" id="c-status">Online</span>
+                </div>
+                <md-icon-button aria-label="Start voice call" id="c-call"><span class="ms">call</span></md-icon-button>
+                <md-icon-button aria-label="Start video call" id="c-video"><span class="ms">videocam</span></md-icon-button>
+                <span style="position:relative">
+                  <md-icon-button id="more-btn" aria-label="More options"><span class="ms">more_vert</span></md-icon-button>
+                  <md-menu id="more-menu" anchor="more-btn" positioning="popover">
+                    <md-menu-item data-act="pin"><span class="ms" slot="start">push_pin</span><div slot="headline">Pin</div></md-menu-item>
+                    <md-menu-item data-act="mute"><span class="ms" slot="start">notifications_off</span><div slot="headline">Mute</div></md-menu-item>
+                    <md-menu-item data-act="archive"><span class="ms" slot="start">archive</span><div slot="headline">Archive</div></md-menu-item>
+                    <md-divider></md-divider>
+                    <md-menu-item data-act="block"><span class="ms danger" slot="start">block</span><div slot="headline" class="danger">Block and report</div></md-menu-item>
+                  </md-menu>
+                </span>
+              </div>
+              <div class="stream" id="stream" tabindex="0" aria-label="Messages"></div>
+              <div class="typing" id="typing" aria-live="polite"><i></i><i></i><i></i><span class="body-s muted" style="margin-left:6px">Mira is typing</span></div>
+              <form class="composer" id="composer">
+                <md-outlined-text-field id="draft" placeholder="Message" aria-label="Message" autocomplete="off"></md-outlined-text-field>
+                <md-filled-icon-button type="submit" aria-label="Send"><span class="ms">send</span></md-filled-icon-button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= YOU ======================= -->
+      <section class="pane-screen" id="screen-you" aria-label="You">
+        <div class="you" id="main">
+          <div class="profile-hero">
+            <div class="avatar-xl" aria-hidden="true">A
+              <md-icon-button id="btn-photo" aria-label="Change photo"><span class="ms">photo_camera</span></md-icon-button>
+            </div>
+            <div>
+              <h1 class="headline-m">alex</h1>
+              <p class="body-l">Joined March · 12 conversations</p>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                <md-assist-chip label="Edit username"><span class="ms" slot="icon">edit</span></md-assist-chip>
+                <md-assist-chip label="Remove photo"><span class="ms" slot="icon">delete</span></md-assist-chip>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="title-s section-title">Privacy</h2>
+            <div class="card">
+              <div class="setting">
+                <span class="ms">visibility</span>
+                <div class="txt"><b class="title-m">Show when I’m online</b><span class="body-s muted">Contacts see a green dot next to your name.</span></div>
+                <md-switch selected aria-label="Show when I'm online"></md-switch>
+              </div>
+              <div class="setting-stack">
+                <div style="display:flex;gap:16px;align-items:center">
+                  <span class="ms muted">account_circle</span>
+                  <div><b class="title-m" style="display:block">Who can see my photo</b><span class="body-s muted">Until you share it, people only see your initial.</span></div>
+                </div>
+                <div class="seg" role="radiogroup" aria-label="Photo visibility" id="photo-vis">
+                  <md-filter-chip label="Contacts" selected removable="false" data-v="contacts"></md-filter-chip>
+                  <md-filter-chip label="Everyone" data-v="everyone"></md-filter-chip>
+                  <md-filter-chip label="Nobody" data-v="nobody"></md-filter-chip>
+                </div>
+              </div>
+              <div class="setting">
+                <span class="ms">person_off</span>
+                <div class="txt"><b class="title-m">Hidden from</b><span class="body-s muted">Contacts who can’t see your photo or online status.</span></div>
+                <md-text-button id="btn-hidden">2 people</md-text-button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="title-s section-title">Matching defaults</h2>
+            <div class="card">
+              <div class="setting-stack">
+                <span class="label-l">What you want</span>
+                <div class="seg" id="want">
+                  <md-filter-chip label="Text" data-v="text"></md-filter-chip>
+                  <md-filter-chip label="Voice" selected data-v="voice"></md-filter-chip>
+                  <md-filter-chip label="Full" data-v="full"></md-filter-chip>
+                </div>
+                <span class="label-l" style="margin-top:4px">What you offer</span>
+                <div class="seg" id="offer">
+                  <md-filter-chip label="Text" data-v="text"></md-filter-chip>
+                  <md-filter-chip label="Voice" data-v="voice"></md-filter-chip>
+                  <md-filter-chip label="Full" selected data-v="full"></md-filter-chip>
+                </div>
+              </div>
+              <div class="setting">
+                <span class="ms">tune</span>
+                <div class="txt"><b class="title-m">Allow softer matches</b><span class="body-s muted">Pair me sooner when nobody fits exactly.</span></div>
+                <md-switch aria-label="Allow softer matches"></md-switch>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="title-s section-title">Security</h2>
+            <div class="card">
+              <div class="setting">
+                <span class="ms">passkey</span>
+                <div class="txt"><b class="title-m">Passkeys</b><span class="body-s muted">2 saved · MacBook Touch ID, Pixel 9</span></div>
+                <md-text-button id="btn-addkey">Add</md-text-button>
+              </div>
+              <div class="setting">
+                <span class="ms">devices</span>
+                <div class="txt"><b class="title-m">Link another device</b><span class="body-s muted">Generate a one-time code to sign in elsewhere.</span></div>
+                <md-filled-tonal-button id="btn-gen">Get code</md-filled-tonal-button>
+              </div>
+              <div class="setting-stack" style="padding-top:0">
+                <div class="code-box" id="code-box" aria-live="polite">
+                  <span class="body-s muted">Enter this on the new device</span>
+                  <b id="code">K7QM-4XD2</b>
+                  <span class="body-s muted">Expires in <span id="code-ttl">5:00</span></span>
+                </div>
+              </div>
+              <div class="setting">
+                <span class="ms">mail</span>
+                <div class="txt"><b class="title-m">Sign-in methods</b><span class="body-s muted">Google · alex@example.com</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="title-s section-title">Invite &amp; appearance</h2>
+            <div class="card">
+              <div class="setting">
+                <span class="ms">link</span>
+                <div class="txt"><b class="title-m">Invite link</b><span class="body-s muted">Friends can join without a code.</span></div>
+                <md-filled-tonal-button id="btn-invite"><span class="ms" slot="icon">content_copy</span>Copy</md-filled-tonal-button>
+              </div>
+              <div class="setting">
+                <span class="ms">contrast</span>
+                <div class="txt"><b class="title-m">Dark theme</b></div>
+                <md-switch id="sw-theme" aria-label="Dark theme"></md-switch>
+              </div>
+            </div>
+          </div>
+
+          <div class="you-actions">
+            <md-outlined-button id="btn-signout"><span class="ms" slot="icon">logout</span>Sign out</md-outlined-button>
+            <md-outlined-button class="danger" id="btn-delete"><span class="ms" slot="icon">delete_forever</span>Delete account</md-outlined-button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="bottom-bar" aria-label="Primary">
+      <button class="nav-item" data-nav="chats" aria-current="page"><span class="pill"><md-ripple></md-ripple><span class="ms">chat_bubble</span></span><span class="label-m">Chats</span></button>
+      <button class="nav-item" data-nav="meet"><span class="pill"><md-ripple></md-ripple><span class="ms">videocam</span></span><span class="label-m">Meet</span></button>
+      <button class="nav-item" data-nav="you"><span class="pill"><md-ripple></md-ripple><span class="ms">person</span></span><span class="label-m">You</span></button>
+    </nav>
+  </div>
+
+  <div class="snack body-m" id="snack" role="status"><span id="snack-text"></span></div>
+
+  <md-dialog id="dlg-hidden">
+    <div slot="headline">Hidden from</div>
+    <form slot="content" method="dialog" id="f-hidden" class="body-m">
+      <md-list style="padding:0">
+        <md-list-item><div class="avatar" slot="start" style="background:#b4572e">A</div><div slot="headline">Amara</div><md-text-button slot="end" type="button">Show</md-text-button></md-list-item>
+        <md-list-item><div class="avatar" slot="start" style="background:#0a7a76">J</div><div slot="headline">Jonas</div><md-text-button slot="end" type="button">Show</md-text-button></md-list-item>
+      </md-list>
+    </form>
+    <div slot="actions"><md-text-button form="f-hidden" value="ok">Done</md-text-button></div>
+  </md-dialog>
+
+  <md-dialog id="dlg-delete">
+    <div slot="headline">Delete account?</div>
+    <form slot="content" method="dialog" id="f-delete" class="body-m">
+      This removes your profile, photo and chats. This can’t be undone.
+    </form>
+    <div slot="actions">
+      <md-text-button form="f-delete" value="cancel">Cancel</md-text-button>
+      <md-text-button form="f-delete" value="delete" class="danger">Delete</md-text-button>
+    </div>
+  </md-dialog>
+
+  <script type="module">
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const root = document.documentElement;
+    const initialHash = location.hash;
+
+    /* theme */
+    const setTheme = (t) => {
+      root.dataset.theme = t;
+      $("#rail-theme .ms").textContent = t === "dark" ? "light_mode" : "dark_mode";
+      $("#sw-theme").selected = t === "dark";
+      localStorage.setItem("parity-m3-theme", t);
+    };
+    setTheme(localStorage.getItem("parity-m3-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    const toggle = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    $("#btn-theme").addEventListener("click", toggle);
+    $("#rail-theme").addEventListener("click", toggle);
+    $("#sw-theme").addEventListener("change", (e) => setTheme(e.target.selected ? "dark" : "light"));
+
+    /* snackbar */
+    let snackT;
+    const snack = (msg) => {
+      $("#snack-text").textContent = msg;
+      $("#snack").classList.add("show");
+      clearTimeout(snackT);
+      snackT = setTimeout(() => $("#snack").classList.remove("show"), 3200);
+    };
+
+    /* screens */
+    const titles = { chats: "Chats", you: "You" };
+    const go = (name) => {
+      $$(".pane-screen").forEach((s) => s.classList.toggle("is-active", s.id === `screen-${name}`));
+      $$(".review-bar [data-go]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === name)));
+      $$("[data-nav]").forEach((n) => n.toggleAttribute("aria-current", n.dataset.nav === name));
+      $$(`[data-nav="${name}"]`).forEach((n) => n.setAttribute("aria-current", "page"));
+      $("#bar-title").textContent = titles[name];
+      history.replaceState(null, "", `#${name}`);
+      window.scrollTo(0, 0);
+    };
+    $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+    $$("[data-nav]").forEach((n) => n.addEventListener("click", () => {
+      if (n.dataset.nav === "meet") location.href = "m3-signin-home.html#home";
+      else go(n.dataset.nav);
+    }));
+    go(initialHash === "#you" ? "you" : "chats");
+
+    /* ---------- chats data ---------- */
+    const threads = [
+      { id: "mira", name: "Mira", color: "#6b4fbb", last: "Same! Let’s try voice tomorrow evening.", t: "2m", unread: 2, online: true, pinned: true },
+      { id: "jonas", name: "Jonas", color: "#0a7a76", last: "You: That playlist is perfect", t: "1h", unread: 0 },
+      { id: "amara", name: "Amara", color: "#b4572e", last: "Video call · 24 min", t: "Mon", unread: 0 },
+      { id: "theo", name: "Theo", color: "#3b6fb4", last: "Haha okay deal", t: "Sun", unread: 1 },
+      { id: "old", name: "Priya", color: "#8a5a7a", last: "Take care!", t: "Oct 2", unread: 0, archived: true },
+    ];
+    const convos = {
+      mira: [
+        ["day", "Today"],
+        ["them", "Hey! That was a fun call 😊", "9:14"],
+        ["mine", "Same! I didn’t expect to talk for an hour", "9:15"],
+        ["call", "Voice call · 52 min"],
+        ["them", "We should do video next time", "9:20"],
+        ["mine", "Same! Let’s try voice tomorrow evening.", "9:21"],
+      ],
+      jonas: [["day", "Today"], ["them", "Sending you the playlist now", "8:02"], ["mine", "That playlist is perfect", "8:40"]],
+    };
+    let filter = "all", query = "", current = null;
+
+    const initial = (n) => n[0].toUpperCase();
+    const renderThreads = () => {
+      const list = threads.filter((t) =>
+        (filter === "archived" ? t.archived : !t.archived) &&
+        (filter !== "unread" || t.unread) && (filter !== "pinned" || t.pinned) &&
+        t.name.toLowerCase().includes(query));
+      $("#thread-list").classList.toggle("is-empty", list.length === 0);
+      $("#threads").innerHTML = list.map((t) => `
+        <md-list-item type="button" data-id="${t.id}" data-active="${t.id === current}">
+          <div class="avatar" slot="start" style="background:${t.color}">${initial(t.name)}${t.online ? '<i class="on"></i>' : ""}</div>
+          <div slot="headline" style="${t.unread ? "font-weight:600" : ""}">${t.name}${t.pinned ? '<span class="ms pin fill">push_pin</span>' : ""}</div>
+          <div slot="supporting-text" style="${t.unread ? "color:var(--md-sys-color-on-surface)" : ""}">${t.last}</div>
+          <div slot="end" style="display:grid;justify-items:end;gap:6px"><span class="body-s muted">${t.t}</span>${t.unread ? `<span class="unread">${t.unread}</span>` : ""}</div>
+        </md-list-item>`).join("");
+    };
+    renderThreads();
+
+    $("#threads").addEventListener("click", (e) => {
+      const li = e.target.closest("md-list-item");
+      if (li) open(li.dataset.id);
+    });
+    $$("md-filter-chip[data-filter]").forEach((c) => c.addEventListener("click", () => {
+      filter = c.dataset.filter;
+      $$("md-filter-chip[data-filter]").forEach((o) => (o.selected = o === c));
+      renderThreads();
+    }));
+    $("#search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderThreads(); });
+
+    const stream = $("#stream");
+    const bubble = (m) => {
+      if (m[0] === "day") return `<div class="day body-s muted">${m[1]}</div>`;
+      if (m[0] === "call") return `<div class="call-card"><span class="ms">call</span><div><b class="title-s" style="display:block">${m[1]}</b><span class="body-s muted">Kept as contact</span></div></div>`;
+      return `<div class="msg ${m[0]} body-m">${m[1]}<time class="body-s">${m[2]}</time></div>`;
+    };
+    function open(id) {
+      const t = threads.find((x) => x.id === id);
+      current = id; t.unread = 0;
+      $("#chats").classList.add("is-open");
+      $("#c-name").textContent = t.name;
+      $("#c-avatar").textContent = initial(t.name);
+      $("#c-avatar").style.background = t.color;
+      $("#c-status").textContent = t.online ? "Online" : "Last seen recently";
+      stream.innerHTML = (convos[id] ?? [["day", "Today"], ["them", t.last.replace(/^You: /, ""), t.t]]).map(bubble).join("");
+      stream.scrollTop = stream.scrollHeight;
+      renderThreads();
+      if (id === "mira") { $("#typing").classList.add("on"); setTimeout(() => $("#typing").classList.remove("on"), 2500); }
+      else $("#typing").classList.remove("on");
+    }
+    $("#back").addEventListener("click", () => { $("#chats").classList.remove("is-open"); current = null; renderThreads(); });
+    $("#composer").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = $("#draft").value.trim();
+      if (!v || !current) return;
+      const d = new Date();
+      stream.insertAdjacentHTML("beforeend", bubble(["mine", v.replace(/</g, "&lt;"), `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`]));
+      $("#draft").value = "";
+      stream.scrollTop = stream.scrollHeight;
+    });
+    $("#more-btn").addEventListener("click", () => { const m = $("#more-menu"); m.open = !m.open; });
+    $("#more-menu").addEventListener("close-menu", (e) => {
+      const act = e.detail.initiator?.dataset?.act;
+      const t = threads.find((x) => x.id === current);
+      if (!act || !t) return;
+      if (act === "pin") { t.pinned = !t.pinned; snack(t.pinned ? "Pinned" : "Unpinned"); }
+      if (act === "mute") snack("Muted");
+      if (act === "archive") { t.archived = true; $("#chats").classList.remove("is-open"); current = null; snack("Archived"); }
+      if (act === "block") snack("Blocked (prototype)");
+      renderThreads();
+    });
+    $("#c-call").addEventListener("click", () => snack("Voice call would start here"));
+    $("#c-video").addEventListener("click", () => snack("Video call would start here"));
+    if (initialHash === "#chats-open") open("mira");
+
+    /* ---------- you ---------- */
+    const single = (sel) => $$(`${sel} md-filter-chip`).forEach((c) => c.addEventListener("click", () => {
+      $$(`${sel} md-filter-chip`).forEach((o) => (o.selected = o === c));
+    }));
+    ["#photo-vis", "#want", "#offer"].forEach(single);
+    $("#btn-photo").addEventListener("click", () => snack("Photo picker would open here"));
+    $("#btn-addkey").addEventListener("click", () => snack("Passkey prompt would open here"));
+    $("#btn-invite").addEventListener("click", () => snack("Invite link copied"));
+    $("#btn-hidden").addEventListener("click", () => $("#dlg-hidden").show());
+    $("#btn-signout").addEventListener("click", () => snack("Signed out (prototype)"));
+    $("#btn-delete").addEventListener("click", () => $("#dlg-delete").show());
+    let ttlT;
+    $("#btn-gen").addEventListener("click", () => {
+      $("#code-box").classList.add("on");
+      let s = 300;
+      clearInterval(ttlT);
+      ttlT = setInterval(() => {
+        s--; $("#code-ttl").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        if (s <= 0) { clearInterval(ttlT); $("#code-box").classList.remove("on"); }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

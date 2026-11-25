@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — M3 redesign: sign in/up + home</title>
+  <meta name="description" content="Design prototype: Material 3 (Material Web) sign-in/sign-up and home (Meet) for Parity." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet" />
+
+  <!-- One bundle: per-file esm.run imports each inline shared deps (md-elevation, ...) and crash with
+       "name has already been used with this registry". In the app, import from node_modules instead. -->
+  <script type="module" src="https://esm.run/@material/web/all.js"></script>
+
+  <link rel="stylesheet" href="m3-shared.css" />
+</head>
+<body>
+  <a class="skip label-l" href="#main">Skip to content</a>
+
+  <!-- Design review controls: not product UI -->
+  <div class="review-wrap">
+    <div class="review-bar" role="toolbar" aria-label="Prototype controls">
+      <button data-go="signin" aria-pressed="true">Sign in / up</button>
+      <button data-go="home" aria-pressed="false">Home</button>
+      <span class="sep"></span>
+      <button id="btn-theme" aria-label="Toggle theme"><span class="ms" style="font-size:18px;vertical-align:-4px">contrast</span></button>
+    </div>
+  </div>
+
+  <!-- ======================= SIGN IN / UP ======================= -->
+  <section class="screen is-active" id="screen-signin" aria-label="Sign in or create account">
+    <div class="auth">
+      <aside class="auth-hero">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span class="title-l">Parity</span>
+        </div>
+        <div class="hero-copy">
+          <h1 class="display-s">Real conversations,<br />at your own pace.</h1>
+          <p class="body-l">Meet someone new by text, voice or video — and only go further when both of you want to.</p>
+        </div>
+        <ul class="hero-points body-m">
+          <li><span class="ms">key</span><span>Passkeys: no passwords to leak or forget</span></li>
+          <li><span class="ms">mail</span><span>Invite-only, so the room stays kind</span></li>
+          <li><span class="ms">visibility_off</span><span>You control your photo and who sees you online</span></li>
+        </ul>
+      </aside>
+
+      <main class="auth-panel" id="main">
+        <div class="auth-card">
+          <md-tabs id="auth-tabs" aria-label="Account">
+            <md-primary-tab id="tab-up" aria-controls="pane-up" active>Create account</md-primary-tab>
+            <md-primary-tab id="tab-in" aria-controls="pane-in">Sign in</md-primary-tab>
+          </md-tabs>
+
+          <!-- Create account -->
+          <div class="auth-body pane" id="pane-up" role="tabpanel" aria-labelledby="tab-up">
+            <div>
+              <h2 class="headline-s">Join with an invite</h2>
+              <p class="body-m muted" style="margin:4px 0 0">Parity is invite-only. Use a code, or open a link a friend sent you.</p>
+            </div>
+            <md-outlined-text-field id="invite" label="Invite code" autocomplete="off" supporting-text="From an existing member or admin">
+              <span class="ms" slot="leading-icon">confirmation_number</span>
+            </md-outlined-text-field>
+            <md-outlined-text-field id="username" label="Username" autocomplete="off" supporting-text="3+ characters. Public handle, not a password.">
+              <span class="ms" slot="leading-icon">alternate_email</span>
+            </md-outlined-text-field>
+            <div class="field-hint body-s" id="user-hint" aria-live="polite"></div>
+
+            <md-filled-button class="lg block" id="btn-passkey-up">
+              <span class="ms" slot="icon">passkey</span>
+              Continue with passkey
+            </md-filled-button>
+
+            <div class="or label-m"><md-divider></md-divider>or<md-divider></md-divider></div>
+
+            <md-outlined-button class="lg block">
+              <svg slot="icon" class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+              Continue with Google
+            </md-outlined-button>
+            <md-outlined-button class="lg block" id="btn-email-up">
+              <span class="ms" slot="icon">mail</span>
+              Email me a sign-in link
+            </md-outlined-button>
+
+            <div class="assist" id="email-sent" hidden>
+              <span class="ms">mark_email_read</span>
+              <div class="body-m">Check your inbox for a sign-in link. <span class="muted">(Dev: link shown here when SMTP is off.)</span></div>
+            </div>
+            <p class="body-s muted" style="margin:0;text-align:center">Google and email still require an invite for new accounts.</p>
+          </div>
+
+          <!-- Sign in -->
+          <div class="auth-body pane" id="pane-in" role="tabpanel" aria-labelledby="tab-in" hidden>
+            <div>
+              <h2 class="headline-s">Welcome back</h2>
+              <p class="body-m muted" style="margin:4px 0 0">Use the passkey on this device, or link a new device with a code.</p>
+            </div>
+            <md-filled-button class="lg block" id="btn-passkey-in">
+              <span class="ms" slot="icon">passkey</span>
+              Sign in with passkey
+            </md-filled-button>
+            <div class="or label-m"><md-divider></md-divider>new device?<md-divider></md-divider></div>
+            <md-outlined-text-field id="link-code" label="One-time device code" maxlength="12" autocomplete="off" supporting-text="Settings → Link another device (on a signed-in device)">
+              <span class="ms" slot="leading-icon">devices</span>
+            </md-outlined-text-field>
+            <md-filled-tonal-button class="lg block" id="btn-link">
+              <span class="ms" slot="icon">link</span>
+              Link this device
+            </md-filled-tonal-button>
+            <div class="assist err" id="link-err" hidden>
+              <span class="ms">error</span>
+              <div class="body-m">That code is invalid or expired. Ask for a new one.</div>
+            </div>
+            <div class="foot-links body-m">
+              <span class="muted">No account?</span>
+              <md-text-button id="go-up" style="--md-text-button-container-height:28px">Create one</md-text-button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ======================= HOME (MEET) ======================= -->
+  <section class="screen" id="screen-home" aria-label="Home">
+    <div class="app">
+      <nav class="rail" aria-label="Primary">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <button class="nav-item" aria-current="page" data-nav="meet">
+          <span class="pill"><md-ripple></md-ripple><span class="ms">videocam</span></span><span class="label-m">Meet</span>
+        </button>
+        <button class="nav-item" data-nav="chats">
+          <span class="pill"><md-ripple></md-ripple><span class="ms">chat_bubble</span><i class="badge-dot"></i></span><span class="label-m">Chats</span>
+        </button>
+        <button class="nav-item" data-nav="you">
+          <span class="pill"><md-ripple></md-ripple><span class="ms">person</span></span><span class="label-m">You</span>
+        </button>
+        <span class="spacer"></span>
+        <md-icon-button id="rail-theme" aria-label="Toggle theme"><span class="ms">dark_mode</span></md-icon-button>
+      </nav>
+
+      <div class="main">
+        <header class="top-app-bar">
+          <div class="brand brand-only"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span class="title-l">Parity</span></div>
+          <span class="title-m muted" style="display:none" id="bar-title"></span>
+          <div style="display:flex;gap:4px;margin-left:auto">
+            <md-icon-button aria-label="Safety"><span class="ms">shield</span></md-icon-button>
+            <md-icon-button aria-label="Notifications"><span class="ms">notifications</span></md-icon-button>
+          </div>
+        </header>
+
+        <div class="content" id="home-content">
+          <div style="display:grid;gap:24px">
+            <section class="meet" id="meet" aria-labelledby="meet-title">
+              <div class="idle-only" style="display:grid;gap:20px">
+                <div class="greet label-l"><span class="presence-dot" aria-hidden="true"></span>You’re online · visible to contacts</div>
+                <div style="display:grid;gap:8px">
+                  <h1 class="headline-l" id="meet-title">Ready to meet someone?</h1>
+                  <p class="body-l">Pick how much you want to share. You can always step up together mid-call.</p>
+                </div>
+
+                <div class="levels" role="radiogroup" aria-label="Conversation level">
+                  <button class="level" role="radio" aria-checked="false" data-level="text">
+                    <md-ripple></md-ripple><span class="ms">chat</span>
+                    <span class="title-s">Text</span><small class="body-s">Words only</small>
+                  </button>
+                  <button class="level" role="radio" aria-checked="true" data-level="voice">
+                    <md-ripple></md-ripple><span class="ms">mic</span>
+                    <span class="title-s">Voice</span><small class="body-s">Audio, no camera</small>
+                  </button>
+                  <button class="level" role="radio" aria-checked="false" data-level="full">
+                    <md-ripple></md-ripple><span class="ms">videocam</span>
+                    <span class="title-s">Full</span><small class="body-s">Voice and video</small>
+                  </button>
+                </div>
+
+                <div class="meet-actions">
+                  <md-filled-button class="lg" id="btn-meet">
+                    <span class="ms" slot="icon">search</span>
+                    Find someone
+                  </md-filled-button>
+                  <md-text-button id="btn-how">How matching works</md-text-button>
+                </div>
+              </div>
+
+              <div class="searching" aria-live="polite">
+                <md-circular-progress indeterminate aria-label="Searching"></md-circular-progress>
+                <div>
+                  <div class="timer" id="timer">0:00</div>
+                  <p class="body-l" style="margin:4px 0 0">Looking for someone at <b id="level-name">Voice</b> level…</p>
+                </div>
+                <md-outlined-button id="btn-cancel">Stop looking</md-outlined-button>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="chats-title">
+              <header>
+                <h2 class="title-l" id="chats-title">Recent chats</h2>
+                <md-text-button>See all</md-text-button>
+              </header>
+              <md-list>
+                <md-list-item type="button">
+                  <div class="avatar" slot="start" style="background:#6b4fbb">M<i class="on"></i></div>
+                  <div slot="headline">Mira</div>
+                  <div slot="supporting-text">Same! Let’s try voice tomorrow evening.</div>
+                  <div slot="end" style="display:grid;justify-items:end;gap:6px"><span class="body-s muted">2m</span><span class="unread">2</span></div>
+                </md-list-item>
+                <md-list-item type="button">
+                  <div class="avatar" slot="start" style="background:#0a7a76">J</div>
+                  <div slot="headline">Jonas</div>
+                  <div slot="supporting-text">You: That playlist is perfect</div>
+                  <div slot="end"><span class="body-s muted">1h</span></div>
+                </md-list-item>
+                <md-list-item type="button">
+                  <div class="avatar" slot="start" style="background:#b4572e">A</div>
+                  <div slot="headline">Amara</div>
+                  <div slot="supporting-text">Video call · 24 min</div>
+                  <div slot="end"><span class="body-s muted">Mon</span></div>
+                </md-list-item>
+              </md-list>
+            </section>
+          </div>
+
+          <aside class="side" aria-label="Your activity">
+            <section class="card">
+              <header><h2 class="title-l">This week</h2></header>
+              <div class="stat-row">
+                <div class="stat"><b>4</b><span class="body-s muted">conversations</span></div>
+                <div class="stat"><b>2</b><span class="body-s muted">kept as contacts</span></div>
+              </div>
+            </section>
+            <section class="tip">
+              <span class="ms">lightbulb</span>
+              <div>
+                <div class="title-m">Invite someone you trust</div>
+                <p class="body-m" style="margin:4px 0 12px">Each member can share a link so friends can join without a code.</p>
+                <md-filled-tonal-button id="btn-invite"><span class="ms" slot="icon">link</span>Copy invite link</md-filled-tonal-button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      <nav class="bottom-bar" aria-label="Primary">
+        <button class="nav-item" data-nav="chats"><span class="pill"><md-ripple></md-ripple><span class="ms">chat_bubble</span><i class="badge-dot"></i></span><span class="label-m">Chats</span></button>
+        <button class="nav-item" aria-current="page" data-nav="meet"><span class="pill"><md-ripple></md-ripple><span class="ms">videocam</span></span><span class="label-m">Meet</span></button>
+        <button class="nav-item" data-nav="you"><span class="pill"><md-ripple></md-ripple><span class="ms">person</span></span><span class="label-m">You</span></button>
+      </nav>
+    </div>
+  </section>
+
+  <div class="snack body-m" id="snack" role="status"><span id="snack-text"></span></div>
+
+  <md-dialog id="how">
+    <div slot="headline">How matching works</div>
+    <form slot="content" method="dialog" id="how-form" class="body-m">
+      You choose a level (text, voice or full). We pair you with someone looking for the same, and nobody gets
+      camera or mic unless both sides agree. Either person can leave or step the level up or down at any time.
+    </form>
+    <div slot="actions"><md-text-button form="how-form" value="ok">Got it</md-text-button></div>
+  </md-dialog>
+
+  <script type="module">
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const root = document.documentElement;
+
+    /* theme */
+    const setTheme = (t) => {
+      root.dataset.theme = t;
+      $("#rail-theme .ms").textContent = t === "dark" ? "light_mode" : "dark_mode";
+      localStorage.setItem("parity-m3-theme", t);
+    };
+    setTheme(localStorage.getItem("parity-m3-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    const toggle = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    $("#btn-theme").addEventListener("click", toggle);
+    $("#rail-theme").addEventListener("click", toggle);
+
+    /* screen switch */
+    const go = (name) => {
+      $$(".screen").forEach((s) => s.classList.toggle("is-active", s.id === `screen-${name}`));
+      $$(".review-bar [data-go]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === name)));
+      history.replaceState(null, "", `#${name}`);
+      window.scrollTo(0, 0);
+    };
+    $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+    go(location.hash === "#home" ? "home" : "signin");
+
+    /* snackbar */
+    let snackT;
+    const snack = (msg) => {
+      $("#snack-text").textContent = msg;
+      $("#snack").classList.add("show");
+      clearTimeout(snackT);
+      snackT = setTimeout(() => $("#snack").classList.remove("show"), 3200);
+    };
+
+    /* auth tabs */
+    const showPane = (which) => {
+      $("#pane-up").hidden = which !== "up";
+      $("#pane-in").hidden = which !== "in";
+    };
+    $("#auth-tabs").addEventListener("change", (e) => showPane(e.target.activeTabIndex === 0 ? "up" : "in"));
+    $("#go-up").addEventListener("click", () => {
+      $("#tab-up").active = true; $("#tab-in").active = false; showPane("up");
+    });
+
+    /* username availability (mock) */
+    let ut;
+    $("#username").addEventListener("input", (e) => {
+      const v = e.target.value.trim().toLowerCase();
+      const hint = $("#user-hint");
+      clearTimeout(ut);
+      if (v.length < 3) { hint.innerHTML = ""; return; }
+      ut = setTimeout(() => {
+        const taken = ["admin", "parity", "mira"].includes(v);
+        hint.innerHTML = taken
+          ? '<span class="ms bad">cancel</span><span class="bad">Taken or reserved</span>'
+          : '<span class="ms ok">check_circle</span><span class="ok">Available</span>';
+      }, 350);
+    });
+
+    $("#btn-email-up").addEventListener("click", () => { $("#email-sent").hidden = false; });
+    $("#btn-passkey-up").addEventListener("click", () => snack("Passkey prompt would open here"));
+    $("#btn-passkey-in").addEventListener("click", () => { snack("Signed in (prototype)"); setTimeout(() => go("home"), 600); });
+    $("#btn-link").addEventListener("click", () => {
+      const v = $("#link-code").value.trim();
+      $("#link-err").hidden = v.length >= 6;
+      if (v.length >= 6) { snack("Waiting for passkey…"); setTimeout(() => go("home"), 700); }
+    });
+
+    /* levels */
+    const names = { text: "Text", voice: "Voice", full: "Full" };
+    let level = "voice";
+    const levels = $$(".level");
+    levels.forEach((el) => {
+      el.addEventListener("click", () => {
+        level = el.dataset.level;
+        levels.forEach((o) => o.setAttribute("aria-checked", String(o === el)));
+      });
+      el.addEventListener("keydown", (e) => {
+        if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+        const i = levels.indexOf(el) + (e.key === "ArrowRight" ? 1 : -1);
+        const next = levels[(i + levels.length) % levels.length];
+        next.focus(); next.click();
+      });
+    });
+
+    /* searching state */
+    let tick, secs = 0;
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    const stop = () => {
+      clearInterval(tick); secs = 0;
+      $("#meet").classList.remove("is-searching");
+      $("#timer").textContent = fmt(0);
+      $$('[data-nav="meet"]').forEach((n) => n.querySelector(".ms").textContent = "videocam");
+    };
+    $("#btn-meet").addEventListener("click", () => {
+      $("#level-name").textContent = names[level];
+      $("#meet").classList.add("is-searching");
+      tick = setInterval(() => { secs++; $("#timer").textContent = fmt(secs); }, 1000);
+    });
+    $("#btn-cancel").addEventListener("click", stop);
+
+    $("#btn-how").addEventListener("click", () => $("#how").show());
+    $("#btn-invite").addEventListener("click", () => snack("Invite link copied"));
+
+    /* nav (prototype only highlights) */
+    $$("[data-nav]").forEach((n) => n.addEventListener("click", () => {
+      const key = n.dataset.nav;
+      $$("[data-nav]").forEach((o) => o.toggleAttribute("aria-current", false));
+      $$(`[data-nav="${key}"]`).forEach((o) => o.setAttribute("aria-current", "page"));
+      if (key !== "meet") location.href = `m3-chats-you.html#${key}`;
+    }));
+  </script>
+</body>
+</html>

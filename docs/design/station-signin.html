@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — Crew access (sign in / create account)</title>
+  <meta name="description" content="Design exploration: Vesper Station crew access screen for Parity." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="station.css?v=5" />
+  <script src="station.js"></script>
+  <style>
+    .access { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: calc(100dvh - 64px); }
+    .lore { position: relative; display: grid; align-content: space-between; gap: 28px; padding: 40px 64px; overflow: hidden; border-right: 1px solid var(--line-soft); }
+    .lore::before { content: ""; position: absolute; width: 520px; height: 520px; left: 50%; top: 46%; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid var(--line); box-shadow: 0 0 0 70px rgb(var(--blue-rgb) / .03), 0 0 0 140px rgb(var(--blue-rgb) / .02); pointer-events: none; }
+    .lore > * { position: relative; }
+    .emblem { display: grid; place-items: center; padding: 8px 0; }
+    .emblem .core { position: relative; left: auto; top: auto; transform: none; width: 168px; height: 104px; }
+    .emblem .core i { width: 104px; height: 104px; }
+    .emblem .core::before { inset: -28px; }
+    .lore h1 { margin: 0 0 14px; font: 700 clamp(38px, 4.2vw, 60px)/1.02 var(--font-display); }
+    .lore p { margin: 0; max-width: 42ch; color: var(--muted); font-size: 19px; }
+    .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .points li { display: flex; gap: 14px; align-items: center; color: var(--muted); }
+    .points .ico { color: var(--blue); }
+
+    .gate { display: grid; place-items: center; padding: 40px 28px; }
+    .gate .panel { width: min(460px, 100%); }
+    .gate-body { padding: 24px 24px 28px; display: grid; gap: 18px; }
+    .gate-body h2 { margin: 0; font: 700 30px/1.05 var(--font-display); }
+    .gate-body .sub-h { margin: 6px 0 0; color: var(--muted); }
+    .gtabs { display: flex; border-bottom: 1px solid var(--line-soft); padding: 0 8px; }
+    .gtabs .subtab { padding: 18px 16px 14px; }
+    .gtabs .subtab[aria-selected="true"]::after { bottom: -1px; }
+    .gate-foot { display: flex; gap: 8px; justify-content: center; color: var(--muted); align-items: center; }
+    .linkbtn { all: unset; cursor: pointer; color: var(--blue); font-weight: 600; }
+    .linkbtn:hover { text-decoration: underline; }
+    .linkbtn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .fine { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
+
+    @media (max-width: 860px) {
+      .access { grid-template-columns: 1fr; }
+      .lore { padding: 28px 20px 36px; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+      .lore::before, .points, .emblem { display: none; }
+      .gate { padding: 20px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="frame" style="grid-template-rows: auto 1fr">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>PARITY</div>
+      <div class="meters">
+        <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Sound effects off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="snd-wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="access">
+      <aside class="lore">
+        <div class="emblem" aria-hidden="true"><div class="core"><i></i><i></i></div></div>
+        <div>
+          <h1>Off shift.<br />Off the record.</h1>
+          <p>The back channel for Vesper Station. Meet someone who shares your interests, then decide together how much to share.</p>
+        </div>
+        <ul class="points">
+          <li><svg class="ico"><use href="#i-key" /></svg>Passkeys. No passwords to leak or forget.</li>
+          <li><svg class="ico"><use href="#i-ticket" /></svg>Invite only, so the channel stays kind.</li>
+          <li><svg class="ico"><use href="#i-shield" /></svg>You decide who sees your photo and when you are online.</li>
+        </ul>
+      </aside>
+
+      <main class="gate" id="main">
+        <div class="panel">
+          <div class="gtabs" role="tablist" aria-label="Account">
+            <button class="subtab" role="tab" id="t-up" aria-selected="true" aria-controls="p-up">Create account</button>
+            <button class="subtab" role="tab" id="t-in" aria-selected="false" aria-controls="p-in">Sign in</button>
+          </div>
+
+          <!-- Create account -->
+          <div class="gate-body" id="p-up" role="tabpanel" aria-labelledby="t-up">
+            <div>
+              <h2>Join with an invite</h2>
+              <p class="sub-h">Use a code, or open the link a crew member sent you.</p>
+            </div>
+
+            <div class="field">
+              <label for="invite">Invite code</label>
+              <div class="box"><svg class="ico"><use href="#i-ticket" /></svg><input id="invite" autocomplete="off" placeholder="From a crew member" /></div>
+            </div>
+            <div class="field">
+              <label for="handle">Handle</label>
+              <div class="box"><svg class="ico"><use href="#i-user" /></svg><input id="handle" autocomplete="off" placeholder="3 or more characters" /></div>
+              <div class="help" id="handle-help" aria-live="polite">Your public name. It is not a password.</div>
+            </div>
+
+            <button class="btn block" id="passkey-up"><svg class="ico"><use href="#i-key" /></svg>Continue with passkey</button>
+
+            <div class="or">or</div>
+
+            <button class="btn ghost block" id="google">Continue with Google</button>
+            <div class="field">
+              <label for="email">Email</label>
+              <div class="box"><svg class="ico"><use href="#i-mail" /></svg><input id="email" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+            </div>
+            <button class="btn ghost block" id="email-btn"><svg class="ico"><use href="#i-mail" /></svg>Email me a sign-in link</button>
+
+            <div class="notice" id="sent" hidden role="status">
+              <svg class="ico"><use href="#i-mail" /></svg>
+              <div>Check your inbox for a sign-in link. <span style="color:var(--muted)">In development, the link shows here when email is off.</span></div>
+            </div>
+            <p class="fine">Google and email still need an invite for new accounts.</p>
+          </div>
+
+          <!-- Sign in -->
+          <div class="gate-body" id="p-in" role="tabpanel" aria-labelledby="t-in" hidden>
+            <div>
+              <h2>Welcome back</h2>
+              <p class="sub-h">Use the passkey on this device, or link a new one with a code.</p>
+            </div>
+            <button class="btn block" id="passkey-in"><svg class="ico"><use href="#i-key" /></svg>Sign in with passkey</button>
+
+            <div class="or">new device</div>
+
+            <div class="field">
+              <label for="code">One-time code</label>
+              <div class="box"><svg class="ico"><use href="#i-device" /></svg><input id="code" class="code" maxlength="12" autocomplete="off" placeholder="K7QM4XD2" /></div>
+              <div class="help">Settings, then Link another device, on a signed-in device.</div>
+            </div>
+            <button class="btn ghost block" id="link-btn"><svg class="ico"><use href="#i-link" /></svg>Link this device</button>
+
+            <div class="notice err" id="link-err" hidden role="alert">
+              <svg class="ico"><use href="#i-x" /></svg>
+              <div>That code is invalid or expired. Ask for a new one.</div>
+            </div>
+
+            <div class="gate-foot">No account? <button class="linkbtn" id="go-up">Create one</button></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const { toast, sfx } = Station;
+
+    const show = (which) => {
+      const up = which === "up";
+      $("#t-up").setAttribute("aria-selected", String(up));
+      $("#t-in").setAttribute("aria-selected", String(!up));
+      $("#p-up").hidden = !up; $("#p-in").hidden = up;
+      sfx.select();
+    };
+    $("#t-up").addEventListener("click", () => show("up"));
+    $("#t-in").addEventListener("click", () => show("in"));
+    $("#go-up").addEventListener("click", () => show("up"));
+    if (location.hash === "#in") show("in");
+
+    /* handle availability (mock) */
+    let ut;
+    $("#handle").addEventListener("input", (e) => {
+      const v = e.target.value.trim().toLowerCase(), h = $("#handle-help");
+      clearTimeout(ut);
+      if (v.length < 3) { h.className = "help"; h.textContent = "Your public name. It is not a password."; return; }
+      ut = setTimeout(() => {
+        const taken = ["admin", "parity", "mira", "vesper"].includes(v);
+        h.className = "help " + (taken ? "bad" : "ok");
+        h.innerHTML = `<svg class="ico sm"><use href="#i-${taken ? "x" : "check"}"/></svg>${taken ? "Taken or reserved" : "Available"}`;
+      }, 350);
+    });
+
+    $("#email-btn").addEventListener("click", () => { $("#sent").hidden = false; sfx.send(); });
+    $("#google").addEventListener("click", () => toast("Google sign-in would open here"));
+    $("#passkey-up").addEventListener("click", () => {
+      if (!$("#invite").value.trim() || $("#handle").value.trim().length < 3) { toast("Enter an invite code and a handle first"); return; }
+      toast("Passkey prompt would open here"); setTimeout(() => (location.href = "station-home.html"), 900);
+    });
+    $("#passkey-in").addEventListener("click", () => { sfx.found(); toast("Signed in"); setTimeout(() => (location.href = "station-home.html"), 700); });
+    $("#link-btn").addEventListener("click", () => {
+      const ok = $("#code").value.trim().length >= 6;
+      $("#link-err").hidden = ok;
+      if (ok) { toast("Waiting for passkey"); setTimeout(() => (location.href = "station-home.html"), 800); }
+    });
+  </script>
+</body>
+</html>

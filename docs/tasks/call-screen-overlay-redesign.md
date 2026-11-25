@@ -1,5 +1,7 @@
 # Task: Rework the in-call screen (overlay layout) — for v0
 
+> **Visuals superseded** by `docs/tasks/vesper-ui-implementation.md` (Vesper Station design, tokens, chat drawer and phone-keyboard handling). The Stage × Extras × State model below still applies. Where this file names saffron/lagoon tokens or Tailwind-only styling, follow the Vesper task instead.
+
 ## Goal
 
 Rework the meeting-room UI so the media stage fills the screen and everything

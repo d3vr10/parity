@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — You (profile, privacy, security, themes)</title>
+  <meta name="description" content="Design exploration: Vesper Station profile and settings for Parity, with a live theme picker." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="station.css?v=5" />
+  <script src="station.js"></script>
+  <style>
+    .you-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; padding: 8px 28px 40px; align-items: start; }
+    .you-main { display: grid; gap: 28px; min-width: 0; max-width: 820px; }
+    .side { position: sticky; top: 20px; display: grid; gap: 28px; }
+
+    .id-card { padding: 8px 20px 22px; display: grid; justify-items: center; gap: 6px; text-align: center; }
+    .avatar { position: relative; margin-bottom: 8px; }
+    .avatar .cam { all: unset; cursor: pointer; position: absolute; right: -4px; bottom: -4px; width: 38px; height: 38px; display: grid; place-items: center; background: var(--panel-solid); border: 1px solid var(--blue); color: var(--blue); }
+    .avatar .cam:hover { background: var(--blue-hi); color: #fff; }
+    .avatar .cam:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .id-card b { font: 700 32px/1 var(--font-display); }
+    .id-card .sub { color: var(--muted); }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 14px; border-top: 1px solid var(--line-soft); }
+    .stats div { padding: 14px 8px 0; }
+    .stats div + div { border-left: 1px solid var(--line-soft); }
+    .stats b { display: block; font: 700 30px/1 var(--font-display); }
+    .stats span { color: var(--muted); font-size: 14px; }
+    .id-acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+
+    .switch { all: unset; cursor: pointer; width: 46px; height: 24px; position: relative; border: 1px solid var(--line); background: var(--hull); flex-shrink: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: var(--faint); transition: transform .2s var(--ease), background .2s; }
+    .switch[aria-checked="true"] { border-color: var(--blue); }
+    .switch[aria-checked="true"]::after { transform: translateX(22px); background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+
+    /* interests slots (rows here are not clickable, only their buttons) */
+    .slot, .slot:hover { cursor: default; background: none; }
+    .slot { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line-soft); }
+    .slot:first-child { border-top: 0; }
+    .slot .ico { color: var(--blue); }
+    .slot.empty .ico { color: var(--faint); }
+    .slot .nm { flex: 1; font-weight: 500; }
+    .slot.empty .nm { color: var(--muted); font-weight: 400; }
+    .slot button { all: unset; cursor: pointer; padding: 6px 10px; color: var(--muted); font: 600 13px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; border: 1px solid transparent; }
+    .slot button:hover { color: var(--text); border-color: var(--line); }
+    .slot button:focus-visible { outline: 2px solid var(--blue); }
+
+    /* theme picker */
+    .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 4px 18px 18px; }
+    .theme { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); background: var(--hull); transition: border-color .2s; }
+    .theme:hover { border-color: var(--muted); }
+    .theme[aria-checked="true"] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+    .theme:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .theme .sw { height: 54px; position: relative; overflow: hidden; border: 1px solid rgb(255 255 255 / .08); }
+    .theme .sw i { position: absolute; border-radius: 50%; width: 30px; height: 30px; top: 12px; }
+    .theme .sw i:first-child { left: 42%; transform: translateX(-60%); }
+    .theme .sw i:last-child { left: 42%; transform: translateX(10%); mix-blend-mode: screen; }
+    .theme b { font: 600 18px/1 var(--font-display); }
+    .theme span { color: var(--muted); font-size: 14px; }
+    [data-t="vesper"] .sw { background: linear-gradient(90deg, #060a14, #0d1426); }
+    [data-t="vesper"] .sw i:first-child { background: #f2b53a; } [data-t="vesper"] .sw i:last-child { background: #38d0c8; }
+    [data-t="ember"] .sw { background: linear-gradient(90deg, #0b0706, #1c110d); }
+    [data-t="ember"] .sw i:first-child { background: #ffd166; } [data-t="ember"] .sw i:last-child { background: #ff9a52; }
+    [data-t="discreet"] .sw { background: linear-gradient(90deg, #0c0d10, #15171c); }
+    [data-t="discreet"] .sw i:first-child { background: #cfd4de; } [data-t="discreet"] .sw i:last-child { background: #8f99ab; }
+
+    .code-box { display: none; margin: 0 18px 16px; padding: 16px; border: 1px solid var(--line); background: var(--hull); text-align: center; gap: 4px; }
+    .code-box.on { display: grid; }
+    .code-box b { font: 700 36px/1.1 var(--font-display); letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+    .code-box span { color: var(--muted); font-size: 15px; }
+    .danger-zone { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 1100px) {
+      .you-grid { grid-template-columns: 1fr; }
+      .side { position: static; }
+    }
+    @media (max-width: 860px) {
+      .you-grid { padding: 8px 16px 96px; gap: 20px; }
+      .themes { grid-template-columns: 1fr; }
+      .theme { grid-template-columns: 96px 1fr; align-items: center; }
+      .theme .sw { grid-row: 1 / span 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="frame" style="grid-template-rows: auto auto 1fr auto">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>PARITY</div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <span class="keyhint" aria-hidden="true">Q</span>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-home.html">Meet</button>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-crew.html">Crew <span class="count">2</span></button>
+        <button class="tab" role="tab" aria-selected="true" data-href="station-you.html">You</button>
+        <span class="keyhint" aria-hidden="true">E</span>
+      </nav>
+      <div class="meters" aria-label="Status">
+        <div class="stat" role="status" aria-label="Connection: online"><span class="dot" aria-hidden="true"></span><span class="k">Link</span><b>Online</b></div>
+        <div class="meter" style="--c: var(--you)"><div class="row"><span>Interests</span><b id="m-int">3/8</b></div><div class="bar"><i id="m-bar" style="width:37%"></i></div></div>
+        <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Sound effects off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="snd-wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sub">
+      <button class="subtab" role="tab" aria-selected="true">Profile and settings</button>
+      <div class="shift">Vesper Station, <b>night shift</b>. Member since March.</div>
+    </div>
+
+    <main class="you-grid" id="main">
+      <aside class="side">
+        <section class="panel" aria-label="Your profile">
+          <h2 class="ptitle">Profile</h2>
+          <div class="id-card">
+            <div class="avatar">
+              <span class="face xl" style="background:#f2b53a;color:#06101f">A</span>
+              <button class="cam" id="photo" aria-label="Change photo"><svg class="ico"><use href="#i-camera" /></svg></button>
+            </div>
+            <b>alex</b>
+            <span class="sub">Hydro Deck, night shift</span>
+            <div class="stats">
+              <div><b>12</b><span>channels opened</span></div>
+              <div><b>4</b><span>crew kept</span></div>
+            </div>
+            <div class="id-acts">
+              <button class="btn ghost sm" id="edit">Edit handle</button>
+              <button class="btn ghost sm" id="rm-photo">Remove photo</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <div class="you-main">
+        <section class="panel" aria-labelledby="pv">
+          <h2 class="ptitle" id="pv">Privacy <small>Your call</small></h2>
+          <div class="srow">
+            <svg class="ico"><use href="#i-user" /></svg>
+            <div class="t"><b>Show when I am on shift</b><span>Crew see a teal dot next to your name.</span></div>
+            <button class="switch" role="switch" aria-checked="true" aria-label="Show when I am on shift"></button>
+          </div>
+          <div class="srow stack">
+            <div style="display:flex;gap:14px;align-items:center">
+              <svg class="ico"><use href="#i-camera" /></svg>
+              <div class="t"><b style="display:block;font-weight:500">Who can see my photo</b><span style="color:var(--muted);font-size:15px">Until you share it, people only see your initial.</span></div>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Photo visibility" id="vis">
+              <button role="radio" aria-checked="true">Crew</button>
+              <button role="radio" aria-checked="false">Everyone</button>
+              <button role="radio" aria-checked="false">Nobody</button>
+            </div>
+          </div>
+          <div class="srow">
+            <svg class="ico"><use href="#i-block" /></svg>
+            <div class="t"><b>Hidden from</b><span>Crew who cannot see your photo or shift status.</span></div>
+            <button class="btn ghost sm" id="hidden">2 crew</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="mt">
+          <h2 class="ptitle" id="mt">Matching defaults <small>Used when you open a channel</small></h2>
+          <div class="srow stack">
+            <b style="font-weight:500">What you want</b>
+            <div class="seg" role="radiogroup" aria-label="What you want" data-group>
+              <button role="radio" aria-checked="false"><span class="pips"><i class="on"></i><i></i><i></i></span>Text</button>
+              <button role="radio" aria-checked="true"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Voice</button>
+              <button role="radio" aria-checked="false"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Video</button>
+            </div>
+            <b style="font-weight:500;margin-top:4px">What you offer</b>
+            <div class="seg" role="radiogroup" aria-label="What you offer" data-group>
+              <button role="radio" aria-checked="false"><span class="pips"><i class="on"></i><i></i><i></i></span>Text</button>
+              <button role="radio" aria-checked="false"><span class="pips"><i class="on"></i><i class="on"></i><i></i></span>Voice</button>
+              <button role="radio" aria-checked="true"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></span>Video</button>
+            </div>
+          </div>
+          <div class="srow">
+            <svg class="ico"><use href="#i-search" /></svg>
+            <div class="t"><b>Wider search</b><span>Pair me sooner when nobody fits exactly.</span></div>
+            <button class="switch" role="switch" aria-checked="false" aria-label="Wider search"></button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="it">
+          <h2 class="ptitle" id="it">Interests <small id="int-n">3 / 8 installed</small></h2>
+          <div id="slots"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="sc">
+          <h2 class="ptitle" id="sc">Security</h2>
+          <div class="srow">
+            <svg class="ico"><use href="#i-key" /></svg>
+            <div class="t"><b>Passkeys</b><span>2 saved: laptop fingerprint, phone</span></div>
+            <button class="btn ghost sm" id="add-key">Add</button>
+          </div>
+          <div class="srow">
+            <svg class="ico"><use href="#i-device" /></svg>
+            <div class="t"><b>Link another device</b><span>Make a one-time code to sign in elsewhere.</span></div>
+            <button class="btn ghost sm" id="gen">Get code</button>
+          </div>
+          <div class="code-box" id="code-box" aria-live="polite">
+            <span>Enter this on the new device</span>
+            <b id="code">K7QM4XD2</b>
+            <span>Expires in <span id="ttl">5:00</span></span>
+          </div>
+          <div class="srow">
+            <svg class="ico"><use href="#i-mail" /></svg>
+            <div class="t"><b>Sign-in methods</b><span>Google, alex@example.com</span></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="ap">
+          <h2 class="ptitle" id="ap">Appearance <small>Same app, your look</small></h2>
+          <div class="themes" role="radiogroup" aria-label="Theme" id="themes">
+            <button class="theme" data-t="vesper" role="radio" aria-checked="true"><span class="sw"><i></i><i></i></span><b>Vesper</b><span>Deep navy with blue signal</span></button>
+            <button class="theme" data-t="ember" role="radio" aria-checked="false"><span class="sw"><i></i><i></i></span><b>Ember</b><span>Warm dark with amber</span></button>
+            <button class="theme" data-t="discreet" role="radio" aria-checked="false"><span class="sw"><i></i><i></i></span><b>Discreet</b><span>Plain grey, nothing loud</span></button>
+          </div>
+          <div class="srow">
+            <svg class="ico"><use href="#i-mute" /></svg>
+            <div class="t"><b>Sound effects</b><span>Soft blips and chimes. Off by default.</span></div>
+            <button class="switch" id="sw-snd" role="switch" aria-checked="false" aria-label="Sound effects"></button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="iv">
+          <h2 class="ptitle" id="iv">Invite</h2>
+          <div class="srow">
+            <svg class="ico"><use href="#i-link" /></svg>
+            <div class="t"><b>Invite link</b><span>Crew you invite can join without a code.</span></div>
+            <button class="btn sm" id="copy"><svg class="ico"><use href="#i-copy" /></svg>Copy</button>
+          </div>
+        </section>
+
+        <div class="danger-zone">
+          <button class="btn ghost" id="signout"><svg class="ico"><use href="#i-logout" /></svg>Sign out</button>
+          <button class="btn danger" id="delete"><svg class="ico"><use href="#i-trash" /></svg>Delete account</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="hints" aria-hidden="true">
+      <span><span class="keyhint">Tab</span>Next setting</span>
+      <span><span class="keyhint">Space</span>Toggle</span>
+    </footer>
+  </div>
+
+  <nav class="bottom tabs" role="tablist" aria-label="Sections (mobile)">
+    <button class="tab" role="tab" aria-selected="false" data-href="station-home.html">Meet</button>
+    <button class="tab" role="tab" aria-selected="false" data-href="station-crew.html">Crew</button>
+    <button class="tab" role="tab" aria-selected="true" data-href="station-you.html">You</button>
+  </nav>
+
+  <!-- Dialogs -->
+  <div class="veil" id="veil-del" role="dialog" aria-modal="true" aria-labelledby="d-t">
+    <div class="dialog">
+      <h2 id="d-t">Delete account?</h2>
+      <p>This removes your profile, photo and chats from Vesper Station. It cannot be undone.</p>
+      <div class="acts"><button class="btn ghost sm" data-close>Cancel</button><button class="btn danger sm" id="confirm-del">Delete</button></div>
+    </div>
+  </div>
+  <div class="veil" id="veil-hid" role="dialog" aria-modal="true" aria-labelledby="h-t">
+    <div class="dialog">
+      <h2 id="h-t">Hidden from</h2>
+      <div class="srow" style="padding:6px 0"><span class="face" style="width:38px;height:38px;background:#8fb4ff;color:#06101f">A</span><div class="t"><b>Amara</b></div><button class="btn ghost sm" data-close>Show</button></div>
+      <div class="srow" style="padding:6px 0"><span class="face" style="width:38px;height:38px;background:#38d0c8;color:#06101f">J</span><div class="t"><b>Jonas</b></div><button class="btn ghost sm" data-close>Show</button></div>
+      <div class="acts"><button class="btn sm" data-close>Done</button></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const { toast, sfx } = Station;
+
+    /* switches */
+    $$(".switch").forEach((b) => b.addEventListener("click", () => {
+      if (b.id === "sw-snd") return;
+      b.setAttribute("aria-checked", String(b.getAttribute("aria-checked") !== "true")); sfx.select();
+    }));
+    /* sound switch mirrors the header toggle */
+    const syncSnd = () => $("#sw-snd").setAttribute("aria-checked", String(Station.soundOn));
+    syncSnd();
+    $("#sw-snd").addEventListener("click", () => { Station.setSound(!Station.soundOn); syncSnd(); });
+    $("#snd").addEventListener("click", () => setTimeout(syncSnd));
+
+    /* radio groups */
+    const radio = (root) => $$("button", root).forEach((b) => b.addEventListener("click", () => {
+      $$("button", root).forEach((x) => x.setAttribute("aria-checked", String(x === b))); sfx.select();
+    }));
+    radio($("#vis")); $$("[data-group]").forEach(radio);
+
+    /* theme picker (token swap, persisted) */
+    const themes = $$("#themes .theme");
+    const markTheme = () => themes.forEach((t) => t.setAttribute("aria-checked", String(t.dataset.t === Station.theme)));
+    markTheme();
+    themes.forEach((t) => t.addEventListener("click", () => { Station.setTheme(t.dataset.t); markTheme(); sfx.select(); toast(`${t.querySelector("b").textContent} theme on`); }));
+
+    /* interests */
+    const pool = ["Retro synths", "Hydroponics", "Chess", "Zero-g sports", "Storm watching", "Old radio plays"];
+    let mine = ["Zero-g climbing", "Synth repair", "Night cooking"];
+    const renderSlots = () => {
+      $("#slots").innerHTML = Array.from({ length: 8 }, (_, i) => mine[i]
+        ? `<div class="slot"><svg class="ico"><use href="#i-hex"/></svg><span class="nm">${mine[i]}</span><button data-rm="${i}" aria-label="Remove ${mine[i]}">Remove</button></div>`
+        : `<div class="slot empty"><svg class="ico"><use href="#i-hexEmpty"/></svg><span class="nm">Empty slot</span><button data-add aria-label="Add an interest">Add</button></div>`).join("");
+      $("#int-n").textContent = `${mine.length} / 8 installed`;
+      $("#m-int").textContent = `${mine.length}/8`; $("#m-bar").style.width = `${(mine.length / 8) * 100}%`;
+    };
+    $("#slots").addEventListener("click", (e) => {
+      const rm = e.target.closest("[data-rm]"), add = e.target.closest("[data-add]");
+      if (rm) { mine.splice(Number(rm.dataset.rm), 1); sfx.stop(); renderSlots(); }
+      if (add) { const next = pool.find((p) => !mine.includes(p)); if (next) { mine.push(next); sfx.select(); renderSlots(); } }
+    });
+    renderSlots();
+
+    /* security */
+    let ttlT;
+    $("#gen").addEventListener("click", () => {
+      $("#code-box").classList.add("on"); sfx.ping();
+      let s = 300; clearInterval(ttlT);
+      ttlT = setInterval(() => {
+        s--; $("#ttl").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        if (s <= 0) { clearInterval(ttlT); $("#code-box").classList.remove("on"); }
+      }, 1000);
+    });
+    $("#add-key").addEventListener("click", () => toast("Passkey prompt would open here"));
+    $("#photo").addEventListener("click", () => toast("Photo picker would open here"));
+    $("#rm-photo").addEventListener("click", () => toast("Photo removed"));
+    $("#edit").addEventListener("click", () => toast("Handle editor would open here"));
+    $("#copy").addEventListener("click", () => { toast("Invite link copied"); sfx.send(); });
+    $("#signout").addEventListener("click", () => { toast("Signed out"); setTimeout(() => (location.href = "station-signin.html"), 700); });
+
+    /* dialogs */
+    const open = (id) => { $(id).classList.add("on"); $("button", $(id)).focus(); };
+    const closeAll = () => $$(".veil").forEach((v) => v.classList.remove("on"));
+    $("#delete").addEventListener("click", () => open("#veil-del"));
+    $("#hidden").addEventListener("click", () => open("#veil-hid"));
+    $$("[data-close]").forEach((b) => b.addEventListener("click", closeAll));
+    $("#confirm-del").addEventListener("click", () => { closeAll(); toast("Delete would run here"); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+  </script>
+</body>
+</html>

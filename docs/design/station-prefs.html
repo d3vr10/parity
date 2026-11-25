@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — Vesper Station (Meet with preferences)</title>
+  <meta name="description" content="Design reference: Meet screen with a private preferences summary, one shared editor, interest picker, and the staged search indicator." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="station.css?v=5" />
+  <script src="station.js"></script>
+  <style>
+    .review { position: relative; z-index: 60; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 8px 16px; border-bottom: 1px solid var(--line-soft); background: rgb(var(--abyss-rgb) / .92); font-size: 14px; color: var(--muted); }
+    .review select { all: unset; box-sizing: border-box; cursor: pointer; padding: 6px 26px 6px 10px; border: 1px solid var(--line); color: var(--text); background: var(--panel); }
+    .review label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .review select:focus-visible, .review input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .frame { min-height: calc(100dvh - 44px); }
+
+    /* ---------- grid: summary | stage | crew ---------- */
+    .meet { display: grid; gap: 28px; padding: 8px 28px 28px; grid-template-columns: 340px minmax(0, 1fr) 340px; align-items: stretch; }
+    .meet .prefs { align-self: start; }
+    .ptitle, .lockline { white-space: nowrap; }
+    .ptitle { gap: 8px; }
+    .lockline { display: inline-flex; align-items: center; gap: 6px; }
+    .lockline .ico { width: 13px; height: 13px; }
+
+    /* ---------- summary rows ---------- */
+    .prow { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; width: 100%; padding: 12px 18px; border-top: 1px solid var(--line-soft); }
+    .prow:hover { background: rgb(var(--blue-rgb) / .08); }
+    .prow:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .prow .k { font: 600 12px/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+    .prow .v { grid-column: 1; font: 600 20px/1.15 var(--font-display); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .prow .v.soft { color: var(--muted); font-weight: 500; }
+    .prow .s { grid-column: 1; color: var(--muted); font-size: 14px; line-height: 1.25; }
+    .prow .r { grid-column: 2; grid-row: 1 / span 3; display: flex; align-items: center; gap: 10px; color: var(--muted); }
+    .prow .r .ico { width: 16px; height: 16px; }
+    .prow .pips i { height: 14px; width: 5px; }
+    .prow .miniChips { grid-column: 1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .prow .miniChips span { padding: 2px 8px; border: 1px solid var(--line); font-size: 13px; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .prow .miniChips span.love { border-color: var(--you); color: var(--you); }
+    .pend { padding: 2px 7px; background: rgb(var(--you-rgb) / .16); color: var(--you); font: 600 11px/1.2 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+    .prow.wide { cursor: default; }
+    .prow.wide:hover { background: none; }
+    .prefs.is-loading .prow .v, .prefs.is-loading .prow .s { color: transparent; position: relative; background: rgb(var(--line-rgb) / .4); width: 60%; height: 16px; overflow: hidden; }
+    .prefs.is-loading .prow .s { width: 40%; height: 12px; }
+    .prefs.is-loading .prow .pips, .prefs.is-loading .prow .miniChips { visibility: hidden; }
+
+    /* ---------- stage extras ---------- */
+    .track { display: none; width: min(460px, 100%); gap: 10px; }
+    .scanning .track { display: grid; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .step { padding: 8px 6px 10px; border-top: 3px solid var(--line); color: var(--muted); font: 600 13px/1.1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+    .step.past { border-color: var(--blue-mid); color: var(--text); }
+    .step.now { border-color: var(--blue); color: var(--blue); }
+    .step.skip { opacity: .45; }
+    .reach { margin: 0; color: var(--text); font-size: 18px; line-height: 1.35; text-align: center; }
+    .next { margin: 0; color: var(--muted); font-size: 15px; text-align: center; }
+    .quiet { display: none; margin: 0; padding: 10px 14px; border: 1px solid var(--line); background: var(--hull); color: var(--muted); text-align: center; font-size: 15px; }
+    .widen-row { display: none; justify-content: center; }
+    .scanning[data-strict="on"] .widen-row { display: flex; }
+    .stage .banner { width: min(520px, 100%); }
+    #go:disabled { opacity: .45; cursor: not-allowed; }
+
+    .banner { display: none; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); background: var(--hull); color: var(--text); font-size: 16px; }
+    .banner.on { display: flex; }
+    .banner.bad { border-color: var(--alert); background: rgb(255 107 107 / .08); }
+    .banner span { flex: 1; }
+    .banner .ico { color: var(--you); flex: none; }
+    .banner.bad .ico { color: var(--alert); }
+
+    /* ---------- editor (dialog on desktop, sheet on phones) ---------- */
+    .ed-veil { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; padding: 20px; background: rgb(3 6 14 / .72); backdrop-filter: blur(8px); }
+    .ed-veil.on { display: grid; animation: veil .25s var(--ease); }
+    .ed { width: min(660px, 100%); max-height: min(86dvh, 760px); display: flex; flex-direction: column; background: var(--panel-solid); border: 1px solid var(--line); position: relative; animation: rise .35s var(--ease); }
+    .ed::before, .ed::after { content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; border: 0 solid var(--blue); }
+    .ed::before { left: -1px; top: -1px; border-left-width: 2px; border-top-width: 2px; }
+    .ed::after { right: -1px; bottom: -1px; border-right-width: 2px; border-bottom-width: 2px; }
+    .ed-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line-soft); }
+    .ed-head h2 { margin: 0; flex: 1; font: 600 26px/1 var(--font-display); color: var(--blue); }
+    .ed-head small { display: block; margin-top: 6px; font: 400 15px/1.3 var(--font-body); color: var(--muted); letter-spacing: 0; text-transform: none; }
+    .ed-body { overflow-y: auto; padding: 16px 20px; display: grid; gap: 18px; align-content: start; flex: 1; }
+    .ed-foot { display: flex; align-items: center; gap: 12px; padding: 12px 20px 16px; border-top: 1px solid var(--line-soft); }
+    .ed-foot .saved { flex: 1; color: var(--muted); font-size: 15px; display: flex; gap: 8px; align-items: center; }
+    .ed-foot .saved.bad { color: var(--alert); }
+    .ed-foot .saved .ico { width: 15px; height: 15px; }
+    .sec h3 { margin: 0 0 4px; font: 600 14px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .sec p.help { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+    .sec .seg { width: 100%; }
+    .sec .seg button { flex: 1; justify-content: center; }
+
+    .opts { display: grid; border: 1px solid var(--line-soft); }
+    .opt { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 22px 1fr; gap: 2px 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line-soft); }
+    .opt:first-child { border-top: 0; }
+    .opt:hover { background: rgb(var(--blue-rgb) / .08); }
+    .opt:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .opt .dot { grid-row: 1 / span 2; width: 16px; height: 16px; border: 1px solid var(--muted); display: grid; place-items: center; }
+    .opt[aria-checked="true"] { background: linear-gradient(90deg, var(--blue-hi), var(--blue-mid) 55%, var(--blue-deep)); }
+    .opt[aria-checked="true"] .dot { border-color: #fff; }
+    .opt[aria-checked="true"] .dot::after { content: ""; width: 8px; height: 8px; background: #fff; }
+    .opt .n { font: 600 19px/1.1 var(--font-display); }
+    .opt .d { grid-column: 2; color: var(--muted); font-size: 15px; }
+    .opt[aria-checked="true"] .d { color: #e2efff; }
+    .reveal { display: none; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); background: var(--hull); }
+    .reveal.on { display: grid; }
+    .reveal .priv { color: var(--muted); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+    .reveal .priv .ico { width: 14px; height: 14px; }
+
+    /* interests */
+    .lanes { display: grid; gap: 12px; }
+    .lane { border: 1px solid var(--line-soft); padding: 10px 12px; display: grid; gap: 8px; }
+    .lane.love { border-color: rgb(var(--you-rgb) / .5); }
+    .lane h4 { margin: 0; display: flex; justify-content: space-between; font: 600 14px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .lane.love h4 { color: var(--you); }
+    .lane h4 b { color: var(--text); font-weight: 600; }
+    .chips2 { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; align-items: center; }
+    .chips2 .none { color: var(--muted); font-size: 15px; }
+    .sel { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid var(--line); background: var(--panel); }
+    .lane.love .sel { border-color: var(--you); }
+    .sel .nm { padding: 6px 10px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .sel button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 36px; min-height: 36px; display: grid; place-items: center; color: var(--muted); border-left: 1px solid var(--line-soft); }
+    .sel button:hover { color: var(--text); background: rgb(var(--blue-rgb) / .12); }
+    .sel button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .sel button[aria-pressed="true"] { color: var(--you); }
+    .sel button[aria-disabled="true"] { opacity: .35; cursor: not-allowed; }
+    .sel button .ico { width: 16px; height: 16px; }
+    .counter { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 15px; }
+    .counter b { color: var(--text); font-weight: 600; }
+    .counter .full { color: var(--you); }
+    .limit-note { display: none; padding: 8px 12px; border: 1px solid var(--you); background: rgb(var(--you-rgb) / .08); font-size: 15px; }
+    .limit-note.on { display: block; }
+    .groups { display: grid; gap: 14px; }
+    .group h5 { margin: 0 0 8px; font: 600 13px/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; max-width: 100%; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--line); font-size: 16px; line-height: 1.15; }
+    .tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tag:hover { border-color: var(--blue); }
+    .tag:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .tag[aria-pressed="true"] { background: rgb(var(--blue-rgb) / .2); border-color: var(--blue); }
+    .tag[aria-pressed="true"]::before { content: "\2713"; margin-right: 6px; color: var(--blue); }
+    .tag.is-love { border-color: var(--you); background: rgb(var(--you-rgb) / .12); }
+    .tag.is-love::before { color: var(--you); }
+    .tag[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+    .tag[aria-disabled="true"]:hover { border-color: var(--line); }
+    .nores { display: none; color: var(--muted); padding: 8px 0; }
+
+    /* languages */
+    .langs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* proposal */
+    .rows2 { display: grid; gap: 8px; }
+    .rows2 div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line-soft); }
+    .rows2 span { color: var(--muted); }
+    .rows2 b { display: flex; gap: 10px; align-items: center; font: 600 19px/1 var(--font-display); }
+
+    @media (max-width: 1180px) {
+      .meet { grid-template-columns: 340px minmax(0, 1fr); }
+      .meet > .col { display: none; }
+    }
+    @media (max-width: 860px) {
+      .meet { grid-template-columns: 1fr; padding: 8px 16px 96px; gap: 20px; }
+      .meet > .stage { order: 1; min-height: 0; padding: 4px 0; }
+      .meet > .prefs { order: 2; }
+      .meet > .col { display: grid; order: 3; }
+      .ed-veil { place-items: end center; padding: 0; }
+      .ed { width: 100%; max-height: 92dvh; height: 92dvh; border-width: 1px 0 0; animation: sheetup .35s var(--ease); }
+      @keyframes sheetup { from { transform: translateY(40px); opacity: 0; } }
+    }
+    @media (prefers-reduced-motion: reduce) { .ed-veil.on, .ed { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="review" role="toolbar" aria-label="Prototype controls">
+    <span>Prototype</span>
+    <label>Scene
+      <select id="scene" aria-label="Scene">
+        <optgroup label="Meet">
+          <option value="first">First use (defaults)</option>
+          <option value="partial">Partially set</option>
+          <option value="full">Fully set</option>
+          <option value="limits">Interest limits reached</option>
+          <option value="strict">Strict mode on</option>
+        </optgroup>
+        <optgroup label="Searching">
+          <option value="s-exact">Searching: exact</option>
+          <option value="s-related">Searching: related</option>
+          <option value="s-anyone">Searching: anyone</option>
+          <option value="s-strict">Searching: strict mode</option>
+          <option value="s-quiet">Searching: quiet queue</option>
+          <option value="s-edit">Edit while searching</option>
+          <option value="proposal">Signal found</option>
+        </optgroup>
+        <optgroup label="System">
+          <option value="loading">Loading</option>
+          <option value="offline">Offline</option>
+          <option value="error">Could not load</option>
+        </optgroup>
+        <optgroup label="Editor">
+          <option value="e-levels">Editor: levels</option>
+          <option value="e-intent">Editor: intent</option>
+          <option value="e-interests">Editor: interests</option>
+          <option value="e-langs">Editor: languages</option>
+          <option value="e-search">Editor: search mode</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>Tag names in
+      <select id="lang" aria-label="Catalog language"><option value="en">English</option><option value="es">Español</option></select>
+    </label>
+    <label><input type="checkbox" id="fast" /> Fast clock (5x)</label>
+  </div>
+
+  <div class="frame" id="frame">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>PARITY</div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <span class="keyhint" aria-hidden="true">Q</span>
+        <button class="tab" role="tab" aria-selected="true" data-href="station-prefs.html">Meet</button>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-crew.html">Crew <span class="count">2</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-you.html">You</button>
+        <span class="keyhint" aria-hidden="true">E</span>
+      </nav>
+      <div class="meters" aria-label="Status">
+        <div class="stat" id="link" role="status" data-state="ok"><span class="dot" aria-hidden="true"></span><span class="k">Link</span><b id="link-t">Online</b></div>
+        <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Sound effects off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="snd-wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sub">
+      <button class="subtab" role="tab" aria-selected="true">Open channel</button>
+      <div class="shift">Vesper Station, <b>night shift</b>.</div>
+    </div>
+
+    <main class="meet" id="main">
+      <!-- Preferences summary -->
+      <section class="panel prefs" id="prefs" aria-labelledby="pf-t">
+        <h2 class="ptitle" id="pf-t">Your preferences <small class="lockline"><svg class="ico"><use href="#i-shield" /></svg>Only you see this</small></h2>
+        <div id="rows"></div>
+      </section>
+
+      <!-- Stage -->
+      <section class="stage" id="stage" aria-live="polite">
+        <div class="banner" id="banner" role="status"><svg class="ico"><use href="#i-warn" /></svg><span id="banner-t"></span><button class="btn ghost sm" id="banner-btn">Try again</button></div>
+
+        <div class="radar" aria-hidden="true">
+          <svg viewBox="0 0 400 400">
+            <circle class="ring" cx="200" cy="200" r="196" />
+            <circle class="ring hot" cx="200" cy="200" r="140" />
+            <circle class="ring" cx="200" cy="200" r="84" />
+            <line class="tick" x1="200" y1="4" x2="200" y2="30" /><line class="tick" x1="200" y1="370" x2="200" y2="396" />
+            <line class="tick" x1="4" y1="200" x2="30" y2="200" /><line class="tick" x1="370" y1="200" x2="396" y2="200" />
+          </svg>
+          <div class="sweep"></div>
+          <div class="blip" style="left: 72%; top: 24%"></div>
+          <div class="blip" style="left: 22%; top: 64%"></div>
+          <div class="core"><i></i><i></i></div>
+        </div>
+
+        <div class="when-idle" style="display:grid;gap:12px;justify-items:center">
+          <h1 class="headline" id="h-idle">Channel is quiet.</h1>
+          <p class="lede" id="l-idle">Open a <b id="lvl-name">voice</b> channel and the back channel finds someone who fits.</p>
+        </div>
+        <div class="when-scan" style="gap:8px;justify-items:center">
+          <h1 class="headline" id="h-scan">Scanning for a signal</h1>
+        </div>
+
+        <div class="track" id="track">
+          <div class="steps" id="steps" aria-hidden="true"></div>
+          <p class="reach" id="reach"></p>
+          <p class="next" id="next"></p>
+          <p class="quiet" id="quiet"></p>
+          <div class="widen-row"><button class="btn ghost sm" id="widen">Widen this search</button></div>
+        </div>
+        <div class="readout when-scan"><div class="timer" id="timer" aria-label="Elapsed">0:00</div></div>
+
+        <div class="actions">
+          <button class="btn when-idle" id="go" style="display:inline-flex">Open channel <span class="kh">Enter</span></button>
+          <button class="btn ghost when-scan row" id="stop">Stop scanning <span class="kh" style="border-color:var(--line);color:var(--muted)">Esc</span></button>
+        </div>
+      </section>
+
+      <!-- Crew -->
+      <aside class="col" aria-label="Crew">
+        <section class="panel" aria-labelledby="crew-t">
+          <h2 class="ptitle" id="crew-t">Crew <small>Recent</small></h2>
+          <div class="crew">
+            <button class="person"><span class="face on" style="background:#f2b53a">M</span><span class="n">Mira</span><span class="t">2m</span><span class="w">Hydro Deck. Voice, 52 min</span><span class="pips" aria-label="Voice"><i class="on"></i><i class="on"></i><i></i></span></button>
+            <button class="person"><span class="face" style="background:#38d0c8">J</span><span class="n">Jonas</span><span class="t">1h</span><span class="w">Engine Spine. Text</span><span class="pips" aria-label="Text"><i class="on"></i><i></i><i></i></span></button>
+            <button class="person"><span class="face" style="background:#8fb4ff">A</span><span class="n">Amara</span><span class="t">Mon</span><span class="w">Observation Ring. Video</span><span class="pips" aria-label="Video"><i class="on"></i><i class="on"></i><i class="on"></i></span></button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="hints" aria-hidden="true">
+      <span><span class="keyhint">1 2 3</span>Call level</span>
+      <span><span class="keyhint">Enter</span>Open channel</span>
+      <span><span class="keyhint">Esc</span>Close</span>
+    </footer>
+  </div>
+
+  <nav class="bottom tabs" role="tablist" aria-label="Sections (mobile)">
+    <button class="tab" role="tab" aria-selected="true" data-href="station-prefs.html">Meet</button>
+    <button class="tab" role="tab" aria-selected="false" data-href="station-crew.html">Crew</button>
+    <button class="tab" role="tab" aria-selected="false" data-href="station-you.html">You</button>
+  </nav>
+
+  <!-- Editor -->
+  <div class="ed-veil" id="ed-veil">
+    <div class="ed" id="ed" role="dialog" aria-modal="true" aria-labelledby="ed-t">
+      <div class="ed-head"><h2 id="ed-t">Preferences</h2><button class="icon-btn" id="ed-x" aria-label="Close"><svg class="ico"><use href="#i-x" /></svg></button></div>
+      <div class="ed-body" id="ed-body"></div>
+      <div class="ed-foot"><span class="saved" id="saved" role="status"></span><button class="btn sm" id="ed-done">Done</button></div>
+    </div>
+  </div>
+
+  <!-- Proposal -->
+  <div class="veil" id="v-prop" role="dialog" aria-modal="true" aria-labelledby="pr-t">
+    <div class="modal" style="width:min(460px,100%);padding:24px;display:grid;gap:16px;background:var(--panel-solid);border:1px solid var(--line)">
+      <h2 id="pr-t" style="margin:0;font:700 30px/1 var(--font-display);color:var(--blue)">Signal found</h2>
+      <p style="margin:0;color:var(--muted)">The call runs at the lower of your two levels. Nothing about their preferences is shared.</p>
+      <div class="rows2" id="pr-rows"></div>
+      <div class="acts" style="display:flex;gap:12px;justify-content:flex-end"><button class="btn ghost" id="pr-no">Decline</button><button class="btn" id="pr-yes">Accept</button></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const { toast, sfx } = Station;
+    const frame = $("#frame");
+
+    /* ---------------- data ---------------- */
+    const LV = { 1: "Text", 2: "Voice", 3: "Video" };
+    const LVD = { 1: "Words only", 2: "Audio, no camera", 3: "Voice and camera" };
+    const pips = (n) => `<span class="pips" role="img" aria-label="${LV[n]}">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+
+    const INTENTS = [
+      { id: "open", n: "Open to anything", d: "Meet whoever fits. No preference." },
+      { id: "casual", n: "Casual chat", d: "Light talk, no agenda." },
+      { id: "friends", n: "Make friends", d: "Hoping to keep in touch." },
+      { id: "language", n: "Practice a language", d: "Talk to get better at one." },
+      { id: "hobbies", n: "Talk hobbies", d: "Dig into what you both like." },
+      { id: "deep", n: "Deeper conversation", d: "Slower, more personal." },
+    ];
+    const LANGS = [["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["pt", "Português"], ["it", "Italiano"], ["ru", "Русский"], ["ja", "日本語"], ["ko", "한국어"], ["zh", "中文"], ["ar", "العربية"], ["hi", "हिन्दी"]];
+
+    const G = { media: ["Media", "Medios"], games: ["Games", "Juegos"], making: ["Making", "Crear"], body: ["Body", "Cuerpo"], mind: ["Mind", "Mente"], world: ["World", "Mundo"], life: ["Life", "Vida"], fun: ["Fun", "Diversión"] };
+    const T = (g, id, en, es) => ({ g, id, en, es });
+    const TAGS = [
+      T("media", "movies", "Movies & TV", "Cine y series"), T("media", "music", "Music", "Música"), T("media", "anime", "Anime & manga", "Anime y manga"), T("media", "podcasts", "Podcasts", "Podcasts"), T("media", "books", "Books", "Libros"), T("media", "comics", "Comics", "Cómics"),
+      T("games", "vgames", "Video games", "Videojuegos"), T("games", "board", "Board games", "Juegos de mesa"), T("games", "ttrpg", "Tabletop role-playing games", "Juegos de rol de mesa"), T("games", "chess", "Chess", "Ajedrez"), T("games", "esports", "Esports", "Esports"), T("games", "retro", "Retro games", "Juegos retro"),
+      T("making", "cooking", "Cooking", "Cocina"), T("making", "art", "Art & design", "Arte y diseño"), T("making", "writing", "Writing", "Escritura"), T("making", "photo", "Photography", "Fotografía"), T("making", "diy", "DIY, repair and electronics", "Bricolaje, reparación y electrónica"), T("making", "code", "Coding", "Programación"),
+      T("body", "fitness", "Fitness", "Fitness"), T("body", "running", "Running", "Correr"), T("body", "climbing", "Climbing", "Escalada"), T("body", "yoga", "Yoga", "Yoga"), T("body", "cycling", "Cycling", "Ciclismo"), T("body", "martial", "Martial arts", "Artes marciales"),
+      T("mind", "science", "Science", "Ciencia"), T("mind", "philosophy", "Philosophy", "Filosofía"), T("mind", "history", "History", "Historia"), T("mind", "space", "Space", "Espacio"), T("mind", "psych", "Psychology", "Psicología"), T("mind", "linguistics", "Languages and linguistics", "Lenguas y lingüística"),
+      T("world", "travel", "Travel", "Viajes"), T("world", "foodie", "Food & drink", "Comida y bebida"), T("world", "hiking", "Nature & hiking", "Naturaleza y senderismo"), T("world", "pets", "Pets", "Mascotas"), T("world", "cities", "Cities & architecture", "Ciudades y arquitectura"), T("world", "motors", "Cars & motorbikes", "Coches y motos"),
+      T("life", "career", "Career & work", "Trabajo y carrera"), T("life", "parenting", "Parenting", "Crianza"), T("life", "growth", "Personal growth", "Crecimiento personal"), T("life", "money", "Money & investing", "Dinero e inversión"), T("life", "nightowl", "Night owls", "Noctámbulos"), T("life", "volunteer", "Volunteering", "Voluntariado"),
+      T("fun", "humor", "Humor & memes", "Humor y memes"), T("fun", "trivia", "Trivia", "Trivia"), T("fun", "astro", "Astrology", "Astrología"), T("fun", "fashion", "Fashion", "Moda"), T("fun", "nightlife", "Festivals & nightlife", "Festivales y vida nocturna"), T("fun", "karaoke", "Karaoke", "Karaoke"),
+    ];
+    const MAX_TOTAL = 8, MAX_LOVE = 3;
+    let L = "en";
+    const tname = (id) => { const t = TAGS.find((x) => x.id === id); return t ? t[L] : id; };
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    /* ---------------- state ---------------- */
+    const DEFAULTS = () => ({ level: 2, intents: ["open"], love: [], into: [], langs: ["en"], wider: true });
+    let P = DEFAULTS();
+    const SYS = { net: "ok", load: "ok" };            // net: ok | offline ; load: ok | loading | error
+    let searching = false, secs = 0, tick, pendingKeys = new Set(), editing = null, quietShown = false, widenedOnce = false;
+
+    const total = () => P.love.length + P.into.length;
+    const iname = (id) => INTENTS.find((i) => i.id === id).n;
+    const intentName = () => P.intents[0] === "open" ? "Open to anything" : iname(P.intents[0]);
+    const intentSub = () => P.intents[0] === "open" ? "A normal choice. Nobody is left out." : P.intents.length > 1 ? "Also fine: " + P.intents.slice(1).map(iname).join(", ") : "Primary only. Add up to two more if you like.";
+
+    /* ---------------- summary ---------------- */
+    function rows() {
+      const t = total();
+      const pend = (k) => (searching && pendingKeys.has(k) ? '<span class="pend">Next search</span>' : "");
+      const chip = (id, love) => `<span class="${love ? "love" : ""}" title="${esc(tname(id))}">${esc(tname(id))}</span>`;
+      const shown = [...P.love.map((i) => [i, 1]), ...P.into.map((i) => [i, 0])].slice(0, 3);
+      const extra = t - shown.length;
+      const rowsHtml = [
+        ["level", "Call level", `<span class="v">${LV[P.level]}</span>`, `The call runs at the lower of your two levels`, pips(P.level), "e-levels", "level"],
+        ["intent", "Intent", `<span class="v">${intentName()}</span>`, intentSub(), "", "e-intent", "intent"],
+        ["interests", "Interests", t ? `<span class="v">${P.love.length} loved, ${P.into.length} into</span><span class="miniChips">${shown.map(([i, l]) => chip(i, l)).join("")}${extra > 0 ? `<span>+${extra}</span>` : ""}</span>` : `<span class="v soft">None set</span><span class="s">That's fine. It only helps ordering.</span>`, "", `<span style="font-size:14px">${t}/${MAX_TOTAL}</span>`, "e-interests", "interests"],
+        ["langs", "Languages", `<span class="v">${P.langs.map((c) => LANGS.find((l) => l[0] === c)[1]).join(", ")}</span>`, "You need at least one in common", "", "e-langs", "langs"],
+      ];
+      return rowsHtml.map(([id, k, v, s, r, ed, pk]) => `
+        <button class="prow" data-ed="${ed}" aria-label="${k}. Edit">
+          <span class="k">${k} ${pend(pk)}</span>${v}${s && !v.includes('class="s"') ? `<span class="s">${s}</span>` : ""}
+          <span class="r">${r}<svg class="ico"><use href="#i-back" style="transform:rotate(180deg);transform-origin:center"/></svg></span>
+        </button>`).join("") + `
+        <div class="prow wide" style="cursor:default">
+          <span class="k">Search mode ${pend("wider")}</span>
+          <span class="v">${P.wider ? "Wider search" : "Strict mode"}</span>
+          <span class="s">${P.wider ? "Matching relaxes the longer you wait." : "Staying narrow. Waits can be long."}</span>
+          <span class="r"><button class="switch" role="switch" aria-checked="${P.wider}" aria-label="Wider search" id="wide"></button></span>
+        </div>`;
+    }
+    function renderSummary() {
+      $("#prefs").classList.toggle("is-loading", SYS.load === "loading");
+      $("#rows").innerHTML = SYS.load === "error" ? '<div style="padding:18px;color:var(--muted)">Your preferences could not be loaded.</div>' : rows();
+      $("#lvl-name").textContent = LV[P.level].toLowerCase();
+      frame.dataset.strict = P.wider ? "off" : "on";
+      $("#stage").dataset.strict = P.wider ? "off" : "on";
+      frame.classList.toggle("scanning", searching);
+      const ok = SYS.net === "ok" && SYS.load === "ok";
+      $("#go").disabled = !ok;
+      $("#link").dataset.state = SYS.net === "ok" ? "ok" : "offline";
+      $("#link-t").textContent = SYS.net === "ok" ? "Online" : "Offline";
+      const bn = $("#banner");
+      bn.classList.remove("on", "bad");
+      if (SYS.net === "offline") { bn.classList.add("on"); $("#banner-t").textContent = "You are offline. Preferences are kept on this device and sync when you are back."; $("#banner-btn").style.display = "none"; }
+      else if (SYS.load === "error") { bn.classList.add("on", "bad"); $("#banner-t").textContent = "Could not load your preferences."; $("#banner-btn").style.display = ""; }
+    }
+
+    /* ---------------- search indicator ---------------- */
+    const clock = () => (document.querySelector("#fast").checked ? 5 : 1);
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    function stage() { return !P.wider && !widenedOnce ? 1 : secs < 15 ? 1 : secs < 35 ? 2 : 3; }
+    function renderTrack() {
+      const st = stage(), strict = !P.wider && !widenedOnce;
+      $("#steps").innerHTML = ["Exact", "Related", "Anyone"].map((n, i) => `<div class="step ${i + 1 < st ? "past" : i + 1 === st ? "now" : ""} ${strict && i > 0 ? "skip" : ""}">${n}</div>`).join("");
+      $("#timer").textContent = fmt(secs);
+      const copy = {
+        1: strict ? "Staying narrow. Only the closest fits, and nothing widens in strict mode." : "Looking for the closest fit: your levels, intent and interests.",
+        2: "Widened to related: nearby interests, similar intent, one level off.",
+        3: "Open to anyone who fits the basics: a shared language and the safety rules.",
+      };
+      $("#reach").textContent = copy[st];
+      $("#next").textContent = strict ? "Widen this search to reach further. Your setting stays as it is." : st === 1 ? `Related in ${fmt(Math.max(0, 15 - secs))}` : st === 2 ? `Anyone in ${fmt(Math.max(0, 35 - secs))}` : "This is the widest it goes.";
+      const q = $("#quiet");
+      const showQuiet = secs >= 60;
+      q.style.display = showQuiet ? "block" : "none";
+      q.textContent = "It is quiet right now. Nobody fits yet, and we are keeping your place.";
+      $("#h-scan").textContent = strict ? "Scanning, staying narrow" : "Scanning for a signal";
+      $(".widen-row").style.display = strict ? "flex" : "none";
+    }
+    function startSearch(at = 0) {
+      searching = true; secs = at; pendingKeys.clear(); widenedOnce = false;
+      clearInterval(tick); tick = setInterval(() => { secs += clock(); renderTrack(); }, 1000);
+      renderSummary(); renderTrack();
+    }
+    function stopSearch() { searching = false; clearInterval(tick); pendingKeys.clear(); renderSummary(); }
+    $("#go").addEventListener("click", () => { sfx.start(); startSearch(0); });
+    $("#stop").addEventListener("click", () => { sfx.stop(); stopSearch(); });
+    $("#widen").addEventListener("click", () => { widenedOnce = true; renderTrack(); toast("Widened for this search only. Your setting is unchanged."); sfx.select(); });
+
+    /* ---------------- editor ---------------- */
+    const TITLES = {
+      "e-levels": ["Call level", "One level for what you share and receive."],
+      "e-intent": ["Intent", "What kind of conversation you are after. Only you see this."],
+      "e-interests": ["Interests", "Up to 8, and up to 3 you love. Only used to order matches. Nobody sees them."],
+      "e-langs": ["Languages", "You are only matched with people who share at least one."],
+      "e-search": ["Search mode", "Wider search relaxes over time. Strict mode never does."],
+    };
+    let q = "";
+    function edLevels() {
+      return `<div class="sec"><div class="seg" role="radiogroup" aria-label="Call level">${[1, 2, 3].map((n) => `<button role="radio" aria-checked="${P.level === n}" data-k="level" data-v="${n}">${pips(n)}${LV[n]}</button>`).join("")}</div><p class="help" style="margin-top:8px">${LVD[P.level]}</p></div>
+      <p class="help" style="margin:0;color:var(--muted)">The call runs at the lower of the two people's levels, so nobody sees more of someone than that person sees of them. If your camera or mic is unavailable, the level steps down by itself.</p>`;
+    }
+    function edIntent() {
+      const open = P.intents[0] === "open", n = P.intents.length;
+      const role = (id) => (id === P.intents[0] ? "Primary" : P.intents.includes(id) ? "Also fine" : "");
+      return `<div class="sec"><p class="help">Pick up to three. The first is your primary; the others are also fine. Open to anything is a normal choice and clears the rest.</p>
+      <div class="opts" role="group" aria-label="Intent">${INTENTS.map((i) => { const on = P.intents.includes(i.id); const full = !on && i.id !== "open" && !open && n >= 3;
+        return `<button class="opt" role="checkbox" aria-checked="${on}" ${full ? 'aria-disabled="true" title="3 of 3 chosen. Remove one first."' : ""} data-intent="${i.id}"><span class="dot"></span><span class="n">${i.n}${on && i.id !== "open" ? ` <small style="color:var(--amber);letter-spacing:.1em;text-transform:uppercase;font-size:11px">${role(i.id)}</small>` : ""}</span><span class="d">${i.d}</span></button>`; }).join("")}</div>
+      ${!open && n > 1 ? '<p class="help" style="margin-top:10px">Tap an also-fine intent again, then choose "Make primary" to promote it.</p>' : ""}
+      ${!open && n > 1 ? `<div class="seg" style="margin-top:6px;flex-wrap:wrap">${P.intents.slice(1).map((id) => `<button data-prim="${id}">Make ${iname(id)} primary</button>`).join("")}</div>` : ""}</div>`;
+    }
+    function edInterests() {
+      const t = total(), full = t >= MAX_TOTAL, loveFull = P.love.length >= MAX_LOVE;
+      const selChip = (id, love) => `<span class="sel"><span class="nm" title="${esc(tname(id))}">${esc(tname(id))}</span>
+        <button data-love="${id}" aria-pressed="${love}" aria-label="${love ? "Move to Into" : "Mark as loved"}: ${esc(tname(id))}" ${!love && loveFull ? 'aria-disabled="true" title="3 of 3 loved. Move one to Into first."' : ""}><svg class="ico"><use href="#i-${love ? "hex" : "hexEmpty"}" /></svg></button>
+        <button data-rm="${id}" aria-label="Remove ${esc(tname(id))}"><svg class="ico"><use href="#i-x" /></svg></button></span>`;
+      const query = q.trim().toLowerCase();
+      const groups = Object.keys(G).map((g) => {
+        const items = TAGS.filter((x) => x.g === g && (!query || x.en.toLowerCase().includes(query) || x.es.toLowerCase().includes(query)));
+        if (!items.length) return "";
+        return `<div class="group"><h5>${G[g][L === "en" ? 0 : 1]}</h5><div class="tags">${items.map((x) => {
+          const on = P.love.includes(x.id) || P.into.includes(x.id), love = P.love.includes(x.id);
+          const dis = !on && full;
+          return `<button class="tag ${love ? "is-love" : ""}" data-tag="${x.id}" aria-pressed="${on}" ${dis ? 'aria-disabled="true"' : ""} title="${esc(x[L])}"><span>${esc(x[L])}</span></button>`;
+        }).join("")}</div></div>`;
+      }).join("");
+      return `<div class="counter"><span><b>${t}</b> of ${MAX_TOTAL} used</span><span class="${loveFull ? "full" : ""}"><b>${P.love.length}</b> of ${MAX_LOVE} loved</span></div>
+        <div class="limit-note ${full ? "on" : ""}" role="status">${full ? "You have all 8. Remove one to add another." : ""}</div>
+        <div class="lanes">
+          <div class="lane love"><h4>Love <b>${P.love.length}/${MAX_LOVE}</b></h4><div class="chips2">${P.love.map((i) => selChip(i, true)).join("") || '<span class="none">Your top picks count the most.</span>'}</div></div>
+          <div class="lane"><h4>Into <b>${P.into.length}</b></h4><div class="chips2">${P.into.map((i) => selChip(i, false)).join("") || '<span class="none">Nothing here. That is fine.</span>'}</div></div>
+        </div>
+        <div class="sec"><div class="field"><div class="box"><svg class="ico"><use href="#i-search" /></svg><input id="tq" value="${esc(q)}" placeholder="Search interests" aria-label="Search interests" autocomplete="off" /></div></div></div>
+        <div class="groups">${groups || '<p class="nores" style="display:block">No interest matches that.</p>'}</div>`;
+    }
+    function edLangs() {
+      return `<div class="sec"><div class="langs">${LANGS.map(([c, n]) => { const on = P.langs.includes(c); return `<button class="tag" data-lang="${c}" aria-pressed="${on}" ${on && P.langs.length === 1 ? 'aria-disabled="true" title="Keep at least one language."' : ""}><span>${n}</span></button>`; }).join("")}</div>
+      <p class="help" style="margin-top:10px">Starts as your browser language. Pick everything you can hold a conversation in.</p></div>`;
+    }
+    function edSearch() {
+      return `<div class="sec"><div class="opts" role="radiogroup" aria-label="Search mode">
+        <button class="opt" role="radio" aria-checked="${P.wider}" data-wider="1"><span class="dot"></span><span class="n">Wider search</span><span class="d">Starts exact, then relaxes: related after about 15 seconds, anyone after about 35.</span></button>
+        <button class="opt" role="radio" aria-checked="${!P.wider}" data-wider="0"><span class="dot"></span><span class="n">Strict mode</span><span class="d">Nothing relaxes. You will only meet close fits, and waits can be long.</span></button></div>
+        <p class="help" style="margin-top:10px">In strict mode you can still widen a single search while you wait, without changing this setting.</p></div>`;
+    }
+    const VIEWS = { "e-levels": edLevels, "e-intent": edIntent, "e-interests": edInterests, "e-langs": edLangs, "e-search": edSearch };
+    function renderEditor(keepScroll = true) {
+      if (!editing) return;
+      const body = $("#ed-body"), top = body.scrollTop;
+      const [t, h] = TITLES[editing];
+      $("#ed-t").innerHTML = `${t}<small>${h}</small>`;
+      body.innerHTML = VIEWS[editing]();
+      if (keepScroll) body.scrollTop = top;
+      const s = $("#saved");
+      s.className = "saved";
+      if (SYS.net === "offline") { s.classList.add("bad"); s.innerHTML = '<svg class="ico"><use href="#i-warn"/></svg>Offline. Saved on this device, syncing later.'; }
+      else if (searching) s.innerHTML = '<svg class="ico"><use href="#i-check"/></svg>Saved. Applies from your next search.';
+      else s.innerHTML = '<svg class="ico"><use href="#i-check"/></svg>Saved';
+    }
+    function openEditor(id) { editing = id; q = ""; $("#ed-veil").classList.add("on"); renderEditor(false); $("#ed-body").scrollTop = 0; (($("#ed-body button, #ed-body input")) || $("#ed-x")).focus(); sfx.select(); }
+    function closeEditor() { editing = null; $("#ed-veil").classList.remove("on"); renderSummary(); }
+    const changed = (k) => { if (searching) pendingKeys.add(k); renderSummary(); renderEditor(); };
+
+    $("#rows").addEventListener("click", (e) => {
+      const sw = e.target.closest("#wide");
+      if (sw) { P.wider = !P.wider; sfx.select(); changed("wider"); return; }
+      const r = e.target.closest("[data-ed]"); if (r) openEditor(r.dataset.ed);
+    });
+    $("#ed-x").addEventListener("click", closeEditor);
+    $("#ed-done").addEventListener("click", closeEditor);
+    $("#ed-veil").addEventListener("click", (e) => { if (e.target.id === "ed-veil") closeEditor(); });
+    $("#ed-body").addEventListener("input", (e) => { if (e.target.id === "tq") { q = e.target.value; const pos = e.target.selectionStart; renderEditor(); const i = $("#tq"); i.focus(); i.setSelectionRange(pos, pos); } });
+    $("#ed-body").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const d = b.dataset;
+      if (d.k) { P.level = Number(d.v); sfx.select(); changed("level"); }
+      else if (d.prim) { P.intents = [d.prim, ...P.intents.filter((x) => x !== d.prim)]; sfx.select(); changed("intent"); }
+      else if (d.intent) {
+        const id = d.intent, on = P.intents.includes(id);
+        if (id === "open") P.intents = ["open"];
+        else if (on) { P.intents = P.intents.filter((x) => x !== id); if (!P.intents.length) P.intents = ["open"]; }
+        else { const cur = P.intents.filter((x) => x !== "open"); if (cur.length >= 3) { toast("3 of 3 chosen. Remove one first."); return; } P.intents = [...cur, id]; }
+        sfx.select(); changed("intent");
+      }
+      else if (d.wider) { P.wider = d.wider === "1"; sfx.select(); changed("wider"); }
+      else if (d.lang) { const on = P.langs.includes(d.lang); if (on && P.langs.length === 1) { toast("Keep at least one language"); return; } P.langs = on ? P.langs.filter((x) => x !== d.lang) : [...P.langs, d.lang]; changed("langs"); }
+      else if (d.tag) {
+        const id = d.tag, on = P.love.includes(id) || P.into.includes(id);
+        if (on) { P.love = P.love.filter((x) => x !== id); P.into = P.into.filter((x) => x !== id); }
+        else { if (total() >= MAX_TOTAL) { toast("You have all 8. Remove one to add another."); return; } P.into.push(id); }
+        sfx.select(); changed("interests");
+      }
+      else if (d.rm) { P.love = P.love.filter((x) => x !== d.rm); P.into = P.into.filter((x) => x !== d.rm); changed("interests"); }
+      else if (d.love) {
+        const id = d.love;
+        if (P.love.includes(id)) { P.love = P.love.filter((x) => x !== id); P.into.push(id); }
+        else { if (P.love.length >= MAX_LOVE) { toast("3 of 3 loved. Move one to Into first."); return; } P.into = P.into.filter((x) => x !== id); P.love.push(id); }
+        sfx.select(); changed("interests");
+      }
+    });
+
+    /* ---------------- proposal ---------------- */
+    function showProposal() {
+      const lv = Math.min(P.level, 2);
+      $("#pr-rows").innerHTML = `<div><span>Call opens at</span><b>${pips(lv)}${LV[lv]}</b></div><div><span>Your level</span><b>${pips(P.level)}${LV[P.level]}</b></div>`;
+      $("#v-prop").classList.add("on"); sfx.matched();
+    }
+    $("#pr-yes").addEventListener("click", () => { $("#v-prop").classList.remove("on"); stopSearch(); toast("Channel open"); });
+    $("#pr-no").addEventListener("click", () => { $("#v-prop").classList.remove("on"); sfx.declined(); toast("Declined. Still scanning."); });
+
+    /* ---------------- scenes ---------------- */
+    function scene(name) {
+      closeEditor(); $("#v-prop").classList.remove("on"); stopSearch();
+      P = DEFAULTS(); SYS.net = "ok"; SYS.load = "ok"; editing = null;
+      const set = (o) => Object.assign(P, o);
+      switch (name) {
+        case "partial": set({ level: 3, intents: ["friends", "hobbies"], into: ["cooking", "music"] }); break;
+        case "full": set({ level: 3, intents: ["hobbies", "casual", "friends"], love: ["code", "chess", "ttrpg"], into: ["music", "cooking", "climbing", "space", "books"], langs: ["en", "es"] }); break;
+        case "limits": set({ intents: ["deep"], love: ["philosophy", "psych", "history"], into: ["books", "science", "space", "music", "travel"], langs: ["en"] }); renderSummary(); openEditor("e-interests"); return;
+        case "strict": set({ level: 3, wider: false, intents: ["deep", "hobbies"], love: ["philosophy"], into: ["books"] }); break;
+        case "s-exact": set({ into: ["music", "cooking"], intents: ["casual"] }); renderSummary(); startSearch(4); return;
+        case "s-related": set({ into: ["music", "cooking"], intents: ["casual"] }); renderSummary(); startSearch(22); return;
+        case "s-anyone": set({ into: ["music", "cooking"], intents: ["casual"] }); renderSummary(); startSearch(41); return;
+        case "s-strict": set({ wider: false, level: 3, intents: ["deep"], love: ["philosophy"] }); renderSummary(); startSearch(18); return;
+        case "s-quiet": set({ into: ["music"] }); renderSummary(); startSearch(78); return;
+        case "s-edit": set({ into: ["music", "cooking"] }); renderSummary(); startSearch(9); P.intents = ["friends"]; pendingKeys.add("intent"); renderSummary(); openEditor("e-intent"); return;
+        case "proposal": renderSummary(); startSearch(12); showProposal(); return;
+        case "loading": SYS.load = "loading"; break;
+        case "offline": SYS.net = "offline"; set({ level: 3, into: ["music"] }); break;
+        case "error": SYS.load = "error"; break;
+        default:
+          if (name.startsWith("e-")) { set({ intents: ["hobbies"], love: ["code"], into: ["music", "cooking"] }); renderSummary(); openEditor(name); return; }
+      }
+      renderSummary();
+    }
+    $("#scene").addEventListener("change", (e) => scene(e.target.value));
+    $("#lang").addEventListener("change", (e) => { L = e.target.value; renderSummary(); renderEditor(); });
+    $("#banner-btn").addEventListener("click", () => scene("partial"));
+
+    addEventListener("keydown", (e) => {
+      if (e.target.closest("input, select, textarea")) { if (e.key === "Escape") e.target.blur(); return; }
+      if (e.key === "Escape") { if (editing) closeEditor(); else if (searching) $("#stop").click(); return; }
+      if (editing || $("#v-prop").classList.contains("on")) return;
+      if (["1", "2", "3"].includes(e.key) && !searching) { P.level = Number(e.key); renderSummary(); }
+      if (e.key === "Enter" && document.activeElement === document.body && !$("#go").disabled && !searching) $("#go").click();
+    });
+
+    const h = location.hash.slice(1);
+    if (h && [...$("#scene").options].some((o) => o.value === h)) { $("#scene").value = h; scene(h); } else { renderSummary(); }
+    addEventListener("hashchange", () => { const n = location.hash.slice(1); if ([...$("#scene").options].some((o) => o.value === n)) { $("#scene").value = n; scene(n); } });
+    if (location.search.includes("fast")) $("#fast").checked = true;
+  </script>
+</body>
+</html>

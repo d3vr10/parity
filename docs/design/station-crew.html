@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parity — Crew (conversations)</title>
+  <meta name="description" content="Design exploration: Vesper Station crew list, conversation and crew file for Parity." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="station.css?v=5" />
+  <script src="station.js"></script>
+  <style>
+    .crew-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr) 300px; gap: 28px; padding: 8px 28px 28px; height: calc(100dvh - 64px - 52px - 52px); min-height: 520px; }
+    .crew-grid > .panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+
+    /* thread list */
+    .tools { padding: 0 18px 12px; display: grid; gap: 12px; }
+    .tools .box { height: 44px; }
+    .tools .seg { width: 100%; }
+    .tools .seg button { flex: 1; justify-content: center; padding: 10px 6px; font-size: 13px; }
+    .threads { overflow-y: auto; flex: 1; }
+    .thread { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--line-soft); transition: background .2s var(--ease); }
+    .thread:hover { background: rgb(var(--blue-rgb) / .08); }
+    .thread[aria-current="true"] { background: linear-gradient(90deg, var(--blue-hi), var(--blue-mid) 55%, var(--blue-deep)); }
+    .thread[aria-current="true"] .last, .thread[aria-current="true"] .tm { color: #e2efff; }
+    .thread .face { grid-row: 1 / span 2; width: 44px; height: 44px; }
+    .thread .nm { font: 600 19px/1.1 var(--font-display); display: flex; gap: 6px; align-items: center; }
+    .thread .nm .ico { width: 14px; height: 14px; opacity: .7; }
+    .thread .last { color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; grid-column: 2; }
+    .thread .tm { color: var(--muted); font-size: 14px; grid-row: 1; grid-column: 3; justify-self: end; }
+    .thread .meta { grid-row: 2; grid-column: 3; justify-self: end; display: flex; gap: 8px; align-items: center; }
+    .thread .pips i { height: 12px; width: 5px; }
+    .thread.unread .nm, .thread.unread .last { color: var(--text); font-weight: 600; }
+    .thread[aria-current="true"] .pips i.on { color: #fff; }
+    .badge { min-width: 20px; height: 20px; padding: 0 6px; background: var(--you); color: #1b1200; font: 700 12px/20px var(--font-body); text-align: center; }
+    .empty { display: none; padding: 40px 24px; text-align: center; color: var(--muted); }
+    .threads.is-empty .empty { display: block; }
+
+    /* conversation */
+    .convo-empty { flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 32px; }
+    .convo-body { display: none; flex-direction: column; min-height: 0; flex: 1; }
+    .is-open .convo-body { display: flex; }
+    .is-open .convo-empty { display: none; }
+    .chead { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 68px; border-bottom: 1px solid var(--line-soft); }
+    .chead .who { flex: 1; min-width: 0; }
+    .chead .who b { display: block; font: 700 22px/1.1 var(--font-display); }
+    .chead .who span { color: var(--muted); font-size: 15px; }
+    .chead .face { width: 42px; height: 42px; }
+    .back { display: none !important; }
+    .stream { flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+    .sys { align-self: center; display: flex; gap: 12px; align-items: center; margin: 12px 0; padding: 8px 16px; border: 1px solid var(--line); background: var(--hull); color: var(--muted); font-size: 15px; }
+    .sys .pips i { height: 12px; width: 5px; }
+    .sys.day { border: 0; background: none; text-transform: uppercase; letter-spacing: .12em; font: 600 13px/1 var(--font-display); }
+    .msg { max-width: min(76%, 520px); padding: 10px 16px; font-size: 18px; line-height: 1.35; position: relative; }
+    .msg.them { align-self: flex-start; background: rgb(var(--them-rgb) / .14); border-left: 2px solid var(--them); }
+    .msg.mine { align-self: flex-end; background: rgb(var(--you-rgb) / .14); border-right: 2px solid var(--you); }
+    .msg time { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; text-align: right; }
+    .msg.them + .msg.mine, .msg.mine + .msg.them { margin-top: 12px; }
+    .typing { display: none; align-items: center; gap: 4px; padding: 0 22px 10px; color: var(--muted); font-size: 14px; }
+    .typing.on { display: flex; }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--them); animation: bob 1s infinite; }
+    .typing i:nth-of-type(2) { animation-delay: .15s; } .typing i:nth-of-type(3) { animation-delay: .3s; }
+    @keyframes bob { 50% { transform: translateY(-4px); opacity: .5; } }
+    .composer { display: flex; gap: 10px; padding: 12px 14px 14px; border-top: 1px solid var(--line-soft); }
+    .composer .field { flex: 1; }
+    .composer .btn { width: 52px; padding: 0; justify-content: center; flex-shrink: 0; }
+
+    /* crew file */
+    .file { overflow-y: auto; }
+    .file-top { display: grid; justify-items: center; gap: 8px; padding: 8px 18px 18px; text-align: center; }
+    .file-top .face { width: 84px; height: 84px; font-size: 38px; }
+    .file-top b { font: 700 26px/1 var(--font-display); }
+    .file-top span { color: var(--muted); }
+    .file h3 { margin: 0; padding: 12px 18px 8px; font: 600 14px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line-soft); }
+    .file .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; }
+    .file .acts { display: grid; gap: 8px; padding: 4px 18px 18px; }
+    .file .acts .btn { justify-content: flex-start; }
+    .file-empty { padding: 24px 18px; color: var(--muted); text-align: center; }
+
+    .menu { position: relative; }
+    .pop { position: absolute; right: 0; top: 42px; z-index: 20; min-width: 200px; background: var(--panel-solid); border: 1px solid var(--line); display: none; }
+    .pop.on { display: block; }
+    .pop button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 12px; align-items: center; width: 100%; padding: 12px 16px; }
+    .pop button:hover, .pop button:focus-visible { background: rgb(var(--blue-rgb) / .12); }
+    .pop button.bad { color: var(--alert); }
+
+
+    .crew-grid[hidden] { display: none; }
+    /* contacts */
+    .contacts { display: block; padding: 8px 28px 28px; max-width: 860px; width: 100%; margin: 0 auto; }
+    .contacts[hidden] { display: none; }
+    .contacts .panel { display: block; }
+    .ctools { display: flex; gap: 12px; padding: 0 18px 14px; align-items: stretch; }
+    .ctools .field { flex: 1; }
+    .ctools .btn { flex-shrink: 0; }
+    .crow { display: grid; grid-template-columns: 46px 1fr auto auto; gap: 2px 14px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--line-soft); }
+    .crow .face { grid-row: 1 / span 2; width: 46px; height: 46px; }
+    .crow .nm { font: 600 20px/1.1 var(--font-display); }
+    .crow .sub2 { grid-column: 2; color: var(--muted); font-size: 15px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .crow .sub2 .pips i { height: 11px; width: 4px; }
+    .crow .ra { grid-row: 1 / span 2; grid-column: 3 / span 2; display: flex; gap: 8px; }
+    .crow .btn .ico { width: 16px; height: 16px; }
+    .cempty { display: none; padding: 40px 24px; text-align: center; color: var(--muted); }
+    .cempty b { display: block; font: 600 20px var(--font-display); color: var(--text); margin-bottom: 4px; }
+    .cempty .btn { margin-top: 16px; }
+    #cview.is-empty .cempty { display: block; }
+    .cnote { padding: 14px 18px 18px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--line-soft); }
+    @media (max-width: 860px) {
+      .contacts { padding: 8px 16px 96px; }
+      .crow { grid-template-columns: 46px 1fr auto; }
+      .crow .ra { grid-column: 3; grid-row: 1 / span 2; }
+      .crow .ra .lbl { display: none; }
+      .ctools .btn .lbl { display: none; }
+    }
+
+    @media (max-width: 1180px) {
+      .crew-grid { grid-template-columns: 340px minmax(0, 1fr); }
+      .crew-grid > .file { display: none; }
+    }
+    @media (max-width: 860px) {
+      .crew-grid { grid-template-columns: 1fr; padding: 8px 16px 0; height: calc(100dvh - 64px - 52px - 64px - env(safe-area-inset-bottom, 0px)); gap: 0; min-height: 0; }
+      .crew-grid .panel { border-left: 0; }
+      .list-panel, .convo-panel { grid-area: 1 / 1; }
+      .convo-panel { display: none !important; }
+      .is-open .convo-panel { display: flex !important; }
+      .is-open .list-panel { display: none; }
+      .back { display: grid !important; }
+      .msg { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="frame" id="frame" style="grid-template-rows: auto auto 1fr auto">
+    <header class="top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>PARITY</div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <span class="keyhint" aria-hidden="true">Q</span>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-home.html">Meet</button>
+        <button class="tab" role="tab" aria-selected="true" data-href="station-crew.html">Crew <span class="count" id="tab-count">2</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-href="station-you.html">You</button>
+        <span class="keyhint" aria-hidden="true">E</span>
+      </nav>
+      <div class="meters" aria-label="Status">
+        <div class="stat" role="status" aria-label="Connection: online"><span class="dot" aria-hidden="true"></span><span class="k">Link</span><b>Online</b></div>
+        <a class="stat vis" href="station-you.html" aria-label="Online status shown to others. Change in You"><span class="k">Status</span><b>Shown</b></a>
+        <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Sound effects off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="snd-wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sub">
+      <button class="subtab" role="tab" aria-selected="true" data-v="conv">Conversations</button>
+      <button class="subtab" role="tab" aria-selected="false" data-v="contacts">Contacts <span class="count" id="ct-n" style="margin-left:6px"></span></button>
+      <div class="shift">Crew you keep after a channel. <b>4 on shift now.</b></div>
+    </div>
+
+    <main class="crew-grid" id="grid">
+      <!-- Threads -->
+      <section class="panel list-panel" aria-labelledby="l-t">
+        <h2 class="ptitle" id="l-t">Crew <small id="l-n">4 channels</small></h2>
+        <div class="tools">
+          <div class="field"><div class="box"><svg class="ico"><use href="#i-search" /></svg><input id="q" placeholder="Search crew" aria-label="Search crew" autocomplete="off" /></div></div>
+          <div class="seg" role="tablist" aria-label="Filter" id="filters">
+            <button role="tab" aria-selected="true" data-f="all">All</button>
+            <button role="tab" aria-selected="false" data-f="unread">Unread</button>
+            <button role="tab" aria-selected="false" data-f="pinned">Pinned</button>
+            <button role="tab" aria-selected="false" data-f="archived">Archived</button>
+          </div>
+        </div>
+        <div class="threads" id="threads"></div>
+        <div class="empty" id="empty"><b style="display:block;font:600 20px var(--font-display);color:var(--text)">Nothing here</b>Crew you keep after a channel show up here.</div>
+      </section>
+
+      <!-- Conversation -->
+      <section class="panel convo-panel" aria-label="Conversation" id="convo">
+        <div class="convo-empty">
+          <div>
+            <div style="font:700 28px/1.1 var(--font-display);color:var(--text);margin-bottom:6px">Pick a channel</div>
+            Or open Meet to find someone new.
+          </div>
+        </div>
+        <div class="convo-body">
+          <div class="chead">
+            <button class="icon-btn back" id="back" aria-label="Back to crew"><svg class="ico"><use href="#i-back" /></svg></button>
+            <span class="face on" id="c-face">M</span>
+            <div class="who"><b id="c-name">Mira</b><span id="c-sub">Hydro Deck</span></div>
+            <button class="icon-btn" id="c-call" aria-label="Voice channel"><svg class="ico"><use href="#i-phone" /></svg></button>
+            <button class="icon-btn" id="c-video" aria-label="Video channel"><svg class="ico"><use href="#i-video" /></svg></button>
+            <div class="menu">
+              <button class="icon-btn" id="more" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg class="ico"><use href="#i-more" /></svg></button>
+              <div class="pop" id="pop" role="menu">
+                <button role="menuitem" data-act="pin"><svg class="ico"><use href="#i-pin" /></svg>Pin</button>
+                <button role="menuitem" data-act="mute"><svg class="ico"><use href="#i-mute" /></svg>Mute</button>
+                <button role="menuitem" data-act="archive"><svg class="ico"><use href="#i-archive" /></svg>Archive</button>
+                <button role="menuitem" data-act="remove" class="bad"><svg class="ico"><use href="#i-trash" /></svg>Remove contact</button>
+                <button role="menuitem" data-act="block" class="bad"><svg class="ico"><use href="#i-block" /></svg>Block and report</button>
+              </div>
+            </div>
+          </div>
+          <div class="stream" id="stream" tabindex="0" aria-label="Messages"></div>
+          <div class="typing" id="typing" aria-live="polite"><i></i><i></i><i></i><span id="typing-n" style="margin-left:6px">Mira is typing</span></div>
+          <form class="composer" id="composer">
+            <div class="field"><div class="box"><input id="draft" placeholder="Message" aria-label="Message" autocomplete="off" /></div></div>
+            <button class="btn" type="submit" aria-label="Send"><svg class="ico"><use href="#i-send" /></svg></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Crew file -->
+      <aside class="panel file" aria-label="Crew file" id="file">
+        <h2 class="ptitle">Crew file</h2>
+        <div id="file-body"><div class="file-empty">Select a channel to see shared interests and options.</div></div>
+      </aside>
+    </main>
+
+    <main class="contacts" id="cview" hidden>
+      <section class="panel" aria-labelledby="ct-t">
+        <h2 class="ptitle" id="ct-t">Crew contacts <small id="ct-sub">0 people</small></h2>
+        <div class="ctools">
+          <div class="field"><div class="box"><svg class="ico"><use href="#i-search" /></svg><input id="cq" placeholder="Search contacts" aria-label="Search contacts" autocomplete="off" /></div></div>
+          <button class="btn" id="invite"><svg class="ico"><use href="#i-plus" /></svg><span class="lbl">Invite someone</span></button>
+        </div>
+        <div id="clist"></div>
+        <div class="cempty" id="cempty"><b>No contacts yet</b>Keep someone after a channel, or share your invite link to add them.<br /><button class="btn sm" id="invite2">Invite someone</button></div>
+        <p class="cnote">Removing a contact ends the chat for both of you. They are not told. You can match again later.</p>
+      </section>
+    </main>
+
+    <footer class="hints" aria-hidden="true">
+      <span><span class="keyhint">/</span>Search</span>
+      <span><span class="keyhint">Enter</span>Send</span>
+      <span><span class="keyhint">Esc</span>Back</span>
+    </footer>
+  </div>
+
+  <nav class="bottom tabs" role="tablist" aria-label="Sections (mobile)">
+    <button class="tab" role="tab" aria-selected="false" data-href="station-home.html">Meet</button>
+    <button class="tab" role="tab" aria-selected="true" data-href="station-crew.html">Crew</button>
+    <button class="tab" role="tab" aria-selected="false" data-href="station-you.html">You</button>
+  </nav>
+
+  <div class="veil" id="v-remove" role="dialog" aria-modal="true" aria-labelledby="rm-t">
+    <div class="dialog">
+      <h2 id="rm-t">Remove <span id="rm-name">Mira</span>?</h2>
+      <p>They will not be told you removed them. You can match again later, but this chat will end for both of you.</p>
+      <div class="acts"><button class="btn ghost sm" id="rm-keep">Keep contact</button><button class="btn danger sm" id="rm-yes">Remove</button></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const { toast, sfx } = Station;
+    const LEVEL = { 1: "Text", 2: "Voice", 3: "Video" };
+    const pips = (n) => `<span class="pips" role="img" aria-label="${LEVEL[n]}">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+
+    const threads = [
+      { id: "mira", name: "Mira", deck: "Hydro Deck", color: "#f2b53a", level: 2, last: "Same! Let's try voice tomorrow evening.", t: "2m", unread: 2, online: true, pinned: true, met: "Voice, 52 min", shared: ["Night cooking", "Synth repair"] },
+      { id: "jonas", name: "Jonas", deck: "Engine Spine", color: "#38d0c8", level: 1, last: "You: That playlist is perfect", t: "1h", unread: 0, met: "Text", shared: ["Synth repair"] },
+      { id: "amara", name: "Amara", deck: "Observation Ring", color: "#8fb4ff", level: 3, last: "Video call, 24 min", t: "Mon", unread: 0, met: "Video, 24 min", shared: ["Zero-g climbing"] },
+      { id: "theo", name: "Theo", deck: "Cargo Annex", color: "#c79bff", level: 1, last: "Haha okay deal", t: "Sun", unread: 1, met: "Text", shared: ["Night cooking"] },
+      { id: "priya", name: "Priya", deck: "Hydro Deck", color: "#ff9bb0", level: 2, last: "Take care!", t: "Oct 2", unread: 0, archived: true, met: "Voice, 18 min", shared: ["Night cooking"] },
+    ];
+    const convos = {
+      mira: [["day", "Tonight"], ["them", "Hey! That was a good channel.", "21:14"], ["mine", "Same, I did not expect to talk for an hour", "21:15"], ["sys", "Voice channel closed, 52 min", 2], ["them", "We should try video next time", "21:20"], ["mine", "Same! Let's try voice tomorrow evening.", "21:21"]],
+      jonas: [["day", "Tonight"], ["them", "Sending the playlist now", "20:02"], ["mine", "That playlist is perfect", "20:40"]],
+    };
+    let filter = "all", query = "", current = null;
+    const initial = (n) => n[0].toUpperCase();
+
+    function renderThreads() {
+      const list = threads.filter((t) =>
+        (filter === "archived" ? t.archived : !t.archived) &&
+        (filter !== "unread" || t.unread) && (filter !== "pinned" || t.pinned) &&
+        t.name.toLowerCase().includes(query));
+      $("#threads").classList.toggle("is-empty", list.length === 0);
+      $("#threads").innerHTML = list.map((t) => `
+        <button class="thread ${t.unread ? "unread" : ""}" data-id="${t.id}" ${t.id === current ? 'aria-current="true"' : ""}>
+          <span class="face ${t.online ? "on" : ""}" style="background:${t.color}">${initial(t.name)}</span>
+          <span class="nm">${t.name}${t.pinned ? '<svg class="ico"><use href="#i-pin"/></svg>' : ""}</span>
+          <span class="tm">${t.t}</span>
+          <span class="last">${t.last}</span>
+          <span class="meta">${pips(t.level)}${t.unread ? `<span class="badge">${t.unread}</span>` : ""}</span>
+        </button>`).join("") + '<div style="height:8px"></div>';
+      const unread = threads.reduce((n, t) => n + (t.unread && !t.archived ? 1 : 0), 0);
+      const tc = $("#tab-count"); tc.textContent = unread; tc.hidden = !unread;
+      $("#l-n").textContent = `${threads.filter((t) => !t.archived).length} channels`;
+    }
+
+    const bubble = (m) => {
+      if (m[0] === "day") return `<div class="sys day">${m[1]}</div>`;
+      if (m[0] === "sys") return `<div class="sys">${pips(m[2])}${m[1]}</div>`;
+      return `<div class="msg ${m[0]}">${m[1]}<time>${m[2]}</time></div>`;
+    };
+
+    function renderFile(t) {
+      $("#file-body").innerHTML = `
+        <div class="file-top"><span class="face ${t.online ? "on" : ""}" style="background:${t.color}">${initial(t.name)}</span><b>${t.name}</b><span>${t.deck}</span></div>
+        <h3>Met on</h3>
+        <div style="padding:0 18px 16px;display:flex;gap:12px;align-items:center">${pips(t.level)}<span>${t.met}</span></div>
+        <h3>Shared interests</h3>
+        <div class="chips">${t.shared.map((s) => `<span class="chip"><svg class="ico"><use href="#i-hex"/></svg>${s}</span>`).join("")}</div>
+        <h3>Options</h3>
+        <div class="acts">
+          <button class="btn ghost sm" data-act="pin"><svg class="ico"><use href="#i-pin"/></svg>${t.pinned ? "Unpin" : "Pin"}</button>
+          <button class="btn ghost sm" data-act="mute"><svg class="ico"><use href="#i-mute"/></svg>Mute</button>
+          <button class="btn ghost sm" data-act="remove" style="color:var(--alert)"><svg class="ico"><use href="#i-trash"/></svg>Remove contact</button>
+          <button class="btn danger sm" data-act="block"><svg class="ico"><use href="#i-block"/></svg>Block and report</button>
+        </div>`;
+    }
+
+    const stream = $("#stream");
+    function open(id) {
+      const t = threads.find((x) => x.id === id);
+      current = id; t.unread = 0;
+      $("#grid").classList.add("is-open");
+      $("#c-name").textContent = t.name; $("#c-sub").textContent = `${t.deck}${t.online ? ", on shift" : ""}`;
+      const f = $("#c-face"); f.textContent = initial(t.name); f.style.background = t.color; f.classList.toggle("on", !!t.online);
+      stream.innerHTML = (convos[id] ?? [["day", "Earlier"], ["them", t.last.replace(/^You: /, ""), t.t]]).map(bubble).join("");
+      stream.scrollTop = stream.scrollHeight;
+      renderThreads(); renderFile(t);
+      $("#typing-n").textContent = `${t.name} is typing`;
+      const ty = $("#typing"); ty.classList.remove("on");
+      if (t.online) { ty.classList.add("on"); setTimeout(() => ty.classList.remove("on"), 2200); }
+      sfx.select();
+    }
+    function close() { $("#grid").classList.remove("is-open"); current = null; renderThreads(); }
+
+    $("#threads").addEventListener("click", (e) => { const b = e.target.closest(".thread"); if (b) open(b.dataset.id); });
+    $("#back").addEventListener("click", close);
+    $("#filters").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      filter = b.dataset.f;
+      $$("#filters button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      renderThreads();
+    });
+    $("#q").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderThreads(); });
+
+    $("#composer").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = $("#draft").value.trim(); if (!v || !current) return;
+      const d = new Date();
+      stream.insertAdjacentHTML("beforeend", bubble(["mine", v.replace(/</g, "&lt;"), `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`]));
+      $("#draft").value = ""; stream.scrollTop = stream.scrollHeight; sfx.send();
+    });
+
+    const act = (a) => {
+      const t = threads.find((x) => x.id === current); if (!t) return;
+      if (a === "pin") { t.pinned = !t.pinned; toast(t.pinned ? "Pinned" : "Unpinned"); }
+      if (a === "mute") toast(`${t.name} muted`);
+      if (a === "archive") { t.archived = true; close(); toast("Archived"); }
+      if (a === "block") toast("Block and report opens here");
+      if (a === "remove") { askRemove(t.id); return; }
+      renderThreads(); if (current) renderFile(t);
+    };
+    $("#more").addEventListener("click", (e) => {
+      const on = $("#pop").classList.toggle("on"); e.currentTarget.setAttribute("aria-expanded", String(on));
+      if (on) $("#pop button").focus();
+    });
+    $("#pop").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("#pop").classList.remove("on"); $("#more").setAttribute("aria-expanded", "false"); act(b.dataset.act); });
+    $("#file").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b) act(b.dataset.act); });
+    $("#c-call").addEventListener("click", () => toast("Voice channel would open here"));
+    $("#c-video").addEventListener("click", () => toast("Video channel would open here"));
+    document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) $("#pop").classList.remove("on"); });
+
+    addEventListener("keydown", (e) => {
+      const typing = e.target.closest("input");
+      if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); }
+      if (e.key === "Escape") { $("#pop").classList.remove("on"); if (typing) e.target.blur(); else if (current) close(); }
+    });
+
+    /* ---------- contacts ---------- */
+    let cquery = "", removing = null, lastFocus = null;
+    function renderContacts() {
+      const all = threads;
+      const list = all.filter((t) => t.name.toLowerCase().includes(cquery));
+      $("#cview").classList.toggle("is-empty", all.length === 0);
+      $("#ct-sub").textContent = `${all.length} ${all.length === 1 ? "person" : "people"}`;
+      $("#ct-n").textContent = all.length || "";
+      $("#clist").innerHTML = list.map((t) => `
+        <div class="crow" data-id="${t.id}">
+          <span class="face ${t.online ? "on" : ""}" style="background:${t.color}">${initial(t.name)}</span>
+          <span class="nm">${t.name}</span>
+          <div class="ra">
+            <button class="btn ghost sm" data-c="open" aria-label="Message ${t.name}"><svg class="ico"><use href="#i-chat"/></svg><span class="lbl">Message</span></button>
+            <button class="btn ghost sm" data-c="remove" aria-label="Remove ${t.name}" style="color:var(--alert)"><svg class="ico"><use href="#i-trash"/></svg><span class="lbl">Remove</span></button>
+          </div>
+          <span class="sub2">${t.deck} ${pips(t.level)}<span>${t.met}</span></span>
+        </div>`).join("") || (all.length ? '<div class="cempty" style="display:block"><b>No match</b>Try another name.</div>' : "");
+    }
+    function showView(v) {
+      const c = v === "contacts";
+      $$(".subtab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+      $("#grid").hidden = c; $("#cview").hidden = !c;
+      if (c) renderContacts();
+    }
+    $$(".subtab").forEach((b) => b.addEventListener("click", () => showView(b.dataset.v)));
+    $("#cq").addEventListener("input", (e) => { cquery = e.target.value.trim().toLowerCase(); renderContacts(); });
+    $("#invite").addEventListener("click", () => toast("Invite sheet opens here"));
+    $("#invite2").addEventListener("click", () => toast("Invite sheet opens here"));
+    $("#clist").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-c]"); if (!b) return;
+      const id = b.closest(".crow").dataset.id;
+      if (b.dataset.c === "open") { showView("conv"); open(id); }
+      else { lastFocus = b; askRemove(id); }
+    });
+    function askRemove(id) {
+      removing = threads.find((x) => x.id === id); if (!removing) return;
+      $("#rm-name").textContent = removing.name;
+      $("#v-remove").classList.add("on"); $("#rm-keep").focus(); sfx.select();
+    }
+    const closeRemove = () => { $("#v-remove").classList.remove("on"); (lastFocus ?? $("#more"))?.focus?.(); lastFocus = null; };
+    $("#rm-keep").addEventListener("click", closeRemove);
+    $("#v-remove").addEventListener("click", (e) => { if (e.target.id === "v-remove") closeRemove(); });
+    $("#rm-yes").addEventListener("click", () => {
+      const t = removing; if (!t) return;
+      threads.splice(threads.indexOf(t), 1);
+      if (current === t.id) close();
+      $("#v-remove").classList.remove("on"); removing = null; lastFocus = null;
+      renderThreads(); renderContacts(); sfx.declined(); toast(`${t.name} removed`);
+    });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#v-remove").classList.contains("on")) closeRemove(); });
+
+    renderThreads();
+    const hash = location.hash.slice(1);
+    renderContacts();
+    if (hash === "contacts") showView("contacts");
+    else if (hash.startsWith("open")) open(hash.split("-")[1] || "mira");
+    else if (matchMedia("(min-width: 861px)").matches) open("mira");
+  </script>
+</body>
+</html>
