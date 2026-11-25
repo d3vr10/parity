@@ -1,4 +1,4 @@
-h1:fhOyIbTtm3Tqt4PukUMalHtnJNsydVBmhKPxS284TxQ=
+h1:adqC65h8u15R5sciUKmjqwrfz3CqG7XWHSE7y5233Bc=
 20251103160000_outbox.sql h1:4siir++S1uNbPE466NBHYblPxSb9lfOP/XAqohd15KM=
 20251104030000_matching_queue.sql h1:iR56ffQ8s0z9XrrUP08rLGP991gw80jvvtGcy8mFZxE=
 20251104040000_proposals.sql h1:sM0nfOihj6Z5MmpnABAPdY1zsSzL+MF9KjWAsQeiMhA=
@@ -9,3 +9,4 @@ h1:fhOyIbTtm3Tqt4PukUMalHtnJNsydVBmhKPxS284TxQ=
 20251107180000_accept_miss_streak.sql h1:sDj+EwgN6nsJL6IdX93zveBZd7bGtF3yR8fba+l5KRY=
 20251108120000_decline_streak.sql h1:ENl9k+BsSdb9BuL8tWd2bDWzd4+gVV7yQSH5r0oHmR0=
 20251108130000_active_contact_blocks.sql h1:fqmQ6ftzNGe7aBOvmsyOixlKSOkSayEebb1F0/h9T1w=
+20251124233000_queue_prefs_v2.sql h1:HduMjyni9C+gPIw77U44FHZIZlQB7PfDUpMCfA7Outg=

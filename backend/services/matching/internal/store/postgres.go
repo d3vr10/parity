@@ -37,6 +37,9 @@ type QueueEntry struct {
 	PrimaryIntent          string
 	SecondaryIntents       []string
 	Topics                 []string
+	TopicsLove             []string
+	TopicsInto             []string
+	Languages              []string
 	MatchWith              string
 	Gender                 string
 	PreferSoftMatch        bool
@@ -90,10 +93,11 @@ func (p *Postgres) UpsertWaiting(ctx context.Context, e QueueEntry) (uuid.UUID, 
 		INSERT INTO queue_entries (
 			id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
 			relaxation_enabled,
-			pref_catalog_version, primary_intent, secondary_intents, topics, match_with, gender, prefer_soft_match,
+			pref_catalog_version, primary_intent, secondary_intents, topics, topics_love, topics_into, languages,
+			match_with, gender, prefer_soft_match,
 			joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
 			decline_cooldown_until, decline_cooldown_seconds
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,NULL,NULL,NULL,NULL,$18)
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,NULL,NULL,NULL,NULL,$21)
 		ON CONFLICT (user_id) DO UPDATE SET
 			queue_session_id = EXCLUDED.queue_session_id,
 			coarse_area = EXCLUDED.coarse_area,
@@ -104,6 +108,9 @@ func (p *Postgres) UpsertWaiting(ctx context.Context, e QueueEntry) (uuid.UUID, 
 			primary_intent = EXCLUDED.primary_intent,
 			secondary_intents = EXCLUDED.secondary_intents,
 			topics = EXCLUDED.topics,
+			topics_love = EXCLUDED.topics_love,
+			topics_into = EXCLUDED.topics_into,
+			languages = EXCLUDED.languages,
 			match_with = EXCLUDED.match_with,
 			gender = EXCLUDED.gender,
 			prefer_soft_match = EXCLUDED.prefer_soft_match,
@@ -117,7 +124,8 @@ func (p *Postgres) UpsertWaiting(ctx context.Context, e QueueEntry) (uuid.UUID, 
 		WHERE queue_entries.decline_cooldown_until IS NULL OR queue_entries.decline_cooldown_until <= now()`,
 		id, e.UserID, e.QueueSessionID, e.CoarseArea, e.WantPreset, e.OfferPreset,
 		e.RelaxationEnabled,
-		e.PrefCatalogVersion, e.PrimaryIntent, e.SecondaryIntents, e.Topics, e.MatchWith, e.Gender, e.PreferSoftMatch,
+		e.PrefCatalogVersion, e.PrimaryIntent, e.SecondaryIntents, e.Topics, e.TopicsLove, e.TopicsInto, e.Languages,
+		e.MatchWith, e.Gender, e.PreferSoftMatch,
 		e.JoinedAt, e.JoinedAt, StateWaiting, defaultCooldownSec,
 	)
 	if err != nil {
@@ -133,6 +141,21 @@ func (p *Postgres) TouchActive(ctx context.Context, userID uuid.UUID, now time.T
 		userID, now, StateWaiting, StateProposed, StateCommitted,
 	)
 	return err
+}
+
+func (p *Postgres) SetWidenThisSearch(ctx context.Context, userID uuid.UUID) error {
+	tag, err := p.pool.Exec(ctx, `
+		UPDATE queue_entries SET prefer_soft_match = true
+		WHERE user_id = $1 AND state = $2`,
+		userID, StateWaiting,
+	)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 func (p *Postgres) Leave(ctx context.Context, userID uuid.UUID) error {
@@ -153,7 +176,8 @@ func (p *Postgres) Leave(ctx context.Context, userID uuid.UUID) error {
 func (p *Postgres) GetByUser(ctx context.Context, userID uuid.UUID) (QueueEntry, error) {
 	return p.scanEntry(ctx, `
 		SELECT id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
-			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents, topics, match_with, gender, prefer_soft_match,
+			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents,
+			topics, topics_love, topics_into, languages, match_with, gender, prefer_soft_match,
 			joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
 			decline_cooldown_until, decline_cooldown_seconds, accept_miss_streak
 		FROM queue_entries WHERE user_id = $1`, userID)
@@ -165,15 +189,19 @@ func (p *Postgres) scanEntry(ctx context.Context, q string, args ...any) (QueueE
 	var matched *time.Time
 	var prop *uuid.UUID
 	var cooldown *time.Time
-	var sec, topics []string
+	var sec, topics, love, into, langs []string
 	err := p.pool.QueryRow(ctx, q, args...).Scan(
 		&e.ID, &e.UserID, &e.QueueSessionID, &e.CoarseArea, &e.WantPreset, &e.OfferPreset,
-		&e.RelaxationEnabled, &e.PrefCatalogVersion, &e.PrimaryIntent, &sec, &topics, &e.MatchWith, &e.Gender, &e.PreferSoftMatch,
+		&e.RelaxationEnabled, &e.PrefCatalogVersion, &e.PrimaryIntent, &sec, &topics, &love, &into, &langs,
+		&e.MatchWith, &e.Gender, &e.PreferSoftMatch,
 		&e.JoinedAt, &e.LastActiveAt, &e.State, &partner, &matched, &prop, &cooldown,
 		&e.DeclineCooldownSeconds, &e.AcceptMissStreak,
 	)
 	e.SecondaryIntents = sec
 	e.Topics = topics
+	e.TopicsLove = love
+	e.TopicsInto = into
+	e.Languages = langs
 	if errors.Is(err, pgx.ErrNoRows) {
 		return QueueEntry{}, ErrNotFound
 	}
@@ -261,7 +289,8 @@ func (p *Postgres) WaitingBatch(ctx context.Context, now time.Time, limit int32,
 	}
 	q := `
 		SELECT id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
-			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents, topics, match_with, gender, prefer_soft_match,
+			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents,
+			topics, topics_love, topics_into, languages, match_with, gender, prefer_soft_match,
 			joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
 			decline_cooldown_until, decline_cooldown_seconds, accept_miss_streak
 		FROM queue_entries
@@ -294,7 +323,8 @@ func (p *Postgres) WaitingBatch(ctx context.Context, now time.Time, limit int32,
 func lockWaitingEntryTx(ctx context.Context, tx pgx.Tx, entryID uuid.UUID, now time.Time, filterByLastActive bool) (QueueEntry, error) {
 	q := `
 		SELECT id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
-			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents, topics, match_with, gender, prefer_soft_match,
+			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents,
+			topics, topics_love, topics_into, languages, match_with, gender, prefer_soft_match,
 			joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
 			decline_cooldown_until, decline_cooldown_seconds, accept_miss_streak
 		FROM queue_entries
@@ -446,15 +476,19 @@ func scanEntryRow(rows pgx.Rows) (QueueEntry, error) {
 	var matched *time.Time
 	var prop *uuid.UUID
 	var cooldown *time.Time
-	var sec, topics []string
+	var sec, topics, love, into, langs []string
 	err := rows.Scan(
 		&e.ID, &e.UserID, &e.QueueSessionID, &e.CoarseArea, &e.WantPreset, &e.OfferPreset,
-		&e.RelaxationEnabled, &e.PrefCatalogVersion, &e.PrimaryIntent, &sec, &topics, &e.MatchWith, &e.Gender, &e.PreferSoftMatch,
+		&e.RelaxationEnabled, &e.PrefCatalogVersion, &e.PrimaryIntent, &sec, &topics, &love, &into, &langs,
+		&e.MatchWith, &e.Gender, &e.PreferSoftMatch,
 		&e.JoinedAt, &e.LastActiveAt, &e.State, &partner, &matched, &prop, &cooldown,
 		&e.DeclineCooldownSeconds, &e.AcceptMissStreak,
 	)
 	e.SecondaryIntents = sec
 	e.Topics = topics
+	e.TopicsLove = love
+	e.TopicsInto = into
+	e.Languages = langs
 	e.PartnerUserID = partner
 	e.MatchedAt = matched
 	e.ProposalID = prop
@@ -923,16 +957,18 @@ func (p *Postgres) scanEntryTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID)
 	var matched *time.Time
 	var prop *uuid.UUID
 	var cooldown *time.Time
-	var sec, topics []string
+	var sec, topics, love, into, langs []string
 	err := tx.QueryRow(ctx, `
 		SELECT id, user_id, queue_session_id, coarse_area, want_preset, offer_preset,
-			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents, topics, match_with, gender, prefer_soft_match,
+			relaxation_enabled, pref_catalog_version, primary_intent, secondary_intents,
+			topics, topics_love, topics_into, languages, match_with, gender, prefer_soft_match,
 			joined_at, last_active_at, state, partner_user_id, matched_at, proposal_id,
 			decline_cooldown_until, decline_cooldown_seconds, accept_miss_streak
 		FROM queue_entries WHERE user_id = $1 FOR UPDATE`, userID,
 	).Scan(
 		&e.ID, &e.UserID, &e.QueueSessionID, &e.CoarseArea, &e.WantPreset, &e.OfferPreset,
-		&e.RelaxationEnabled, &e.PrefCatalogVersion, &e.PrimaryIntent, &sec, &topics, &e.MatchWith, &e.Gender, &e.PreferSoftMatch,
+		&e.RelaxationEnabled, &e.PrefCatalogVersion, &e.PrimaryIntent, &sec, &topics, &love, &into, &langs,
+		&e.MatchWith, &e.Gender, &e.PreferSoftMatch,
 		&e.JoinedAt, &e.LastActiveAt, &e.State, &partner, &matched, &prop, &cooldown,
 		&e.DeclineCooldownSeconds, &e.AcceptMissStreak,
 	)
@@ -941,6 +977,9 @@ func (p *Postgres) scanEntryTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID)
 	}
 	e.SecondaryIntents = sec
 	e.Topics = topics
+	e.TopicsLove = love
+	e.TopicsInto = into
+	e.Languages = langs
 	e.PartnerUserID = partner
 	e.MatchedAt = matched
 	e.ProposalID = prop

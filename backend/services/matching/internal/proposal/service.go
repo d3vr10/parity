@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	profilesv1 "github.com/parity/parity/gen/go/parity/profiles/v1"
 	"github.com/parity/parity/services/matching/internal/client"
+	"github.com/parity/parity/services/matching/internal/queue"
 	"github.com/parity/parity/services/matching/internal/store"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -21,14 +22,15 @@ type Service struct {
 }
 
 type Card struct {
-	ProposalID              uuid.UUID
-	State                   string
-	PartnerUserID           uuid.UUID
-	PartnerWant             profilesv1.ExpressionPreset
-	PartnerOffer            profilesv1.ExpressionPreset
-	AcceptSecondsRemaining  int32
-	YouAccepted             bool
-	PartnerAccepted         bool
+	ProposalID             uuid.UUID
+	State                  string
+	PartnerUserID          uuid.UUID
+	PartnerWant            profilesv1.ExpressionPreset
+	PartnerOffer           profilesv1.ExpressionPreset
+	CallLevel              int32
+	AcceptSecondsRemaining int32
+	YouAccepted            bool
+	PartnerAccepted        bool
 }
 
 func (s *Service) Accept(ctx context.Context, userID, proposalID uuid.UUID, idempotencyKey string) (store.Proposal, error) {
@@ -93,23 +95,20 @@ func (s *Service) GetCard(ctx context.Context, userID uuid.UUID) (Card, error) {
 	if userID == pr.UserB {
 		partnerID = pr.UserA
 	}
-	profResp, err := s.Profiles.API.GetQueueProfile(ctx, &profilesv1.GetQueueProfileRequest{UserId: partnerID.String()})
-	if err != nil {
-		return Card{}, status.Errorf(codes.Internal, "partner profile: %v", err)
-	}
-	p := profResp.GetProfile()
 	remaining := int32(pr.ExpiresAt.Sub(s.now()).Seconds())
 	if remaining < 0 {
 		remaining = 0
 	}
 	youAccepted := (userID == pr.UserA && pr.AcceptAAt != nil) || (userID == pr.UserB && pr.AcceptBAt != nil)
 	partnerAccepted := (userID == pr.UserA && pr.AcceptBAt != nil) || (userID == pr.UserB && pr.AcceptAAt != nil)
+	callLevel := int32(queue.PartnerCallLevel(ctx, s.Store, userID, partnerID))
 	return Card{
 		ProposalID:             pr.ID,
 		State:                  pr.State,
 		PartnerUserID:          partnerID,
-		PartnerWant:            p.GetWant(),
-		PartnerOffer:           p.GetOffer(),
+		PartnerWant:            profilesv1.ExpressionPreset_EXPRESSION_PRESET_UNSPECIFIED,
+		PartnerOffer:           profilesv1.ExpressionPreset_EXPRESSION_PRESET_UNSPECIFIED,
+		CallLevel:              callLevel,
 		AcceptSecondsRemaining: remaining,
 		YouAccepted:            youAccepted,
 		PartnerAccepted:        partnerAccepted,

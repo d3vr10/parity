@@ -52,6 +52,21 @@ func (s *GRPC) JoinQueue(ctx context.Context, req *matchingv1.JoinQueueRequest) 
 	}, nil
 }
 
+func (s *GRPC) WidenQueueSearch(ctx context.Context, req *matchingv1.WidenQueueSearchRequest) (*matchingv1.WidenQueueSearchResponse, error) {
+	uid, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid user_id")
+	}
+	st, err := s.Queue.WidenThisSearch(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	return &matchingv1.WidenQueueSearchResponse{
+		WidenThisSearch: true,
+		SearchStage:     st.SearchStage,
+	}, nil
+}
+
 func (s *GRPC) LeaveQueue(ctx context.Context, req *matchingv1.LeaveQueueRequest) (*matchingv1.LeaveQueueResponse, error) {
 	uid, err := uuid.Parse(req.GetUserId())
 	if err != nil {
@@ -90,6 +105,9 @@ func (s *GRPC) GetQueueStatus(ctx context.Context, req *matchingv1.GetQueueStatu
 		State:                         queueStateToProto(st.State),
 		WaitSeconds:                   st.WaitSeconds,
 		WideningSearch:                st.WideningSearch,
+		SearchStage:                   st.SearchStage,
+		SecondsUntilNextStage:         st.SecondsUntilNextStage,
+		StrictSearch:                  st.StrictSearch,
 		NoMatchSuggestWiden:           st.NoMatchSuggestWiden,
 		PreferSoftMatch:               st.PreferSoftMatch,
 		PartnerUserId:                 st.PartnerUserID,
@@ -120,11 +138,10 @@ func (s *GRPC) GetAcceptCard(ctx context.Context, req *matchingv1.GetAcceptCardR
 			ProposalId:             card.ProposalID.String(),
 			ProposalState:          proposalStateToProto(card.State),
 			PartnerUserId:          card.PartnerUserID.String(),
-			PartnerWant:            card.PartnerWant,
-			PartnerOffer:           card.PartnerOffer,
 			AcceptSecondsRemaining: card.AcceptSecondsRemaining,
 			YouAccepted:            card.YouAccepted,
 			PartnerAccepted:        card.PartnerAccepted,
+			CallLevel:              card.CallLevel,
 		},
 	}, nil
 }

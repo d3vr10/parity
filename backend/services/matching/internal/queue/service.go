@@ -58,12 +58,13 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 	}
 	p := profResp.GetProfile()
 	want, offer := presetLevels(p.GetWant(), p.GetOffer())
+	level := matchprefs.SyncCallLevel(want, offer)
 	area := normalizeCoarseArea(p.GetCoarseArea())
 	prefProto := p.GetPreferences()
 	prefCatalog := matchprefs.CatalogVersion
-	primary := matchprefs.IntentChitchat
+	primary := matchprefs.IntentOpen
 	var secondary []string
-	var topics []string
+	var topics, love, into, langs []string
 	matchWith := matchprefs.MatchAnyone
 	gender := matchprefs.GenderUnspecified
 	if prefProto != nil {
@@ -74,7 +75,12 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 			primary = prefProto.GetPrimaryIntent()
 		}
 		secondary = prefProto.GetSecondaryIntents()
-		topics = prefProto.GetTopics()
+		love, into = interestsFromProto(prefProto)
+		if len(love) == 0 && len(into) == 0 && len(prefProto.GetTopics()) > 0 {
+			into = prefProto.GetTopics()
+		}
+		topics = append(append([]string{}, love...), into...)
+		langs = prefProto.GetLanguages()
 		if prefProto.GetMatchWith() != "" {
 			matchWith = prefProto.GetMatchWith()
 		}
@@ -82,19 +88,28 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 			gender = prefProto.GetGender()
 		}
 	}
+	if len(langs) == 0 {
+		langs = []string{"en"}
+	}
 	secondary = matchprefs.NormalizeStringSlice(secondary)
 	topics = matchprefs.NormalizeStringSlice(topics)
+	love = matchprefs.NormalizeStringSlice(love)
+	into = matchprefs.NormalizeStringSlice(into)
+	langs = matchprefs.NormalizeStringSlice(langs)
 	qe := store.QueueEntry{
 		UserID:             userID,
 		QueueSessionID:     queueSessionID,
 		CoarseArea:         area,
-		WantPreset:         want,
-		OfferPreset:        offer,
+		WantPreset:         level,
+		OfferPreset:        level,
 		RelaxationEnabled:  p.GetRelaxationEnabled(),
 		PrefCatalogVersion: prefCatalog,
 		PrimaryIntent:      primary,
 		SecondaryIntents:   secondary,
 		Topics:             topics,
+		TopicsLove:         love,
+		TopicsInto:         into,
+		Languages:          langs,
 		MatchWith:          matchWith,
 		Gender:             gender,
 		PreferSoftMatch:    preferSoftMatch,
@@ -114,6 +129,26 @@ func (s *Service) Join(ctx context.Context, userID uuid.UUID, queueSessionID str
 	return id, nil
 }
 
+func (s *Service) WidenThisSearch(ctx context.Context, userID uuid.UUID) (Status, error) {
+	if err := s.Store.SetWidenThisSearch(ctx, userID); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			return Status{}, status.Error(codes.NotFound, "not in queue")
+		}
+		return Status{}, status.Errorf(codes.Internal, "widen: %v", err)
+	}
+	now := s.now()
+	_ = s.Store.TouchActive(ctx, userID, now)
+	go func() {
+		_, _ = s.RunMatchCycle(context.WithoutCancel(ctx))
+	}()
+	st, err := s.Status(ctx, userID)
+	if err != nil {
+		return Status{}, err
+	}
+	go s.NotifyUser(context.WithoutCancel(ctx), userID)
+	return st, nil
+}
+
 func (s *Service) Leave(ctx context.Context, userID uuid.UUID) error {
 	if err := s.Store.Leave(ctx, userID); err != nil {
 		return err
@@ -128,6 +163,9 @@ type Status struct {
 	JoinedAt                     time.Time
 	WaitSeconds                  int32
 	WideningSearch               bool
+	SearchStage                  string
+	SecondsUntilNextStage        int32
+	StrictSearch                 bool
 	NoMatchSuggestWiden         bool
 	PreferSoftMatch             bool
 	PartnerUserID                string
@@ -159,7 +197,11 @@ func (s *Service) Status(ctx context.Context, userID uuid.UUID) (Status, error) 
 	st.State = e.State
 	st.JoinedAt = e.JoinedAt
 	st.WaitSeconds = int32(wait.Seconds())
-	st.WideningSearch = expression.WideningSearch(wait, e.RelaxationEnabled)
+	stage := matchprefs.MatchStageFor(wait, e.RelaxationEnabled, e.PreferSoftMatch)
+	st.WideningSearch = stage != matchprefs.StageExact
+	st.SearchStage = matchprefs.StageName(stage)
+	st.SecondsUntilNextStage = matchprefs.SecondsUntilNextStage(wait, e.RelaxationEnabled, e.PreferSoftMatch)
+	st.StrictSearch = !e.RelaxationEnabled
 	st.PreferSoftMatch = e.PreferSoftMatch
 	if e.State == store.StateWaiting && wait >= 60*time.Second && !e.PreferSoftMatch {
 		if s.Valkey != nil {
@@ -199,49 +241,10 @@ func (s *Service) RunMatchCycle(ctx context.Context) (int, error) {
 		}
 		res, err := s.Store.TryProposeOnce(ctx, now, pgPresence, batch,
 			func(a, b store.QueueEntry) bool {
-				if a.CoarseArea != b.CoarseArea {
-					return false
-				}
-				aWait := now.Sub(a.JoinedAt)
-				bWait := now.Sub(b.JoinedAt)
-				if !expression.PairCompatible(
-					a.WantPreset, a.OfferPreset, b.WantPreset, b.OfferPreset,
-					aWait, bWait, a.RelaxationEnabled, b.RelaxationEnabled,
-				) {
-					return false
-				}
-				okA, err := s.Identity.IsAgeVerified(ctx, a.UserID.String())
-				if err != nil || !okA {
-					return false
-				}
-				okB, err := s.Identity.IsAgeVerified(ctx, b.UserID.String())
-				if err != nil || !okB {
-					return false
-				}
-				allowed, err := s.Moderation.PairAllowed(ctx, a.UserID.String(), b.UserID.String())
-				if err != nil || !allowed {
-					return false
-				}
-				if s.contactBlocked(ctx, a.UserID, b.UserID) {
-					return false
-				}
-				sa := prefSnap(a, aWait)
-				sb := prefSnap(b, bWait)
-				aWide := expression.WideningSearch(aWait, a.RelaxationEnabled)
-				bWide := expression.WideningSearch(bWait, b.RelaxationEnabled)
-				return matchprefs.PairOK(sa, sb, aWide, bWide)
+				return s.entriesCanPair(ctx, a, b, now)
 			},
 			func(a, b store.QueueEntry) float64 {
-				aWait := now.Sub(a.JoinedAt)
-				bWait := now.Sub(b.JoinedAt)
-				sa := prefSnap(a, aWait)
-				sb := prefSnap(b, bWait)
-				aWide := expression.WideningSearch(aWait, a.RelaxationEnabled)
-				bWide := expression.WideningSearch(bWait, b.RelaxationEnabled)
-				if a.PreferSoftMatch || b.PreferSoftMatch || (aWide && bWide) {
-					return 1
-				}
-				return matchprefs.SoftScore(sa, sb)
+				return pairRank(a, b, now)
 			},
 		)
 		if err != nil {
@@ -283,12 +286,33 @@ func prefSnap(e store.QueueEntry, wait time.Duration) matchprefs.Snapshot {
 		PrimaryIntent:     e.PrimaryIntent,
 		SecondaryIntents:  e.SecondaryIntents,
 		Topics:            e.Topics,
+		TopicsLove:        e.TopicsLove,
+		TopicsInto:        e.TopicsInto,
+		Languages:         e.Languages,
 		MatchWith:         e.MatchWith,
 		Gender:            e.Gender,
 		PreferSoftMatch:   e.PreferSoftMatch,
 		RelaxationEnabled: e.RelaxationEnabled,
 		WaitSeconds:       int32(wait.Seconds()),
 	}
+}
+
+func interestsFromProto(p *profilesv1.UserPreferences) (love, into []string) {
+	if p == nil {
+		return nil, nil
+	}
+	for _, it := range p.GetInterests() {
+		if it == nil || it.GetTopicId() == "" {
+			continue
+		}
+		switch it.GetTier() {
+		case profilesv1.InterestTier_INTEREST_TIER_LOVE:
+			love = append(love, it.GetTopicId())
+		default:
+			into = append(into, it.GetTopicId())
+		}
+	}
+	return love, into
 }
 
 func hasHardCandidate(ctx context.Context, viewer store.QueueEntry, s *Service, now time.Time) bool {
@@ -302,9 +326,6 @@ func hasHardCandidate(ctx context.Context, viewer store.QueueEntry, s *Service, 
 	if err != nil || len(rows) == 0 {
 		return true
 	}
-	vWait := now.Sub(viewer.JoinedAt)
-	sv := prefSnap(viewer, vWait)
-	vWide := expression.WideningSearch(vWait, viewer.RelaxationEnabled)
 	for _, o := range rows {
 		if ctx.Err() != nil {
 			return true
@@ -312,31 +333,7 @@ func hasHardCandidate(ctx context.Context, viewer store.QueueEntry, s *Service, 
 		if o.UserID == viewer.UserID || o.CoarseArea != viewer.CoarseArea {
 			continue
 		}
-		oWait := now.Sub(o.JoinedAt)
-		if !expression.PairCompatible(
-			viewer.WantPreset, viewer.OfferPreset, o.WantPreset, o.OfferPreset,
-			vWait, oWait, viewer.RelaxationEnabled, o.RelaxationEnabled,
-		) {
-			continue
-		}
-		okA, err := s.Identity.IsAgeVerified(ctx, viewer.UserID.String())
-		if err != nil || !okA {
-			continue
-		}
-		okB, err := s.Identity.IsAgeVerified(ctx, o.UserID.String())
-		if err != nil || !okB {
-			continue
-		}
-		allowed, err := s.Moderation.PairAllowed(ctx, viewer.UserID.String(), o.UserID.String())
-		if err != nil || !allowed {
-			continue
-		}
-		if s.contactBlocked(ctx, viewer.UserID, o.UserID) {
-			continue
-		}
-		so := prefSnap(o, oWait)
-		oWide := expression.WideningSearch(oWait, o.RelaxationEnabled)
-		if matchprefs.HardCompatible(sv, so) && matchprefs.PairOK(sv, so, vWide, oWide) {
+		if s.entriesCanPair(ctx, viewer, o, now) {
 			return true
 		}
 	}
