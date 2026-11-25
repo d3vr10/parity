@@ -3,9 +3,10 @@ package matchprefs
 import "sort"
 
 // CatalogVersion is bumped when options change; stored with user rows for migration.
-const CatalogVersion int32 = 1
+const CatalogVersion int32 = 2
 
 const (
+	IntentOpen                 = "intent_open"
 	IntentChitchat             = "intent_chitchat"
 	IntentDeepTalks            = "intent_deep_talks"
 	IntentFriendship           = "intent_friendship"
@@ -51,7 +52,7 @@ func TopicWeights() map[string]float64 {
 
 func AllIntentIDs() []string {
 	return []string{
-		IntentChitchat, IntentDeepTalks, IntentFriendship, IntentChitchatDeep,
+		IntentOpen, IntentChitchat, IntentDeepTalks, IntentFriendship, IntentChitchatDeep,
 		IntentDatingRomantic, IntentLongTermRelationship,
 	}
 }
@@ -97,6 +98,8 @@ var MatchWithOptions = []struct{ ID, Label string }{
 
 func IntentLabel(id string) string {
 	switch id {
+	case IntentOpen:
+		return "Open"
 	case IntentChitchat:
 		return "Chitchat"
 	case IntentDeepTalks:
@@ -159,4 +162,24 @@ func TopicLabelsSorted() []string {
 	ids := AllTopicIDs()
 	sort.Strings(ids)
 	return ids
+}
+
+var languageLabels = map[string]string{
+	"en": "English",
+	"es": "Español",
+	"fr": "Français",
+	"de": "Deutsch",
+	"pt": "Português",
+	"ja": "日本語",
+	"zh": "中文",
+	"ko": "한국어",
+	"ar": "العربية",
+	"hi": "हिन्दी",
+}
+
+func LanguageLabel(code string) string {
+	if lbl, ok := languageLabels[code]; ok {
+		return lbl
+	}
+	return code
 }

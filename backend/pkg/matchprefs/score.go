@@ -2,6 +2,8 @@ package matchprefs
 
 import (
 	"slices"
+
+	"github.com/parity/parity/pkg/expression"
 )
 
 // Snapshot is queue-snapshot preference data (no user ids in logs).
@@ -9,7 +11,10 @@ type Snapshot struct {
 	CatalogVersion    int32
 	PrimaryIntent     string
 	SecondaryIntents  []string
-	Topics            []string
+	Topics            []string // legacy flat list
+	TopicsLove        []string
+	TopicsInto        []string
+	Languages         []string
 	MatchWith         string
 	Gender            string
 	PreferSoftMatch   bool
@@ -25,7 +30,29 @@ func HardCompatible(a, b Snapshot) bool {
 	if !MatchWithBothWays(a, b) {
 		return false
 	}
+	if !SharedLanguage(a, b) {
+		return false
+	}
 	return true
+}
+
+func SharedLanguage(a, b Snapshot) bool {
+	la := NormalizeStringSlice(a.Languages)
+	lb := NormalizeStringSlice(b.Languages)
+	if len(la) == 0 {
+		la = []string{"en"}
+	}
+	if len(lb) == 0 {
+		lb = []string{"en"}
+	}
+	for _, x := range la {
+		for _, y := range lb {
+			if x == y {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // DatingMutualOK: if either seeks dating-type, both must include a dating-type intent.
@@ -95,20 +122,37 @@ func matchOneWay(viewer, target Snapshot) bool {
 	}
 }
 
-// SoftScore returns composite 0–1; breadth does not add a bonus.
-func SoftScore(a, b Snapshot) float64 {
-	w := TopicWeights()
-	topicScore := weightedJaccard(a.Topics, b.Topics, w)
-	intentScore := intentOverlapScore(a, b)
-	return 0.55*intentScore + 0.45*topicScore
+// PairOK applies hard gates, call level feasibility, and per-person soft stages.
+func PairOK(a, b Snapshot, callDist int, stageA, stageB MatchStage) bool {
+	if !HardCompatible(a, b) {
+		return false
+	}
+	maxA := expression.MaxLevelDistanceForStage(int(stageA))
+	maxB := expression.MaxLevelDistanceForStage(int(stageB))
+	if callDist > maxA || callDist > maxB {
+		return false
+	}
+	if !SoftMatchOK(a, b, stageA, callDist) {
+		return false
+	}
+	if !SoftMatchOK(b, a, stageB, callDist) {
+		return false
+	}
+	return true
 }
 
-func intentOverlapScore(a, b Snapshot) float64 {
+// PairRankScore orders candidates: wait (higher better), intent fit, interests. Not used for eligibility.
+func PairRankScore(a, b Snapshot, waitA, waitB int32) float64 {
+	waitPart := float64(waitA+waitB) * 1e6
+	return waitPart + IntentRankScore(a, b)*1e3 + InterestOverlapScore(a, b)
+}
+
+func IntentRankScore(a, b Snapshot) float64 {
+	if a.PrimaryIntent == IntentOpen || b.PrimaryIntent == IntentOpen {
+		return 0.85
+	}
 	setA := intentSet(a)
 	setB := intentSet(b)
-	if len(setA) == 0 || len(setB) == 0 {
-		return 0
-	}
 	var best float64
 	for ia := range setA {
 		for ib := range setB {
@@ -118,7 +162,71 @@ func intentOverlapScore(a, b Snapshot) float64 {
 			}
 		}
 	}
+	if best == 0 {
+		for ia := range setA {
+			for ib := range setB {
+				if intentsAdjacent(ia, ib) && best < 0.5 {
+					best = 0.5
+				}
+			}
+		}
+	}
 	return best
+}
+
+func InterestOverlapScore(a, b Snapshot) float64 {
+	return weightedInterestOverlap(a, b)
+}
+
+func weightedInterestOverlap(a, b Snapshot) float64 {
+	weight := func(id string, love bool) float64 {
+		if love {
+			return 2
+		}
+		return 1
+	}
+	build := func(s Snapshot) map[string]float64 {
+		m := map[string]float64{}
+		for _, id := range s.TopicsLove {
+			m[id] = weight(id, true)
+		}
+		for _, id := range s.allTopics() {
+			if _, ok := m[id]; ok {
+				continue
+			}
+			m[id] = weight(id, false)
+		}
+		return m
+	}
+	ma := build(a)
+	mb := build(b)
+	if len(ma) == 0 && len(mb) == 0 {
+		return 1
+	}
+	var inter, union float64
+	for id, wa := range ma {
+		union += wa
+		if wb, ok := mb[id]; ok {
+			inter += min(wa, wb)
+		}
+	}
+	for id, wb := range mb {
+		if _, ok := ma[id]; ok {
+			continue
+		}
+		union += wb
+	}
+	if union == 0 {
+		return 0
+	}
+	return inter / union
+}
+
+// SoftScore retained for diagnostics / legacy thresholds.
+func SoftScore(a, b Snapshot) float64 {
+	topicScore := InterestOverlapScore(a, b)
+	intentScore := IntentRankScore(a, b)
+	return 0.55*intentScore + 0.45*topicScore
 }
 
 func intentSet(s Snapshot) map[string]struct{} {
@@ -152,59 +260,6 @@ func tierScore(ia, ib string, primA, primB string) float64 {
 		return 0.35
 	}
 	return 0.3
-}
-
-func weightedJaccard(a, b []string, weights map[string]float64) float64 {
-	if len(a) == 0 && len(b) == 0 {
-		return 1
-	}
-	setA := map[string]struct{}{}
-	for _, x := range a {
-		setA[x] = struct{}{}
-	}
-	setB := map[string]struct{}{}
-	for _, x := range b {
-		setB[x] = struct{}{}
-	}
-	var inter, union float64
-	for x := range setA {
-		w := weights[x]
-		if w == 0 {
-			w = 1
-		}
-		if _, ok := setB[x]; ok {
-			inter += w
-		}
-		union += w
-	}
-	for x := range setB {
-		if _, ok := setA[x]; ok {
-			continue
-		}
-		w := weights[x]
-		if w == 0 {
-			w = 1
-		}
-		union += w
-	}
-	if union == 0 {
-		return 0
-	}
-	return inter / union
-}
-
-// PairOK: hard filters always; soft score unless widened or prefer_soft_match.
-func PairOK(a, b Snapshot, aWide, bWide bool) bool {
-	if !HardCompatible(a, b) {
-		return false
-	}
-	if a.PreferSoftMatch || b.PreferSoftMatch {
-		return true
-	}
-	if aWide || bWide {
-		return true
-	}
-	return SoftScore(a, b) >= 0.15
 }
 
 // NormalizeStringSlice sorts and dedupes ids. Never returns nil (pgx encodes nil as SQL NULL).
