@@ -14,9 +14,12 @@ type Action =
   | { type: "peer"; payload: ServerPeerState }
   | { type: "ended"; payload: ServerCallEnded };
 
-function reducer(_prev: CallPartnerState, action: Action): CallPartnerState {
+function reducer(prev: CallPartnerState, action: Action): CallPartnerState {
   switch (action.type) {
     case "peer": {
+      if (prev.status === "ended") {
+        return prev;
+      }
       const p = action.payload;
       if (p.state === PeerState.RECONNECTING) {
         return {
@@ -40,7 +43,7 @@ function reducer(_prev: CallPartnerState, action: Action): CallPartnerState {
       };
     }
     default:
-      return _prev;
+      return prev;
   }
 }
 

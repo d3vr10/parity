@@ -1,11 +1,8 @@
-import { MicOffIcon, TypeIcon, VideoIcon, Volume2Icon } from "lucide-react";
+import { MicOffIcon } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { HealthIcon, healthCopy, levelLabel, type Level, type ConnectionHealth } from "./stage";
-
-function LevelIcon({ level }: { level: Level }) {
-  const Icon = level === "text" ? TypeIcon : level === "voice" ? Volume2Icon : VideoIcon;
-  return <Icon className="size-3 shrink-0 opacity-80" aria-hidden />;
-}
+import { LevelPips } from "../vesper/pips";
+import { levelDataAttr } from "../../lib/call-level-data";
+import { healthCopy, levelLabel, type Level, type ConnectionHealth } from "./stage";
 
 export function CallTopChip({
   youLevel,
@@ -13,6 +10,8 @@ export function CallTopChip({
   themHealth,
   youMuted,
   themMuted,
+  partnerName = "Match",
+  elapsed,
   className,
 }: {
   youLevel: Level;
@@ -20,33 +19,52 @@ export function CallTopChip({
   themHealth: ConnectionHealth;
   youMuted?: boolean;
   themMuted?: boolean;
+  partnerName?: string;
+  elapsed?: string;
   className?: string;
 }) {
+  const connWeak = themHealth === "weak" || themHealth === "reconnecting" || themHealth === "offline";
+  const chipLabel = `Channel with ${partnerName}. You send ${levelLabel[youLevel]}, receive ${levelLabel[themLevel]}.${youMuted ? " Your microphone is muted (use the bottom bar to unmute)." : ""}`;
+
   return (
-    <div
-      className={cn(
-        "flex max-w-[calc(100%-6.5rem)] items-center gap-2 rounded-full border border-border/80 bg-card/85 px-2.5 py-1.5 text-caption font-semibold shadow-soft backdrop-blur-md",
-        className,
-      )}
-      aria-label={`You ${levelLabel[youLevel]}, them ${levelLabel[themLevel]}`}
-    >
-      <span className="flex items-center gap-1.5">
-        <span className="size-2 shrink-0 rounded-full bg-you" aria-hidden />
-        <LevelIcon level={youLevel} />
-        <span className="text-you-ink">You: {levelLabel[youLevel]}</span>
-        {youMuted ? <MicOffIcon className="size-3.5 text-muted-foreground" aria-label="You are muted" /> : null}
-      </span>
-      <span className="h-3 w-px bg-border" aria-hidden />
-      <span className="flex min-w-0 items-center gap-1.5">
-        <span className="size-2 shrink-0 rounded-full bg-them" aria-hidden />
-        <LevelIcon level={themLevel} />
-        <span className="truncate text-them-ink">Them: {levelLabel[themLevel]}</span>
-        {themMuted ? <MicOffIcon className="size-3.5 text-muted-foreground" aria-label="They are muted" /> : null}
-        <span title={healthCopy[themHealth]}>
-          <HealthIcon health={themHealth} />
-          <span className="sr-only">{healthCopy[themHealth]}</span>
+    <div className={cn("hud", className)}>
+      <div className="chip" role="group" aria-label={chipLabel}>
+        <span
+          className="dot"
+          aria-hidden
+          style={
+            connWeak
+              ? { background: "var(--you)", boxShadow: "0 0 10px var(--you)" }
+              : undefined
+          }
+        />
+        <span className="nm">{partnerName}</span>
+        {elapsed ? <span className="tm tabular-nums">{elapsed}</span> : null}
+        <span className="sep" aria-hidden />
+        <span className="lv" title="What you receive from them">
+          Them <LevelPips level={themLevel} />
+          <span className="sr-only">{levelLabel[themLevel]}</span>
         </span>
-      </span>
+        <span className="lv" title="What you send">
+          You <LevelPips level={youLevel} />
+          <span className="sr-only">{levelLabel[youLevel]}</span>
+        </span>
+        <span className="sr-only">{healthCopy[themHealth]}</span>
+      </div>
+      {connWeak ? (
+        <div className="pill weak" role="status">
+          <span className="bar" aria-hidden />
+          Signal is weak. Reconnecting. The channel stays open.
+        </div>
+      ) : null}
+      {themMuted ? (
+        <div className="pill peer-muted" role="status">
+          <MicOffIcon className="ico" aria-hidden />
+          They are muted
+        </div>
+      ) : null}
     </div>
   );
 }
+
+export { levelDataAttr };

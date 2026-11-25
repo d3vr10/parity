@@ -62,6 +62,9 @@ export type CallConnectionOptions = {
   onLinkHealth?: (local: ConnectionHealth, remote: ConnectionHealth) => void;
   onRemoteStream?: (stream: MediaStream | null) => void;
   onRemoteMedia?: (state: { cameraOff: boolean; muted: boolean }) => void;
+  /** Fired when the local preview pipeline is ready (getUserMedia done or text-only). */
+  onMediaLinkReady?: () => void;
+  onLocalStream?: (stream: MediaStream | null) => void;
   callId?: string;
 };
 
@@ -322,6 +325,7 @@ export class CallConnection {
     this.stopQualityLoop();
     this.localStream?.getTracks().forEach((t) => t.stop());
     this.localStream = null;
+    this.opts.onLocalStream?.(null);
     try {
       this.chatDc?.close();
     } catch {
@@ -383,6 +387,16 @@ export class CallConnection {
     this.transceiversReady = true;
   }
 
+  private markPeerConnected(pc: RTCPeerConnection) {
+    if (this.connectedOnce) {
+      return;
+    }
+    this.connectedOnce = true;
+    this.startQualityLoop();
+    this.opts.onConnected();
+    void detectPath(pc).then((path) => this.opts.onPath(path));
+  }
+
   private async setupPeer(turn: TurnCredentials) {
     if (this.pc) {
       return;
@@ -436,6 +450,9 @@ export class CallConnection {
 
     pc.oniceconnectionstatechange = () => {
       this.telemetry?.observeIce(pc.iceConnectionState);
+      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+        this.markPeerConnected(pc);
+      }
     };
     pc.onconnectionstatechange = () => {
       this.telemetry?.observeConnection(pc.connectionState);
@@ -443,12 +460,7 @@ export class CallConnection {
         this.telemetry?.observeIceFailure("failed");
       }
       if (pc.connectionState === "connected") {
-        this.startQualityLoop();
-        if (!this.connectedOnce) {
-          this.connectedOnce = true;
-          this.opts.onConnected();
-          void detectPath(pc).then((path) => this.opts.onPath(path));
-        }
+        this.markPeerConnected(pc);
       }
       if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
         this.opts.onLinkHealth?.(this.localHold.update("reconnecting"), this.remoteHold.update("reconnecting"));
@@ -459,21 +471,44 @@ export class CallConnection {
     if (this.initiator) {
       await this.negotiateOffer();
     }
+    this.opts.onLocalStream?.(this.localStream);
+    this.opts.onMediaLinkReady?.();
   }
 
-  private attachRemoteTrack(track: MediaStreamTrack, inbound?: MediaStream) {
+  /** Clone tracks so React sees a new reference when remote media arrives in stages. */
+  private notifyRemoteStream() {
+    const tracks = this.remoteStream.getTracks();
+    if (tracks.length === 0) {
+      this.opts.onRemoteStream?.(null);
+      return;
+    }
+    this.opts.onRemoteStream?.(new MediaStream(tracks));
+  }
+
+  private attachRemoteTrack(track: MediaStreamTrack, _inbound?: MediaStream) {
     if (this.callEnded || track.readyState === "ended") {
       return;
     }
-    if (inbound) {
-      this.remoteStream = inbound;
-    } else if (!this.remoteStream.getTracks().some((t) => t.id === track.id)) {
+    if (!this.remoteStream.getTracks().some((t) => t.id === track.id)) {
       this.remoteStream.addTrack(track);
     }
-    this.opts.onRemoteStream?.(this.remoteStream);
+    this.notifyRemoteStream();
     this.bindRemoteTrackSignals(track);
     this.emitRemoteMedia();
     this.syncRemoteVideoEl();
+  }
+
+  private harvestRemoteReceivers() {
+    const pc = this.pc;
+    if (!pc || this.callEnded) {
+      return;
+    }
+    for (const receiver of pc.getReceivers()) {
+      const track = receiver.track;
+      if (track && track.readyState !== "ended") {
+        this.attachRemoteTrack(track);
+      }
+    }
   }
 
   private bindRemoteTrackSignals(track: MediaStreamTrack) {
@@ -517,7 +552,7 @@ export class CallConnection {
       rv.srcObject = this.remoteStream;
     }
     void rv?.play().catch(() => {});
-    this.opts.onRemoteStream?.(this.remoteStream);
+    this.notifyRemoteStream();
   }
 
   private updateRemoteVideoElement() {
@@ -565,6 +600,7 @@ export class CallConnection {
       this.localVideoEl.srcObject = next;
       void this.localVideoEl.play().catch(() => {});
     }
+    this.opts.onLocalStream?.(this.localStream);
   }
 
   private async applyLocalTracks() {
@@ -768,6 +804,7 @@ export class CallConnection {
       }
     }
     await this.flushPendingRenegotiate();
+    this.harvestRemoteReceivers();
   }
 
   private async flushPendingRenegotiate() {

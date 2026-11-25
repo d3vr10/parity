@@ -1,11 +1,5 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../ui/dialog";
 import { Button } from "../ui/button";
+import { VesperVeil } from "./vesper-veil";
 
 export function EndCallConfirm({
   open,
@@ -17,23 +11,19 @@ export function EndCallConfirm({
   onConfirm: () => void;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm text-center shadow-lift">
-        <DialogHeader className="text-center sm:text-center">
-          <DialogTitle className="font-display text-display-md">End this call?</DialogTitle>
-          <DialogDescription>
-            The call will stop for both of you. You'll have two minutes to like or pass.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <Button variant="outline" className="h-12" onClick={() => onOpenChange(false)}>
-            Keep talking
+    <VesperVeil open={open} onClose={() => onOpenChange(false)} labelledBy="en-t">
+      <div className="dialog">
+        <h2 id="en-t">End this channel?</h2>
+        <p>You will both get a moment to decide whether to keep each other as crew.</p>
+        <div className="acts">
+          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+            Stay
           </Button>
-          <Button variant="destructive" className="h-12" onClick={onConfirm}>
-            End call
+          <Button variant="destructive" size="sm" onClick={onConfirm}>
+            End channel
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </VesperVeil>
   );
 }

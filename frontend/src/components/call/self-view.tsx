@@ -25,6 +25,8 @@ import { PeerFeedLoading } from "./peer-feed-loading";
 
 const POS_KEY = "parity.selfview.pos";
 const CORNER_KEY = "parity.selfview.corner";
+/** Pixels from a stage edge to snap PiP into that corner. */
+const SNAP_REACH_PX = 26;
 
 type NormPos = { nx: number; ny: number };
 
@@ -131,12 +133,29 @@ function normFromPx(x: number, y: number, box: ReturnType<typeof clampRect>): No
   };
 }
 
+function snapToCorners(x: number, y: number, box: ReturnType<typeof clampRect>) {
+  let sx = x;
+  let sy = y;
+  if (x - box.minX <= SNAP_REACH_PX) {
+    sx = box.minX;
+  } else if (box.maxX - x <= SNAP_REACH_PX) {
+    sx = box.maxX;
+  }
+  if (y - box.minY <= SNAP_REACH_PX) {
+    sy = box.minY;
+  } else if (box.maxY - y <= SNAP_REACH_PX) {
+    sy = box.maxY;
+  }
+  return { x: sx, y: sy };
+}
+
 export type YouSelfViewProps = StageProps & {
   boundsRef: RefObject<HTMLElement | null>;
   controlBarRef: RefObject<HTMLElement | null>;
   onSwap?: () => void;
   /** Keep picture-in-picture on large breakpoints (overlay layout). */
   forceFloat?: boolean;
+  className?: string;
 };
 
 export function YouSelfView({
@@ -154,6 +173,7 @@ export function YouSelfView({
   mirrored,
   onSwap,
   forceFloat,
+  className,
 }: YouSelfViewProps) {
   const isLgUp = useIsLgUp(1024);
   const isLg = isLgUp && !forceFloat;
@@ -182,7 +202,9 @@ export function YouSelfView({
   const isYou = who === "you";
   const mirror = mirrored ?? isYou;
   const canSwap = Boolean(onSwap) && !isLg && !pipHidden;
-  const showHealth = health !== "good";
+  /** PiP / docked self preview: no mute or connection overlays (controls + HUD cover that). */
+  const hideOwnStatusChrome = isYou;
+  const showHealth = !hideOwnStatusChrome && health !== "good";
   const ariaLabel = canSwap
     ? isYou
       ? "Your preview. Drag to move, tap to show large."
@@ -326,7 +348,9 @@ export function YouSelfView({
     if (!box || !p) {
       return;
     }
-    const next = normFromPx(p.x, p.y, box);
+    const snapped = snapToCorners(p.x, p.y, box);
+    setPos(snapped);
+    const next = normFromPx(snapped.x, snapped.y, box);
     setNorm(next);
     savePos(next);
   };
@@ -363,7 +387,8 @@ export function YouSelfView({
     savePos(next);
   };
 
-  const dim = health === "reconnecting" || health === "offline";
+  const dim =
+    !hideOwnStatusChrome && (health === "reconnecting" || health === "offline");
   const width = tileWidthCss(viewportAspect, isTablet);
   const aspect = tileAspect(viewportAspect, isTablet);
   const floatStyle = (): CSSProperties | undefined => {
@@ -398,14 +423,14 @@ export function YouSelfView({
       onKeyDown={onKeyDown}
       style={floatStyle()}
       className={cn(
-        "overflow-hidden border bg-card shadow-lift",
+        "overflow-hidden bg-card shadow-lift",
         isLg
-          ? "relative flex min-h-0 w-full flex-1 rounded-stage"
-          : "rounded-panel",
+          ? "relative flex min-h-0 w-full flex-1 rounded-stage border"
+          : "rounded-panel border-0",
         isLg && pipHidden && "pointer-events-none h-0 min-h-0 w-0 flex-none overflow-hidden border-0 opacity-0 shadow-none",
         !isLg && pipHidden && "pointer-events-none invisible scale-95 opacity-0",
         dim && "opacity-80",
-        !isLg && (isYou ? "border-you/70" : "border-them/70"),
+        className,
       )}
     >
       {visibleVideo ? (
@@ -467,12 +492,16 @@ export function YouSelfView({
           >
             <LevelIcon className="size-3.5 shrink-0" aria-hidden />
             <span>{levelLabel[level]}</span>
-            <span title={healthCopy[health]}>
-              <HealthIcon health={health} />
-              <span className="sr-only">{healthCopy[health]}</span>
-            </span>
-            {health === "reconnecting" ? (
-              <span className="text-caption font-normal text-muted-foreground">Reconnecting…</span>
+            {!hideOwnStatusChrome ? (
+              <>
+                <span title={healthCopy[health]}>
+                  <HealthIcon health={health} />
+                  <span className="sr-only">{healthCopy[health]}</span>
+                </span>
+                {health === "reconnecting" ? (
+                  <span className="text-caption font-normal text-muted-foreground">Reconnecting…</span>
+                ) : null}
+              </>
             ) : null}
           </div>
         </div>
@@ -487,7 +516,7 @@ export function YouSelfView({
       ) : (
         <span className="sr-only">{healthCopy[health]}</span>
       )}
-      {muted ? (
+      {muted && !hideOwnStatusChrome ? (
         <span
           className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full border border-card bg-card/90 p-1 text-muted-foreground shadow-soft"
           title="Microphone muted"
@@ -495,6 +524,8 @@ export function YouSelfView({
           <MicOffIcon className="size-3.5" aria-hidden />
           <span className="sr-only">Microphone muted</span>
         </span>
+      ) : hideOwnStatusChrome && muted ? (
+        <span className="sr-only">Microphone muted</span>
       ) : null}
     </div>
   );

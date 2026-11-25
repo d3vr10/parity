@@ -1,27 +1,23 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { EyeIcon, EyeOffIcon, ShieldIcon } from "lucide-react";
-import { Button } from "../ui/button";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useIsLgUp } from "../../lib/use-media";
-import { useVisualViewportHeight } from "../../hooks/use-visual-viewport";
-import { MuteBadge, Stage, type StageProps } from "./stage";
+import { useCallViewportVars } from "../../hooks/use-call-viewport";
+import { connDataAttr, levelDataAttr } from "../../lib/call-level-data";
+import { Stage, type StageProps } from "./stage";
 import { type ControlBarProps } from "./control-bar";
 import { PartnerOverlay, type PartnerState } from "./partner-overlay";
 import { SafetySheet } from "./safety-sheet";
 import { EscalationCard } from "./escalation-card";
 import { LevelSheet, type LevelSheetProps } from "./level-sheet";
 import { YouSelfView } from "./self-view";
-import {
-  ChatBubble,
-  InCallChat,
-  InCallComposer,
-  InCallOverlayChat,
-  type InCallChatProps,
-} from "./incall-chat";
-import { EmptyState } from "../parity";
-import { TypingIndicator } from "../typing-indicator";
+import { type InCallChatProps } from "./incall-chat";
 import { CallTopChip } from "./call-top-chip";
 import { CallControls } from "./call-controls";
+import { VesperChatPanel, MessagePeek } from "./vesper-chat";
+import { VoiceRingBars } from "./voice-ring";
 import { cn } from "../../lib/utils";
+import { ConnectingScreen, MutualLikeScreen, PermissionDeniedScreen } from "./call-screens";
+import type { MediaPermissionKind } from "../../lib/call-partner-label";
 
 export type MeetingRoomProps = {
   stageThem: StageProps;
@@ -41,6 +37,17 @@ export type MeetingRoomProps = {
   onLeaveFromOverlay?: () => void;
   onLikeFromOverlay?: () => void;
   chat: InCallChatProps;
+  partnerLabel?: string;
+  showConnecting?: boolean;
+  mutualLike?: boolean;
+  onOpenMutualChat?: () => void;
+  onBackFromMutual?: () => void;
+  crewResolution?: "pending" | "mutual" | "no_mutual" | "";
+  postCallLiked?: boolean;
+  earlyPreLike?: boolean;
+  mediaPermissionDenied?: MediaPermissionKind | null;
+  onRetryMediaPermission?: () => void;
+  onContinueInText?: () => void;
 };
 
 function useLandscapePhone() {
@@ -53,6 +60,29 @@ function useLandscapePhone() {
     return () => mq.removeEventListener("change", fn);
   }, []);
   return landscape;
+}
+
+function useCallElapsed(connected: boolean) {
+  const [label, setLabel] = useState("0:00");
+  const start = useRef<number | null>(null);
+  useEffect(() => {
+    if (!connected) {
+      start.current = null;
+      setLabel("0:00");
+      return;
+    }
+    if (start.current == null) {
+      start.current = Date.now();
+    }
+    const id = window.setInterval(() => {
+      if (!start.current) return;
+      const s = Math.floor((Date.now() - start.current) / 1000);
+      const m = Math.floor(s / 60);
+      setLabel(`${m}:${String(s % 60).padStart(2, "0")}`);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [connected]);
+  return label;
 }
 
 export function MeetingRoom(props: MeetingRoomProps) {
@@ -69,50 +99,207 @@ export function MeetingRoom(props: MeetingRoomProps) {
     onLeaveFromOverlay,
     onLikeFromOverlay,
     chat,
+    partnerLabel = "Match",
+    showConnecting = false,
+    mutualLike = false,
+    onOpenMutualChat,
+    onBackFromMutual,
+    crewResolution = "",
+    postCallLiked = false,
+    earlyPreLike = false,
+    mediaPermissionDenied = null,
+    onRetryMediaPermission,
+    onContinueInText,
   } = props;
 
+  const callRef = useRef<HTMLElement>(null);
   const stageBoundsRef = useRef<HTMLDivElement>(null);
   const chromeRef = useRef<HTMLDivElement>(null);
   const isLg = useIsLgUp(1024);
   const isLandscape = useLandscapePhone();
   const isPanel = isLg || isLandscape;
+  const keyboardUp = useCallViewportVars(callRef);
+
   const [swapped, setSwapped] = useState(false);
-  const [overlayHidden, setOverlayHidden] = useState(false);
-  const [composerFocused, setComposerFocused] = useState(false);
-  const keyboardFromViewport = useVisualViewportHeight();
-  const keyboardOpen = composerFocused || keyboardFromViewport;
+  const [chromeVisible, setChromeVisible] = useState(true);
+  const [chatOpen, setChatOpen] = useState(isPanel);
+  const [readCount, setReadCount] = useState(chat.messages.length);
+  const [peek, setPeek] = useState<{ body: string; label: string } | null>(null);
+  const elapsed = useCallElapsed(controls.connected);
 
   const themText = stageThem.level === "text";
-  const youText = stageYou.level === "text";
   const themMedia = !themText;
   const showSelfView = stageYou.level === "full";
+  const typingMode = !isPanel && themMedia && chatOpen && keyboardUp;
+  const kbdOn = typingMode;
+
   const canSwap =
-    !isPanel && !youText && !themText && stageThem.level === "full" && stageYou.level === "full";
+    !isPanel && stageYou.level === "full" && stageThem.level === "full";
+  const connWeak =
+    stageThem.health === "weak" ||
+    stageThem.health === "reconnecting" ||
+    stageThem.health === "offline";
 
   useEffect(() => {
-    if (!canSwap) {
-      setSwapped(false);
+    setChatOpen(isPanel);
+  }, [isPanel]);
+
+  useEffect(() => {
+    if (chatOpen || kbdOn || connWeak) {
+      setChromeVisible(true);
     }
-  }, [canSwap]);
+  }, [chatOpen, kbdOn, connWeak]);
+
+  const lockCallScroll = useCallback(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    document.getElementById("main-content")?.scrollTo(0, 0);
+    callRef.current?.scrollTo(0, 0);
+  }, []);
+
+  useLayoutEffect(() => {
+    lockCallScroll();
+  }, [lockCallScroll]);
+
+  useEffect(() => {
+    const el = callRef.current;
+    if (!el) {
+      return;
+    }
+    const pin = () => {
+      if (el.scrollTop !== 0) {
+        el.scrollTop = 0;
+      }
+    };
+    pin();
+    el.addEventListener("scroll", pin, { passive: true });
+    return () => el.removeEventListener("scroll", pin);
+  }, [lockCallScroll]);
 
   const mainStage = swapped ? stageYou : stageThem;
   const pipStage = swapped ? stageThem : stageYou;
-  const showReconnectBanner =
-    controls.reconnecting ||
-    partner.status === "reconnecting" ||
-    stageThem.health === "reconnecting";
   const dimStage = partner.status === "ended";
 
-  const shield = (
-    <Button
-      variant="outline"
-      size="icon"
-      className="size-11 rounded-full border-alert text-alert bg-card/90 backdrop-blur-sm"
-      onClick={() => safety.onOpenChange(true)}
-      aria-label="Open safety options"
-    >
-      <ShieldIcon className="size-5" aria-hidden />
-    </Button>
+  const chatUnread = !chatOpen && chat.messages.length > readCount;
+
+  useEffect(() => {
+    if (chatOpen) {
+      setReadCount(chat.messages.length);
+      setPeek(null);
+    }
+  }, [chatOpen, chat.messages.length]);
+
+  useEffect(() => {
+    const last = chat.messages[chat.messages.length - 1];
+    if (!last || last.mine || chatOpen) {
+      return;
+    }
+    setReadCount((c) => Math.min(c, chat.messages.length - 1));
+    setPeek({ body: last.body, label: partnerLabel });
+    const id = window.setTimeout(() => setPeek(null), 5000);
+    return () => window.clearTimeout(id);
+  }, [chat.messages, chatOpen, partnerLabel]);
+
+  const toggleChat = useCallback(() => {
+    setChatOpen((v) => !v);
+  }, []);
+
+  const toggleStageChrome = useCallback(
+    (e: React.MouseEvent) => {
+      if (stageThem.level !== "full" || isPanel) {
+        return;
+      }
+      const el = e.target as HTMLElement;
+      if (
+        el.closest("button, .pip-float, .esc, .peek, .controls, .hud, input, a, .chip, .pill")
+      ) {
+        return;
+      }
+      setChromeVisible((v) => !v);
+    },
+    [isPanel, stageThem.level],
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      setChromeVisible(true);
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        if (e.key === "Escape") {
+          setChatOpen(false);
+        }
+        return;
+      }
+      if (e.key === "c" || e.key === "C") {
+        if (themMedia) {
+          setChatOpen(true);
+        }
+      }
+      if (e.key === "Escape" && chatOpen) {
+        setChatOpen(false);
+      }
+      if (e.key === "e" || e.key === "E") {
+        controls.onLeave();
+      }
+      if (e.key === "l" || e.key === "L") {
+        controls.onOpenLevelSheet();
+      }
+      if (e.key === "m" || e.key === "M") {
+        controls.onToggleMic?.();
+      }
+      if (e.key === "v" || e.key === "V") {
+        controls.onToggleCamera?.();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [chatOpen, themMedia, controls]);
+
+  const callData = {
+    "data-them": levelDataAttr(stageThem.level),
+    "data-me": levelDataAttr(stageYou.level),
+    "data-chat": chatOpen || isPanel ? "open" : "closed",
+    "data-panel": isPanel ? "on" : "off",
+    "data-ui": chromeVisible ? "on" : "off",
+    "data-muted": stageYou.muted ? "on" : "off",
+    "data-peermuted": stageThem.muted ? "on" : "off",
+    "data-cam": stageYou.cameraOff ? "off" : "on",
+    "data-peercam": stageThem.cameraOff ? "off" : "on",
+    "data-conn": connDataAttr(stageThem.health),
+    "data-typing": chat.partnerTyping ? "on" : "off",
+    "data-err": mediaError ? "on" : "off",
+    "data-kbd": kbdOn ? "on" : "off",
+  };
+
+  const overlayMobileChrome = !themText && !isPanel;
+
+  useEffect(() => {
+    if (!overlayMobileChrome) {
+      return;
+    }
+    document.body.classList.add("in-call-overlay");
+    document.body.dataset.callKbd = kbdOn ? "on" : "off";
+    document.body.dataset.callUi = chromeVisible ? "on" : "off";
+    return () => {
+      document.body.classList.remove("in-call-overlay");
+      delete document.body.dataset.callKbd;
+      delete document.body.dataset.callUi;
+    };
+  }, [overlayMobileChrome, kbdOn, chromeVisible]);
+
+  const vesperControls = (
+    <CallControls
+      ref={chromeRef}
+      {...controls}
+      layout="vesper"
+      sendLevel={stageYou.level}
+      chatOpen={chatOpen}
+      onToggleChat={toggleChat}
+      chatUnread={chatUnread}
+      onOpenSafety={() => safety.onOpenChange(true)}
+      showChat
+      className={overlayMobileChrome ? "call-mobile-chrome" : undefined}
+    />
   );
 
   const selfView = showSelfView ? (
@@ -123,405 +310,238 @@ export function MeetingRoom(props: MeetingRoomProps) {
       mirrored={pipStage.who === "you"}
       boundsRef={stageBoundsRef}
       controlBarRef={chromeRef}
-      forceFloat
+      forceFloat={!isPanel}
       onSwap={canSwap ? () => setSwapped((v) => !v) : undefined}
+      className={cn(themMedia && "pip-float")}
     />
   ) : null;
 
   return (
-    <div
-      className="relative flex min-h-0 w-full flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)]"
-      style={{ height: "var(--vvh, 100dvh)" }}
+    <main
+      ref={callRef}
+      className="call"
+      {...callData}
+      style={{ width: "100%" }}
+      aria-label="In-call channel"
     >
-      <main ref={stageBoundsRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-        {isPanel ? (
-          <PanelLayout
-            stageThem={stageThem}
-            stageYou={stageYou}
-            mainStage={mainStage}
-            swapped={swapped}
-            controls={controls}
-            chat={chat}
-            shield={shield}
-            selfView={showSelfView ? (
-              <YouSelfView
-                {...stageYou}
-                who="you"
-                seed={stageYou.seed ?? "you"}
-                mirrored
-                boundsRef={stageBoundsRef}
-                controlBarRef={chromeRef}
-                forceFloat
-              />
-            ) : null}
-            isLandscape={isLandscape}
-          />
-        ) : themText ? (
-          <TextFirstMobile
-            stageThem={stageThem}
-            stageYou={stageYou}
-            controls={controls}
-            chat={chat}
-            mediaError={mediaError}
-            onRetry={onRetry}
-            shield={shield}
-            chromeRef={chromeRef}
-            keyboardOpen={keyboardOpen}
-          />
-        ) : (
-          <OverlayMobile
-            stageThem={stageThem}
-            stageYou={stageYou}
-            mainStage={mainStage}
-            swapped={swapped}
-            controls={controls}
-            chat={chat}
-            mediaError={mediaError}
-            onRetry={onRetry}
-            shield={shield}
-            overlayHidden={overlayHidden}
-            onToggleOverlay={() => setOverlayHidden((v) => !v)}
-            keyboardOpen={keyboardOpen}
-            onComposerFocus={() => setComposerFocused(true)}
-            onComposerBlur={() => setComposerFocused(false)}
-            showReconnectBanner={showReconnectBanner}
-            dimStage={dimStage}
-            themMedia={themMedia}
-            chromeRef={chromeRef}
-            selfView={selfView}
-          />
-        )}
-
-        <PartnerOverlay
-          partner={partner}
-          onBackToLobby={onBackToLobby}
-          onLeave={onLeaveFromOverlay ?? controls.onLeave}
-          liked={controls.liked}
-          onLike={onLikeFromOverlay}
-        />
-      </main>
-
-      <HiddenVideoElements stageThem={stageThem} stageYou={stageYou} />
-      <LevelSheet {...levelSheet} />
-      <SafetySheet {...safety} />
-    </div>
-  );
-}
-
-function PanelLayout({
-  stageThem,
-  stageYou,
-  mainStage,
-  swapped,
-  controls,
-  chat,
-  shield,
-  selfView,
-  isLandscape,
-}: {
-  stageThem: StageProps;
-  stageYou: StageProps;
-  mainStage: StageProps;
-  swapped: boolean;
-  controls: ControlBarProps;
-  chat: InCallChatProps;
-  shield: ReactNode;
-  selfView: ReactNode;
-  isLandscape: boolean;
-}) {
-  const themText = stageThem.level === "text";
-  return (
-    <div className="relative flex min-h-0 flex-1 flex-row gap-2 p-2 lg:mx-auto lg:w-full lg:max-w-[1440px] lg:gap-3 lg:p-3">
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-        {!themText ? (
-          <div className="relative min-h-0 flex-1 overflow-hidden rounded-stage border shadow-soft">
-            <Stage
-              {...mainStage}
-              seed={mainStage.seed ?? (swapped ? "you" : "them")}
-              mirrored={mainStage.who === "you"}
-              chrome
-            />
-            {selfView}
-          </div>
-        ) : (
-          <div className="flex min-h-0 flex-1 items-center justify-center rounded-stage border bg-card p-6 text-center text-muted-foreground">
-            Text only
-          </div>
-        )}
-        {!isLandscape ? (
-          <CallControls {...controls} layout="row" sendLevel={stageYou.level} themHealth={stageThem.health} />
-        ) : null}
-      </div>
-      <div
-        className={cn(
-          "flex min-h-0 min-w-0 flex-col gap-2 rounded-panel border bg-card p-2 shadow-soft",
-          isLandscape ? "w-[42%]" : "w-[360px]",
-        )}
+      <section
+        className="stage"
+        id="stage"
+        ref={stageBoundsRef}
+        aria-label={`Channel with ${partnerLabel}`}
+        onClick={toggleStageChrome}
       >
-        <div className="flex items-start justify-between gap-2">
+        {themText ? null : (
+          <ThemMedia
+            stage={mainStage}
+            dimStage={dimStage}
+            swapped={swapped}
+          />
+        )}
+
+        {!themText ? (
           <CallTopChip
             youLevel={stageYou.level}
             themLevel={stageThem.level}
             themHealth={stageThem.health}
             youMuted={stageYou.muted}
             themMuted={stageThem.muted}
+            partnerName={partnerLabel}
+            elapsed={elapsed}
           />
-          {shield}
-        </div>
-        <InCallChat {...chat} />
-        {isLandscape ? (
-          <CallControls {...controls} layout="row" sendLevel={stageYou.level} themHealth={stageThem.health} />
         ) : null}
-      </div>
-    </div>
-  );
-}
 
-function TextFirstMobile({
-  stageThem,
-  stageYou,
-  controls,
-  chat,
-  mediaError,
-  onRetry,
-  shield,
-  chromeRef,
-  keyboardOpen,
-}: {
-  stageThem: StageProps;
-  stageYou: StageProps;
-  controls: ControlBarProps;
-  chat: InCallChatProps;
-  mediaError?: string | null;
-  onRetry?: () => void;
-  shield: ReactNode;
-  chromeRef: RefObject<HTMLDivElement | null>;
-  keyboardOpen: boolean;
-}) {
-  return (
-    <div className="relative flex min-h-0 flex-1 flex-col px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-12">
-      <CallTopChip
-        youLevel={stageYou.level}
-        themLevel={stageThem.level}
-        themHealth={stageThem.health}
-        youMuted={stageYou.muted}
-        themMuted={stageThem.muted}
-        className="absolute left-2 top-2 z-40"
-      />
-      <div className="absolute right-2 top-2 z-40">{shield}</div>
-      <h2 className="sr-only">In-call messages</h2>
-      <div ref={chromeRef} className="flex min-h-0 flex-1 flex-col gap-2">
-        <div
-          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto py-2"
-          role="log"
-          aria-live="polite"
-          aria-relevant="additions"
-        >
-          {chat.messages.length === 0 && !chat.partnerTyping ? (
-            <EmptyState
-              title="Say hello"
-              body="Messages stay in this call only."
-              illustration="quiet"
-              size="compact"
-              className="my-auto"
+        {controls.escalation.kind !== "idle" && !themText ? (
+          <div className="hud" style={{ top: "auto", bottom: 120 }}>
+            <EscalationCard
+              state={controls.escalation}
+              onCancel={controls.onCancelProposal}
+              onRespond={controls.onRespond}
             />
-          ) : null}
-          {chat.messages.map((m) => (
-            <ChatBubble key={m.id} body={m.body} mine={m.mine} />
-          ))}
-          {chat.partnerTyping ? <TypingIndicator /> : null}
-        </div>
-        {!keyboardOpen ? (
-          <CallControls {...controls} layout="row" sendLevel={stageYou.level} themHealth={stageThem.health} />
+          </div>
         ) : null}
-        <InCallComposer
-          draft={chat.draft}
-          connected={chat.connected}
-          onDraftChange={chat.onDraftChange}
-          onSend={chat.onSend}
+
+        {selfView}
+
+        <MessagePeek
+          label={peek?.label ?? ""}
+          body={peek?.body ?? ""}
+          visible={Boolean(peek) && !chatOpen && themMedia}
+          onOpen={() => setChatOpen(true)}
         />
-      </div>
-      {mediaError ? (
-        <MediaErrorPill message={mediaError} onRetry={onRetry} className="bottom-[calc(env(safe-area-inset-bottom)+0.5rem)]" />
-      ) : null}
-    </div>
+
+        {!themText && isPanel ? vesperControls : null}
+      </section>
+
+      {overlayMobileChrome && typeof document !== "undefined"
+        ? createPortal(vesperControls, document.body)
+        : null}
+
+      {themText ? (
+        <>
+          <div className="tbar">
+            <CallTopChip
+              youLevel={stageYou.level}
+              themLevel={stageThem.level}
+              themHealth={stageThem.health}
+              youMuted={stageYou.muted}
+              themMuted={stageThem.muted}
+              partnerName={partnerLabel}
+              elapsed={elapsed}
+            />
+          </div>
+          <VesperChatPanel
+            variant="docked"
+            open
+            chat={chat}
+            mediaError={mediaError}
+            onRetry={onRetry}
+          />
+          <CallControls
+            {...controls}
+            layout="vesper"
+            sendLevel={stageYou.level}
+            onOpenSafety={() => safety.onOpenChange(true)}
+            showChat={false}
+          />
+        </>
+      ) : isPanel ? (
+        <VesperChatPanel
+          variant="docked"
+          open
+          chat={chat}
+          mediaError={mediaError}
+          onRetry={onRetry}
+        />
+      ) : (
+        <VesperChatPanel
+          variant="drawer"
+          open={chatOpen}
+          onClose={() => setChatOpen(false)}
+          chat={chat}
+          mediaError={mediaError}
+          onRetry={onRetry}
+          typingMode={typingMode}
+          onComposerFocus={() => {
+            if (!isPanel) {
+              setChatOpen(true);
+            }
+          }}
+        />
+      )}
+
+      <footer className="hints call-hints" aria-hidden>
+        <span>
+          <span className="keyhint">M</span> Mute
+        </span>
+        <span>
+          <span className="keyhint">V</span> Camera
+        </span>
+        <span>
+          <span className="keyhint">C</span> Chat
+        </span>
+        <span>
+          <span className="keyhint">L</span> Channel
+        </span>
+        <span>
+          <span className="keyhint">E</span> End
+        </span>
+      </footer>
+
+      <ConnectingScreen visible={showConnecting} themLevel={stageThem.level} partnerName={partnerLabel} />
+
+      <PermissionDeniedScreen
+        visible={mediaPermissionDenied != null}
+        kind={mediaPermissionDenied ?? "camera"}
+        onRetry={() => onRetryMediaPermission?.()}
+        onContinueText={() => onContinueInText?.()}
+      />
+
+      <PartnerOverlay
+        partner={partner}
+        onBackToLobby={onBackToLobby}
+        onLeave={onLeaveFromOverlay ?? controls.onLeave}
+        liked={postCallLiked}
+        earlyPreLike={earlyPreLike}
+        crewResolution={crewResolution}
+        partnerName={partnerLabel}
+        onLike={onLikeFromOverlay}
+        vesper
+      />
+
+      <MutualLikeScreen
+        visible={mutualLike}
+        partnerName={partnerLabel}
+        onOpenChat={() => onOpenMutualChat?.()}
+        onBackMeet={() => onBackFromMutual?.()}
+      />
+
+      <HiddenVideoElements stageThem={stageThem} stageYou={stageYou} />
+      <LevelSheet {...levelSheet} partnerName={partnerLabel} />
+      <SafetySheet {...safety} partnerName={partnerLabel} />
+    </main>
   );
 }
 
-function OverlayMobile({
-  stageThem,
-  stageYou,
-  mainStage,
-  swapped,
-  controls,
-  chat,
-  mediaError,
-  onRetry,
-  shield,
-  overlayHidden,
-  onToggleOverlay,
-  keyboardOpen,
-  onComposerFocus,
-  onComposerBlur,
-  showReconnectBanner,
+function ThemMedia({
+  stage,
   dimStage,
-  themMedia,
-  chromeRef,
-  selfView,
+  swapped,
 }: {
-  stageThem: StageProps;
-  stageYou: StageProps;
-  mainStage: StageProps;
-  swapped: boolean;
-  controls: ControlBarProps;
-  chat: InCallChatProps;
-  mediaError?: string | null;
-  onRetry?: () => void;
-  shield: ReactNode;
-  overlayHidden: boolean;
-  onToggleOverlay: () => void;
-  keyboardOpen: boolean;
-  onComposerFocus: () => void;
-  onComposerBlur: () => void;
-  showReconnectBanner: boolean;
+  stage: StageProps;
   dimStage: boolean;
-  themMedia: boolean;
-  chromeRef: RefObject<HTMLDivElement | null>;
-  selfView: ReactNode;
+  swapped: boolean;
 }) {
-  return (
-    <div className="relative min-h-0 flex-1">
-      <div
-        className={cn(
-          "relative overflow-hidden bg-background",
-          keyboardOpen && themMedia
-            ? "absolute inset-x-2 top-2 z-0 h-24 rounded-panel border"
-            : "absolute inset-0 z-0",
-        )}
-      >
+  const isVideo = stage.level === "full";
+  const isVoice = stage.level === "voice";
+
+  if (isVideo) {
+    return (
+      <div className={cn("media video", stage.cameraOff && "camoff")}>
         {dimStage ? <div className="absolute inset-0 z-10 bg-scrim" aria-hidden /> : null}
         <Stage
-          {...mainStage}
-          seed={mainStage.seed ?? (swapped ? "you" : "them")}
-          mirrored={mainStage.who === "you"}
+          {...stage}
+          seed={stage.seed ?? (swapped ? "you" : "them")}
+          mirrored={stage.who === "you"}
           chrome={false}
-          className={cn(
-            "absolute inset-0 min-h-0 rounded-none border-0 shadow-none",
-            keyboardOpen && themMedia && "rounded-panel border",
-          )}
+          className="!absolute inset-0 !min-h-0 !rounded-none !border-0 !shadow-none"
         />
-        {stageThem.muted ? (
-          <div className="absolute left-3 top-14 z-20">
-            <MuteBadge />
+        <div className="scan" aria-hidden />
+        {stage.cameraOff ? (
+          <div className="camoff-note">
+            <span className="face">?</span>
+            <span>Camera off</span>
           </div>
         ) : null}
       </div>
+    );
+  }
 
-      <CallTopChip
-        youLevel={stageYou.level}
-        themLevel={stageThem.level}
-        themHealth={stageThem.health}
-        youMuted={stageYou.muted}
-        themMuted={stageThem.muted}
-        className="absolute left-2 top-2 z-40"
-      />
-      <div className="absolute right-2 top-2 z-40 flex flex-col gap-2">
-        {shield}
-        <Button
-          variant="outline"
-          size="icon"
-          className="size-11 rounded-full bg-card/90 backdrop-blur-sm"
-          onClick={onToggleOverlay}
-          aria-label={overlayHidden ? "Show chat overlay" : "Hide chat overlay"}
-          aria-pressed={overlayHidden}
-        >
-          {overlayHidden ? <EyeOffIcon className="size-5" aria-hidden /> : <EyeIcon className="size-5" aria-hidden />}
-        </Button>
-      </div>
-
-      {showReconnectBanner ? (
-        <div
-          className="absolute left-2 right-14 top-11 z-40 rounded-full border border-border/80 bg-card/85 px-3 py-1.5 text-caption text-muted-foreground shadow-soft backdrop-blur-md"
-          role="status"
-        >
-          Reconnecting… the call continues.
-        </div>
-      ) : null}
-
-      {controls.escalation.kind !== "idle" ? (
-        <div className="absolute inset-x-2 top-[4.25rem] z-30 max-w-md">
-          <EscalationCard
-            state={controls.escalation}
-            onCancel={controls.onCancelProposal}
-            onRespond={controls.onRespond}
-          />
-        </div>
-      ) : null}
-
-      <div ref={chromeRef} className="pointer-events-none absolute inset-0 z-20">
-        <InCallOverlayChat
-          chat={chat}
-          overlayHidden={overlayHidden}
-          keyboardOpen={keyboardOpen}
-          showHistoryHandle
-          onComposerFocus={onComposerFocus}
-          onComposerBlur={onComposerBlur}
+  if (isVoice) {
+    return (
+      <div className="media voice">
+        {dimStage ? <div className="absolute inset-0 z-10 bg-scrim" aria-hidden /> : null}
+        <VoiceRingBars />
+        <Stage
+          {...stage}
+          chrome={false}
+          className="sr-only !absolute size-px overflow-hidden opacity-0"
         />
       </div>
+    );
+  }
 
-      <CallControls
-        {...controls}
-        layout="rail"
-        sendLevel={stageYou.level}
-        themHealth={stageThem.health}
-        hideRail={keyboardOpen && themMedia}
-      />
-
-      {!overlayHidden && mediaError ? (
-        <MediaErrorPill
-          message={mediaError}
-          onRetry={onRetry}
-          className="bottom-[calc(env(safe-area-inset-bottom)+4.5rem)]"
-        />
-      ) : null}
-
-      {selfView}
-    </div>
-  );
-}
-
-function MediaErrorPill({
-  message,
-  onRetry,
-  className,
-}: {
-  message: string;
-  onRetry?: () => void;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "pointer-events-auto absolute inset-x-3 z-[35] flex items-center justify-center gap-2 rounded-panel border border-alert/40 bg-alert-tint px-3 py-2 text-small text-alert-ink",
-        className,
-      )}
-      role="alert"
-    >
-      <span>{message}</span>
-      {onRetry ? (
-        <Button size="sm" variant="outline" onClick={onRetry}>
-          Try again
-        </Button>
-      ) : null}
-    </div>
-  );
+  return null;
 }
 
 function HiddenVideoElements({ stageThem, stageYou }: { stageThem: StageProps; stageYou: StageProps }) {
   return (
-    <div className="pointer-events-none fixed top-0 left-0 -z-10 h-16 w-16 opacity-0" aria-hidden>
-      <video ref={stageThem.videoRef} className="size-full" autoPlay playsInline />
-      <video ref={stageYou.videoRef} className="size-full" autoPlay playsInline muted />
+    <div
+      className="pointer-events-none fixed top-0 left-0 -z-10 h-px w-px overflow-hidden opacity-[0.01]"
+      aria-hidden
+    >
+      <video ref={stageThem.videoRef} className="h-px w-px min-h-[2px] min-w-[2px]" autoPlay playsInline />
+      <video ref={stageYou.videoRef} className="h-px w-px min-h-[2px] min-w-[2px]" autoPlay playsInline muted />
     </div>
   );
 }

@@ -1,164 +1,225 @@
-import type { ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
 import {
   HeartIcon,
+  MessageCircleIcon,
   MicIcon,
   MicOffIcon,
   PhoneOffIcon,
-  TypeIcon,
+  ShieldIcon,
   VideoIcon,
   VideoOffIcon,
-  Volume2Icon,
+  WavesIcon,
 } from "lucide-react";
-import { Button } from "../ui/button";
 import type { ControlBarProps } from "./control-bar";
 import type { Level } from "./stage";
-import { HealthIcon, type ConnectionHealth } from "./stage";
+import { LevelPips } from "../vesper/pips";
 import { cn } from "../../lib/utils";
 
-const iconFor = (level: Level) =>
-  level === "text" ? TypeIcon : level === "voice" ? Volume2Icon : VideoIcon;
-
 type CallControlsProps = ControlBarProps & {
-  layout: "rail" | "row";
+  layout: "rail" | "row" | "vesper";
   sendLevel: Level;
-  themHealth: ConnectionHealth;
+  themHealth?: string;
   hideRail?: boolean;
+  chatOpen?: boolean;
+  onToggleChat?: () => void;
+  chatUnread?: boolean;
+  onOpenSafety?: () => void;
+  showChat?: boolean;
+  className?: string;
 };
 
-function RailButton({
-  label,
-  onClick,
-  children,
-  className,
-  pressed,
-  disabled,
-  dot,
-}: {
-  label: string;
-  onClick?: () => void;
-  children: ReactNode;
-  className?: string;
-  pressed?: boolean;
-  disabled?: boolean;
-  dot?: boolean;
-}) {
-  return (
-    <Button
-      type="button"
-      size="icon"
-      variant={pressed ? "default" : "outline"}
-      className={cn("relative size-11 rounded-full bg-card/90 shadow-soft backdrop-blur-sm", className)}
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-    >
-      {children}
-      {dot ? (
-        <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-alert" aria-hidden />
-      ) : null}
-    </Button>
-  );
-}
+export const CallControls = forwardRef<HTMLDivElement, CallControlsProps>(function CallControls(props, ref) {
+  const {
+    layout,
+    sendLevel,
+    hideRail,
+    liked,
+    escalation,
+    onLike,
+    onLeave,
+    onOpenLevelSheet,
+    micMuted = false,
+    cameraOff = false,
+    onToggleMic,
+    onToggleCamera,
+    chatOpen,
+    onToggleChat,
+    chatUnread,
+    onOpenSafety,
+    showChat = true,
+    className,
+  } = props;
 
-export function CallControls({
-  layout,
-  sendLevel,
-  themHealth,
-  hideRail,
-  liked,
-  modeMe,
-  escalation,
-  onLike,
-  onLeave,
-  onOpenLevelSheet,
-  micMuted = false,
-  cameraOff = false,
-  onToggleMic,
-  onToggleCamera,
-}: CallControlsProps) {
-  const LevelIcon = iconFor(modeMe);
   const showDot = escalation.kind === "incoming" || escalation.kind === "outgoing";
   const showMic = sendLevel === "voice" || sendLevel === "full";
   const showCam = sendLevel === "full";
 
-  const buttons = (
-    <>
-      <RailButton label="Connection status" disabled className="opacity-90">
-        <HealthIcon health={themHealth} />
-      </RailButton>
-      <RailButton label="Choose sharing level" onClick={onOpenLevelSheet} dot={showDot}>
-        <LevelIcon className="size-5" aria-hidden />
-      </RailButton>
-      {showMic ? (
-        <RailButton
-          label={micMuted ? "Unmute microphone" : "Mute microphone"}
-          onClick={onToggleMic}
-          pressed={micMuted}
-          className={micMuted ? "border-alert/50 text-alert" : undefined}
+  if (layout === "vesper") {
+    return (
+      <div ref={ref} className={cn("controls", className)} role="toolbar" aria-label="Channel controls">
+        {showMic ? (
+          <button
+            type="button"
+            className="ctl"
+            aria-pressed={micMuted}
+            aria-label={micMuted ? "Unmute microphone" : "Mute microphone"}
+            title="Mute (M)"
+            onClick={onToggleMic}
+          >
+            {micMuted ? <MicOffIcon className="ico" strokeWidth={1.6} /> : <MicIcon className="ico" strokeWidth={1.6} />}
+          </button>
+        ) : null}
+        {showCam ? (
+          <button
+            type="button"
+            className="ctl"
+            aria-pressed={cameraOff}
+            aria-label={cameraOff ? "Turn camera on" : "Turn camera off"}
+            title="Camera (V)"
+            onClick={onToggleCamera}
+          >
+            {cameraOff ? (
+              <VideoOffIcon className="ico" strokeWidth={1.6} />
+            ) : (
+              <VideoIcon className="ico" strokeWidth={1.6} />
+            )}
+          </button>
+        ) : null}
+        {showChat ? (
+          <button
+            type="button"
+            id="chatbtn"
+            className={cn("ctl", chatUnread && "has-dot")}
+            aria-label="Chat"
+            aria-expanded={chatOpen}
+            aria-controls="chatp"
+            title="Chat (C)"
+            onClick={onToggleChat}
+          >
+            <MessageCircleIcon className="ico" strokeWidth={1.6} />
+            <i className="badge" aria-hidden />
+          </button>
+        ) : null}
+        <button type="button" className={cn("ctl level", showDot && "has-dot")} title="Change channel (L)" onClick={onOpenLevelSheet}>
+          <WavesIcon className="ico" strokeWidth={1.6} />
+          <span className="lbl">Channel</span>
+          <LevelPips level={sendLevel} />
+          <i className="badge" aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="ctl safety"
+          aria-label="Safety"
+          title="Safety"
+          onClick={onOpenSafety}
         >
-          {micMuted ? <MicOffIcon className="size-5" aria-hidden /> : <MicIcon className="size-5" aria-hidden />}
-        </RailButton>
-      ) : null}
-      {showCam ? (
-        <RailButton
-          label={cameraOff ? "Turn camera on" : "Turn camera off"}
-          onClick={onToggleCamera}
-          pressed={cameraOff}
-          className={cameraOff ? "border-alert/50 text-alert" : undefined}
+          <ShieldIcon className="ico" strokeWidth={1.6} />
+        </button>
+        <button
+          type="button"
+          className="ctl"
+          aria-label={liked ? "Unlike (private)" : "Like (private)"}
+          title={liked ? "Unlike" : "Like"}
+          onClick={onLike}
+          aria-pressed={liked}
         >
-          {cameraOff ? <VideoOffIcon className="size-5" aria-hidden /> : <VideoIcon className="size-5" aria-hidden />}
-        </RailButton>
-      ) : null}
-      <RailButton
-        label={liked ? "Liked" : "Like"}
-        onClick={onLike}
-        disabled={liked}
-        pressed={liked}
-        className={liked ? "bg-you text-you-foreground" : undefined}
-      >
-        <HeartIcon className={cn("size-5", liked && "fill-current")} aria-hidden />
-      </RailButton>
-      <RailButton
-        label="Leave meeting"
-        onClick={onLeave}
-        className="border-alert/50 text-alert hover:bg-alert-tint"
-      >
-        <PhoneOffIcon className="size-5" aria-hidden />
-      </RailButton>
-    </>
-  );
+          <HeartIcon className={cn("ico", liked && "fill-you text-you")} strokeWidth={1.6} />
+        </button>
+        <button type="button" className="ctl end" title="End channel (E)" onClick={onLeave}>
+          <PhoneOffIcon className="ico" strokeWidth={1.6} />
+          <span className="lbl">End</span>
+        </button>
+      </div>
+    );
+  }
 
   if (hideRail) {
     return null;
   }
 
+  const RailButton = ({
+    label,
+    onClick,
+    children,
+    className,
+    pressed,
+    disabled,
+    dot,
+  }: {
+    label: string;
+    onClick?: () => void;
+    children: ReactNode;
+    className?: string;
+    pressed?: boolean;
+    disabled?: boolean;
+    dot?: boolean;
+  }) => (
+    <button
+      type="button"
+      className={cn(
+        "ctl",
+        className,
+        dot && "has-dot",
+        pressed && "[aria-pressed=true]",
+      )}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      aria-pressed={pressed}
+    >
+      {children}
+    </button>
+  );
+
   if (layout === "rail") {
     return (
-      <div className="pointer-events-auto absolute right-2 bottom-[calc(env(safe-area-inset-bottom)+3.25rem)] z-30 flex flex-col items-center gap-2">
-        {buttons}
+      <div className="pointer-events-auto absolute right-2 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-30 flex flex-col gap-2">
+        <RailButton label="Choose sharing level" onClick={onOpenLevelSheet} dot={showDot}>
+          <WavesIcon className="ico" strokeWidth={1.6} />
+        </RailButton>
+        {showMic ? (
+          <RailButton
+            label={micMuted ? "Unmute" : "Mute"}
+            onClick={onToggleMic}
+            pressed={micMuted}
+          >
+            {micMuted ? <MicOffIcon className="ico" strokeWidth={1.6} /> : <MicIcon className="ico" strokeWidth={1.6} />}
+          </RailButton>
+        ) : null}
+        <RailButton label="Leave" onClick={onLeave}>
+          <PhoneOffIcon className="ico" strokeWidth={1.6} />
+        </RailButton>
       </div>
     );
   }
 
   return (
-    <div className="pointer-events-auto flex shrink-0 items-center justify-center gap-3 px-2 pb-1">
-      {buttons}
+    <div className="controls">
+      <RailButton label="Level" onClick={onOpenLevelSheet} dot={showDot}>
+        <WavesIcon className="ico" strokeWidth={1.6} />
+      </RailButton>
+      {showMic ? (
+        <RailButton label="Mic" onClick={onToggleMic} pressed={micMuted}>
+          {micMuted ? <MicOffIcon className="ico" strokeWidth={1.6} /> : <MicIcon className="ico" strokeWidth={1.6} />}
+        </RailButton>
+      ) : null}
+      {showCam ? (
+        <RailButton label="Camera" onClick={onToggleCamera} pressed={cameraOff}>
+          {cameraOff ? <VideoOffIcon className="ico" strokeWidth={1.6} /> : <VideoIcon className="ico" strokeWidth={1.6} />}
+        </RailButton>
+      ) : null}
+      <RailButton label="Like" onClick={onLike} pressed={liked}>
+        <HeartIcon className={cn("ico", liked && "fill-you text-you")} strokeWidth={1.6} />
+      </RailButton>
+      <RailButton label="End" onClick={onLeave}>
+        <PhoneOffIcon className="ico" strokeWidth={1.6} />
+      </RailButton>
     </div>
   );
-}
+});
 
-/** Legacy bottom bar; kept for compatibility. Prefer CallControls in meeting room. */
+CallControls.displayName = "CallControls";
+
 export function ControlBarFooter(props: ControlBarProps) {
-  return (
-    <div className="shrink-0 border-t border-border/80 bg-card/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 shadow-lift backdrop-blur-md">
-      <CallControls
-        {...props}
-        layout="row"
-        sendLevel={props.modeMe}
-        themHealth="good"
-        hideRail={false}
-      />
-    </div>
-  );
+  return <CallControls {...props} layout="row" sendLevel={props.modeMe} hideRail={false} />;
 }

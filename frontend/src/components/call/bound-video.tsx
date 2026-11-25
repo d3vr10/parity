@@ -46,10 +46,10 @@ export function BoundVideo({
     };
     const read = () => {
       const media = streamFrom(stream, sourceRef?.current ?? null);
-      const liveTrack = media
-        ?.getVideoTracks()
-        .some((t) => t.readyState === "live" && !t.muted);
-      report(Boolean(liveTrack) && dst.videoWidth > 2);
+      // Inbound WebRTC video tracks often stay receiver-"muted" until the first frame arrives.
+      const liveTrack = media?.getVideoTracks().some((t) => t.readyState === "live");
+      const hasPicture = dst.videoWidth > 2 || dst.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+      report(Boolean(liveTrack) && (hasPicture || !dst.paused));
     };
     let raf = 0;
     const watchFrames = () => {

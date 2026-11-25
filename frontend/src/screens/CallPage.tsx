@@ -28,19 +28,35 @@ import {
 } from "../gen/parity/calls/v1/call_control_pb";
 import { serverMediaToCallState } from "../lib/call-media-map";
 import { sfx } from "../lib/sound";
-import { toast } from "sonner";
+import { stationToast } from "../lib/station-toast";
 import { create } from "@bufbuild/protobuf";
 import { TimestampSchema } from "@bufbuild/protobuf/wkt";
+import {
+  cachePartnerLabel,
+  parseMediaPermissionDenied,
+  readCachedPartnerLabel,
+  type MediaPermissionKind,
+} from "../lib/call-partner-label";
+import { protobufTimestampToDate } from "../lib/protobuf-time";
+import { readCallRoute } from "../lib/call-route-cache";
 
 type CallLocationState = {
   roomId: string;
   peerId: string;
   partnerUserId: string;
   proposalId?: string;
+  partnerLabel?: string;
 };
 
 function intToLevel(n: number): Level {
   return n >= 3 ? "full" : n >= 2 ? "voice" : "text";
+}
+
+function snapshotRemoteStream(stream: MediaStream | null): MediaStream | null {
+  if (!stream) {
+    return null;
+  }
+  return new MediaStream(stream.getTracks());
 }
 
 function callEndedFromLikeWindowIso(iso?: string): ServerCallEnded {
@@ -59,16 +75,42 @@ function callEndedFromLikeWindowIso(iso?: string): ServerCallEnded {
   });
 }
 
+async function pollPostCallResolution(
+  token: string,
+  callId: string,
+  maxTries = 30,
+): Promise<CallStateResponse | null> {
+  for (let i = 0; i < maxTries; i++) {
+    const st = await api.getCallState(token, callId);
+    if (st.resolution === "mutual" || st.resolution === "no_mutual" || st.state === "closed") {
+      return st;
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return null;
+}
+
 export function CallPage() {
   const { callId } = useParams<{ callId: string }>();
   const location = useLocation();
-  const state = location.state as CallLocationState | null;
+  const locationState = location.state as CallLocationState | null;
+  const callRoute = useMemo((): CallLocationState | null => {
+    if (locationState?.roomId && locationState.peerId && locationState.partnerUserId) {
+      return locationState;
+    }
+    if (callId) {
+      return readCallRoute(callId);
+    }
+    return null;
+  }, [callId, locationState]);
   const auth = useAuth();
   const session = useSession();
   const navigate = useNavigate();
   const localVideo = useRef<HTMLVideoElement>(null);
   const remoteVideo = useRef<HTMLVideoElement>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+  const [localStream, setLocalStream] = useState<MediaStream | null>(null);
+  const [mediaLinkReady, setMediaLinkReady] = useState(false);
   const connRef = useRef<CallConnection | null>(null);
   const initialLevelsRef = useRef<{ out: number; in: number } | null>(null);
   const lastProposalLevelRef = useRef<2 | 3>(2);
@@ -77,15 +119,17 @@ export function CallPage() {
   const [mediaBootstrapReady, setMediaBootstrapReady] = useState(false);
   const [mediaBootstrapFailed, setMediaBootstrapFailed] = useState(false);
   const [connected, setConnected] = useState(false);
-  const [liked, setLiked] = useState(false);
+  const [earlyLiked, setEarlyLiked] = useState(false);
+  const [postCallLiked, setPostCallLiked] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [themCameraOff, setThemCameraOff] = useState(false);
   const [themMuted, setThemMuted] = useState(false);
   const [mutualLike, setMutualLike] = useState(false);
-  const [partnerDecision, setPartnerDecision] = useState<"" | "like" | "pass">("");
-  const [callLifecycle, setCallLifecycle] = useState<CallStateResponse["state"]>("active");
-  const [postCallDismissed, setPostCallDismissed] = useState(false);
+  const [crewResolution, setCrewResolution] = useState<CallStateResponse["resolution"]>("");
+  const [partnerLabel, setPartnerLabel] = useState("Match");
+  const [mediaPermissionDenied, setMediaPermissionDenied] = useState<MediaPermissionKind | null>(null);
+  const [callLifecycle, setCallLifecycle] = useState<CallStateResponse["state"]>("pending");
   const [error, setError] = useState<string | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
   const [safetyOpen, setSafetyOpen] = useState(false);
@@ -102,22 +146,71 @@ export function CallPage() {
   const prevLink = useRef<{ you: ConnectionHealth; them: ConnectionHealth }>({ you: "good", them: "good" });
 
   const profile = session.profile;
+  const callExitedRef = useRef(false);
+
+  const likeWindowActive = useCallback((payload: ServerCallEnded) => {
+    const ends = protobufTimestampToDate(payload.likeWindowEndsAt);
+    return ends != null && ends.getTime() > Date.now();
+  }, []);
+
+  const hangupAndRefreshQueue = useCallback(async () => {
+    connRef.current?.hangup();
+    if (auth.accessToken) {
+      void api.leaveQueue(auth.accessToken).catch(() => {});
+    }
+    await session.refreshQueue().catch(() => {});
+  }, [auth.accessToken, session]);
+
+  const navigateToQueueAfterCall = useCallback(async () => {
+    if (callExitedRef.current) {
+      navigate("/queue", { replace: true });
+      return;
+    }
+    callExitedRef.current = true;
+    session.setLikeWindowCallId(null);
+    await hangupAndRefreshQueue();
+    navigate("/queue", { replace: true });
+  }, [hangupAndRefreshQueue, navigate, session]);
 
   const applyCallStateFromServer = useCallback((st: CallStateResponse) => {
     setCallLifecycle(st.state);
     const yours = (st.your_decision as "" | "like" | "pass") || "";
-    const theirs = (st.partner_decision as "" | "like" | "pass") || "";
-    setPartnerDecision(theirs);
-    if (yours === "like") {
-      setLiked(true);
-    }
-    if (yours === "like" && theirs === "like") {
+    setEarlyLiked(Boolean(st.early_like));
+    setPostCallLiked(yours === "like");
+    setCrewResolution(st.resolution ?? "");
+    const channelOpen = st.state === "active" || st.state === "pending";
+    if (st.resolution === "mutual" && !channelOpen) {
       setMutualLike(true);
-    }
-    if (st.state === "closed") {
-      setPostCallDismissed(true);
+    } else if (channelOpen || st.resolution !== "mutual") {
+      if (st.resolution !== "mutual") {
+        setMutualLike(false);
+      }
     }
   }, []);
+
+  const beginPostCallLikeWindow = useCallback(async () => {
+    if (callExitedRef.current) {
+      return;
+    }
+    callExitedRef.current = true;
+    session.setLikeWindowCallId(null);
+    setConnected(false);
+    await hangupAndRefreshQueue();
+  }, [hangupAndRefreshQueue, session]);
+
+  const finishCallAfterEnd = useCallback(
+    (payload?: ServerCallEnded) => {
+      if (callExitedRef.current) {
+        return;
+      }
+      if (payload && likeWindowActive(payload)) {
+        void beginPostCallLikeWindow();
+        return;
+      }
+      void navigateToQueueAfterCall();
+    },
+    [beginPostCallLikeWindow, likeWindowActive, navigateToQueueAfterCall],
+  );
 
   const goToMutualChat = useCallback(async () => {
     if (!auth.accessToken || !callId) {
@@ -139,6 +232,26 @@ export function CallPage() {
     callId,
   );
 
+  const sendLevelRef = useRef<Level>("text");
+  sendLevelRef.current = intToLevel(mediaState?.effective_out ?? 1);
+
+  const applyConnError = useCallback((raw: unknown) => {
+    const message =
+      raw instanceof DOMException
+        ? `${raw.name}: ${raw.message}`
+        : raw instanceof Error
+          ? raw.message
+          : String(raw);
+    const denied = parseMediaPermissionDenied(message, sendLevelRef.current);
+    if (denied) {
+      setMediaPermissionDenied(denied);
+      setError(null);
+      return;
+    }
+    setMediaPermissionDenied(null);
+    setError(message);
+  }, []);
+
   const escalation = useCallEscalation(connRef, mediaState);
   const partnerStatus = useCallPartnerStatus();
 
@@ -146,12 +259,9 @@ export function CallPage() {
     (payload: ServerCallEnded) => {
       partnerStatus.onCallEnded(payload);
       setConnected(false);
-      connRef.current?.hangup();
-      if (auth.accessToken) {
-        void api.leaveQueue(auth.accessToken).catch(() => {});
-      }
+      finishCallAfterEnd(payload);
     },
-    [auth.accessToken, partnerStatus.onCallEnded],
+    [finishCallAfterEnd, partnerStatus.onCallEnded],
   );
 
   const connHandlers = useRef({
@@ -175,15 +285,49 @@ export function CallPage() {
     setChatMessages([]);
     setChatDraft("");
     setPartnerTyping(false);
-    setLiked(false);
+    setConnected(false);
+    setLocalStream(null);
+    setMediaLinkReady(false);
+    setEarlyLiked(false);
+    setPostCallLiked(false);
     setMicMuted(false);
     setCameraOff(false);
     setMutualLike(false);
-    setPartnerDecision("");
-    setPostCallDismissed(false);
-    setCallLifecycle("active");
+    setCrewResolution("");
+    setCallLifecycle("pending");
+    setMediaBootstrapReady(false);
+    setMediaBootstrapFailed(false);
+    setMediaPermissionDenied(null);
     mutualNavStarted.current = false;
+    callExitedRef.current = false;
   }, [callId]);
+
+  const applyPartnerLabel = useCallback(
+    (label?: string) => {
+      const trimmed = label?.trim();
+      if (!trimmed || trimmed === "Someone") {
+        return;
+      }
+      setPartnerLabel(trimmed);
+      if (callId) {
+        cachePartnerLabel(callId, trimmed);
+      }
+    },
+    [callId],
+  );
+
+  useEffect(() => {
+    if (callRoute?.partnerLabel) {
+      applyPartnerLabel(callRoute.partnerLabel);
+      return;
+    }
+    if (callId) {
+      const cached = readCachedPartnerLabel(callId);
+      if (cached) {
+        setPartnerLabel(cached);
+      }
+    }
+  }, [applyPartnerLabel, callId, callRoute?.partnerLabel]);
 
   useEffect(() => {
     if (!callId || !auth.accessToken) {
@@ -210,7 +354,7 @@ export function CallPage() {
   }, [callId, auth.accessToken, applyServerMediaState, applyCallStateFromServer]);
 
   useEffect(() => {
-    if (!callId || !auth.accessToken || !state?.roomId || !profile?.user_id || !mediaBootstrapReady || !initialLevelsRef.current) {
+    if (!callId || !auth.accessToken || !callRoute?.roomId || !profile?.user_id || !mediaBootstrapReady || !initialLevelsRef.current) {
       return;
     }
     const lv = initialLevelsRef.current;
@@ -218,10 +362,10 @@ export function CallPage() {
       accessToken: auth.accessToken,
       callId,
       wsTicket: () => connHandlers.current.wsTicket(),
-      roomId: state.roomId,
-      peerId: state.peerId,
+      roomId: callRoute.roomId,
+      peerId: callRoute.peerId,
       userId: profile.user_id,
-      partnerUserId: state.partnerUserId,
+      partnerUserId: callRoute.partnerUserId,
       initialEffectiveOut: lv.out,
       initialEffectiveIn: lv.in,
       onConnected: () => {
@@ -230,7 +374,7 @@ export function CallPage() {
         api.reportConnected(auth.accessToken!, callId).catch(() => {});
       },
       onPath: () => {},
-      onError: (m) => setError(m),
+      onError: (m) => applyConnError(m),
       onServerMediaState: (st) => {
         connHandlers.current.applyServerMediaState(serverMediaToCallState(st));
       },
@@ -249,12 +393,14 @@ export function CallPage() {
         setYouLinkHealth(local);
         setThemLinkHealth(remote);
       },
-      onRemoteStream: setRemoteStream,
-      onRemoteMedia: ({ cameraOff: remoteCam, muted: remoteMic }) => {
-        setThemCameraOff(remoteCam);
-        setThemMuted(remoteMic);
-      },
-    });
+        onRemoteStream: (s) => setRemoteStream(snapshotRemoteStream(s)),
+        onRemoteMedia: ({ cameraOff: remoteCam, muted: remoteMic }) => {
+          setThemCameraOff(remoteCam);
+          setThemMuted(remoteMic);
+        },
+        onMediaLinkReady: () => setMediaLinkReady(true),
+        onLocalStream: setLocalStream,
+      });
     connRef.current = conn;
     conn
       .start(localVideo.current, remoteVideo.current)
@@ -262,9 +408,7 @@ export function CallPage() {
         conn.setMicMuted(micMuted);
         conn.setCameraOff(cameraOff);
       })
-      .catch((e) => {
-        setError(e instanceof Error ? e.message : String(e));
-      });
+      .catch((e) => applyConnError(e));
     const bind = () => conn.bindElements(localVideo.current, remoteVideo.current);
     const id = window.setTimeout(bind, 0);
     return () => {
@@ -275,7 +419,16 @@ export function CallPage() {
       setThemCameraOff(false);
       setThemMuted(false);
     };
-  }, [callId, auth.accessToken, state?.roomId, state?.peerId, state?.partnerUserId, profile?.user_id, mediaBootstrapReady]);
+  }, [
+    applyConnError,
+    callId,
+    auth.accessToken,
+    callRoute?.roomId,
+    callRoute?.peerId,
+    callRoute?.partnerUserId,
+    profile?.user_id,
+    mediaBootstrapReady,
+  ]);
 
   useEffect(() => {
     connRef.current?.setMicMuted(micMuted);
@@ -320,11 +473,19 @@ export function CallPage() {
         .then((st) => {
           applyCallStateFromServer(st);
           const ended = st.state === "ended" || st.state === "closed";
-          if (ended && partnerStatus.state.status !== "ended") {
+          if (ended && !callExitedRef.current) {
             setConnected(false);
-            connRef.current?.hangup();
-            partnerStatus.onCallEnded(callEndedFromLikeWindowIso(st.like_window_ends_at));
-            void api.leaveQueue(auth.accessToken!).catch(() => {});
+            const payload = callEndedFromLikeWindowIso(st.like_window_ends_at);
+            if (partnerStatus.state.status !== "ended") {
+              partnerStatus.onCallEnded(payload);
+            }
+            finishCallAfterEnd(payload);
+          } else if (
+            callExitedRef.current &&
+            !mutualNavStarted.current &&
+            (st.state === "closed" || st.resolution === "no_mutual")
+          ) {
+            void navigateToQueueAfterCall();
           }
         })
         .catch(() => {});
@@ -332,7 +493,15 @@ export function CallPage() {
     tick();
     const id = setInterval(tick, 2000);
     return () => clearInterval(id);
-  }, [callId, auth.accessToken, partnerStatus.state.status, partnerStatus.onCallEnded, applyCallStateFromServer]);
+  }, [
+    callId,
+    auth.accessToken,
+    partnerStatus.state.status,
+    partnerStatus.onCallEnded,
+    applyCallStateFromServer,
+    finishCallAfterEnd,
+    navigateToQueueAfterCall,
+  ]);
 
   useEffect(() => {
     if (escalation.pending?.level) {
@@ -423,14 +592,18 @@ export function CallPage() {
   }, [mediaBootstrapFailed, youLinkHealth]);
 
   const themHealth = useMemo((): ConnectionHealth => {
-    if (partnerStatus.state.status === "ended") {
+    if (
+      partnerStatus.state.status === "ended" ||
+      callLifecycle === "ended" ||
+      callLifecycle === "closed"
+    ) {
       return "offline";
     }
     if (partnerStatus.state.status === "reconnecting") {
       return "reconnecting";
     }
     return themLinkHealth;
-  }, [partnerStatus.state.status, themLinkHealth]);
+  }, [partnerStatus.state.status, callLifecycle, themLinkHealth]);
 
   useEffect(() => {
     const you = youHealth;
@@ -450,56 +623,66 @@ export function CallPage() {
     sfx.connectionDrop();
   }, [youHealth, themHealth]);
 
-  const showPostCallLikeOverlay = useMemo(() => {
-    if (postCallDismissed || mutualLike) {
+  const showMutualLikeScreen = useMemo(() => {
+    if (!mutualLike) {
       return false;
     }
-    if (liked && partnerDecision === "like") {
-      return false;
+    // Full-screen mutual-like is only after the channel ends (station-call.html), not while still connected.
+    if (partnerStatus.state.status === "ended") {
+      return true;
     }
-    if (callLifecycle === "closed") {
-      return false;
-    }
-    if (partnerStatus.state.status !== "ended") {
-      return false;
-    }
-    const ends = partnerStatus.state.likeWindowEndsAt;
-    return ends != null && ends.getTime() > Date.now();
-  }, [
-    postCallDismissed,
-    mutualLike,
-    liked,
-    partnerDecision,
-    callLifecycle,
-    partnerStatus.state,
-  ]);
+    return callLifecycle === "ended" || callLifecycle === "closed";
+  }, [mutualLike, partnerStatus.state.status, callLifecycle]);
 
   const partner = useMemo((): PartnerState => {
+    const channelOver =
+      partnerStatus.state.status === "ended" ||
+      callLifecycle === "ended" ||
+      callLifecycle === "closed";
+    if (channelOver) {
+      return {
+        status: "ended",
+        likeWindowEndsAt: partnerStatus.state.likeWindowEndsAt,
+      };
+    }
     if (partnerStatus.state.status === "reconnecting") {
       return {
         status: "reconnecting",
         graceEndsAt: partnerStatus.state.graceEndsAt,
       };
     }
-    if (partnerStatus.state.status === "ended") {
-      if (!showPostCallLikeOverlay) {
-        return { status: "connected" };
-      }
-      return {
-        status: "ended",
-        likeWindowEndsAt: partnerStatus.state.likeWindowEndsAt,
-      };
-    }
     return { status: "connected" };
-  }, [partnerStatus.state, showPostCallLikeOverlay]);
+  }, [partnerStatus.state, callLifecycle]);
 
   useEffect(() => {
-    if (!mutualLike || partnerStatus.state.status !== "ended" || mutualNavStarted.current) {
+    if (!auth.accessToken || !callRoute?.partnerUserId) {
       return;
     }
-    mutualNavStarted.current = true;
-    void goToMutualChat();
-  }, [mutualLike, partnerStatus.state.status, goToMutualChat]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { threads } = await api.listChatThreads(auth.accessToken!);
+        const fromThread = threads.find((t) => t.partner_user_id === callRoute.partnerUserId)?.partner_label;
+        if (cancelled) {
+          return;
+        }
+        if (fromThread) {
+          applyPartnerLabel(fromThread);
+          return;
+        }
+        const { contacts } = await api.listContacts(auth.accessToken!);
+        const fromContact = contacts.find((c) => c.partner_user_id === callRoute.partnerUserId)?.partner_label;
+        if (!cancelled && fromContact) {
+          applyPartnerLabel(fromContact);
+        }
+      } catch {
+        /* keep default label */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [applyPartnerLabel, auth.accessToken, callRoute?.partnerUserId]);
 
   const leaveToQueue = async (opts: { pass?: boolean } = {}) => {
     if (!auth.accessToken || !callId) {
@@ -507,7 +690,6 @@ export function CallPage() {
       return;
     }
     connRef.current?.hangup();
-    setPostCallDismissed(true);
     try {
       if (opts.pass) {
         await api.submitDecision(auth.accessToken, callId, "pass", `pass-post-call:${callId}`).catch(() => {});
@@ -529,10 +711,10 @@ export function CallPage() {
     setEndConfirmOpen(false);
     try {
       const res = await api.endCall(auth.accessToken, callId);
-      connRef.current?.hangup();
       setConnected(false);
-      partnerStatus.onCallEnded(callEndedFromLikeWindowIso(res.like_window_ends_at));
-      void api.leaveQueue(auth.accessToken).catch(() => {});
+      const payload = callEndedFromLikeWindowIso(res.like_window_ends_at);
+      partnerStatus.onCallEnded(payload);
+      finishCallAfterEnd(payload);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -546,7 +728,7 @@ export function CallPage() {
   };
 
   const reconnect = async () => {
-    if (!auth.accessToken || !callId || reconnecting || !state) {
+    if (!auth.accessToken || !callId || reconnecting || !callRoute) {
       return;
     }
     setReconnecting(true);
@@ -559,10 +741,10 @@ export function CallPage() {
         accessToken: auth.accessToken,
         callId,
         wsTicket: auth.wsTicket,
-        roomId: state.roomId,
-        peerId: state.peerId,
+        roomId: callRoute.roomId,
+        peerId: callRoute.peerId,
         userId: profile!.user_id,
-        partnerUserId: state.partnerUserId,
+        partnerUserId: callRoute.partnerUserId,
         initialEffectiveOut: snap.effective_out,
         initialEffectiveIn: snap.effective_in,
         resumeToken: token,
@@ -571,7 +753,7 @@ export function CallPage() {
           setReconnecting(false);
         },
         onPath: () => {},
-        onError: (m) => setError(m),
+        onError: (m) => applyConnError(m),
         onServerMediaState: (st) => {
           applyServerMediaState(serverMediaToCallState(st));
         },
@@ -590,47 +772,68 @@ export function CallPage() {
           setYouLinkHealth(local);
           setThemLinkHealth(remote);
         },
-        onRemoteStream: setRemoteStream,
+        onRemoteStream: (s) => setRemoteStream(snapshotRemoteStream(s)),
         onRemoteMedia: ({ cameraOff: remoteCam, muted: remoteMic }) => {
           setThemCameraOff(remoteCam);
           setThemMuted(remoteMic);
         },
+        onMediaLinkReady: () => setMediaLinkReady(true),
+        onLocalStream: setLocalStream,
       });
       connRef.current = conn;
       await conn.start(localVideo.current, remoteVideo.current);
       conn.setMicMuted(micMuted);
       conn.setCameraOff(cameraOff);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      applyConnError(e);
       setReconnecting(false);
     }
   };
 
+  const inCallChannel =
+    callLifecycle !== "ended" &&
+    callLifecycle !== "closed" &&
+    (callLifecycle === "active" || callLifecycle === "pending" || callLifecycle === "unspecified");
+
+  const linkUiReady = connected || mediaLinkReady;
+
   const like = async () => {
-    if (!auth.accessToken || !callId || liked) {
+    if (!auth.accessToken || !callId) {
+      return;
+    }
+    if (!inCallChannel && postCallLiked) {
       return;
     }
     try {
-      const resp = await api.submitDecision(auth.accessToken, callId, "like", `like-in-call:${callId}`);
-      setLiked(true);
-      if (!resp.mutual_like) {
+      if (inCallChannel) {
+        const next = !earlyLiked;
+        const resp = await api.setEarlyLike(auth.accessToken, callId, next);
+        setEarlyLiked(resp.early_like);
         return;
       }
-      setMutualLike(true);
-      sfx.mutualLike();
-      toast("You are now contacts.");
-      if (partnerStatus.state.status === "ended" || resp.state === "closed") {
-        mutualNavStarted.current = true;
-        await goToMutualChat();
+      const resp = await api.submitDecision(auth.accessToken, callId, "like", `like-post-call:${callId}`);
+      setPostCallLiked(true);
+      if (!resp.recorded) {
+        return;
+      }
+      const resolved = await pollPostCallResolution(auth.accessToken, callId);
+      applyCallStateFromServer(resolved ?? (await api.getCallState(auth.accessToken, callId)));
+      if (resolved?.resolution === "no_mutual" || resolved?.state === "closed") {
+        void navigateToQueueAfterCall();
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      let msg = e instanceof Error ? e.message : String(e);
+      if (/SetEarlyLike during the call/i.test(msg)) {
+        msg = "Use the heart control during the call.";
+      }
+      setError(msg);
+      stationToast.error(msg || "Could not save like");
     }
   };
 
   const mediaError = mediaFetchError ?? (mediaBootstrapFailed ? "Could not load call media state" : null);
 
-  if (!state?.roomId) {
+  if (!callRoute?.roomId) {
     return (
       <Shell>
         <p className="text-muted-foreground">Return to the queue to start a call.</p>
@@ -648,8 +851,38 @@ export function CallPage() {
   }
 
   return (
-    <div className="relative min-h-dvh bg-background">
+    <div className="relative min-h-0 flex-1 overflow-visible" style={{ background: "var(--abyss)" }}>
       <MeetingRoom
+        partnerLabel={partnerLabel}
+        showConnecting={
+          mediaBootstrapReady &&
+          !linkUiReady &&
+          callLifecycle !== "ended" &&
+          callLifecycle !== "closed" &&
+          (callLifecycle === "active" ||
+            callLifecycle === "pending" ||
+            callLifecycle === "unspecified") &&
+          partner.status === "connected"
+        }
+        mutualLike={showMutualLikeScreen}
+        onOpenMutualChat={() => {
+          mutualNavStarted.current = true;
+          void goToMutualChat();
+        }}
+        onBackFromMutual={() => void leaveToQueue()}
+        crewResolution={crewResolution}
+        postCallLiked={postCallLiked}
+        earlyPreLike={earlyLiked}
+        mediaPermissionDenied={mediaPermissionDenied}
+        onRetryMediaPermission={() => {
+          setMediaPermissionDenied(null);
+          void reconnect();
+        }}
+        onContinueInText={() => {
+          setMediaPermissionDenied(null);
+          escalation.lower(LowerDirection.SEND, 1);
+          stationToast.info("Continuing in Text");
+        }}
         stageThem={{
           who: "them",
           level: modeThem,
@@ -657,7 +890,7 @@ export function CallPage() {
           videoRef: remoteVideo,
           stream: remoteStream,
           seed: callId ? `${callId}-them` : "them",
-          cameraOff: themCameraOff,
+          cameraOff: Boolean(remoteStream) && themCameraOff,
           muted: themMuted,
         }}
         stageYou={{
@@ -665,6 +898,7 @@ export function CallPage() {
           level: modeMe,
           health: youHealth,
           videoRef: localVideo,
+          stream: modeMe === "full" && !cameraOff ? localStream : null,
           seed: callId ? `${callId}-you` : "you",
           muted: micMuted,
           cameraOff,
@@ -672,7 +906,7 @@ export function CallPage() {
         controls={{
           connected,
           reconnecting,
-          liked,
+          liked: earlyLiked,
           modeMe,
           modeThem,
           canPropose,
@@ -702,7 +936,7 @@ export function CallPage() {
           onOpenLevelSheet: () => setLevelOpen(true),
         }}
         partner={partner}
-        mediaError={error ?? mediaError}
+        mediaError={mediaPermissionDenied ? null : error ?? mediaError}
         onRetry={mediaBootstrapFailed || error ? () => void reconnect() : undefined}
         onBackToLobby={() => {
           if (partnerStatus.state.status === "ended" && partnerStatus.state.likeWindowEndsAt) {
@@ -716,7 +950,7 @@ export function CallPage() {
         safety={{
           open: safetyOpen,
           onOpenChange: setSafetyOpen,
-          partnerUserId: state.partnerUserId,
+          partnerUserId: callRoute.partnerUserId,
           onDone: () => void leaveToQueue({ pass: true }),
         }}
         levelSheet={{

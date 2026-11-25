@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { HeartIcon, LogOutIcon } from "lucide-react";
 import { Button } from "../ui/button";
+import { WaitingLikeScreen } from "./call-screens";
 
 export type PartnerState =
   | { status: "connected" }
@@ -22,13 +23,23 @@ export function PartnerOverlay({
   onBackToLobby,
   onLeave: _onLeave,
   liked,
+  earlyPreLike,
+  crewResolution,
+  partnerName = "them",
   onLike,
+  vesper,
 }: {
   partner: PartnerState;
   onBackToLobby: () => void;
   onLeave: () => void;
+  /** Post-call final like submitted (not in-call early flag). */
   liked?: boolean;
+  /** In-call early like — hints default at window close only. */
+  earlyPreLike?: boolean;
+  crewResolution?: "pending" | "mutual" | "no_mutual" | "";
+  partnerName?: string;
   onLike?: () => void;
+  vesper?: boolean;
 }) {
   const [now, setNow] = useState(() => Date.now());
 
@@ -59,6 +70,57 @@ export function PartnerOverlay({
     : 0;
   const mm = Math.floor(secondsLeft / 60);
   const ss = String(secondsLeft % 60).padStart(2, "0");
+
+  if (vesper && likeOpen && liked && crewResolution === "pending") {
+    return <WaitingLikeScreen visible partnerName={partnerName} />;
+  }
+
+  if (vesper && likeOpen) {
+    return (
+      <section className="screen on" aria-labelledby="like-title">
+        <div className="box">
+          <h2 id="like-title">Keep them in your crew?</h2>
+          <p>
+            You talked for <b style={{ color: "var(--text)" }}>{mm}:{ss}</b>. Only a match from both sides keeps the
+            chat.
+          </p>
+          <div className="drain" aria-hidden>
+            <i style={{ width: `${100 - drain}%` }} />
+          </div>
+          <span style={{ color: "var(--muted)" }}>{secondsLeft} seconds to decide</span>
+          {earlyPreLike && !liked ? (
+            <p style={{ margin: 0, color: "var(--muted)", fontSize: 16 }}>
+              You liked during the call — confirm below or choose Not this time.
+            </p>
+          ) : null}
+          <div className="acts">
+            <Button size="block" disabled={liked} onClick={() => onLike?.()}>
+              {liked ? "Liked" : "Keep as crew"}
+            </Button>
+            <Button variant="ghost" size="block" onClick={onBackToLobby}>
+              Not this time
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (vesper) {
+    return (
+      <section className="screen on" aria-labelledby="left-title">
+        <div className="box">
+          <h2 id="left-title">They left the channel</h2>
+          <p>The channel ended before there was time to decide. You can open another one.</p>
+          <div className="acts">
+            <Button size="block" onClick={onBackToLobby}>
+              Back to Meet
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/90 p-6">

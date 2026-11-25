@@ -2,25 +2,45 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { useAuth } from "../../AuthContext";
 import { Button } from "../ui/button";
-import { ResponsiveSheet } from "./responsive-sheet";
+import { VesperVeil } from "./vesper-veil";
 
 const REPORT_CATEGORIES = [
-  { id: "harassment", label: "Harassment" },
-  { id: "threats", label: "Threats" },
-  { id: "spam", label: "Spam" },
-  { id: "other", label: "Other" },
+  { id: "harassment", label: "Harassment or abuse" },
+  { id: "explicit", label: "Unwanted explicit content" },
+  { id: "spam", label: "Spam or scam" },
+  { id: "underage", label: "Seems underage" },
+  { id: "other", label: "Something else" },
 ] as const;
 
-function SafetyActions({
+export function SafetySheet({
+  open,
+  onOpenChange,
   partnerUserId,
+  partnerName = "them",
   onDone,
 }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   partnerUserId: string;
-  onDone?: () => void;
+  partnerName?: string;
+  onDone: () => void;
 }) {
   const auth = useAuth();
-  const [reportOpen, setReportOpen] = useState(false);
+  const [mode, setMode] = useState<"menu" | "report">("menu");
+  const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const titleId = "rp-t";
+  const descId = "rp-d";
+
+  useEffect(() => {
+    if (!open) {
+      setMode("menu");
+      setSelected(null);
+      setBusy(false);
+    }
+  }, [open]);
+
+  const close = () => onOpenChange(false);
 
   const block = async () => {
     if (!auth.accessToken) {
@@ -29,92 +49,82 @@ function SafetyActions({
     setBusy(true);
     try {
       await api.blockUser(auth.accessToken, partnerUserId);
-      onDone?.();
+      close();
+      onDone();
     } finally {
       setBusy(false);
     }
   };
 
-  const report = async (category: string) => {
-    if (!auth.accessToken) {
+  const sendReport = async () => {
+    if (!auth.accessToken || !selected) {
       return;
     }
     setBusy(true);
     try {
-      await api.reportUser(auth.accessToken, partnerUserId, category);
-      setReportOpen(false);
-      onDone?.();
+      await api.reportUser(auth.accessToken, partnerUserId, selected);
+      close();
+      onDone();
     } finally {
       setBusy(false);
     }
   };
 
-  if (reportOpen) {
+  if (mode === "menu") {
     return (
-      <div className="flex flex-col gap-2">
-        <p className="text-small text-muted-foreground">Pick the closest reason.</p>
-        {REPORT_CATEGORIES.map((c) => (
-          <Button key={c.id} variant="outline" className="min-h-11" disabled={busy} onClick={() => void report(c.id)}>
-            {c.label}
-          </Button>
-        ))}
-        <Button variant="ghost" disabled={busy} onClick={() => setReportOpen(false)}>
-          Back
-        </Button>
-      </div>
+      <VesperVeil open={open} onClose={close} labelledBy={titleId} describedBy={descId}>
+        <div className="sheet">
+          <h2 id={titleId}>Safety</h2>
+          <p id={descId}>
+            Block or report this person. Blocks work both ways for matching and chat.
+          </p>
+          <div className="acts" style={{ justifyContent: "stretch", flexDirection: "column", alignItems: "stretch" }}>
+            <Button variant="destructive" size="block" disabled={busy} onClick={() => void block()}>
+              Block
+            </Button>
+            <Button variant="ghost" size="block" disabled={busy} onClick={() => setMode("report")}>
+              Report {partnerName}
+            </Button>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={close}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      </VesperVeil>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-small text-muted-foreground">
-        Block or report this person. Blocks work both ways for matching and chat.
-      </p>
-      <Button variant="destructive" className="min-h-11" disabled={busy} onClick={() => void block()}>
-        Block
-      </Button>
-      <Button variant="outline" className="min-h-11" disabled={busy} onClick={() => setReportOpen(true)}>
-        Report
-      </Button>
-    </div>
-  );
-}
-
-export function SafetySheet({
-  open,
-  onOpenChange,
-  partnerUserId,
-  onDone,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  partnerUserId: string;
-  onDone: () => void;
-}) {
-  const [reportReset, setReportReset] = useState(0);
-
-  useEffect(() => {
-    if (!open) {
-      setReportReset((n) => n + 1);
-    }
-  }, [open]);
-
-  const done = () => {
-    onOpenChange(false);
-    onDone();
-  };
-
-  return (
-    <ResponsiveSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Safety"
-      description="Keep your conversation comfortable."
-      drawerClassName="rounded-t-sheet"
-    >
-      <div className="px-6 pb-[calc(env(safe-area-inset-bottom)+1rem)] md:px-0 md:pb-0" key={reportReset}>
-        <SafetyActions partnerUserId={partnerUserId} onDone={done} />
+    <VesperVeil open={open} onClose={close} labelledBy={titleId} describedBy={descId}>
+      <div className="sheet">
+        <h2 id={titleId} style={{ color: "var(--alert)" }}>
+          Report {partnerName}
+        </h2>
+        <p id={descId}>Pick what happened. The channel stays as it is until you choose to leave.</p>
+        <div className="reasons" role="radiogroup" aria-label="Reason">
+          {REPORT_CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="opt"
+              role="radio"
+              aria-checked={selected === c.id}
+              disabled={busy}
+              onClick={() => setSelected(c.id)}
+            >
+              <span className="n">{c.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="acts">
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setMode("menu")}>
+            Back
+          </Button>
+          <Button variant="destructive" size="sm" disabled={busy || !selected} onClick={() => void sendReport()}>
+            Send report
+          </Button>
+        </div>
       </div>
-    </ResponsiveSheet>
+    </VesperVeil>
   );
 }

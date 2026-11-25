@@ -1,4 +1,4 @@
-import { CheckIcon, Clock3Icon, MessageCircleIcon, XIcon } from "lucide-react";
+import { CheckIcon, XIcon } from "lucide-react";
 import { Button } from "../ui/button";
 
 export type EscalationUiState =
@@ -23,44 +23,27 @@ export function EscalationCard({
   }
   if (state.kind === "outgoing") {
     return (
-      <div className="flex items-center gap-2 rounded-panel border border-you/40 bg-you-tint px-3 py-2 text-small shadow-soft">
-        <Clock3Icon className="size-4 shrink-0 text-you-ink" aria-hidden />
-        <span className="min-w-0 flex-1">
-          <strong>Asked.</strong> Waiting for them.
-        </span>
-        <Button size="sm" variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+      <div className="esc on">
+        <b>Asked.</b>
+        <p>Waiting for them to respond.</p>
+        <div className="acts">
+          <Button size="sm" variant="ghost" onClick={onCancel}>
+            Cancel
+          </Button>
+        </div>
       </div>
     );
   }
   if (state.kind === "incoming") {
     return (
-      <div
-        className="flex flex-col gap-2 rounded-panel border border-them/50 bg-them-tint p-3 shadow-soft sm:flex-row sm:items-center sm:gap-2"
-        role="status"
-        aria-live="polite"
-      >
-        <p className="flex min-w-0 flex-1 items-start gap-2 text-small">
-          <MessageCircleIcon className="mt-0.5 size-4 shrink-0 text-them-ink" aria-hidden />
-          <span>
-            <strong>They&apos;d like to share {levelNames[state.level]}.</strong>
-          </span>
-        </p>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:gap-1.5">
-          <Button
-            size="sm"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => onRespond(state.proposalId, false)}
-          >
+      <div className="esc on" role="alertdialog" aria-live="polite">
+        <b>Level request</b>
+        <p>They&apos;d like to share {levelNames[state.level]}.</p>
+        <div className="acts">
+          <Button size="sm" variant="ghost" onClick={() => onRespond(state.proposalId, false)}>
             Not now
           </Button>
-          <Button
-            size="sm"
-            className="min-h-11 text-primary-foreground"
-            onClick={() => onRespond(state.proposalId, true)}
-          >
+          <Button size="sm" onClick={() => onRespond(state.proposalId, true)}>
             Accept
           </Button>
         </div>

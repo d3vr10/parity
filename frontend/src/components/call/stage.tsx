@@ -218,7 +218,7 @@ export function Stage({
           mirrored={mirror}
           label={`${accessibleLabel} video`}
           onLiveChange={setVideoLive}
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 z-[1] size-full object-cover"
         />
       ) : null}
       {showLoading ? <PeerFeedLoading who={who} /> : null}
@@ -253,7 +253,7 @@ export function Stage({
           <p className="max-w-[14rem] text-caption text-muted-foreground">Text only</p>
         ) : null}
       </div>
-      {muted && chrome ? <MuteBadge className="absolute left-3 top-3 z-10" /> : null}
+      {muted && chrome && who === "them" ? <MuteBadge className="absolute left-3 top-3 z-10" /> : null}
       <div
         className={cn(
           "absolute flex items-center gap-2",

@@ -26,12 +26,21 @@ export function ChatBubble({
   mine,
   className,
   style,
+  vesper,
 }: {
   body: string;
   mine: boolean;
   className?: string;
   style?: CSSProperties;
+  vesper?: boolean;
 }) {
+  if (vesper) {
+    return (
+      <div className={cn("msg", mine ? "mine" : "them", className)} style={style}>
+        {body}
+      </div>
+    );
+  }
   return (
     <div
       className={cn(
