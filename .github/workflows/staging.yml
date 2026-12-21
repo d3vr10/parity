@@ -1,3 +1,4 @@
+# Production images: only merges to main (after verify on develop + local Docker dev).
 name: staging
 
 on:
