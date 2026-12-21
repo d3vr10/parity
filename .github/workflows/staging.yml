@@ -1,0 +1,54 @@
+name: staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-images
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to DOCR
+        uses: docker/login-action@v3
+        with:
+          registry: registry.digitalocean.com
+          username: ${{ secrets.DIGITALOCEAN_TOKEN }}
+          password: ${{ secrets.DIGITALOCEAN_TOKEN }}
+      - name: Build and push
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          REG=registry.digitalocean.com/parity-staging
+          build() {
+            local name=$1 dockerfile=$2 context=$3
+            docker build -f "$dockerfile" -t "${REG}/parity-${name}:${TAG}" -t "${REG}/parity-${name}:staging" "$context"
+            docker push "${REG}/parity-${name}:${TAG}"
+            docker push "${REG}/parity-${name}:staging"
+          }
+          build matching backend/services/matching/Dockerfile backend
+          build identity backend/services/identity/Dockerfile backend
+          build profiles backend/services/profiles/Dockerfile backend
+          build chat backend/services/chat/Dockerfile backend
+          build calls backend/services/calls/Dockerfile backend
+          build moderation backend/services/moderation/Dockerfile backend
+          build presence backend/services/presence/Dockerfile backend
+          build gateway backend/services/gateway/Dockerfile backend
+          build web frontend/Dockerfile frontend
+          docker build -f deploy/docker/migrate.Dockerfile -t "${REG}/parity-migrate:${TAG}" -t "${REG}/parity-migrate:staging" .
+          docker push "${REG}/parity-migrate:${TAG}"
+          docker push "${REG}/parity-migrate:staging"
