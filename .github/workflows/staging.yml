@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: staging-images
@@ -53,3 +54,15 @@ jobs:
           docker build -f deploy/docker/migrate.Dockerfile -t "${REG}/parity-migrate:${TAG}" -t "${REG}/parity-migrate:staging" .
           docker push "${REG}/parity-migrate:${TAG}"
           docker push "${REG}/parity-migrate:staging"
+      - name: Dispatch cluster apply
+        env:
+          GH_TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "INFRA_DISPATCH_TOKEN unset; skipping parity-infra apply"
+            exit 0
+          fi
+          gh workflow run staging.yml --repo "${OWNER}/parity-infra" -f "image_tag=${TAG}"
